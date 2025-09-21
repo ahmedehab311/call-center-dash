@@ -5,7 +5,7 @@ import HeaderTable from "./HeaderTable";
 import DataOrderPrice from "./DataOrderPrice";
 import TableBasic from "./table";
 
-const BasicTable = ({ OrderDetails, OrderDetailsItem, order, language }) => {
+const BasicTable = ({ OrderDetails, OrderDetailsItem, order, language,handleVoidItems }) => {
   const router = useRouter();
   const handleEditOrder = () => {
     localStorage.setItem("order", JSON.stringify(order));
@@ -20,7 +20,7 @@ const BasicTable = ({ OrderDetails, OrderDetailsItem, order, language }) => {
         {/* الهيدر فوق الجدول */}
         <HeaderTable
           handleEditOrder={handleEditOrder}
-          OrderDetails={OrderDetails} />
+          OrderDetails={OrderDetails} handleVoidItems={handleVoidItems} />
         {/* الجدول */}
         <TableBasic OrderDetailsItem={OrderDetailsItem} />
 

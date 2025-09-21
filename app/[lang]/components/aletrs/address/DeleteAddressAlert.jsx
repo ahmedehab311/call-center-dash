@@ -9,19 +9,18 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { FaSpinner } from "react-icons/fa";
 import { FiTrash2 } from "react-icons/fi";
 
 function DeleteAddressAlert({
     handleDeleteAddress,
     lodaingEditDeletedAddress,
-    address
+    address, isEditMode
 }) {
     return (
 
         <AlertDialog>
             <AlertDialogTrigger asChild>
-                <button className="flex items-center text-red-500 gap-[2px]">
+                <button className={`flex items-center text-red-500 gap-[2px]  ${isEditMode ? "opacity-[0.5]" : ""}  `} disabled={isEditMode}>
                     <FiTrash2 className="text-xs" />
                 </button>
             </AlertDialogTrigger>

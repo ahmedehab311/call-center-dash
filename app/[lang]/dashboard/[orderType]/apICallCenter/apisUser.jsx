@@ -92,7 +92,7 @@ export const createAddress = async (
 ) => {
   // console.log("userId",userId)
   // console.log("apt",apt)
-  // console.log("additionalInfo",additionalInfo)
+  console.log("apiBaseUrl",apiBaseUrl)
 
   try {
     const cleanedBaseUrl = apiBaseUrl.replace(/\/api$/, "");
@@ -184,6 +184,7 @@ export const createOrder = async ({
     };
     }),
   };
+  console.log("apiBaseUrl", apiBaseUrl);
   console.log("items تغعديلب:", items);
   if (process.env.NODE_ENV === "development") {
     console.log("formattedItems:", formattedItems);

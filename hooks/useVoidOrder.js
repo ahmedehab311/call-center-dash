@@ -1,0 +1,120 @@
+// hooks/useVoidOrder.js
+import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast"; // أو أي مكتبة توست عندك
+import { createOrder } from "@/app/[lang]/dashboard/[orderType]/apICallCenter/apisUser";
+
+export function useVoidOrder({
+    selectedUser,
+    selectedAddress,
+    deliveryMethod,
+    savedBranch,
+    selectedRestaurantId,
+    token,
+    apiBaseUrl,
+    isEditMode,
+    orderId,
+    orderCheck,
+    userId,
+    OrderDetailsItem
+    , addressId, areaId, delivery_type_id, branchId, refetch
+}) {
+    const [cartItems, setCartItems] = useState([]);
+    const [loading, setLoading] = useState(false);
+    useEffect(() => {
+        if (OrderDetailsItem?.length > 0) {
+            const formatted = OrderDetailsItem.map((item) => {
+                let condiments = [];
+
+                if (
+                    isEditMode &&
+                    Array.isArray(item.size_condiments) &&
+                    item.size_condiments.length > 0
+                ) {
+                    condiments = item.size_condiments.map((cond) => ({
+                        id: cond.condiment_id,
+                        price: parseFloat(cond.price),
+                        count: cond.count || 1,
+                    }));
+                } else {
+                    condiments = [
+                        ...(item.selectedoption || []).map((option) => ({
+                            id: option.id,
+                            price: parseFloat(option.price),
+                            count: option.quantity || 1,
+                        })),
+                        ...(item.selectedExtras || []).map((extra) => ({
+                            id: extra.id,
+                            price: parseFloat(extra.price),
+                            count: extra.quantity || 1,
+                        })),
+                        ...(item.selectedMainExtras || []).map((extra) => ({
+                            id: extra.id,
+                            price: parseFloat(extra.price),
+                            count: extra.quantity || 1,
+                        })),
+                    ];
+                }
+
+                return {
+                    id: item.selectedIdSize || item?.info?.id, // للـ backend
+                    choices: [],
+                    condiments,
+                    count: item.quantity || item.count || 1,
+                    special: item.note || item.special || "",
+                };
+            });
+
+            setCartItems(formatted);
+        }
+    }, [OrderDetailsItem, isEditMode]);
+
+    console.log("cartItems edit", cartItems);
+    console.log("userId edit", userId);
+
+    const handleVoidItems = async () => {
+        setLoading(true);
+
+        const voidedItems = cartItems.map((item) => ({
+            ...item,
+            quantity: 0,
+            count: 0,
+            total: 0,
+        }));
+
+        setCartItems(voidedItems);
+
+        try {
+            await createOrder({
+                lookupId: selectedUser || userId,
+                address: selectedAddress?.id || addressId,
+                area: selectedAddress?.area || areaId,
+                payment: 1,
+                delivery_type: deliveryMethod === "delivery" ? 1 : 2 || delivery_type_id,
+                items: voidedItems,
+                lat: 0,
+                lng: 0,
+                branch: branchId || savedBranch?.value,
+                restaurant: selectedRestaurantId,
+                token,
+                apiBaseUrl,
+                isEditMode,
+                orderId,
+                orderCheck,
+            });
+            toast.success("Void order sent successfully");
+            if (refetch) {
+                await refetch()
+            }
+        } catch (error) {
+            console.error("خطأ في إرسال void order:", error);
+            toast.error("فشل في إرسال void order");
+        } finally {
+            if (refetch) {
+                await refetch()
+            }
+            setLoading(false);
+        }
+    };
+
+    return { cartItems, setCartItems, handleVoidItems, loading };
+}

@@ -84,6 +84,7 @@ import NewUserDialog from "./components/NewUserDialog";
 import { useSession } from "@/provider/SessionContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import StatusHandler from "@/lib/StatusHandler";
+import { useVoidOrder } from "@/hooks/useVoidOrder";
 const editUserDataSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters long"),
   phone: z.string().regex(/^\d{3,15}$/, "Invalid phone number"),
@@ -154,6 +155,7 @@ function CreateOrder({ params }) {
   const searchParams = useSearchParams();
   const { theme, color, setColor } = useThemeColor();
   const { handleInvalidToken } = useSession();
+
   const isOnline = useOnlineStatus();
   const [wasOffline, setWasOffline] = useState(false);
   const setCollapsed = useSidebar((state) => state.setCollapsed);
@@ -362,8 +364,11 @@ function CreateOrder({ params }) {
   const [addressWasManuallySelected, setAddressWasManuallySelected] =
     useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const contentRef = useRef(null);
+  const [orderId, setOrderId] = useState(null);
+  const [orderCheck, setOrderCheck] = useState(null);
 
+  const contentRef = useRef(null);
+ 
   useEffect(() => {
     const tokenStorage =
       typeof window !== "undefined" ? localStorage.getItem("token") : null;
@@ -481,7 +486,19 @@ function CreateOrder({ params }) {
   // console.log("selectedItem?.selectedIdSize", selectedItem?.selectedIdSize);
 
   // console.log("selectedItem?.selectedExtras", selectedItem?.selectedExtras);
-
+ const { handleVoidItems, cartItems, setCartItems, } = useVoidOrder({
+    selectedUser,
+    selectedAddress,
+    deliveryMethod,
+    savedBranch,
+    selectedRestaurantId,
+    token,
+    apiBaseUrl,
+    isEditMode,
+    orderId,
+    orderCheck,
+  });
+  console.log("cartItems ", cartItems);
   const handleItemClick = async (item) => {
     if (!selectedUser) {
       setShowUserWarningDialog(true);
@@ -1168,17 +1185,25 @@ function CreateOrder({ params }) {
         prevItems
           .map((item) => {
             if (item.cartId === cartId) {
-              if (item.quantity > 1) {
-                return {
-                  ...item,
-                  quantity: item.quantity - 1,
-                  total: (item.quantity - 1) * item.price,
-                };
-              } else {
-                // لما الكمية تكون 1 ونضغط "-" يتم الحذف فورًا
-                handleRemoveItem(cartId);
 
-                return null; // إزالة العنصر
+              if (isEditMode) {
+                const newQuantity = Math.max(item.quantity - 1, 0)
+                return {
+                  ...item, quantity: newQuantity, total: newQuantity * item.price
+                }
+              } else {
+                if (item.quantity > 1) {
+                  return {
+                    ...item,
+                    quantity: item.quantity - 1,
+                    total: (item.quantity - 1) * item.price,
+                  };
+                } else {
+                  // لما الكمية تكون 1 ونضغط "-" يتم الحذف فورًا
+                  handleRemoveItem(cartId);
+
+                  return null; // إزالة العنصر
+                }
               }
             }
             return item;
@@ -1186,7 +1211,50 @@ function CreateOrder({ params }) {
           .filter(Boolean) // إزالة العناصر المحذوفة
     );
   };
+  console.log("deliveryMethod", deliveryMethod);
 
+  // const handleVoidItems = async () => {
+  //   const voidedItems = cartItems.map((item) => ({
+  //     ...item,
+  //     quantity: 0,
+  //     total: 0,
+  //   }));
+
+  //   // 2. حدّث الـ state
+  //   setCartItems(voidedItems);
+
+  //   // 3. ابعت الأوردر للباك اند
+  //   try {
+  //     await createOrder({
+  //       lookupId: selectedUser?.id,
+  //       address: selectedAddress?.id,
+  //       area: selectedAddress?.area,
+  //       // notes: data.notes || "",
+  //       // source: data.ordersource,
+  //       // status: data.orderstatus === 1 ? "pending" : "New",
+  //       // insertcoupon: data.insertcoupon,
+  //       // insertpoints: data.insertpoints,
+  //       // time: data?.startTime,
+  //       payment: 1,
+  //       delivery_type: deliveryMethod === "delivery" ? 1 : 2,
+  //       items: voidedItems,
+  //       lat: 0,
+  //       lng: 0,
+  //       branch: savedBranch?.value,
+  //       restaurant: selectedRestaurantId,
+  //       token,
+  //       apiBaseUrl,
+  //       isEditMode,
+  //       orderId,
+  //       orderCheck,
+  //     });
+
+  //     toast.success("Void order sent successfully");
+  //   } catch (error) {
+  //     console.error("خطأ في إرسال void order:", error);
+  //     toast.error("فشل في إرسال void order");
+  //   }
+  // }
   const handleRemoveItem = (cartId) => {
     setCartItems((prevItems) =>
       prevItems.filter((item) => item.cartId !== cartId)
@@ -1194,9 +1262,9 @@ function CreateOrder({ params }) {
   };
 
   const [note, setNote] = useState("");
-  const [cartItems, setCartItems] = useState([]);
 
-  // console.log("cartItems ", cartItems);
+
+
 
   // console.log("selectedItem", selectedItem);
   const handleAddToCart = () => {
@@ -1783,8 +1851,6 @@ function CreateOrder({ params }) {
     setVisibleItems((prev) => prev + 12); // كل مرة يزود 12
   };
 
-  const [orderId, setOrderId] = useState(null);
-  const [orderCheck, setOrderCheck] = useState(null);
   // console.log("savedBranch", savedBranch);
   const onSubmithandleCreateOrder = async (data) => {
     // console.log(" بيانات الطلب:", data);
@@ -1868,7 +1934,7 @@ function CreateOrder({ params }) {
 
   const grandTotal = cartItems.reduce((sum, item) => {
     const basePrice = parseFloat(item.price) || 0;
-    const quantity = parseFloat(item.quantity) || 1;
+    const quantity = parseFloat(item.quantity) || 0;
 
     let extrasTotal = 0;
     let optionTotal = 0;
@@ -2042,6 +2108,7 @@ function CreateOrder({ params }) {
       router.events?.off("routeChangeStart", handleRouteChange);
     };
   }, [queryClient]);
+
   // if (isLoadingMenu) {
   //   return <div>Loading...</div>;
   // }
@@ -3124,6 +3191,7 @@ function CreateOrder({ params }) {
                       <Button
                         className="my3"
                         onClick={() => setIsNewAddressDialogOpen(true)}
+                        disabled={isEditMode}
                       >
                         <FaPlus className="m text-xs" />
                       </Button>
@@ -3158,10 +3226,12 @@ function CreateOrder({ params }) {
                               <button
                                 size="icon"
                                 onClick={() => handleEditAddress(address)}
+                                disabled={isEditMode}
+                                className={` ${isEditMode ? "opacity-[0.5]" : ""} `}
                               >
                                 <FiEdit className="mr-1 text-xs" />
                               </button>
-                              <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress}
+                              <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
                                 lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} />
                             </div>
                           </div>
@@ -3416,93 +3486,7 @@ function CreateOrder({ params }) {
                                       <DeleteItemFromCartAlert handleRemoveItem={handleRemoveItem} item={item} />
                                     </div>
 
-                                    {/* <span>
-                                      {(() => {
-                                        if (
-                                          (item.selectedExtras?.length || 0) ===
-                                            0 &&
-                                          (item.selectedMainExtras?.length ||
-                                            0) === 0 &&
-                                          (item.selectedoption?.length || 0) ===
-                                            0
-                                        ) {
-                                          return `${item.sub_total?.toFixed(
-                                            2
-                                          )} EGP`; // عرض التوتال القديم لو مفيش إضافات
-                                        }
 
-                                        const optionsTotal = (
-                                          item.selectedoption || []
-                                        ).reduce(
-                                          (sum, o) =>
-                                            sum +
-                                            (Number(o.price) || 0) *
-                                              (Number(o.quantity) || 1),
-                                          0
-                                        );
-                                        const extrasTotal = (
-                                          item.selectedExtras || []
-                                        ).reduce(
-                                          (sum, e) =>
-                                            sum +
-                                            (Number(e.price) || 0) *
-                                              (Number(e.quantity) || 1),
-                                          0
-                                        );
-                                        const mainExtrasTotal = (
-                                          item.selectedMainExtras || []
-                                        ).reduce(
-                                          (sum, e) =>
-                                            sum +
-                                            (Number(e.price) || 0) *
-                                              (Number(e.quantity) || 1),
-                                          0
-                                        );
-                                        const basePrice =
-                                          Number(item.price) || 0;
-                                        const total =
-                                          (basePrice *item.quantity) + (optionsTotal + extrasTotal +  mainExtrasTotal)
-
-                                        return `${total.toFixed(2)} EGP`;
-                                      })()}
-                                    </span> */}
-                                    {/* <span>
-                                      {(() => {
-                                        const isUnchangedItem =
-                                          (item.selectedExtras?.length || 0) === 0 &&
-                                          (item.se  lectedMainExtras?.length || 0) === 0 &&
-                                          (item.selectedoption?.length || 0) === 0 &&
-                                          item.sub_total;
-
-                                        if (isUnchangedItem) {
-                                          const baseSubTotal = Number(item.sub_total) || 0;
-                                          return `${(baseSubTotal).toFixed(2)} EGP`;
-                                        }
-
-                                        const optionsTotal = (item.selectedoption || []).reduce(
-                                          (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                                          0
-                                        );
-
-                                        const extrasTotal = (item.selectedExtras || []).reduce(
-                                          (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                                          0
-                                        );
-
-                                        const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
-                                          (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                                          0
-                                        );
-
-                                        const basePrice = Number(item.price) || 0;
-                                        const quantity = Number(item.quantity) || 1;
-
-                                        const total =
-                                          (basePrice + optionsTotal + extrasTotal + mainExtrasTotal) * quantity;
-
-                                        return `${total.toFixed(2)} EGP`;
-                                      })()}
-                                    </span> */}
                                     <span>
                                       {(() => {
                                         const noExtras =
@@ -3511,7 +3495,7 @@ function CreateOrder({ params }) {
                                           (item.selectedoption?.length || 0) === 0;
 
                                         const basePrice = Number(item.price) || 0;
-                                        const quantity = Number(item.quantity) || 1;
+                                        const quantity = Number(item.quantity) || 0;
 
                                         if (noExtras) {
                                           // اضرب السعر × الكمية
@@ -3569,7 +3553,8 @@ function CreateOrder({ params }) {
                               Subtotal
                             </TableCell>
                             <TableCell className="text-important ml-">
-                              {cartItems?.length}
+                              {/* {cartItems?.length || 0} */}
+                              {cartItems.filter(item => item.quantity > 0).length}
                             </TableCell>
                             <TableCell className="text-important">
                               {grandTotal.toFixed(2)} EGP
@@ -4058,7 +4043,11 @@ function CreateOrder({ params }) {
 
                     <CancelOrderAlert
                       handleCacelOrder={handleCacelOrder}
-                      setCreateOrderDialogOpen={setCreateOrderDialogOpen} />
+                      setCreateOrderDialogOpen={setCreateOrderDialogOpen}
+                      handleVoidItems={handleVoidItems}
+                      isEditMode={isEditMode}
+                   />
+
                   </>
                 )}
               </Card>

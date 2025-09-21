@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button";
 
-export default function HeaderTable({ OrderDetails, handleEditOrder }) {
+export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems }) {
+
     return (
+
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-2 gap-2">
             <div className="flex flex-col sm:flex-row sm:items-center sm:gap-6 text-sm font-medium text-gray-700 dark:text-gray-300">
                 {OrderDetails?.check_id && (
@@ -11,12 +13,22 @@ export default function HeaderTable({ OrderDetails, handleEditOrder }) {
                 <span>Status: {OrderDetails?.status}</span>
             </div>
 
-            <Button
-                className="py-[6px] px-4 text-sm"
-                onClick={handleEditOrder}
-            >
-                Edit
-            </Button>
+            <div className="flex gap-3">
+                <Button
+                    className="w-"
+                    color="destructive"
+                    onClick={handleVoidItems}
+                >
+                    Void
+                </Button>
+                <Button
+                    className="py-[6px] px- text-sm"
+                    onClick={handleEditOrder}
+                >
+                    Edit
+                </Button>
+
+            </div>
         </div>
     )
 }

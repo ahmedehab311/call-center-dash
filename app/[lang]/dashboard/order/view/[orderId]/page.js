@@ -16,18 +16,23 @@ import {
   updateDelivery
 } from "./ApisOrder";
 import { toast } from "react-hot-toast";
+import { useVoidOrder } from "@/hooks/useVoidOrder";
 export default function OrderViewPage({ params }) {
   const { orderId } = params;
   const { theme } = useTheme();
   const { apiBaseUrl, subdomain } = useSubdomin();
-  const [color, setColor] = useState("");
-  const [order, setOrder] = useState([]);
-  const [OrderDetails, setOrderDetails] = useState([]);
-  const [OrderDetailsItem, setOrderDetailsItem] = useState([]);
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
   const token =
     typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+
+  const [color, setColor] = useState("");
+  const [order, setOrder] = useState([]);
+  const [OrderDetails, setOrderDetails] = useState([]);
+  const [OrderDetailsItem, setOrderDetailsItem] = useState([]);
+  console.log("OrderDetails", OrderDetails);
+  console.log("OrderDetailsItem", OrderDetailsItem);
 
 
   const {
@@ -78,18 +83,35 @@ export default function OrderViewPage({ params }) {
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [selectedDelivery, setSelectedDelivery] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState(null);
+  const fetchdata = async () => {
+    const response = await fetchViewOrder(token, apiBaseUrl, orderId);
+    // console.log("response", response);
+    if (response) {
+      setOrder(response);
+      setOrderDetails(response.details);
+      setOrderDetailsItem(response.items);
+    }
+  };
   useEffect(() => {
-    const fetchdata = async () => {
-      const response = await fetchViewOrder(token, apiBaseUrl, orderId);
-      // console.log("response", response);
-      if (response) {
-        setOrder(response);
-        setOrderDetails(response.details);
-        setOrderDetailsItem(response.items);
-      }
-    };
     fetchdata();
   }, [apiBaseUrl, orderId, token]);
+  const { handleVoidItems, cartItems, setCartItems, } = useVoidOrder({
+    // selectedUser,
+    userId: OrderDetails?.user?.lookup_id,
+    selectedAddress: OrderDetails?.address,
+    areaId: OrderDetails?.area,
+    delivery_type_id: OrderDetails?.delivery_type,
+    branchId: OrderDetails?.branche?.id,
+    selectedRestaurantId: Number(OrderDetails?.restaurant_id),
+    token,
+    apiBaseUrl,
+    isEditMode: true,
+    orderId,
+    orderCheck: OrderDetails?.check_id,
+    OrderDetailsItem, refetch: fetchdata,
+  });
+  console.log("cartItems", cartItems);
+
   useEffect(() => {
     if (branches?.length > 0) {
       setBranchOptions(
@@ -248,7 +270,7 @@ export default function OrderViewPage({ params }) {
           <Card title="Order Info" className="p-4 shadow-sm rounded-2xl">
             <BasicTable
               OrderDetailsItem={OrderDetailsItem}
-              OrderDetails={OrderDetails} order={order} language={language}
+              OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems}
             />
           </Card>
         </div>
