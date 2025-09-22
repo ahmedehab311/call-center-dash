@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 
-export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems }) {
+export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid }) {
 
     return (
 
@@ -18,8 +18,9 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
                     className="w-"
                     color="destructive"
                     onClick={handleVoidItems}
+                    disabled={loadingVoid}
                 >
-                    Void
+                    {loadingVoid ? "Voiding..." : "Void"}
                 </Button>
                 <Button
                     className="py-[6px] px- text-sm"

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import VoidButton from "../VoidButton";
-function CancelOrderAlert({ handleCacelOrder, setCreateOrderDialogOpen, handleVoidItems, isEditMode }) {
+function CancelOrderAlert({ handleCacelOrder, setCreateOrderDialogOpen, handleVoidItems, isEditMode, loadingVoid }) {
     return (
         // <>
         //     <div className="flex items-center justify-between gap-5 my-5">
@@ -113,9 +113,9 @@ function CancelOrderAlert({ handleCacelOrder, setCreateOrderDialogOpen, handleVo
                             <Button
                                 className="w-full"
                                 color="destructive"
-                                onClick={handleVoidItems}
+                                onClick={handleVoidItems}  disabled={loadingVoid}
                             >
-                                Void
+                                {loadingVoid ? "Voiding..." : "Void"}
                             </Button>
                         )}
 

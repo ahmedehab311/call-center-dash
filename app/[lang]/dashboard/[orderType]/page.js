@@ -368,7 +368,7 @@ function CreateOrder({ params }) {
   const [orderCheck, setOrderCheck] = useState(null);
 
   const contentRef = useRef(null);
- 
+
   useEffect(() => {
     const tokenStorage =
       typeof window !== "undefined" ? localStorage.getItem("token") : null;
@@ -486,7 +486,7 @@ function CreateOrder({ params }) {
   // console.log("selectedItem?.selectedIdSize", selectedItem?.selectedIdSize);
 
   // console.log("selectedItem?.selectedExtras", selectedItem?.selectedExtras);
- const { handleVoidItems, cartItems, setCartItems, } = useVoidOrder({
+  const { handleVoidItems, cartItems, setCartItems, loadingVoid } = useVoidOrder({
     selectedUser,
     selectedAddress,
     deliveryMethod,
@@ -743,7 +743,7 @@ function CreateOrder({ params }) {
               (sum, e) => sum + (Number(e.price) || 0) * (e.quantity || 1),
               0
             )) *
-          (cartItem.quantity || 1);
+          (cartItem.quantity || 0);
         console.log("total", total);
 
 
@@ -787,7 +787,7 @@ function CreateOrder({ params }) {
           selectedExtrasIds: filledExtras.map((e) => e.id),
           selectedoption: filledOptions,
           selectedoptionId: filledOptions.map((e) => e.id),
-          quantity: cartItem.quantity,
+          quantity: cartItem.quantity || 0,
           total, // حفظ التوتال الحالي فقط هنا
           sub_total: total, // حفظ التوتال الحالي فقط هنا
         });
@@ -896,7 +896,6 @@ function CreateOrder({ params }) {
       // setAllUserData(null);
     }
   }, []);
-  // console.log("selected user ", selectedUser)
 
   useEffect(() => {
     if (isEditMode && orderData) {
@@ -975,7 +974,7 @@ function CreateOrder({ params }) {
       if (Array.isArray(items)) {
         const transformedItems = items.map((item) => {
           const id = item?.info?.item_code;
-          const quantity = item?.count || 1;
+          const quantity = item?.count || 0;
           const basePrice = parseFloat(item?.info?.price?.price || 0);
 
           // 🧮 حساب الإضافات size_condiments
@@ -3446,19 +3445,19 @@ function CreateOrder({ params }) {
                                           const value = parseFloat(
                                             e.target.value
                                           );
-                                          if (!isNaN(value) && value >= 0.1) {
-                                            setCartItems((prevItems) =>
-                                              prevItems.map((i) =>
-                                                i.cartId === item.cartId
-                                                  ? {
-                                                    ...i,
-                                                    quantity: value,
-                                                    total: value * i.price,
-                                                  }
-                                                  : i
-                                              )
-                                            );
-                                          }
+                                          setCartItems((prevItems) =>
+                                            prevItems.map((i) =>
+                                              i.cartId === item.cartId
+                                                ? {
+                                                  ...i,
+                                                  quantity: value,
+                                                  total: value * i.price,
+                                                }
+                                                : i
+                                            )
+                                          );
+                                          // if (!isNaN(value) && value >= 0.1) {
+                                          // }
                                         }}
                                         className="w-12 text-center border border-gray-300 rounded-[6px] mx-1"
                                       />
@@ -4046,7 +4045,9 @@ function CreateOrder({ params }) {
                       setCreateOrderDialogOpen={setCreateOrderDialogOpen}
                       handleVoidItems={handleVoidItems}
                       isEditMode={isEditMode}
-                   />
+                      loadingVoid={loadingVoid}
+
+                    />
 
                   </>
                 )}

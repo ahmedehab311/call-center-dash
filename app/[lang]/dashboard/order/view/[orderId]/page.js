@@ -95,11 +95,11 @@ export default function OrderViewPage({ params }) {
   useEffect(() => {
     fetchdata();
   }, [apiBaseUrl, orderId, token]);
-  const { handleVoidItems, cartItems, setCartItems, } = useVoidOrder({
+  const { handleVoidItems, cartItems, setCartItems,loadingVoid} = useVoidOrder({
     // selectedUser,
     userId: OrderDetails?.user?.lookup_id,
-    selectedAddress: OrderDetails?.address,
-    areaId: OrderDetails?.area,
+    addressId: OrderDetails?.address,
+    areaId: OrderDetails?.area_id,
     delivery_type_id: OrderDetails?.delivery_type,
     branchId: OrderDetails?.branche?.id,
     selectedRestaurantId: Number(OrderDetails?.restaurant_id),
@@ -270,7 +270,7 @@ export default function OrderViewPage({ params }) {
           <Card title="Order Info" className="p-4 shadow-sm rounded-2xl">
             <BasicTable
               OrderDetailsItem={OrderDetailsItem}
-              OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems}
+              OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid= {loadingVoid}
             />
           </Card>
         </div>

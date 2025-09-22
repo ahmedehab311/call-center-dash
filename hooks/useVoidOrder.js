@@ -19,7 +19,7 @@ export function useVoidOrder({
     , addressId, areaId, delivery_type_id, branchId, refetch
 }) {
     const [cartItems, setCartItems] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [loadingVoid, setLoadingVoid] = useState(false);
     useEffect(() => {
         if (OrderDetailsItem?.length > 0) {
             const formatted = OrderDetailsItem.map((item) => {
@@ -68,11 +68,10 @@ export function useVoidOrder({
         }
     }, [OrderDetailsItem, isEditMode]);
 
-    console.log("cartItems edit", cartItems);
-    console.log("userId edit", userId);
+  
 
     const handleVoidItems = async () => {
-        setLoading(true);
+        setLoadingVoid(true);
 
         const voidedItems = cartItems.map((item) => ({
             ...item,
@@ -89,18 +88,25 @@ export function useVoidOrder({
                 address: selectedAddress?.id || addressId,
                 area: selectedAddress?.area || areaId,
                 payment: 1,
-                delivery_type: deliveryMethod === "delivery" ? 1 : 2 || delivery_type_id,
+                // delivery_type: (deliveryMethod === "delivery" ? 1 : 2 )|| delivery_type_id,
+                delivery_type: 1,
                 items: voidedItems,
                 lat: 0,
                 lng: 0,
-                branch: branchId || savedBranch?.value,
+                // branch: (delivery_type_id || deliveryMethod === "delivery") === 2 ? branchId || savedBranch?.value : "",
+                branch: !deliveryMethod
+                    ? (delivery_type_id === 2 ? branchId || savedBranch?.value : "")
+                    : (deliveryMethod === "pickup" ? branchId || savedBranch?.value : ""),
                 restaurant: selectedRestaurantId,
                 token,
                 apiBaseUrl,
                 isEditMode,
                 orderId,
                 orderCheck,
+                source: "call center"
             });
+            console.log("cartItems after useVoidOrder", cartItems);
+
             toast.success("Void order sent successfully");
             if (refetch) {
                 await refetch()
@@ -112,9 +118,9 @@ export function useVoidOrder({
             if (refetch) {
                 await refetch()
             }
-            setLoading(false);
+            setLoadingVoid(false);
         }
     };
 
-    return { cartItems, setCartItems, handleVoidItems, loading };
+    return { cartItems, setCartItems, handleVoidItems, loadingVoid };
 }

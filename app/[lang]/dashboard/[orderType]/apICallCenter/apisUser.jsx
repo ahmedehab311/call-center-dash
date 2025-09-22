@@ -92,7 +92,7 @@ export const createAddress = async (
 ) => {
   // console.log("userId",userId)
   // console.log("apt",apt)
-  console.log("apiBaseUrl",apiBaseUrl)
+  console.log("apiBaseUrl", apiBaseUrl)
 
   try {
     const cleanedBaseUrl = apiBaseUrl.replace(/\/api$/, "");
@@ -149,57 +149,54 @@ export const createOrder = async ({
 }) => {
   const formattedItems = {
     items: items.map((item) => {
-       let condiments = []; 
-       if (isEditMode && Array.isArray(item.size_condiments) && item.size_condiments.length > 0) {
-        condiments = item.size_condiments.map((cond)=> ({
-          id:cond.condiment_id,
-           price: parseFloat(cond.price),
-             count: cond.count || 1,
+      let condiments = [];
+      if (isEditMode && Array.isArray(item.size_condiments) && item.size_condiments.length > 0) {
+        condiments = item.size_condiments.map((cond) => ({
+          id: cond.condiment_id,
+          price: parseFloat(cond.price),
+          count: cond.count || 1,
         }))
-       }else{
-         condiments = [
-        ...(item.selectedoption || []).map((option) => ({
-          id: option.id,
-          price: parseFloat(option.price),
-          count: option.quantity || 1,
-        })),
-        ...(item.selectedExtras || []).map((extra) => ({  
-          id: extra.id,
-          price: parseFloat(extra.price),
-          count: extra.quantity || 1,
-        })),
-        ...(item.selectedMainExtras || []).map((extra) => ({
-          id: extra.id,
-          price: parseFloat(extra.price),
-          count: extra.quantity || 1,
-        })),
-      ];
-       }
-        return {
-      id: item.selectedIdSize,
-      choices: [],
-      condiments,
-      count: item.quantity,
-      special: item.note || "",
-    };
+      } else {
+        condiments = [
+          ...(item.selectedoption || []).map((option) => ({
+            id: option.id,
+            price: parseFloat(option.price),
+            count: option.quantity || 1,
+          })),
+          ...(item.selectedExtras || []).map((extra) => ({
+            id: extra.id,
+            price: parseFloat(extra.price),
+            count: extra.quantity || 1,
+          })),
+          ...(item.selectedMainExtras || []).map((extra) => ({
+            id: extra.id,
+            price: parseFloat(extra.price),
+            count: extra.quantity || 1,
+          })),
+        ];
+      }
+      return {
+        id: item.selectedIdSize || item.id,
+        choices: [],
+        condiments,
+        count: item.quantity,
+        special: item.note || "",
+      };
     }),
   };
-  console.log("apiBaseUrl", apiBaseUrl);
-  console.log("items تغعديلب:", items);
   if (process.env.NODE_ENV === "development") {
+    console.log("apiBaseUrl", apiBaseUrl);
+    console.log("items تغعديلب:", items);
     console.log("formattedItems:", formattedItems);
     console.log(
       "📦 items being sent:",
       JSON.stringify(formattedItems, null, 2)
     );
 
-    const apiUrl = `${apiBaseUrl}/callcenter/order/${
-      isEditMode ? "update" : "create"
-    }?api_token=${token}&orderId=${orderId}&orderCheck=${orderCheck}&lookup_id=${lookupId}&address=${address}&area=${area}&notes=${notes}&time=${
-      time || ""
-    }&source=${source}&status=${status}&payment=${payment}&coins=${
-      insertpoints || "00.00"
-    }&lat=${lat}&lng=${lng}&delivery_type=${delivery_type}&restaurant=${restaurant}&branch=${branch}`;
+    const apiUrl = `${apiBaseUrl}/callcenter/order/${isEditMode ? "update" : "create"
+      }?api_token=${token}&orderId=${orderId}&orderCheck=${orderCheck}&lookup_id=${lookupId}&address=${address}&area=${area}&notes=${notes}&time=${time || ""
+      }&source=${source}&status=${status}&payment=${payment}&coins=${insertpoints || "00.00"
+      }&lat=${lat}&lng=${lng}&delivery_type=${delivery_type}&restaurant=${restaurant}&branch=${branch}`;
 
     console.log("Final API URL:", apiUrl);
   }
@@ -208,8 +205,7 @@ export const createOrder = async ({
     // console.log("orderId:", orderId);
     // console.log("branch:", branch);
     const response = await axios.post(
-      `${apiBaseUrl}/callcenter/order/${
-        isEditMode ? "update" : "create"
+      `${apiBaseUrl}/callcenter/order/${isEditMode ? "update" : "create"
       }?api_token=${token}`,
       null,
       {
@@ -217,7 +213,8 @@ export const createOrder = async ({
           lookup_id: lookupId,
           address,
           area,
-          items: JSON.stringify(formattedItems),
+          // items: JSON.stringify(formattedItems),
+          items: JSON.stringify(formattedItems.items),
           notes,
           ...(time ? { time } : {}),
           source,
@@ -333,7 +330,7 @@ export const updateUserAddress = async ({
   // console.log("address_name:", address_name);
   const basePath =
     typeof window !== "undefined" &&
-    window.location.origin.includes("localhost")
+      window.location.origin.includes("localhost")
       ? "/api"
       : apiBaseUrl;
 
@@ -430,12 +427,11 @@ export const updateUserData = async (userData) => {
   if (userData.phone2) params.append("phone2", userData.phone2);
   const basePath =
     typeof window !== "undefined" &&
-    window.location.origin.includes("localhost")
+      window.location.origin.includes("localhost")
       ? userData.apiBaseUrl
       : userData.apiBaseUrl;
-  const url = `${basePath}/callcenter/user/update?api_token=${
-    userData.token
-  }&${params.toString()}`;
+  const url = `${basePath}/callcenter/user/update?api_token=${userData.token
+    }&${params.toString()}`;
 
   try {
     const response = await axios.post(url);
@@ -453,7 +449,7 @@ export const deleteAddress = async (id, token, apiBaseUrl) => {
   try {
     const basePath =
       typeof window !== "undefined" &&
-      window.location.origin.includes("localhost")
+        window.location.origin.includes("localhost")
         ? "/api"
         : apiBaseUrl;
     const response = await axios.post(
