@@ -24,10 +24,10 @@ export default function LastOrdersDialog({
                
                 <Tabs
                     defaultValue={orders[0]?.id?.toString()}
-                    className="w-full flex justify-center "
+                    className="w-full "
                 >
                     {/* التابات فوق */}
-                    <TabsList>
+                    <TabsList className="flex justify-center ">
                         {orders.slice(0, 5).map((order) => (
                             <TabsTrigger
                                 key={order.id}
