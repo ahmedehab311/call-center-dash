@@ -11,10 +11,12 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 function DeleteItemFromCartAlert({ handleRemoveItem, item }) {
+    console.log("item", item.isOld);
+
     return (
         <AlertDialog>
-            <AlertDialogTrigger asChild>
-                <button className="flex items-center text-red-500 hover:text-red-400 gap-[2px]">
+            <AlertDialogTrigger asChild> 
+                <button className="flex items-center text-red-500 hover:text-red-400 gap-[2px] disabled:cursor-not-allowed disabled:opacity-50" disabled= {item.quantity === 0}>
                     <FiTrash2 className="text-l" />
                 </button>
             </AlertDialogTrigger>
@@ -24,10 +26,11 @@ function DeleteItemFromCartAlert({ handleRemoveItem, item }) {
                         Are you absolutely sure?
                     </AlertDialogTitle>
                     <AlertDialogDescription className="text-gray-600 dark:text-gray-400">
-                        This action cannot be undone. This
-                        will permanently delete this item
-                        from your saved items.
 
+                        {item.isOld ? " This action cannot be undone. The entire item will be voided and cannot be recovered."
+                            : "This action cannot be undone. This will permanently delete this itemfrom your saved items."
+
+                        }
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

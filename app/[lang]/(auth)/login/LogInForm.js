@@ -98,8 +98,8 @@ const LogInForm = ({ children }) => {
           localStorage.setItem("language", "en");
           const language =
             typeof window !== "undefined" ? localStorage.getItem("language") : null;
-          toast.success("Login successful");
-          router.push(`/${language}/dashboard/create-order`);
+            router.push(`/${language}/dashboard/create-order`);
+            // toast.success("Login successful");
         } else {
           const massegeError = payload?.messages || ["Login failed"];
           toast.error(massegeError);

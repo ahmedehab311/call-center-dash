@@ -25,6 +25,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Plus, Search } from "lucide-react";
 import { selectStyles } from "@/lib/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -155,7 +166,6 @@ function CreateOrder({ params }) {
   const searchParams = useSearchParams();
   const { theme, color, setColor } = useThemeColor();
   const { handleInvalidToken } = useSession();
-
   const isOnline = useOnlineStatus();
   const [wasOffline, setWasOffline] = useState(false);
   const setCollapsed = useSidebar((state) => state.setCollapsed);
@@ -999,7 +1009,7 @@ function CreateOrder({ params }) {
             note: item?.special || "",
             total, // السعر النهائي المحسوب
             sub_total: total, // لو حبيت تستخدمه برضو
-            cartId: uuidv4(),
+            cartId: uuidv4(), isOld: true,
           };
         });
 
@@ -1185,7 +1195,7 @@ function CreateOrder({ params }) {
           .map((item) => {
             if (item.cartId === cartId) {
 
-              if (isEditMode) {
+              if (isEditMode && item.isOld) {
                 const newQuantity = Math.max(item.quantity - 1, 0)
                 return {
                   ...item, quantity: newQuantity, total: newQuantity * item.price
@@ -1210,7 +1220,6 @@ function CreateOrder({ params }) {
           .filter(Boolean) // إزالة العناصر المحذوفة
     );
   };
-  console.log("deliveryMethod", deliveryMethod);
 
   // const handleVoidItems = async () => {
   //   const voidedItems = cartItems.map((item) => ({
@@ -1256,8 +1265,20 @@ function CreateOrder({ params }) {
   // }
   const handleRemoveItem = (cartId) => {
     setCartItems((prevItems) =>
-      prevItems.filter((item) => item.cartId !== cartId)
+      // prevItems.filter((item) => item.cartId !== cartId)
+
+      prevItems.map((item) => {
+        if (item.cartId === cartId) {
+          if (item.isOld) {
+            return { ...item, quantity: 0, total: 0, sub_total: 0 }
+          } else {
+            return null;
+          }
+        }
+        return item;
+      }).filter(Boolean)
     );
+
   };
 
   const [note, setNote] = useState("");
@@ -1344,7 +1365,7 @@ function CreateOrder({ params }) {
           selectedMainExtras: [...(selectedItem.selectedMainExtras || [])],
           selectedExtras: [...(selectedItem.selectedExtras || [])],
           selectedIdSize: selectedItem.selectedIdSize,
-          selectedInfo: selectedItem.selectedInfo,
+          selectedInfo: selectedItem.selectedInfo, isOld: false,
         },
       ];
     });
@@ -1989,7 +2010,7 @@ function CreateOrder({ params }) {
   const Delivery =
     selectedOrderType?.value === 2
       ? 0
-      : parseFloat(savedBranch?.deliveryFees) || selectedUser?.address[0]?.branch[0]?.delivery_fees || 0;
+      : parseFloat(savedBranch?.deliveryFees) || selectedUser?.address?.[0]?.branch?.[0]?.delivery_fees || 0;
   const taxCalc = Number(Tax) / 100
 
   // console.log("taxCalc", taxCalc);
@@ -1997,7 +2018,7 @@ function CreateOrder({ params }) {
   // console.log("savedBranch[0]", selectedUser?.address[0]?.branch[0]?.delivery_fees);
 
   const vatAmount = Tax > 0 ? (grandTotal - discount + Delivery) * taxCalc : 0;
-  const totalAmount = grandTotal - discount + vatAmount + Delivery;
+  const totalAmount = (Number(grandTotal) || 0) - (Number(discount) || 0) + (Number(vatAmount) || 0) + (Number(Delivery) || 0);
 
   const finalTotal = useMemo(() => {
     let total =
@@ -2037,17 +2058,20 @@ function CreateOrder({ params }) {
     }
   };
 
+  // const handleCacelOrder = () => {
+  //   setSearch("");
+  //   setPhone("");
+  //   setAllUserData(null);
+  //   setSelectedAddress(null);
+  //   setSelectedAddressArray(null);
+  //   setCartItems([]);
+  //   setIsOpenUserData(true);
+  //   setSelectedBranchPriceList(1);
+  //   setStaticMassageError("")
+  //   queryClient.removeQueries(["userSearch"], { exact: false });
+  // };
   const handleCacelOrder = () => {
-    setSearch("");
-    setPhone("");
-    setAllUserData(null);
-    setSelectedAddress(null);
-    setSelectedAddressArray(null);
-    setCartItems([]);
-    setIsOpenUserData(true);
-    setSelectedBranchPriceList(1);
-    setStaticMassageError("")
-    queryClient.removeQueries(["userSearch"], { exact: false });
+    router.push(`/${language}/dashboard`);
   };
   const handleEditAddress = (address) => {
     setSelectedEditAddress(address);
@@ -3603,7 +3627,7 @@ function CreateOrder({ params }) {
                               Total
                             </TableCell>
                             <TableCell className="text-sm  font-semibold text-right text-important">
-                              {totalAmount.toFixed(2)} EGP
+                              {totalAmount?.toFixed(2)} EGP
                             </TableCell>
                           </TableRow>
                         </TableFooter>

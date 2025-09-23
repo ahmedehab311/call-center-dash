@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast"; // أو أي مكتبة توست عندك
 import { createOrder } from "@/app/[lang]/dashboard/[orderType]/apICallCenter/apisUser";
+import { useRouter } from "next/navigation";
 
 export function useVoidOrder({
     selectedUser,
@@ -18,8 +19,12 @@ export function useVoidOrder({
     OrderDetailsItem
     , addressId, areaId, delivery_type_id, branchId, refetch
 }) {
+    const router = useRouter();
+    const language = localStorage.getItem("language") || "en";
     const [cartItems, setCartItems] = useState([]);
     const [loadingVoid, setLoadingVoid] = useState(false);
+    console.log("selectedUser", selectedUser?.user?.lookup_id);
+
     useEffect(() => {
         if (OrderDetailsItem?.length > 0) {
             const formatted = OrderDetailsItem.map((item) => {
@@ -68,7 +73,7 @@ export function useVoidOrder({
         }
     }, [OrderDetailsItem, isEditMode]);
 
-  
+
 
     const handleVoidItems = async () => {
         setLoadingVoid(true);
@@ -84,12 +89,11 @@ export function useVoidOrder({
 
         try {
             await createOrder({
-                lookupId: selectedUser || userId,
+                lookupId: selectedUser?.user?.lookup_id || userId,
                 address: selectedAddress?.id || addressId,
                 area: selectedAddress?.area || areaId,
                 payment: 1,
-                // delivery_type: (deliveryMethod === "delivery" ? 1 : 2 )|| delivery_type_id,
-                delivery_type: 1,
+                delivery_type: deliveryMethod ? (deliveryMethod === "delivery" ? 1 : 2) : delivery_type_id,
                 items: voidedItems,
                 lat: 0,
                 lng: 0,
@@ -108,9 +112,11 @@ export function useVoidOrder({
             console.log("cartItems after useVoidOrder", cartItems);
 
             toast.success("Void order sent successfully");
+            router.push(`/${language}/dashboard`);
             if (refetch) {
                 await refetch()
             }
+
         } catch (error) {
             console.error("خطأ في إرسال void order:", error);
             toast.error("فشل في إرسال void order");
