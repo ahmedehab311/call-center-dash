@@ -96,6 +96,7 @@ import { useSession } from "@/provider/SessionContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import StatusHandler from "@/lib/StatusHandler";
 import { useVoidOrder } from "@/hooks/useVoidOrder";
+import LastOrdersDialog from "./components/LastOrdersDialog";
 const editUserDataSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters long"),
   phone: z.string().regex(/^\d{3,15}$/, "Invalid phone number"),
@@ -336,6 +337,7 @@ function CreateOrder({ params }) {
   const [isNewAddressDialogOpen, setIsNewAddressDialogOpen] = useState(false);
   const [createOrderDialogOpen, setCreateOrderDialogOpen] = useState(false);
   const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
+  const [iSLastOrderDialogOpen, setLastOrderDialogOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(true);
   const [isOpenMainExtra, setIsOpenMainExtra] = useState(true);
   const [massegeNotSerachPhone, setMassegeNotSerachPhone] = useState(null);
@@ -2977,7 +2979,9 @@ function CreateOrder({ params }) {
                 apiBaseUrl={apiBaseUrl}
                 refetch={refetch}
               />
-
+              <LastOrdersDialog selectedUser={selectedUser}
+                iSLastOrderDialogOpen={iSLastOrderDialogOpen}
+                setLastOrderDialogOpen={setLastOrderDialogOpen} />
 
             </>
             {/* </div> */}
@@ -3138,6 +3142,13 @@ function CreateOrder({ params }) {
                       onClick={() => setOpenEditDialog(true)}
                     >
                       <FiEdit />
+                    </Button>
+                    <Button
+                      disabled={isEditMode}
+                      className="my3"
+                      onClick={() => setLastOrderDialogOpen(true)}
+                    >
+                      Last Order
                     </Button>
                   </div>
                   <div className="mt-2">
