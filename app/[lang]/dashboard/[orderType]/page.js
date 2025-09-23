@@ -332,6 +332,8 @@ function CreateOrder({ params }) {
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [openEditAddressDialog, setOpenEditAddressDialog] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
+  console.log("selectedItem", selectedItem);
+
   const [restaurantsSelect, setRestaurantsSelect] = useState([]);
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   const [isNewAddressDialogOpen, setIsNewAddressDialogOpen] = useState(false);
@@ -512,6 +514,8 @@ function CreateOrder({ params }) {
   });
   console.log("cartItems ", cartItems);
   const handleItemClick = async (item) => {
+    console.log("item", item);
+
     if (!selectedUser) {
       setShowUserWarningDialog(true);
       return;
@@ -1377,6 +1381,125 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
+  const calculateReorderTotal = (item) => {
+    const basePrice =
+      Number(
+        item.info?.find((s) => s?.id === item.selectedIdSize)?.price?.price
+      ) || 0;
+
+    const extrasTotal = (item.selectedExtras || []).reduce(
+      (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+      0
+    );
+    const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
+      (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+      0
+    );
+    const optionsTotal = (item.selectedoption || []).reduce(
+      (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+      0
+    );
+
+    return (basePrice * (item.quantity || 1)) + (extrasTotal + mainExtrasTotal + optionsTotal);
+  };
+  async function fetchLatestItemPrice(branchId, sizeId, token, apiBaseUrl) {
+    try {
+
+      const response = await fetchViewItem(branchId, sizeId, token, apiBaseUrl);
+      if (!response) return null;
+
+      // دور على السايز المطلوب
+      const size = response?.sizes?.find((s) => s.id === sizeId);
+      return size ? Number(size.price.price) : null;
+    } catch (error) {
+      console.error("Error fetching latest price:", error);
+      return null;
+    }
+  }
+
+  // const handleReorder = async (order) => {
+  //   const branchId =
+  //     savedBranch?.value ||
+  //     selectedBranchInSelected?.value ||
+  //     selectedUser?.address[0].branch[0].id;
+
+  //   const updatedItems = [];
+
+  //   for (const orderItem of order.items) {
+  //     const latestPrice = await fetchLatestItemPrice(
+  //       branchId,
+  //       orderItem.item.id, // الـ sizeId اللي جه من الـ order
+  //       token,
+  //       apiBaseUrl
+  //     );
+  //     console.log("updatedItems", updatedItems);
+  //     console.log("orderItem", orderItem);
+
+  //     updatedItems.push({
+  //       id: orderItem.item.id,
+  //       name: orderItem.item.name_en || orderItem.item.size_en,
+  //       image: orderItem.item.image,
+  //       quantity: orderItem.count,
+  //       price: Number(latestPrice ?? orderItem.sub_total), // 👈 تحويله دايمًا لرقم
+  //       sub_total: Number(latestPrice ?? orderItem.sub_total) * orderItem.count,
+  //       cartId: uuidv4(),
+  //       selectedExtras: orderItem.extras || [],
+  //       selectedoption: orderItem.options || [],
+  //       note: orderItem.special || "",
+  //       isOld: false,
+  //     });
+  //   }
+  //   console.log("updatedItems", updatedItems);
+
+  //   // ضيفهم للكارت
+  //   setCartItems((prev) => [...prev, ...updatedItems]);
+  // };
+  const handleReorder = async (order) => {
+    try {
+      const updatedItems = [];
+      console.log("order:", order);
+      console.log("order.details:", order.items);
+      const branchId =
+        savedBranch?.value ||
+        selectedBranchInSelected?.value ||
+        selectedUser?.address[0].branch[0].id;
+      for (const orderItem of order.items) {
+        const response = await fetchViewItem(
+          branchId,
+          orderItem.item.id, // الـ sizeId اللي جه من الـ order
+          token,
+          apiBaseUrl
+        );
+        const latestPrice = response?.info?.[0]?.price;
+
+        updatedItems.push({
+          id: orderItem.item.id,
+          name: orderItem.item.name_en || orderItem.item.size_en,
+          image: orderItem.item.image,
+          quantity: orderItem.count,
+          price: Number(latestPrice ?? orderItem.sub_total),
+          sub_total: Number(latestPrice ?? orderItem.sub_total) * orderItem.count,
+          cartId: uuidv4(),
+          selectedExtras: orderItem.extras || [],
+          selectedoption: orderItem.options || [],
+          note: orderItem.special || "",
+          isOld: false,
+        });
+      }
+
+      // ✅ هنا بنفضي الكارت القديم ونحط الجديد
+      setCartItems(updatedItems);
+      localStorage.setItem("cartItems", JSON.stringify(updatedItems));
+      setLastOrderDialogOpen(false);
+      // toast.success("Order reordered successfully!");
+    } catch (error) {
+      console.error("Error reordering:", error);
+      toast.error("Failed to reorder. Please try again.");
+    }
+  };
+
+
+
 
 
 
@@ -2981,7 +3104,8 @@ function CreateOrder({ params }) {
               />
               <LastOrdersDialog selectedUser={selectedUser}
                 iSLastOrderDialogOpen={iSLastOrderDialogOpen}
-                setLastOrderDialogOpen={setLastOrderDialogOpen} />
+                setLastOrderDialogOpen={setLastOrderDialogOpen}
+                handleReorder={handleReorder} />
 
             </>
             {/* </div> */}
@@ -3132,24 +3256,29 @@ function CreateOrder({ params }) {
                 </div>
               ) : selectedUser ? (
                 <div className="mt-2 p-2 rounded-md">
-                  <div className="flex justify-between items-center">
+                  <div className="flex justify-between items-center gap-3">
                     <h3 className="text-lg font-semibold">
                       {selectedUser.user_name}
                     </h3>
-                    <Button
-                      disabled={isEditMode}
-                      className="my3"
-                      onClick={() => setOpenEditDialog(true)}
-                    >
-                      <FiEdit />
-                    </Button>
-                    <Button
-                      disabled={isEditMode}
-                      className="my3"
-                      onClick={() => setLastOrderDialogOpen(true)}
-                    >
-                      Last Order
-                    </Button>
+
+
+                    <div className="flex gap-2">
+                      <Button
+                        disabled={isEditMode}
+                        className="my3"
+                        onClick={() => setOpenEditDialog(true)}
+                      >
+                        <FiEdit />
+                      </Button>
+                      <Button
+                        disabled={isEditMode}
+                        className="my3"
+                        onClick={() => setLastOrderDialogOpen(true)}
+                      >
+                        Last Orders
+                      </Button>
+
+                    </div>
                   </div>
                   <div className="mt-2">
                     <p className="mb-2 flex">Phone: {selectedUser.phone}</p>
@@ -3328,7 +3457,7 @@ function CreateOrder({ params }) {
                                 <div key={item.cartId} className="p-2 mb-4">
                                   <div className="flex justify-between gap-2 pb-2 mb-1">
                                     <span className="text-center break-words whitespace-nowrap overflow-hidden text-[14px] font-semibold">
-                                      {item.selectedInfo}
+                                      {item.selectedInfo || item.name}
                                     </span>
                                     <span className="inline-flex items-center gap-1">
                                       {item.price.toFixed(2)}
