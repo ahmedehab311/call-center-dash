@@ -3329,21 +3329,21 @@ function CreateOrder({ params }) {
                     </div>
                   </div>
                   <div className="mt-2 flex gap-4">
-                    <p className="mb-">Phone: {selectedUser.phone}</p>
+                    <p className="text-important">Phone: {selectedUser.phone}</p>
                     {selectedUser?.phone2 && (
-                      <p>Phone2: {selectedUser?.phone2 || ""} </p>
+                      <p className="text-important">Phone2: {selectedUser?.phone2 || ""} </p>
                     )}
                   </div>
                   <div className="flex items-center gap-4 my-2">
-                    <p>Orders Count: {selectedUser?.orders_count}</p>
-                    <p>Points: {selectedUser?.user?.points}</p>
+                    <p className="text-important">Orders Count: {selectedUser?.orders_count}</p>
+                    <p className="text-important" >Points: {selectedUser?.user?.points}</p>
                   </div>
-                  <div className="flex gap-2 justify-between items-center">
+                  <div className="flex gap-2 justify-between text-important  items-center">
                     <p>Last Order: {lastOrder?.created_at?.split(' ')[0] || "No orders found"} </p>
                     <Button
                       disabled={isEditMode}
                       onClick={() => setLastOrderDialogOpen(true)}
-                      className="border border-primary"
+                      className="border border-primary "
                       variant="outline" color="orange" size="md"
                     >
                       <FaHistory className="w-4 h-4 text-important" />
