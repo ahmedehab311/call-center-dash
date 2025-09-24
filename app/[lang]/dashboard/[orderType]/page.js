@@ -3768,7 +3768,7 @@ function CreateOrder({ params }) {
                         <TableBody>
                           <TableRow>
                             <TableCell className="text-important">
-                              Subtotal
+                              subtotal
                             </TableCell>
                             <TableCell className="text-important ml-">
                               {/* {cartItems?.length || 0} */}
