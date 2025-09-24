@@ -406,8 +406,8 @@ export function BasicDataTable({
       </div>
 
       <div>
-        <Table >
-          <TableHeader>
+        <Table className="mt-2" >
+          <TableHeader className="bg-gray-200 dark:bg-gray-900 ">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {

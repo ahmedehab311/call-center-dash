@@ -25,7 +25,7 @@ export const SessionProvider = ({ children }) => {
 
       {showSessionDialog && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+          className="fixed inset-0 z-50 flex items-center justify-center bg- bg-opacity50"
           onClick={() => setShowSessionDialog(false)} //  المفترض يقفل هنا
           role="dialog"
           aria-modal="true"
@@ -37,7 +37,7 @@ export const SessionProvider = ({ children }) => {
             <h2 className=" text-xl font-bold mb-4 text-red-600">
               Session Expired
             </h2>
-            <p className="mb-6 text-important">
+            <p className="mb-6 text-import text-black text-white:dark">
               Your session has expired. Please login again.
             </p>
             <Button

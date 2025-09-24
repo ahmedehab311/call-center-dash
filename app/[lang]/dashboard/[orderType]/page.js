@@ -66,8 +66,11 @@ import { z } from "zod";
 import { useForm, Controller, set } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FaChevronDown, FaChevronUp, FaSpinner } from "react-icons/fa";
+import { FaHistory } from "react-icons/fa";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
 import { FaMinus, FaPlus } from "react-icons/fa";
+import { UserPlus } from "lucide-react";
+import { FaUserPlus } from "react-icons/fa";
 import { FiSearch } from "react-icons/fi";
 import { Admin } from "@/components/icons/index";
 import { Textarea } from "@/components/ui/textarea";
@@ -362,6 +365,8 @@ function CreateOrder({ params }) {
   const [allUserData, setAllUserData] = useState(null);
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [selectedAddressArray, setSelectedAddressArray] = useState([]);
+  console.log("selectedAddressArray", selectedAddressArray);
+
   const [selectedBranchName, setSelectedBranchName] = useState("");
   const [selectedBranchInSelected, setSelectedBranchInSelected] =
     useState(null);
@@ -1065,12 +1070,18 @@ function CreateOrder({ params }) {
   }, [branches, isEditMode]);
   const [addressId, setAddressId] = useState(null);
 
+  console.log("selectedUser", selectedUser);
   useEffect(() => {
-    if (!selectedUser) return;
+    if (!selectedUser) {
+      setSelectedAddressArray([]); // ⬅️ فضي العناوين
+      setSelectedAddress(null);
+      setSelectedBranch(null);
+      setBranchId(null);
+      return;
+    }
 
     const addresses = selectedUser.address || [];
     setSelectedAddressArray(addresses);
-    // console.log("addresses", addresses);
 
     if (addresses.length > 0) {
       if (!selectedAddress) {
@@ -1171,12 +1182,15 @@ function CreateOrder({ params }) {
     setHasSearched(false);
     setShowManualLoading(false);
     setAllUserData(null);
-    setSelectedAddress(null);
-    setSelectedAddressArray(null);
+    // setSelectedAddress(null);
+    // setSelectedUser(null);
+    // setSelectedAddressArray([]);
     setCartItems([]);
     setIsEditMode(false);
-    queryClient.removeQueries(["userSearch"], { exact: false });
-  };
+    // queryClient.removeQueries(["userSearch"], { exact: false });
+    queryClient.setQueryData(["userSearch"], null);
+  }
+    ;
 
   const [selectedEditAddress, setSelectedEditAddress] = useState(null);
 
@@ -1276,7 +1290,7 @@ function CreateOrder({ params }) {
       prevItems.map((item) => {
         if (item.cartId === cartId) {
           if (item.isOld) {
-            return { ...item, quantity: 0, total: 0, sub_total: 0 }
+            return { ...item, quantity: 0, total: 0, sub_total: 0, isOld: true, }
           } else {
             return null;
           }
@@ -1290,7 +1304,7 @@ function CreateOrder({ params }) {
   const [note, setNote] = useState("");
 
 
-
+  const filteredCartItems = cartItems.filter(item => !(item.isOld && item.quantity === 0));
 
   // console.log("selectedItem", selectedItem);
   const handleAddToCart = () => {
@@ -1991,6 +2005,9 @@ function CreateOrder({ params }) {
   const [isOpenUserData, setIsOpenUserData] = useState(true);
   // console.log("apiBaseUrl create order", apiBaseUrl);
   const [visibleItems, setVisibleItems] = useState(20);
+  const lastOrder = selectedUser?.orders?.reduce((latest, order) => {
+    return new Date(order.created_at) > new Date(latest.created_at) ? order : latest;
+  }, selectedUser?.orders[0]);
 
   const fetchMoreData = () => {
     setVisibleItems((prev) => prev + 12); // كل مرة يزود 12
@@ -2061,7 +2078,7 @@ function CreateOrder({ params }) {
         setPhone("");
         setAllUserData(null);
         setSelectedAddress(null);
-        setSelectedAddressArray(null);
+        setSelectedAddressArray([]);
         setCartItems([]);
         setIsOpenUserData(true);
         setSelectedBranchPriceList(1);
@@ -3105,7 +3122,11 @@ function CreateOrder({ params }) {
               <LastOrdersDialog selectedUser={selectedUser}
                 iSLastOrderDialogOpen={iSLastOrderDialogOpen}
                 setLastOrderDialogOpen={setLastOrderDialogOpen}
-                handleReorder={handleReorder} />
+                handleReorder={handleReorder}
+                isLoading={isLoading}
+                error={error}
+                isOnline={isOnline}
+              />
 
             </>
             {/* </div> */}
@@ -3128,9 +3149,9 @@ function CreateOrder({ params }) {
           )}
           <Card className="p-4 shadow-m rounded-lg w-full mt0 ">
             <div className="flex gap-1 items-center justify-between mb-3">
-              <div className="relative flex-grow">
-                <span className="absolute top-1/2 left-2 -translate-y-1/2">
-                  <Search className="w-4 h-4 text-gray-500" disabled={!isOnline} />
+              {/* <div className="relative flex-grow">
+                 <span className="absolute top-1/2 left-2 -translate-y-1/2 flex items-center space-x-2">
+                  <Search className="w-4 h-4 text-white cursor-pointer" disabled={!isOnline || isEditMode } onClick={handleSearch}  />
                 </span>
 
                 <Input
@@ -3151,9 +3172,39 @@ function CreateOrder({ params }) {
                     ✕
                   </button>
                 )}
+              </div> */}
+              <div className="relative flex-grow">
+                {/* Group for Search + X on the right */}
+                <span className="absolute top-1/2 right-2 -translate-y-1/2 flex items-center space-x-2">
+                  <Search
+                    className="w-4 h-4 text-important cursor-pointer"
+                    disabled={!isOnline || isEditMode}
+                    onClick={handleSearch}
+                  />
+                  {search && (
+                    <button
+                      onClick={handleClear}
+                      disabled={isEditMode}
+                      className="text-important text-xs font-bold"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </span>
+
+                <Input
+                  type="text"
+                  placeholder="Enter phone number"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={handleKeyPress}
+                  className="pr-14 pl-4 w-full text-important"
+                  disabled={isEditMode || !isOnline}
+                />
               </div>
+
               <div className="flex gap-2">
-                <Button
+                {/* <Button
                   onClick={handleSearch}
                   style={{
                     display: "inline-flex",
@@ -3176,7 +3227,7 @@ function CreateOrder({ params }) {
                   disabled={isEditMode || !isOnline}
                 >
                   <FiSearch className="w-4 h-4" />
-                </Button>
+                </Button> */}
                 <Button
                   onClick={handleNewUserClick}
                   style={{
@@ -3199,7 +3250,8 @@ function CreateOrder({ params }) {
                   }
                   disabled={isEditMode || !isOnline}
                 >
-                  <Admin />
+                  {/* <Admin /> <FaPlus className="m text-xs" /> */}
+                  <UserPlus className="w-5 h-5" />
                 </Button>
               </div>
             </div>
@@ -3255,41 +3307,49 @@ function CreateOrder({ params }) {
                   <p className=" text-center">loading...</p>
                 </div>
               ) : selectedUser ? (
-                <div className="mt-2 p-2 rounded-md">
+                <div className="mt-2 py-2 rounded-md">
                   <div className="flex justify-between items-center gap-3">
-                    <h3 className="text-lg font-semibold">
-                      {selectedUser.user_name}
-                    </h3>
+                    <div className="flex justify-center items-center gap-3">
+                      <h3 className="text-lg font-semibold">
+                        {selectedUser.user_name}
+                      </h3>
+                      <Button
+                        disabled={isEditMode}
+                        className="border border-primary"
+                        onClick={() => setOpenEditDialog(true)} variant="outline" color="orange" size="md"
+                      >
+                        <FiEdit className="w-4 h-4 text-important" />
+                      </Button>
+                    </div>
 
 
                     <div className="flex gap-2">
-                      <Button
-                        disabled={isEditMode}
-                        className="my3"
-                        onClick={() => setOpenEditDialog(true)}
-                      >
-                        <FiEdit />
-                      </Button>
-                      <Button
-                        disabled={isEditMode}
-                        className="my3"
-                        onClick={() => setLastOrderDialogOpen(true)}
-                      >
-                        Last Orders
-                      </Button>
+
 
                     </div>
                   </div>
-                  <div className="mt-2">
-                    <p className="mb-2 flex">Phone: {selectedUser.phone}</p>
+                  <div className="mt-2 flex gap-4">
+                    <p className="mb-">Phone: {selectedUser.phone}</p>
                     {selectedUser?.phone2 && (
                       <p>Phone2: {selectedUser?.phone2 || ""} </p>
                     )}
                   </div>
-                  <div className="flex items-center gap-4 mt-2">
+                  <div className="flex items-center gap-4 my-2">
                     <p>Orders Count: {selectedUser?.orders_count}</p>
                     <p>Points: {selectedUser?.user?.points}</p>
                   </div>
+                  <div className="flex gap-2 justify-between items-center">
+                    <p>Last Order: {lastOrder?.created_at?.split(' ')[0] || "No orders found"} </p>
+                    <Button
+                      disabled={isEditMode}
+                      onClick={() => setLastOrderDialogOpen(true)}
+                      className="border border-primary"
+                      variant="outline" color="orange" size="md"
+                    >
+                      <FaHistory className="w-4 h-4 text-important" />
+                    </Button>
+                  </div>
+
                 </div>
               ) : (
                 <div className="mt-2 p-2 rounded-md">
@@ -3365,7 +3425,7 @@ function CreateOrder({ params }) {
                         {selectedAddressArray?.length > 0 && (
                           <h4 className="font-medium my-3">Address:</h4>
                         )}
-                        {selectedAddressArray.map((address) => (
+                        {selectedAddressArray?.map((address) => (
                           <div
                             key={address.id}
                             className="flex items-center justify-between gap-2"
@@ -3428,280 +3488,275 @@ function CreateOrder({ params }) {
             </>
           )}
 
-          {cartItems.length > 0 && isOnline && (
-            <>
-              <h3 className="text-lg font-semibold"></h3>
-              <Card className="w-full mt-0 mb-3">
-                {cartItems.length > 0 && (
-                  <>
-                    <Card className="w-full p-2  mt-0">
-                      {cartItems.length > 0 && (
-                        <>
-                          <Card className="w-full p-2  mt-0">
-                            {cartItems.map((item, index) => {
-                              const extrasTotal =
-                                item.selectedMainExtras?.reduce(
-                                  (sum, extra) =>
-                                    sum + parseFloat(extra?.price_en || 0),
-                                  0
-                                ) || 0;
 
-                              const itemPrice = parseFloat(item?.price || 0);
-                              const itemQuantity = parseFloat(
-                                item?.quantity || 0
-                              );
-                              const total = itemPrice * itemQuantity;
-                              const itemTotal = total + extrasTotal;
+          <>
+            {/* <h3 className="text-lg font-semibold"></h3> */}
+            {/* <Card className="w-full mt-0 mb-3"> */}
+            {filteredCartItems.length > 0 && cartItems.length > 0 && isOnline && (
+              <>
+                <Card className="w-full p-2  mt-0">
+                  {cartItems.filter(item => !(item.isOld && item.quantity === 0)).map((item, index) => {
+                    const extrasTotal =
+                      item.selectedMainExtras?.reduce(
+                        (sum, extra) =>
+                          sum + parseFloat(extra?.price_en || 0),
+                        0
+                      ) || 0;
 
-                              return (
-                                <div key={item.cartId} className="p-2 mb-4">
-                                  <div className="flex justify-between gap-2 pb-2 mb-1">
-                                    <span className="text-center break-words whitespace-nowrap overflow-hidden text-[14px] font-semibold">
-                                      {item.selectedInfo || item.name}
+                    const itemPrice = parseFloat(item?.price || 0);
+                    const itemQuantity = parseFloat(
+                      item?.quantity || 0
+                    );
+                    const total = itemPrice * itemQuantity;
+                    const itemTotal = total + extrasTotal;
+
+                    return (
+                      <div key={item.cartId} className="p-2 mb-4">
+                        <div className="flex justify-between gap-2 pb-2 mb-1">
+                          <span className="text-center break-words whitespace-nowrap overflow-hidden text-[14px] font-semibold">
+                            {item.selectedInfo || item.name}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            {item.price.toFixed(2)}
+                            <span>EGP</span>
+                          </span>
+                        </div>
+                        <div className="mt-1 flex flex-col gap-1 text-xs text-gray-700 dark:text-gray-300">
+                          {/* Option */}
+                          {item.selectedoption?.length > 0 && (
+                            <div>
+                              <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
+                                {item.selectedoption.map((opt, i) => (
+                                  <React.Fragment key={i}>
+                                    <span className="truncate">
+                                      {opt.name}
                                     </span>
-                                    <span className="inline-flex items-center gap-1">
-                                      {item.price.toFixed(2)}
-                                      <span>EGP</span>
+                                    <span className="text-center">
+                                      ×1
                                     </span>
-                                  </div>
-                                  <div className="mt-1 flex flex-col gap-1 text-xs text-gray-700 dark:text-gray-300">
-                                    {/* Option */}
-                                    {item.selectedoption?.length > 0 && (
-                                      <div>
-                                        <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
-                                          {item.selectedoption.map((opt, i) => (
-                                            <React.Fragment key={i}>
-                                              <span className="truncate">
-                                                {opt.name}
-                                              </span>
-                                              <span className="text-center">
-                                                ×1
-                                              </span>
-                                              <span className="text-end">
-                                                {(
-                                                  Number(opt?.price) || 0
-                                                ).toFixed(2)}{" "}
-                                                EGP
-                                              </span>
-                                            </React.Fragment>
-                                          ))}
-                                        </div>
-                                        {/* <span className="text-end">{(extra.price * extra.quantity)?.toFixed(2)} EGP</span> */}
-                                      </div>
-                                    )}
-
-                                    {/* Extras */}
-                                    {item.selectedExtras?.length > 0 && (
-                                      <div>
-                                        <div className="grid grid-cols-3 gap-x-2 text-[12px] mt-2 mb-2">
-                                          {item.selectedExtras.map(
-                                            (extra, i) => (
-                                              <React.Fragment key={i}>
-                                                <span className="whitespace-normal break-words">
-                                                  {extra.name}
-                                                </span>
-                                                <span className="text-center">
-                                                  ×{extra.quantity}
-                                                </span>
-                                                <span className="text-end">
-                                                  {(
-                                                    extra.price * extra.quantity
-                                                  )?.toFixed(2)}{" "}
-                                                  EGP
-                                                </span>
-                                              </React.Fragment>
-                                            )
-                                          )}
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    {/* Main Extras */}
-                                    {item.selectedMainExtras?.length > 0 && (
-                                      <div>
-                                        <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
-                                          {item.selectedMainExtras.map(
-                                            (main, i) => (
-                                              <React.Fragment key={i}>
-                                                <span className="whitespace-normal break-words">
-                                                  {main.name}
-                                                </span>
-                                                <span className="text-center">
-                                                  ×{main.quantity || 1}
-                                                </span>
-                                                <span className="text-end">
-                                                  {(
-                                                    (Number(main?.price) || 0) *
-                                                    (Number(main?.quantity) ||
-                                                      1)
-                                                  ).toFixed(2)}{" "}
-                                                  EGP
-                                                </span>
-                                              </React.Fragment>
-                                            )
-                                          )}
-                                        </div>
-                                      </div>
-                                    )}
-
-                                    {/* If selectedExtras exist, show them. Else, fallback to size_condiments */}
-                                    {isEditMode &&
-                                      item.selectedExtras?.length === 0 &&
-                                      item.selectedMainExtras?.length === 0 &&
-                                      item.size_condiments?.length > 0 && (
-                                        <div>
-                                          <div className="grid grid-cols-3 gap-x-2 text-[12px] mt-2 mb-2">
-                                            {item.size_condiments.map(
-                                              (extra, i) => (
-                                                <React.Fragment key={i}>
-                                                  <span className="whitespace-normal break-words">
-                                                    {
-                                                      extra?.condiment_info
-                                                        ?.name_en
-                                                    }
-                                                  </span>
-                                                  <span className="text-center">
-                                                    ×{extra.count || 1}
-                                                  </span>
-                                                  <span className="text-end">
-                                                    {(
-                                                      Number(extra.price) *
-                                                      (extra.count || 1)
-                                                    ).toFixed(2)}{" "}
-                                                    EGP
-                                                  </span>
-                                                </React.Fragment>
-                                              )
-                                            )}
-                                          </div>
-                                        </div>
-                                      )}
-                                  </div>
-
-                                  <div className="flex items-center justify-between gap-2">
-                                    <div className="my-3 w-full">
-                                      <Input
-                                        type="text"
-                                        value={item.note || ""}
-                                        onChange={(e) =>
-                                          handleNoteChange(e, item.cartId)
-                                        }
-                                        placeholder="No note added"
-                                        className="w-full px-3 py- border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700"
-                                      //  className="w-16 text-center border border-gray-300 rounded-[6px] focus:outline-none focus:ring-2 focus:-blue-500 focus:border-transparent "
-                                      />
-                                    </div>
-                                    <div className="flex items-center">
-                                      <button
-                                        onClick={() =>
-                                          handleDecreaseTable(item.cartId)
-                                        }
-                                        className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
-                                      >
-                                        -
-                                      </button>
-
-                                      <input
-                                        type="number"
-                                        step="0.001"
-                                        value={item.quantity}
-                                        onChange={(e) => {
-                                          const value = parseFloat(
-                                            e.target.value
-                                          );
-                                          setCartItems((prevItems) =>
-                                            prevItems.map((i) =>
-                                              i.cartId === item.cartId
-                                                ? {
-                                                  ...i,
-                                                  quantity: value,
-                                                  total: value * i.price,
-                                                }
-                                                : i
-                                            )
-                                          );
-                                          // if (!isNaN(value) && value >= 0.1) {
-                                          // }
-                                        }}
-                                        className="w-12 text-center border border-gray-300 rounded-[6px] mx-1"
-                                      />
-
-                                      <button
-                                        onClick={() =>
-                                          handleIncreaseTable(item.cartId)
-                                        }
-                                        className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
-                                      >
-                                        +
-                                      </button>
-                                    </div>
-                                  </div>
-
-                                  <div className="flex justify-between items-center">
-                                    <div className="flex ml-1  items-center">
-                                      <button
-                                        size="icon"
-                                        onClick={() => handleEditItem(item)}
-                                        className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
-                                      >
-                                        <FiEdit className="mr-3 text-l" />
-                                      </button>
-                                      <DeleteItemFromCartAlert handleRemoveItem={handleRemoveItem} item={item} />
-                                    </div>
-
-
-                                    <span>
-                                      {(() => {
-                                        const noExtras =
-                                          (item.selectedExtras?.length || 0) === 0 &&
-                                          (item.selectedMainExtras?.length || 0) === 0 &&
-                                          (item.selectedoption?.length || 0) === 0;
-
-                                        const basePrice = Number(item.price) || 0;
-                                        const quantity = Number(item.quantity) || 0;
-
-                                        if (noExtras) {
-                                          // اضرب السعر × الكمية
-                                          return `${(basePrice * quantity).toFixed(2)} EGP`;
-                                        }
-
-                                        const optionsTotal = (item.selectedoption || []).reduce(
-                                          (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                                          0
-                                        );
-
-                                        const extrasTotal = (item.selectedExtras || []).reduce(
-                                          (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                                          0
-                                        );
-
-                                        const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
-                                          (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                                          0
-                                        );
-
-                                        const total = (basePrice + optionsTotal + extrasTotal + mainExtrasTotal) * quantity;
-
-                                        return `${total.toFixed(2)} EGP`;
-                                      })()}
+                                    <span className="text-end">
+                                      {(
+                                        Number(opt?.price) || 0
+                                      ).toFixed(2)}{" "}
+                                      EGP
                                     </span>
+                                  </React.Fragment>
+                                ))}
+                              </div>
+                              {/* <span className="text-end">{(extra.price * extra.quantity)?.toFixed(2)} EGP</span> */}
+                            </div>
+                          )}
 
-                                  </div>
-                                  {index !== cartItems.length - 1 && (
-                                    <div className="border-b border-gray-500 -mx-4 mt-4"></div>
+                          {/* Extras */}
+                          {item.selectedExtras?.length > 0 && (
+                            <div>
+                              <div className="grid grid-cols-3 gap-x-2 text-[12px] mt-2 mb-2">
+                                {item.selectedExtras.map(
+                                  (extra, i) => (
+                                    <React.Fragment key={i}>
+                                      <span className="whitespace-normal break-words">
+                                        {extra.name}
+                                      </span>
+                                      <span className="text-center">
+                                        ×{extra.quantity}
+                                      </span>
+                                      <span className="text-end">
+                                        {(
+                                          extra.price * extra.quantity
+                                        )?.toFixed(2)}{" "}
+                                        EGP
+                                      </span>
+                                    </React.Fragment>
+                                  )
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Main Extras */}
+                          {item.selectedMainExtras?.length > 0 && (
+                            <div>
+                              <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
+                                {item.selectedMainExtras.map(
+                                  (main, i) => (
+                                    <React.Fragment key={i}>
+                                      <span className="whitespace-normal break-words">
+                                        {main.name}
+                                      </span>
+                                      <span className="text-center">
+                                        ×{main.quantity || 1}
+                                      </span>
+                                      <span className="text-end">
+                                        {(
+                                          (Number(main?.price) || 0) *
+                                          (Number(main?.quantity) ||
+                                            1)
+                                        ).toFixed(2)}{" "}
+                                        EGP
+                                      </span>
+                                    </React.Fragment>
+                                  )
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* If selectedExtras exist, show them. Else, fallback to size_condiments */}
+                          {isEditMode &&
+                            item.selectedExtras?.length === 0 &&
+                            item.selectedMainExtras?.length === 0 &&
+                            item.size_condiments?.length > 0 && (
+                              <div>
+                                <div className="grid grid-cols-3 gap-x-2 text-[12px] mt-2 mb-2">
+                                  {item.size_condiments.map(
+                                    (extra, i) => (
+                                      <React.Fragment key={i}>
+                                        <span className="whitespace-normal break-words">
+                                          {
+                                            extra?.condiment_info
+                                              ?.name_en
+                                          }
+                                        </span>
+                                        <span className="text-center">
+                                          ×{extra.count || 1}
+                                        </span>
+                                        <span className="text-end">
+                                          {(
+                                            Number(extra.price) *
+                                            (extra.count || 1)
+                                          ).toFixed(2)}{" "}
+                                          EGP
+                                        </span>
+                                      </React.Fragment>
+                                    )
                                   )}
                                 </div>
+                              </div>
+                            )}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="my-3 w-full">
+                            <Input
+                              type="text"
+                              value={item.note || ""}
+                              onChange={(e) =>
+                                handleNoteChange(e, item.cartId)
+                              }
+                              placeholder="No note added"
+                              className="w-full px-3 py- border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700"
+                            //  className="w-16 text-center border border-gray-300 rounded-[6px] focus:outline-none focus:ring-2 focus:-blue-500 focus:border-transparent "
+                            />
+                          </div>
+                          <div className="flex items-center">
+                            <button
+                              onClick={() =>
+                                handleDecreaseTable(item.cartId)
+                              }
+                              className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
+                            >
+                              -
+                            </button>
+
+                            <input
+                              type="number"
+                              step="0.001"
+                              value={item.quantity}
+                              onChange={(e) => {
+                                const value = parseFloat(
+                                  e.target.value
+                                );
+                                setCartItems((prevItems) =>
+                                  prevItems.map((i) =>
+                                    i.cartId === item.cartId
+                                      ? {
+                                        ...i,
+                                        quantity: value,
+                                        total: value * i.price,
+                                      }
+                                      : i
+                                  )
+                                );
+                                // if (!isNaN(value) && value >= 0.1) {
+                                // }
+                              }}
+                              className="w-12 text-center border border-gray-300 rounded-[6px] mx-1"
+                            />
+
+                            <button
+                              onClick={() =>
+                                handleIncreaseTable(item.cartId)
+                              }
+                              className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="flex justify-between items-center">
+                          <div className="flex ml-1  items-center">
+                            <button
+                              size="icon"
+                              onClick={() => handleEditItem(item)}
+                              className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
+                            >
+                              <FiEdit className="mr-3 text-l" />
+                            </button>
+                            <DeleteItemFromCartAlert handleRemoveItem={handleRemoveItem} item={item} />
+                          </div>
+
+
+                          <span>
+                            {(() => {
+                              const noExtras =
+                                (item.selectedExtras?.length || 0) === 0 &&
+                                (item.selectedMainExtras?.length || 0) === 0 &&
+                                (item.selectedoption?.length || 0) === 0;
+
+                              const basePrice = Number(item.price) || 0;
+                              const quantity = Number(item.quantity) || 0;
+
+                              if (noExtras) {
+                                // اضرب السعر × الكمية
+                                return `${(basePrice * quantity).toFixed(2)} EGP`;
+                              }
+
+                              const optionsTotal = (item.selectedoption || []).reduce(
+                                (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+                                0
                               );
-                            })}
-                          </Card>
-                        </>
-                      )}
-                    </Card>
-                  </>
-                )}
-              </Card>
-            </>
-          )}
+
+                              const extrasTotal = (item.selectedExtras || []).reduce(
+                                (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+                                0
+                              );
+
+                              const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
+                                (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+                                0
+                              );
+
+                              const total = (basePrice + optionsTotal + extrasTotal + mainExtrasTotal) * quantity;
+
+                              return `${total.toFixed(2)} EGP`;
+                            })()}
+                          </span>
+
+                        </div>
+                        {index !== cartItems.length - 1 && cartItems.length > 1 && filteredCartItems.length > 1 && (
+                          <div className="border-b border-gray-500 -mx-4 mt-4"></div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </Card>
+              </>
+            )}
+
+            {/* </Card> */}
+          </>
+
           {cartItems.length > 0 && isOnline && (
             <>
               <h3 className="text-lg font-semibold"></h3>
@@ -3740,7 +3795,8 @@ function CreateOrder({ params }) {
                             </TableCell>
                             <TableCell></TableCell>
                             <TableCell className="text-important">
-                              {Delivery || 0} EGP
+                              {cartItems.some(item => item.quantity > 0) ? (Delivery || 0) : 0} EGP
+
                             </TableCell>
                           </TableRow>
                           <TableRow>
@@ -3748,13 +3804,18 @@ function CreateOrder({ params }) {
                               VAT
                             </TableCell>
                             <TableCell className="text-important">
-                              {Tax}%
+                              {cartItems.some(item => item.quantity > 0) ? `${Tax || 0}%` : "0%"}
+
                             </TableCell>
                             <TableCell className="text-important">
                               {/* {(grandTotal + Delivery * (Tax / 100)).toFixed(2)} */}
-                              {Tax > 0 ? ((grandTotal + Delivery) * taxCalc).toFixed(
+                              {/* {Tax > 0 ? ((grandTotal + Delivery) * taxCalc).toFixed(
                                 2
-                              ) : 0}
+                              ) : 0} */}
+                              {cartItems.some(item => item.quantity > 0) && Tax > 0
+                                ? ((grandTotal + Delivery) * taxCalc).toFixed(2)
+                                : 0}
+
                             </TableCell>
                           </TableRow>
                         </TableBody>
@@ -3767,7 +3828,8 @@ function CreateOrder({ params }) {
                               Total
                             </TableCell>
                             <TableCell className="text-sm  font-semibold text-right text-important">
-                              {totalAmount?.toFixed(2)} EGP
+                              {/* {totalAmount?.toFixed(2)} EGP */}
+                              {cartItems.some(item => item.quantity > 0) ? `${totalAmount?.toFixed(2) || 0}` : "0"} EGP
                             </TableCell>
                           </TableRow>
                         </TableFooter>

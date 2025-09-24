@@ -97,7 +97,6 @@ export function useVoidOrder({
                 items: voidedItems,
                 lat: 0,
                 lng: 0,
-                // branch: (delivery_type_id || deliveryMethod === "delivery") === 2 ? branchId || savedBranch?.value : "",
                 branch: !deliveryMethod
                     ? (delivery_type_id === 2 ? branchId || savedBranch?.value : "")
                     : (deliveryMethod === "pickup" ? branchId || savedBranch?.value : ""),

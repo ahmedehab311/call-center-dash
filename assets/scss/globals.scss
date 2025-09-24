@@ -140,7 +140,7 @@
   }
 
   .text-important {
-    @apply text-[#000] dark:text-[#fff] !important;
+    @apply text-[#000] dark:text-[#fff] capitalize  !important;
   }
 
   // .avatarGroup {

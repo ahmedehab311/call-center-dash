@@ -33,7 +33,7 @@ function CancelOrderAlert({ handleCacelOrder, setCreateOrderDialogOpen, handleVo
                         <AlertDialogContent>
                             <AlertDialogHeader>
                                 <AlertDialogTitle>
-                                   Are you absolutely sure?
+                                    Are you absolutely sure?
                                 </AlertDialogTitle>
                                 <AlertDialogDescription>
                                     {isEditMode ? 'If you cancel now, all entered information will be lost and the order will not be edited.'
@@ -59,13 +59,15 @@ function CancelOrderAlert({ handleCacelOrder, setCreateOrderDialogOpen, handleVo
                     </AlertDialog>
                     <AlertDialog className="flex-1">
                         <AlertDialogTrigger asChild>
-                            <Button
-                                className="w-full"
-                                color="destructive"
-                                disabled={loadingVoid}
-                            >
-                                {loadingVoid ? "Voiding..." : "Void"}
-                            </Button>
+                            {isEditMode && (
+                                <Button
+                                    className="w-full"
+                                    color="destructive"
+                                    disabled={loadingVoid}
+                                >
+                                    {loadingVoid ? "Voiding..." : "Void"}
+                                </Button>
+                            )}
                         </AlertDialogTrigger>
                         <AlertDialogContent className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
                             <AlertDialogHeader>
@@ -95,10 +97,6 @@ function CancelOrderAlert({ handleCacelOrder, setCreateOrderDialogOpen, handleVo
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
-
-
-
-                    {/* العمود الثاني: Checkout */}
 
                 </div>
             </div>
