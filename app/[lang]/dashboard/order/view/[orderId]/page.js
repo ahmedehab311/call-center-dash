@@ -31,9 +31,6 @@ export default function OrderViewPage({ params }) {
   const [order, setOrder] = useState([]);
   const [OrderDetails, setOrderDetails] = useState([]);
   const [OrderDetailsItem, setOrderDetailsItem] = useState([]);
-  console.log("OrderDetails", OrderDetails);
-  console.log("OrderDetailsItem", OrderDetailsItem);
-
 
   const {
     data: branches,

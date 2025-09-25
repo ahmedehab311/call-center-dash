@@ -78,7 +78,7 @@ import NewAddressDialog from "./components/NewAddressDialog";
 import EditAddressDiaolg from "./components/EditAddressDiaolg";
 // import DeleteAddressFotUser from "./components/DeleteAddressFotUser";
 import Cookies from "js-cookie";
-import { useRouter } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import placeholderImg from "./fsr-placeholder.webp"
@@ -380,7 +380,10 @@ function CreateOrder({ params }) {
   const [orderCheck, setOrderCheck] = useState(null);
 
   const contentRef = useRef(null);
-
+ const validRoutes = ["create-order","edit-order", "menus", "sections","items"]; // اللي عندك فعلاً
+  if (!validRoutes.includes(orderType)) {
+    notFound(); // يفتح صفحة not-found.js
+  }
   useEffect(() => {
     const tokenStorage =
       typeof window !== "undefined" ? localStorage.getItem("token") : null;

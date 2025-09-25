@@ -385,7 +385,7 @@ const DynamicBreadcrumbs = () => {
                   <Link
                     href={crumb.path}
                     onClick={handleDashboardClick}
-                    className="text-black font-semibold "
+                    className="text-important font-semibold "
                   >
                     {/* {crumb.label}/Total */}
 
@@ -400,7 +400,7 @@ const DynamicBreadcrumbs = () => {
                 )
               ) : (
                 // أي لينك تاني غير Dashboard
-                <Link href={crumb.path}>{crumb.label} </Link>
+                <Link  href={crumb.path}>{crumb.label} </Link>
               )}
             </BreadcrumbItem>
           );

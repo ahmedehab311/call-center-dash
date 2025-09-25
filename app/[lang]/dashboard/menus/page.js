@@ -39,6 +39,7 @@ const Menu = ({ params: { lang } }) => {
   // const { token } = useToken();
   const token = localStorage.getItem("token");
   const { apiBaseUrl, subdomain } = useSubdomin();
+  
   const isOnline = useOnlineStatus();
   const [wasOffline, setWasOffline] = useState(false);
   const [filteredMenus, setFilteredMenus] = useState();
@@ -100,60 +101,6 @@ useEffect(() => {
   setFilteredMenus(updatedSections);
 }, [Menus, searchTerm, filterOption, sortOption, pageSize]);
 
-  //   const applyFiltersAndSort = () => {
-  //     // let updatedSections = [...Menus];
-  //     if (!Array.isArray(Menus)) return;
-  //     setCurrentPage(0);
-  //     let updatedSections = [...Menus];
-
-  //     // search
-  //     if (searchTerm) {
-  //       updatedSections = updatedSections.filter(
-  //         (section) =>
-  //           section.name_en?.toLowerCase()?.includes(searchTerm.toLowerCase()) ||
-  //           section?.description_en
-  //             ?.toLowerCase()
-  //             ?.includes(searchTerm.toLowerCase())
-  //       );
-  //     }
-
-
-  //     if (Array.isArray(filterOption) && filterOption.length > 0) {
-  //   if (filterOption.includes("all")) {
-  //     // سيبها زي ماهي (يعني كل العناصر)
-  //   } else {
-  //     if (filterOption.includes("active")) {
-  //       updatedSections = updatedSections.filter(
-  //         (section) => section?.status === true
-  //       );
-  //     }
-  //     if (filterOption.includes("inactive")) {
-  //       updatedSections = updatedSections.filter(
-  //         (section) => section?.status === false
-  //       );
-  //     }
-  //     if (filterOption.includes("deleted")) {
-  //       updatedSections = updatedSections.filter(
-  //         (section) => section?.deleted_at !== ""
-  //       );
-  //     }
-  //     if (filterOption.includes("have_image")) {
-  //       updatedSections = updatedSections.filter((section) => section.image);
-  //     }
-  //   }
-  // }
-
-  //     // arang
-  //     if (sortOption === "alphabetical") {
-  //       updatedSections.sort((a, b) => a.name_en.localeCompare(b.name_en));
-  //     } else if (sortOption === "recent") {
-  //       updatedSections.sort((a, b) => b.id - a.id);
-  //     } else if (sortOption === "old") {
-  //       updatedSections.sort((a, b) => a.id - b.id);
-  //     }
-
-  //     setFilteredMenus(updatedSections);
-  //   };
   useEffect(() => {
     if (!isOnline) {
       setWasOffline(true);
@@ -174,8 +121,7 @@ useEffect(() => {
   const handleDelete = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await deleteItem(apiBaseUrl, token, id, "menu");
-      console.log("res", res);
+      const res = await deleteItem(apiBaseUrl, token, id, "menus");
 
       if (res.message?.includes("so you can't delete")) {
         toast.error(res.message);
@@ -203,7 +149,7 @@ useEffect(() => {
   const handleRestore = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await restoreItem(token, apiBaseUrl, id, "menu");
+      const res = await restoreItem(token, apiBaseUrl, id, "menus");
       if (res.success) {
         refetch();
         toast.success(res.message);
@@ -220,7 +166,7 @@ useEffect(() => {
   const handlechangeStatus = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await changeItemStatus(apiBaseUrl, token, id, "menu");
+      const res = await changeItemStatus(apiBaseUrl, token, id, "menus");
       if (res.message?.includes("not found")) {
         toast.error(res.message);
         return;
@@ -243,7 +189,7 @@ useEffect(() => {
   const handleDefault = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await setAsDefaultMenu(token, apiBaseUrl, id);
+      const res = await setAsDefaultMenu(token, apiBaseUrl, id,"menus");
 
       if (
         res?.responseStatus &&

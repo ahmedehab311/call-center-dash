@@ -134,7 +134,6 @@ const CardContent = React.forwardRef(
                     checked={isActive}
                     disabled={isLoading || isSettingLoading}
                     onCheckedChange={(checked) => {
-                      console.log(`Switch value for ${sectionName}:`, checked);
                       onChangeStatus(checked);
                     }}
                     className="flex items-center mb-3"

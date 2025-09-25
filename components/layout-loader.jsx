@@ -49,7 +49,7 @@ const LayoutLoader = () => {
       className={`fixed top-0 left-0 w-full h-full flex items-center justify-center z-[9999] flex-col space-y-2
         ${theme === "dark" ? "bg-[#0f172a]" : "bg-white"}`}
     >
-      <span className="inline-flex gap-1 text-white">
+      <span className="inline-flex gap-1 text-important">
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         Loading...
       </span>

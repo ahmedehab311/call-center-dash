@@ -3,8 +3,8 @@ import axios from "axios";
 export const fetchAllSections = async (token, apiBaseUrl, name, id) => {
   try {
     const url = id
-      ? `${apiBaseUrl}/v1/call-center/${name}/${id}?api_token=${token}`
-      : `${apiBaseUrl}/v1/call-center/${name}?api_token=${token}`;
+      ? `${apiBaseUrl}/v1.1.0/${apiBaseUrl === "http://staging.myres.me/api" ?  "admin" :  "call-center"}/${name}/${id}?api_token=${token}`
+      : `${apiBaseUrl}/v1.1.0/${apiBaseUrl === "http://staging.myres.me/api" ?  "admin" :  "call-center"}/${name}?api_token=${token}`;
     const response = await axios.get(url);
     const message = response?.data?.message;
     if (
@@ -124,7 +124,7 @@ export const deleteItem = async (apiBaseUrl, token, id, name) => {
 };
 export const deleteItemTest = async (apiBaseUrl, token, id, name) => {
   try {
-    const url = `${apiBaseUrl}/v1/call-center/${name}/${id}?api_token=${token}`;
+    const url = `${apiBaseUrl}/v1.1.0/call-center/${name}/${id}?api_token=${token}`;
     console.log("url", url);
     console.log("apiBaseUrl", apiBaseUrl);
 

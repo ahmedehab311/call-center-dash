@@ -85,7 +85,7 @@ const TaskHeader = ({
 
   const formatPath =
     createTargetPath.charAt(0).toUpperCase() + createTargetPath.slice(1);
-  const createButtonLink = `/${lang}/dashboard/create-${formatPath}`;
+  const createButtonLink = `/${lang}/dashboard/create-${formatPath.toLowerCase()}`;
 
   useEffect(() => {
     if (trans?.add) {

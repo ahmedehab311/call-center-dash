@@ -8,7 +8,7 @@ export async function PATCH(req) {
 
     const body = await req.json();
     const response = await fetch(
-      `${apiBaseUrl}/v1/call-center/${name}/rearrange?api_token=${api_token}`,
+      `${apiBaseUrl}/v1.1.0/${apiBaseUrl === "http://staging.myres.me/api" ?  "admin" :  "call-center"}/${name}/rearrange?api_token=${api_token}`,
       {
         method: "PATCH",
         headers: {
