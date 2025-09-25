@@ -10,6 +10,12 @@ import {
     TabsTrigger,
     TabsContent,
 } from "@/components/ui/tabs";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 import StatusHandler from "@/lib/StatusHandler";
 import { MdAddShoppingCart } from "react-icons/md";
 export default function LastOrdersDialog({
@@ -57,12 +63,12 @@ export default function LastOrdersDialog({
                             >
                                 <div className="border rounded-lg overflow-hidden">
                                     <table className="w-full text-sm">
-                                        <thead className="bg-gray-500 text-left">
+                                        <thead className="bg-gray- text-left bg-gray-200 dark:bg-gray-800 ">
                                             <tr>
 
-                                                <th className="p-2">Name</th>
-                                                <th className="p-2">Count</th>
-                                                <th className="p-2">note</th>
+                                                <th className="p-2 text-important">Name</th>
+                                                <th className="p-2 text-important">Count</th>
+                                                <th className="p-2 text-important">notes</th>
                                                 {/* <th className="p-2 text-right">Price</th> */}
                                             </tr>
                                         </thead>
@@ -81,11 +87,20 @@ export default function LastOrdersDialog({
                                         </tbody>
                                     </table>
                                 </div>
-                                <div className="my-4 flex justify-end text-sm text-gray-600 items-end">
+                                <div className="my-2 flex justify-end text-sm text-gray-600 items-end">
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button onClick={() => handleReorder(order)}>
+                                                    <MdAddShoppingCart className="w-5 h-5" />
+                                                </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent side="top">
+                                                <p className="text-important">reorder</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
 
-                                    <Button onClick={() => handleReorder(order)}>
-                                        <MdAddShoppingCart className="w-5 h-5" />
-                                    </Button>
 
                                 </div>
                             </TabsContent>

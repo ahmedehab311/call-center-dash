@@ -61,7 +61,7 @@ const ProfileInfo = () => {
           {admin?.profilePic && (
             <Image
               src={admin?.profilePic}
-              alt={admin?.user_name}
+              alt={admin?.user_name || "User"}
               width={36}
               height={36}
               className="rounded-full"

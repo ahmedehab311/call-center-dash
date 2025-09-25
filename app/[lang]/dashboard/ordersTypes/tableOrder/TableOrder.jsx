@@ -142,11 +142,11 @@ export function BasicDataTable({
           return (
             <div className="flex flex-col">
               {row["check_id"] && (
-                <span className="text-sm text-[#000] dark:text-white">
+                <span className="text-sm text-important">
                   check: {row["check_id"]}
                 </span>
               )}
-              <span className="text-[#000] dark:text-white">{row["Invoice Id"]}</span>
+              <span className="text-important">{row["Invoice Id"]}</span>
               <span className={`text-sm ${colorClass} font-se`}>
                 {row["status"]}
               </span>
@@ -161,7 +161,7 @@ export function BasicDataTable({
           const row = info.row.original;
           return (
             <div className="flex flex-col">
-              <span className="text-sm text-[#000] dark:text-white">{row["Restaurant"]}</span>
+              <span className="text-sm text-important">{row["Restaurant"]}</span>
 
             </div>
           )
@@ -173,9 +173,9 @@ export function BasicDataTable({
         cell: (info) => {
           const row = info.row.original;
           return (
-            <div className="flex flex-col text-[#000] dark:text-white">
+            <div className="flex flex-col text-important">
               <span>{row["Date"]}</span>
-              <span className="text-sm text-[#000] dark:text-white">
+              <span className="text-sm text-important">
                 {row["source"]}
               </span>
             </div>
@@ -189,7 +189,7 @@ export function BasicDataTable({
           const row = info.row.original;
           return (
             <div className="flex flex-col">
-              <span className="text-sm text-[#000] dark:text-white">{row["Branch"]}</span>
+              <span className="text-sm text-important">{row["Branch"]}</span>
 
             </div>
           )
@@ -202,8 +202,8 @@ export function BasicDataTable({
           const row = info.row.original;
           return (
             <div className="flex flex-col">
-              <span className="text-sm text-[#000] dark:text-white">{row["Customer"]}</span>
-              <span className="text-sm text-[#000] dark:text-white">
+              <span className="text-sm text-important">{row["Customer"]}</span>
+              <span className="text-sm text-important">
                 {row["Phone"]}
               </span>
             </div>
@@ -217,7 +217,7 @@ export function BasicDataTable({
           const row = info.row.original;
           return (
             <div className="flex flex-col">
-              <span className="text-sm text-[#000] dark:text-white">{row["Address"]}</span>
+              <span className="text-sm text-important">{row["Address"]}</span>
 
             </div>
           )
@@ -238,8 +238,8 @@ export function BasicDataTable({
                 : "Other";
           return (
             <div className="flex flex-col">
-              <span className="whitespace-nowrap text-sm   text-[#000] dark:text-white">{row["TotalAmount"]}</span>
-              <span className="text-sm text-[#000] dark:text-white">
+              <span className="whitespace-nowrap text-sm   text-important">{row["TotalAmount"]}</span>
+              <span className="text-sm text-important">
                 {paymentMethodText}
               </span>
             </div>
@@ -334,7 +334,7 @@ export function BasicDataTable({
             placeholder="Search by order id or phone"
             value={orderIdOrPhone}
             onChange={handleInputChange}
-            className="h-10 pr-8 text-important"
+            className="h-10 pr-3 text-important"
             // onKeyDown={(e) => {
             //   if (e.key === "Enter") {
             //     refetchSearchUser({ force: true });

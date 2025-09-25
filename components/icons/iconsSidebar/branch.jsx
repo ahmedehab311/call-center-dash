@@ -2,7 +2,7 @@ import { useTheme } from "next-themes";
 
 const Branch = () => {
   const { theme } = useTheme();
-  const iconColor = theme === "dark" ? "#fff" : "#B197FC";
+  const iconColor = theme === "dark" ? "#fff" : "#243853";
 
   return (
     <svg

@@ -21,7 +21,7 @@ function DeleteAddressAlert({
         <AlertDialog>
             <AlertDialogTrigger asChild>
                 <button className={`flex items-center text-red-500 gap-[2px]  ${isEditMode ? "opacity-[0.5]" : ""}  `} disabled={isEditMode}>
-                    <FiTrash2 className="text-xs" />
+                    <FiTrash2 className="text-x h-4 w-4" />
                 </button>
             </AlertDialogTrigger>
 

@@ -157,9 +157,7 @@ function OrdersType() {
     },
 
   ];
-  console.log("orders", orders);
 
-  // orders?.total?.count > 0 &&
   return (
     <>
 

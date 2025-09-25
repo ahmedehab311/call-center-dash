@@ -2,7 +2,7 @@ import { useTheme } from "next-themes";
 
 const Admin = () => {
   const { theme } = useTheme();
-  const iconColor = theme === "dark" ? "#fff" : "#fff";
+  const iconColor = theme === "dark" ? "#fff" : "#243853";
 
   return (
     <svg

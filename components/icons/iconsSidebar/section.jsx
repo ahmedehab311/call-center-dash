@@ -1,7 +1,7 @@
 import { useTheme } from "next-themes";
 const Section = () => {
   const { theme } = useTheme();
-  const iconColor = theme === "dark" ? "#fff" : "#B197FC";
+  const iconColor = theme === "dark" ? "#fff" : "#243853";
 
   return (
     <svg

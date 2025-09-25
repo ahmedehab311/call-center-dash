@@ -26,16 +26,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Plus, Search } from "lucide-react";
 import { selectStyles } from "@/lib/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -162,10 +157,10 @@ function CreateOrder({ params }) {
   const language = localStorage.getItem("language") || "en";
   // console.log("language order", language);
   const { apiBaseUrl, subdomain } = useSubdomin();
-  if (process.env.NODE_ENV === "development") {
-    console.log("apiBaseUrl from create order", apiBaseUrl);
-    console.log("subdomain from create order", subdomain);
-  }
+  // if (process.env.NODE_ENV === "development"") {
+  //   console.log("apiBaseUrl from create order", apiBaseUrl);
+  //   console.log("subdomain from create order", subdomain);
+  // }"
   const router = useRouter();
   const searchParams = useSearchParams();
   const { theme, color, setColor } = useThemeColor();
@@ -335,8 +330,6 @@ function CreateOrder({ params }) {
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [openEditAddressDialog, setOpenEditAddressDialog] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
-  console.log("selectedItem", selectedItem);
-
   const [restaurantsSelect, setRestaurantsSelect] = useState([]);
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   const [isNewAddressDialogOpen, setIsNewAddressDialogOpen] = useState(false);
@@ -365,7 +358,7 @@ function CreateOrder({ params }) {
   const [allUserData, setAllUserData] = useState(null);
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [selectedAddressArray, setSelectedAddressArray] = useState([]);
-  console.log("selectedAddressArray", selectedAddressArray);
+  // console.log("selectedAddressArray", selectedAddressArray);
 
   const [selectedBranchName, setSelectedBranchName] = useState("");
   const [selectedBranchInSelected, setSelectedBranchInSelected] =
@@ -517,7 +510,7 @@ function CreateOrder({ params }) {
     orderId,
     orderCheck,
   });
-  console.log("cartItems ", cartItems);
+  // console.log("cartItems ", cartItems);
   const handleItemClick = async (item) => {
     console.log("item", item);
 
@@ -1070,42 +1063,41 @@ function CreateOrder({ params }) {
   }, [branches, isEditMode]);
   const [addressId, setAddressId] = useState(null);
 
-  console.log("selectedUser", selectedUser);
-  useEffect(() => {
-    if (!selectedUser) {
-      setSelectedAddressArray([]); // ⬅️ فضي العناوين
-      setSelectedAddress(null);
-      setSelectedBranch(null);
-      setBranchId(null);
-      return;
-    }
+  // useEffect(() => {
+  //   if (!selectedUser) {
+  //     setSelectedAddressArray([]); // ⬅️ فضي العناوين
+  //     setSelectedAddress(null);
+  //     setSelectedBranch(null);
+  //     setBranchId(null);
+  //     return;
+  //   }
 
-    const addresses = selectedUser.address || [];
-    setSelectedAddressArray(addresses);
+  //   const addresses = selectedUser.address || [];
+  //   setSelectedAddressArray(addresses);
 
-    if (addresses.length > 0) {
-      if (!selectedAddress) {
-        const firstAddress = addresses[0];
-        setSelectedAddress(firstAddress);
-        setSelectedBranch(firstAddress.branch?.[0]);
-      }
-    } else {
-      // if (deliveryMethod !== "pickup") {
-      //   setDeliveryMethod("pickup");
-      // }
+  //   if (addresses.length > 0) {
+  //     if (!selectedAddress) {
+  //       const firstAddress = addresses[0];
+  //       setSelectedAddress(firstAddress);
+  //       setSelectedBranch(firstAddress.branch?.[0]);
+  //     }
+  //   } else {
+  //     // if (deliveryMethod !== "pickup") {
+  //     //   setDeliveryMethod("pickup");
+  //     // }
 
-      setSelectedAddress(null);
-      setSelectedBranch(null);
-      setBranchId(null);
+  //     setSelectedAddress(null);
+  //     setSelectedBranch(null);
+  //     setBranchId(null);
 
-      // ✅ تعيين فرع لو موجود فرع واحد فقط
-      if (branchOptions?.length === 1) {
-        const onlyBranch = branchOptions[0];
-        setSelectedBranchInSelected(onlyBranch);
-        setBranchId(onlyBranch.value);
-      }
-    }
-  }, [selectedUser, branchOptions]);
+  //     // ✅ تعيين فرع لو موجود فرع واحد فقط
+  //     if (branchOptions?.length === 1) {
+  //       const onlyBranch = branchOptions[0];
+  //       setSelectedBranchInSelected(onlyBranch);
+  //       setBranchId(onlyBranch.value);
+  //     }
+  //   }
+  // }, [selectedUser, branchOptions]);
 
   useEffect(() => {
     const handleBeforeUnload = (event) => {
@@ -1154,21 +1146,39 @@ function CreateOrder({ params }) {
   };
 
   useEffect(() => {
-    if (!selectedUser) return;
+    if (!selectedUser) {
+      setSelectedAddressArray([]); // ⬅️ فضي العناوين
+      setSelectedAddress(null);
+      setSelectedBranch(null);
+      setBranchId(null);
+      return;
+    }
 
-    if (selectedUser?.address?.length > 0) {
-      setDeliveryMethod("Delivery");
+    const addresses = selectedUser.address || [];
+    setSelectedAddressArray(addresses);
 
+    if (addresses.length > 0) {
       if (!selectedAddress) {
-        setSelectedAddress(selectedUser.address[0]);
+        setDeliveryMethod("Delivery");
+        const firstAddress = addresses[0];
+        setSelectedAddress(firstAddress);
+        setSelectedBranch(firstAddress.branch?.[0]);
       }
     } else {
       setDeliveryMethod("pickup");
       setSelectedAddress(null);
       setSelectedBranch(null);
-      // setBranchId(null);
+      setBranchId(null);
+
+      // ✅ تعيين فرع لو موجود فرع واحد فقط
+      if (branchOptions?.length === 1) {
+        const onlyBranch = branchOptions[0];
+        setSelectedBranchInSelected(onlyBranch);
+        setBranchId(onlyBranch.value);
+      }
     }
-  }, [selectedUser]);
+  }, [selectedUser, branchOptions]);
+
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
       handleSearch();
@@ -1241,48 +1251,7 @@ function CreateOrder({ params }) {
     );
   };
 
-  // const handleVoidItems = async () => {
-  //   const voidedItems = cartItems.map((item) => ({
-  //     ...item,
-  //     quantity: 0,
-  //     total: 0,
-  //   }));
 
-  //   // 2. حدّث الـ state
-  //   setCartItems(voidedItems);
-
-  //   // 3. ابعت الأوردر للباك اند
-  //   try {
-  //     await createOrder({
-  //       lookupId: selectedUser?.id,
-  //       address: selectedAddress?.id,
-  //       area: selectedAddress?.area,
-  //       // notes: data.notes || "",
-  //       // source: data.ordersource,
-  //       // status: data.orderstatus === 1 ? "pending" : "New",
-  //       // insertcoupon: data.insertcoupon,
-  //       // insertpoints: data.insertpoints,
-  //       // time: data?.startTime,
-  //       payment: 1,
-  //       delivery_type: deliveryMethod === "delivery" ? 1 : 2,
-  //       items: voidedItems,
-  //       lat: 0,
-  //       lng: 0,
-  //       branch: savedBranch?.value,
-  //       restaurant: selectedRestaurantId,
-  //       token,
-  //       apiBaseUrl,
-  //       isEditMode,
-  //       orderId,
-  //       orderCheck,
-  //     });
-
-  //     toast.success("Void order sent successfully");
-  //   } catch (error) {
-  //     console.error("خطأ في إرسال void order:", error);
-  //     toast.error("فشل في إرسال void order");
-  //   }
-  // }
   const handleRemoveItem = (cartId) => {
     setCartItems((prevItems) =>
       // prevItems.filter((item) => item.cartId !== cartId)
@@ -1395,84 +1364,10 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
-  const calculateReorderTotal = (item) => {
-    const basePrice =
-      Number(
-        item.info?.find((s) => s?.id === item.selectedIdSize)?.price?.price
-      ) || 0;
 
-    const extrasTotal = (item.selectedExtras || []).reduce(
-      (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-      0
-    );
-    const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
-      (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-      0
-    );
-    const optionsTotal = (item.selectedoption || []).reduce(
-      (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-      0
-    );
-
-    return (basePrice * (item.quantity || 1)) + (extrasTotal + mainExtrasTotal + optionsTotal);
-  };
-  async function fetchLatestItemPrice(branchId, sizeId, token, apiBaseUrl) {
-    try {
-
-      const response = await fetchViewItem(branchId, sizeId, token, apiBaseUrl);
-      if (!response) return null;
-
-      // دور على السايز المطلوب
-      const size = response?.sizes?.find((s) => s.id === sizeId);
-      return size ? Number(size.price.price) : null;
-    } catch (error) {
-      console.error("Error fetching latest price:", error);
-      return null;
-    }
-  }
-
-  // const handleReorder = async (order) => {
-  //   const branchId =
-  //     savedBranch?.value ||
-  //     selectedBranchInSelected?.value ||
-  //     selectedUser?.address[0].branch[0].id;
-
-  //   const updatedItems = [];
-
-  //   for (const orderItem of order.items) {
-  //     const latestPrice = await fetchLatestItemPrice(
-  //       branchId,
-  //       orderItem.item.id, // الـ sizeId اللي جه من الـ order
-  //       token,
-  //       apiBaseUrl
-  //     );
-  //     console.log("updatedItems", updatedItems);
-  //     console.log("orderItem", orderItem);
-
-  //     updatedItems.push({
-  //       id: orderItem.item.id,
-  //       name: orderItem.item.name_en || orderItem.item.size_en,
-  //       image: orderItem.item.image,
-  //       quantity: orderItem.count,
-  //       price: Number(latestPrice ?? orderItem.sub_total), // 👈 تحويله دايمًا لرقم
-  //       sub_total: Number(latestPrice ?? orderItem.sub_total) * orderItem.count,
-  //       cartId: uuidv4(),
-  //       selectedExtras: orderItem.extras || [],
-  //       selectedoption: orderItem.options || [],
-  //       note: orderItem.special || "",
-  //       isOld: false,
-  //     });
-  //   }
-  //   console.log("updatedItems", updatedItems);
-
-  //   // ضيفهم للكارت
-  //   setCartItems((prev) => [...prev, ...updatedItems]);
-  // };
   const handleReorder = async (order) => {
     try {
       const updatedItems = [];
-      console.log("order:", order);
-      console.log("order.details:", order.items);
       const branchId =
         savedBranch?.value ||
         selectedBranchInSelected?.value ||
@@ -1511,10 +1406,6 @@ function CreateOrder({ params }) {
       toast.error("Failed to reorder. Please try again.");
     }
   };
-
-
-
-
 
 
   useEffect(() => {
@@ -1710,16 +1601,40 @@ function CreateOrder({ params }) {
     }
   }, [selectedBranchNew?.id]);
 
+  useEffect(() => {
+    if (
+      prevUserRef?.current !== null &&
+      prevUserRef?.current?.id !== selectedUser?.id
+    ) {
+      // setDeliveryMethod("delivery");
+      // setDeliveryMethod(
+      //   selectedUser?.address?.length > 0 ? "delivery" : "pickup"
+      // );
+      prevUserRef.current = selectedUser;
+      if (!isEditMode) {
+        setSelectedBranch(null);
+        setSelectedBranchName("");
+        setSelectedBranchInSelected(null);
+        setSelectedBranchId(null);
+      }
+    }
+
+    prevUserRef.current = selectedUser;
+    setCartItems([]);
+  }, [selectedUser]);
   // useEffect(() => {
   //   if (
+  //     selectedUser &&
   //     prevUserRef?.current !== null &&
   //     prevUserRef?.current?.id !== selectedUser?.id
   //   ) {
-  //     // setDeliveryMethod("delivery");
-  //     // setDeliveryMethod(
-  //     //   selectedUser?.address?.length > 0 ? "delivery" : "pickup"
-  //     // );
+  //     if (Array.isArray(selectedUser.address)) {
+  //       setDeliveryMethod(
+  //         selectedUser.address.length > 0 ? "delivery" : "pickup"
+  //       );
+  //     }
   //     prevUserRef.current = selectedUser;
+
   //     if (!isEditMode) {
   //       setSelectedBranch(null);
   //       setSelectedBranchName("");
@@ -1730,29 +1645,6 @@ function CreateOrder({ params }) {
 
   //   prevUserRef.current = selectedUser;
   // }, [selectedUser]);
-  useEffect(() => {
-    if (
-      selectedUser &&
-      prevUserRef?.current !== null &&
-      prevUserRef?.current?.id !== selectedUser?.id
-    ) {
-      if (Array.isArray(selectedUser.address)) {
-        setDeliveryMethod(
-          selectedUser.address.length > 0 ? "delivery" : "pickup"
-        );
-      }
-      prevUserRef.current = selectedUser;
-
-      if (!isEditMode) {
-        setSelectedBranch(null);
-        setSelectedBranchName("");
-        setSelectedBranchInSelected(null);
-        setSelectedBranchId(null);
-      }
-    }
-
-    prevUserRef.current = selectedUser;
-  }, [selectedUser]);
 
   useEffect(() => {
     setIsBranchManuallySelected(!!selectedBranchId);
@@ -2122,10 +2014,12 @@ function CreateOrder({ params }) {
       ) || 0;
 
     optionTotal =
-      item.selectedoption?.reduce(
-        (acc, option) => acc + (parseFloat(option.price) || 0),
-        0
-      ) || 0;
+      (Array.isArray(item.selectedoption)
+        ? item.selectedoption.reduce(
+          (acc, option) => acc + (parseFloat(option.price) || 0),
+          0
+        )
+        : 0);
 
     mainExtrasTotal =
       item.selectedMainExtras?.reduce(
@@ -2336,7 +2230,7 @@ function CreateOrder({ params }) {
                   error={errorMenu}
                   isEmpty={filteredSections.length === 0}
                   emptyMessage="No menu found"
-                  loadingMessage="Loading menu ..."
+                  loadingMessage="Loading menu..."
                   errorMessage="Error loading menu "
                 >
                   {filteredSections.map((section) => (
@@ -3147,32 +3041,8 @@ function CreateOrder({ params }) {
               styles={selectStyles(theme, color)}
             />
           )}
-          <Card className="p-4 shadow-m rounded-lg w-full mt0 ">
+          <Card className="p-3 shadow-m rounded-lg w-full">
             <div className="flex gap-1 items-center justify-between mb-3">
-              {/* <div className="relative flex-grow">
-                 <span className="absolute top-1/2 left-2 -translate-y-1/2 flex items-center space-x-2">
-                  <Search className="w-4 h-4 text-white cursor-pointer" disabled={!isOnline || isEditMode } onClick={handleSearch}  />
-                </span>
-
-                <Input
-                  type="text"
-                  placeholder="Enter phone number"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  onKeyDown={handleKeyPress}
-                  className="pl-7 pr-8 w-full text-important"
-                  disabled={isEditMode || !isOnline}
-                />
-                {search && (
-                  <button
-                    onClick={handleClear}
-                    disabled={isEditMode}
-                    className="absolute top-1/2 right-2 -translate-y-1/2 text-important text-xs font-bold"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div> */}
               <div className="relative flex-grow">
                 {/* Group for Search + X on the right */}
                 <span className="absolute top-1/2 right-2 -translate-y-1/2 flex items-center space-x-2">
@@ -3198,7 +3068,7 @@ function CreateOrder({ params }) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   onKeyDown={handleKeyPress}
-                  className="pr-14 pl-4 w-full text-important"
+                  className="pr-2  pl-4 w-full text-important"
                   disabled={isEditMode || !isOnline}
                 />
               </div>
@@ -3304,7 +3174,7 @@ function CreateOrder({ params }) {
             {isOpenUserData && hasSearched && isOnline ? (
               isLoadingUserDataForSerach || showManualLoading ? (
                 <div className="mt-2 p-2 rounded-md">
-                  <p className=" text-center">loading...</p>
+                  <p className=" text-center capitalize">loading...</p>
                 </div>
               ) : selectedUser ? (
                 <div className="mt-2 py-2 rounded-md">
@@ -3328,7 +3198,7 @@ function CreateOrder({ params }) {
 
                     </div>
                   </div>
-                  <div className="mt-2 flex gap-4">
+                  <div className="mt-2 flex flex-col gap-4">
                     <p className="text-important">Phone: {selectedUser.phone}</p>
                     {selectedUser?.phone2 && (
                       <p className="text-important">Phone2: {selectedUser?.phone2 || ""} </p>
@@ -3339,15 +3209,31 @@ function CreateOrder({ params }) {
                     <p className="text-important" >Points: {selectedUser?.user?.points}</p>
                   </div>
                   <div className="flex gap-2 justify-between text-important  items-center">
-                    <p>Last Order: {lastOrder?.created_at?.split(' ')[0] || "No orders found"} </p>
-                    <Button
-                      disabled={isEditMode}
-                      onClick={() => setLastOrderDialogOpen(true)}
-                      className="border border-primary "
-                      variant="outline" color="orange" size="md"
-                    >
-                      <FaHistory className="w-4 h-4 text-important" />
-                    </Button>
+
+
+                    <p >Last Order: {lastOrder?.created_at?.split(' ')[0] || "No orders found"} </p>
+
+                    <div className="flex  space-x-3">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              disabled={isEditMode}
+                              onClick={() => setLastOrderDialogOpen(true)}
+                              className="border border-primary "
+                              variant="outline" color="orange" size="md"
+                            >
+                              <FaHistory className="w-4 h-4 text-important" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top">
+                            <p className="text-important">Last orders</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+
+                    </div>
+
                   </div>
 
                 </div>
@@ -3452,7 +3338,7 @@ function CreateOrder({ params }) {
                                 disabled={isEditMode}
                                 className={` ${isEditMode ? "opacity-[0.5]" : ""} `}
                               >
-                                <FiEdit className="mr-1 text-xs" />
+                                <FiEdit className="mr-1 text-s h-4 w-4" />
                               </button>
                               <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
                                 lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} />
@@ -3523,10 +3409,10 @@ function CreateOrder({ params }) {
                         </div>
                         <div className="mt-1 flex flex-col gap-1 text-xs text-gray-700 dark:text-gray-300">
                           {/* Option */}
-                          {item.selectedoption?.length > 0 && (
+                          {Array.isArray(item?.selectedoption) && item.selectedoption.length > 0 && (
                             <div>
                               <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
-                                {item.selectedoption.map((opt, i) => (
+                                {item?.selectedoption?.map((opt, i) => (
                                   <React.Fragment key={i}>
                                     <span className="truncate">
                                       {opt.name}
@@ -3548,7 +3434,7 @@ function CreateOrder({ params }) {
                           )}
 
                           {/* Extras */}
-                          {item.selectedExtras?.length > 0 && (
+                          {Array.isArray(item?.selectedoption) && item?.selectedExtras?.length > 0 && (
                             <div>
                               <div className="grid grid-cols-3 gap-x-2 text-[12px] mt-2 mb-2">
                                 {item.selectedExtras.map(
@@ -3574,7 +3460,7 @@ function CreateOrder({ params }) {
                           )}
 
                           {/* Main Extras */}
-                          {item.selectedMainExtras?.length > 0 && (
+                          {Array.isArray(item?.selectedoption) && item.selectedMainExtras?.length > 0 && (
                             <div>
                               <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
                                 {item.selectedMainExtras.map(
@@ -3722,20 +3608,34 @@ function CreateOrder({ params }) {
                                 return `${(basePrice * quantity).toFixed(2)} EGP`;
                               }
 
-                              const optionsTotal = (item.selectedoption || []).reduce(
-                                (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                                0
-                              );
+                              // const optionsTotal = (item.selectedoption || []).reduce(
+                              //   (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+                              //   0
+                              // );
+                              const optionsTotal = (Array.isArray(item.selectedoption) ? item.selectedoption : [])
+                                .reduce(
+                                  (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+                                  0
+                                );
+                              const extrasTotal = (Array.isArray(item.selectedExtras) ? item.selectedExtras : [])
+                                .reduce(
+                                  (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+                                  0
+                                );
+                              const mainExtrasTotal = (Array.isArray(item.selectedMainExtras) ? item.selectedMainExtras : [])
+                                .reduce(
+                                  (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+                                  0
+                                );
+                              // const extrasTotal = (item.selectedExtras || []).reduce(
+                              //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+                              //   0
+                              // );
 
-                              const extrasTotal = (item.selectedExtras || []).reduce(
-                                (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                                0
-                              );
-
-                              const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
-                                (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                                0
-                              );
+                              // const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
+                              //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+                              //   0
+                              // );
 
                               const total = (basePrice + optionsTotal + extrasTotal + mainExtrasTotal) * quantity;
 

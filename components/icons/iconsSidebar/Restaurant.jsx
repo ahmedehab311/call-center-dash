@@ -1,7 +1,7 @@
 import { useTheme } from "next-themes";
 const Restaurant = () => {
   const { theme } = useTheme();
-  const iconColor = theme === "dark" ? "#fff" : "#B197FC";
+  const iconColor = theme === "dark" ? "#fff" : "#243853";
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
