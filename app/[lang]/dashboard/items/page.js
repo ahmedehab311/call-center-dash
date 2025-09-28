@@ -8,7 +8,7 @@ import { useToken } from "@/provider/TokenContext";
 import ItemsList from "@/app/[lang]/components/ItemsList";
 import { useState } from "react";
 const Items = ({ params: { lang } }) => {
-  const token = localStorage.getItem("token") 
+  const token = localStorage.getItem("token")
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {
     data: Sections,
@@ -32,6 +32,7 @@ const Items = ({ params: { lang } }) => {
       setIsInternalLoading={setIsInternalLoading}
       navigate="item"
       pageType="items"
+      enter="sizes"
     />
   );
 };

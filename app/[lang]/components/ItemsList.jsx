@@ -47,7 +47,7 @@ export default function ItemsList({
   isInternalLoading,
   setIsInternalLoading,
   navigate,
-
+enter,
   pageType,
 }) {
   const router = useRouter();
@@ -81,7 +81,7 @@ export default function ItemsList({
       pageSize,
     });
 
-   setFilteredItem(updatedSections);
+    setFilteredItem(updatedSections);
   }, [Sections, searchTerm, filterOption, sortOption, pageSize]);
   // const applyFiltersAndSort = () => {
   //   // let updatedSections = [...Menus];
@@ -143,7 +143,7 @@ export default function ItemsList({
   }, [searchTerm, sortOption, filterOption, pageSize, Sections]);
 
   const handleEnter = (itemId) => {
-    router.push(`/${lang}/dashboard/sizes/${itemId}`);
+    router.push(`/${lang}/dashboard/${enter}/${itemId}`);
   };
   const handleViewEdit = (itemId) => {
     router.push(`/${lang}/dashboard/item/${itemId}/view`);
@@ -151,12 +151,12 @@ export default function ItemsList({
   const handleDelete = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await deleteItem(apiBaseUrl, token, id, navigate);
+      const res = await deleteItem(apiBaseUrl, token, id, pageType);
       if (
         res.messages?.[0]?.includes("so you can't delete") ||
         res.messages?.[0]?.includes("is deleted")
       ) {
-        toast.error(res.messages[0]);
+        toast.error(res.message);
         return;
       }
       // if (res.messages?.[0]?.includes("is deleted")) {
@@ -164,12 +164,11 @@ export default function ItemsList({
       //   return;
       // }
       if (
-        res?.responseStatus &&
-        Array.isArray(res.messages) &&
-        res.messages.length > 0
+        res?.data?.responseStatus &&
+        res?.data?.messages.length > 0
       ) {
         refetch();
-        toast.success(res.messages[0]);
+        toast.success(res.message);
       }
     } catch (error) {
       toast.error("An error occurred while deleting the item.");
@@ -181,15 +180,14 @@ export default function ItemsList({
   const handleRestore = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await restoreItem(token, apiBaseUrl, id, navigate);
+      const res = await restoreItem(token, apiBaseUrl, id, pageType);
 
       if (
-        res?.responseStatus &&
-        Array.isArray(res.messages) &&
-        res.messages.length > 0
+        res?.data?.responseStatus &&
+        res?.data?.messages.length > 0
       ) {
         refetch();
-        toast.success(res.messages[0]);
+        toast.success(res.message);
       }
     } catch (error) {
       toast.error("An error occurred while restoring the item.");
@@ -201,15 +199,16 @@ export default function ItemsList({
   const handlechangeStatus = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await changeItemStatus(apiBaseUrl, token, id, navigate);
+      const res = await changeItemStatus(apiBaseUrl, token, id, pageType);
+
 
       if (
-        res?.responseStatus &&
-        Array.isArray(res.messages) &&
-        res.messages.length > 0
+        res?.data?.responseStatus &&
+        res?.data?.messages.length > 0
       ) {
+      
         refetch();
-        toast.success(res.messages[0]);
+        toast.success(res?.message);
       }
     } catch (error) {
       toast.error("An error occurred while changing status the item.");
@@ -279,7 +278,7 @@ export default function ItemsList({
         <TaskHeader
           onSearch={(term) => setSearchTerm(term)}
           onPageSizeChange={(value) => setPageSize(value)}
-            onFilterChange={(option) => setFilterOption(option)} 
+          onFilterChange={(option) => setFilterOption(option)}
           pageSize={pageSize}
           createButtonText={trans?.button?.item}
           pageType={pageType}

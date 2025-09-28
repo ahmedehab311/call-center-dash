@@ -25,6 +25,7 @@ import { useLanguage } from "@/provider/LanguageContext";
 import img from "/public/logo.png";
 import Image from "next/image";
 import { useSubdomin } from "@/provider/SubdomainContext";
+import LoginFormFields from "./LoginFormFields";
 
 const schema = z.object({
   email: z.string().email({ message: "Your email is invalid." }),
@@ -33,14 +34,12 @@ const schema = z.object({
 
 const LogInForm = ({ children }) => {
   const { apiBaseUrl, subdomain } = useSubdomin();
-  if (process.env.NODE_ENV === "development") {
-    console.log("apiBaseUrl from create order", apiBaseUrl);
-    console.log("subdomain from create order", subdomain);
-  }
+
   const router = useRouter();
   const dispatch = useDispatch();
   const { currentLang } = useLanguage();
-  const [trans, setTrans] = useState(null);
+  // const [trans, setTrans] = useState(null);
+  const [trans, setTrans] = useState({ SignIn: "Sign In" });
   const [isPending, startTransition] = React.useTransition();
   const [passwordType, setPasswordType] = React.useState("password");
   const [isVisible, setIsVisible] = React.useState(false);
@@ -136,125 +135,17 @@ const LogInForm = ({ children }) => {
         <div className="2xl:text-lg text-base text-default-600 mt-2 leading-6">
           Enter the information you entered while registering.
         </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-4 xl:mt-7">
-          <div className="relative">
-            <Label
-              htmlFor="email"
-              className="mb-2 font-medium text-default-600"
-            >
-              Email
-            </Label>
-
-            <Input
-              {...register("email", {
-                required: "Email is required",
-                pattern: {
-                  value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/,
-                  message: "Invalid email address",
-                },
-              })}
-              type="email"
-              id="email"
-              className={cn("peer", {
-                "border-destructive": errors.email,
-              })}
-              size={!isDesktop2xl ? "xl" : "lg"}
-              placeholder=""
-            />
-          </div>
-          {errors.email && (
-            <div className=" text-destructive mt-2">{errors.email.message}</div>
-          )}
-
-          <div className="mt-3.5">
-            <Label
-              htmlFor="password"
-              className="mb-2 font-medium text-default-600"
-            >
-              Password{" "}
-            </Label>
-            <div className="relative">
-              {/* <Input
-              // disabled={isPending}
-              // {...register("password")}
-              type={passwordType}
-              id="password"
-              className="peer "
-              size={!isDesktop2xl ? "xl" : "lg"}
-              placeholder=" "
-            /> */}
-              <Input
-                {...register("password", {
-                  required: "Password is required",
-                  minLength: {
-                    value: 6,
-                    message: "Password must be at least 6 characters",
-                  },
-                })}
-                type={passwordType}
-                id="password"
-                className="peer "
-                size={!isDesktop2xl ? "xl" : "lg"}
-                placeholder=" "
-              />
-
-              <div
-                className="absolute top-1/2 -translate-y-1/2 ltr:right-4 rtl:left-4 cursor-pointer"
-                onClick={togglePasswordType}
-              >
-                {passwordType === "password" ? (
-                  <Icon
-                    icon="heroicons:eye"
-                    className="w-5 h-5 text-default-400"
-                  />
-                ) : (
-                  <Icon
-                    icon="heroicons:eye-slash"
-                    className="w-5 h-5 text-default-400"
-                  />
-                )}
-              </div>
-            </div>
-          </div>
-          {errors.password && (
-            <div className=" text-destructive mt-2">
-              {errors.password.message}
-            </div>
-          )}
-
-          <div className="mt-5  mb-8 flex flex-wrap gap-2">
-            {/* <div className="flex-1 flex  items-center gap-1.5 ">
-              <Checkbox
-                size="sm"
-                className="border-default-300 mt-[1px]"
-                id="isRemebered"
-              />
-              <Label
-                htmlFor="isRemebered"
-                className="text-sm text-default-600 cursor-pointer whitespace-nowrap"
-              >
-                Remember me
-              </Label>
-            </div> */}
-            <Link
-              href={`/${language}/forget`}
-              className="flex-none text-sm text-primary"
-            >
-              Forget Password?
-            </Link>
-          </div>
-          <Button
-            className="w-full"
-            disabled={isLoadings}
-            size={!isDesktop2xl ? "lg" : "md"}
-          >
-            {isLoadings ? (
-              <FaSpinner className="animate-spin" />
-            ) : (
-              `${trans?.SignIn}`
-            )}
-          </Button>
-        </form>
+        <LoginFormFields
+        onSubmit={handleSubmit(onSubmit)}
+        register={register}
+        errors={errors}
+        passwordType={passwordType}
+        togglePasswordType={togglePasswordType}
+        isLoadings={isLoadings}
+        isDesktop2xl={isDesktop2xl}
+        trans={trans}
+        language={language}
+      />
       </div>
     </>
   );

@@ -1,10 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-export const fetchAllSections = async (token, apiBaseUrl, name, id) => {
+export const fetchAllSections = async (token, apiBaseUrl, name, id,forRestaurant) => {
   try {
-    const url = id
-      ? `${apiBaseUrl}/v1.1.0/${apiBaseUrl === "http://staging.myres.me/api" ?  "admin" :  "call-center"}/${name}/${id}?api_token=${token}`
-      : `${apiBaseUrl}/v1.1.0/${apiBaseUrl === "http://staging.myres.me/api" ?  "admin" :  "call-center"}/${name}?api_token=${token}`;
+    const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
+    let url = id
+      ? `${apiBaseUrl}/v1.1.0/${baseType}/${name}/${id}`
+      : `${apiBaseUrl}/v1.1.0/${baseType}/${name}`;
+
+    if (id && forRestaurant) {
+      url += "/for-restaurant"
+    }
+    url += `?api_token=${token}`;
+
     const response = await axios.get(url);
     const message = response?.data?.message;
     if (
@@ -21,10 +28,10 @@ export const fetchAllSections = async (token, apiBaseUrl, name, id) => {
   }
 };
 
-export const useSections = (token, apiBaseUrl, name, id) =>
+export const useSections = (token, apiBaseUrl, name, id,forRestaurant) =>
   useQuery({
     queryKey: ["SectionList", name, id],
-    queryFn: () => fetchAllSections(token, apiBaseUrl, name, id),
+    queryFn: () => fetchAllSections(token, apiBaseUrl, name, id,forRestaurant),
     enabled: !!token && !!name,
     cacheTime: 0,
     staleTime: 0,

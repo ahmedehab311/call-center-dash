@@ -29,6 +29,13 @@ const getLocalizedLinks = (language) => {
           isHide: false,
         },
         {
+          title: "Restaurants",
+          icon: Restaurant,
+          href: `/${language}/dashboard/restaurants`,
+          isOpen: false,
+          isHide: false,
+        },
+        {
           title: "Menus",
           icon: Restaurant,
           href: `/${language}/dashboard/menus`,

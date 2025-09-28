@@ -11,18 +11,19 @@ export function middleware(req) {
   //     return NextResponse.rewrite(url);
   //   }
   // }
+    const languageCookie =
+    cookies().get("language")
+  const language = languageCookie ? languageCookie.value : null  ;
   const accessToken = cookies().get("token");
   const currentPath = req.nextUrl.pathname;
+
+
   if (currentPath.includes("/dashboard") && !accessToken) {
-    return NextResponse.redirect(new URL(`/`, req.url));
+    return NextResponse.redirect(new URL(`/en/login`, req.url));
   }
 
-  const languageCookie =
-    cookies().get("language")
-  const language = languageCookie ? languageCookie.value : null;
   if (language) {
     const currentUrl = req.nextUrl.pathname;
-
     const currentLanguageInUrl = currentUrl.split("/")[1];
 
     if (currentLanguageInUrl !== language) {
@@ -34,5 +35,5 @@ export function middleware(req) {
 }
 
 export const config = {
-  matcher: ["/:lang/dashboard/:path*"],
+  matcher: ["/","/:lang/dashboard/:path*"],
 };
