@@ -42,7 +42,7 @@ const MultiNestedMenu = ({ subItem, subIndex, activeMultiMenu, trans }) => {
                       }
                     )}
                   ></span>
-                  <span className="flex-1">{translate(item.title, trans)}</span>
+                  <span className="flex-1 capitalize">{translate(item.title, trans)}</span>
                 </span>
               </Link>
             </li>

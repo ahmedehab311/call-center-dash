@@ -11,16 +11,25 @@ export function middleware(req) {
   //     return NextResponse.rewrite(url);
   //   }
   // }
-    const languageCookie =
+  const languageCookie =
     cookies().get("language")
-  const language = languageCookie ? languageCookie.value : null  ;
+  const language = languageCookie ? languageCookie.value : null;
   const accessToken = cookies().get("token");
   const currentPath = req.nextUrl.pathname;
-
+  const url = req.nextUrl.clone();
 
   if (currentPath.includes("/dashboard") && !accessToken) {
     return NextResponse.redirect(new URL(`/en/login`, req.url));
   }
+  if (url.pathname === "/") {
+    if (accessToken) {
+      url.pathname = "/en/dashboard";
+    } else {
+      url.pathname = "/en/login";
+    }
+    return NextResponse.redirect(url);
+  }
+
 
   if (language) {
     const currentUrl = req.nextUrl.pathname;
@@ -34,6 +43,9 @@ export function middleware(req) {
   return NextResponse.next();
 }
 
+// export const config = {
+//   matcher: ["/:lang/dashboard/:path*"],
+// };
 export const config = {
-  matcher: ["/","/:lang/dashboard/:path*"],
+  matcher: ["/"], // يشتغل بس على الصفحة الرئيسية
 };

@@ -62,7 +62,7 @@ const SubMenuHandler = ({
             <span className="inline-flex items-center  text-lg ">
               <item.icon className="w-5 h-5" />
             </span>
-            <div className=" ">{translate(title, trans)}</div>
+            <div className="capitalize">{translate(title, trans)}</div>
           </div>
           <div className="flex-0">
             <div

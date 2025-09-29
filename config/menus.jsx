@@ -2,9 +2,10 @@ import {
   DashBoard,
   Admin,
   Branch,
-  CreateOrder , Mendeley,
+  CreateOrder, Mendeley,
   Cube,
   Restaurant,
+  Menu, GiftCard
 } from "../components/icons/index";
 const getLocalizedLinks = (language) => {
   return {
@@ -20,9 +21,9 @@ const getLocalizedLinks = (language) => {
           href: `/${language}/dashboard`,
           isOpen: true,
         },
- 
+
         {
-          title: "Create-order",
+          title: "Create Order",
           icon: CreateOrder,
           href: `/${language}/dashboard/create-order`,
           isOpen: false,
@@ -37,7 +38,7 @@ const getLocalizedLinks = (language) => {
         },
         {
           title: "Menus",
-          icon: Restaurant,
+          icon: Menu,
           href: `/${language}/dashboard/menus`,
           isOpen: false,
           isHide: false,
@@ -53,6 +54,13 @@ const getLocalizedLinks = (language) => {
           title: "Items",
           icon: Cube,
           href: `/${language}/dashboard/items`,
+          isOpen: false,
+          isHide: false,
+        },
+        {
+          title: "Gift Card",
+          icon: GiftCard,
+          href: `/${language}/dashboard/gift-cards`,
           isOpen: false,
           isHide: false,
         },

@@ -23,6 +23,7 @@ const SingleMenuItem = ({ item, collapsed, trans, lang }) => {
       createOrder: "create-order",
       orders: "orders",
       menu: "menu",
+      giftCards: "gift-cards",
     };
 
     if (pathname === `/${lang}/dashboard` || pathname === "/dashboard") {
@@ -77,7 +78,7 @@ const SingleMenuItem = ({ item, collapsed, trans, lang }) => {
             <span className="flex-grow-0">
               <item.icon className="w-5 h-5" />
             </span>
-            <div className="text-box flex-grow">{translate(title, trans)}</div>
+            <div className="text-box flex-grow capitalize">{translate(title, trans)}</div>
             {badge && <Badge className="rounded">{item.badge}</Badge>}
           </div>
         )}

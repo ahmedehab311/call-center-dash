@@ -1,5 +1,5 @@
 import React from "react";
-
+import { Tooltip } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { cn, isLocationMatch, translate, getDynamicPath } from "@/lib/utils";
 import { usePathname } from "next/navigation";
@@ -74,7 +74,7 @@ const SingleMenuItem = ({ item, collapsed, lang , trans}) => {
             <span className="flex-grow-0">
               <item.icon className="w-5 h-5" />
             </span>
-            <div className="text-box flex-grow">{translate(title, trans)}</div>
+            <div className="text-box flex-grow capitalize">{translate(title, trans)}</div>
             {badge && <Badge className="rounded">{item.badge}</Badge>}
           </div>
         )}

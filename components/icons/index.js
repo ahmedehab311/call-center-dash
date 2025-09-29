@@ -5,3 +5,5 @@ export { default as Mendeley } from "./iconsSidebar/section.jsx";
 export { default as Cube } from "./iconsSidebar/item.jsx";
 export { default as Restaurant } from "./iconsSidebar/Restaurant.jsx";
 export { default as CreateOrder } from "./iconsSidebar/createOrder.jsx"
+export { default as Menu } from "./iconsSidebar/menu.jsx"
+export { default as GiftCard } from "./iconsSidebar/giftCard.jsx"
