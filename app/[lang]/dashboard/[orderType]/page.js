@@ -2868,7 +2868,7 @@ function CreateOrder({ params }) {
                       placeholder="Note"
                       className="w-full text-important"
                     />
-                  </div>
+                  </div>  
                   <div className="sticky bottom-[-23px] bg-white dark:bg-black p-4 border-t border-gray-300 dark:border-gray-700 shadow-md z-50 mt-4">
                     <div className="flex items-center justify-between">
                       <div>

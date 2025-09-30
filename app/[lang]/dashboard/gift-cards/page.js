@@ -262,13 +262,14 @@ function GiftCards() {
             {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
             <DialogFooter>
               <Button
+              className="capitalize"
                 disabled={!file}
                 onClick={() => {
                   alert("Upload: " + file.name);
                   // هنا تقدر تبعت الملف للـ API
                 }}
               >
-                Upload
+                import
               </Button>
             </DialogFooter>
           </DialogContent>

@@ -6,7 +6,7 @@ export async function PATCH(req) {
     const apiBaseUrl = searchParams.get("apiBaseUrl");
     const name = searchParams.get("name");
     const response = await fetch(
-      `${apiBaseUrl}/v1.1.0/${apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center"}/${name}/${id}/default?api_token=${api_token}`,
+      `${apiBaseUrl}/v1.1.0/admin/${name}/${id}/default?api_token=${api_token}`,
       {
         method: "PATCH",
       }

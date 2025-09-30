@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 export const fetchAllSections = async (token, apiBaseUrl, name, id,forRestaurant) => {
   try {
-    const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
+    // const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
     let url = id
-      ? `${apiBaseUrl}/v1.1.0/${baseType}/${name}/${id}`
-      : `${apiBaseUrl}/v1.1.0/${baseType}/${name}`;
+      ? `${apiBaseUrl}/v1.1.0/admin/${name}/${id}`
+      : `${apiBaseUrl}/v1.1.0/admin/${name}`;
 
     if (id && forRestaurant) {
       url += "/for-restaurant"
