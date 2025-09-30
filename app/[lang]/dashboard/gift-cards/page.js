@@ -53,7 +53,7 @@ const formSchema = z.object({
   cardsGroup: z.string().min(1, "Cards Group is required"),
   expiredAt: z.string().min(1, "Expired date is required"),
 });
-function giftCards() {
+function GiftCards() {
   const {
     register,
     handleSubmit: handleSubmitAddGift,
@@ -86,8 +86,10 @@ function giftCards() {
 
   const token = localStorage.getItem("token")
   const { apiBaseUrl, subdomain } = useSubdomin();
+ 
+  
   // const {
-  //   data: dataGiftCards,
+  //   data: dataG,
   //   isLoading,
   //   error,
   // } = useQuery({
@@ -453,4 +455,4 @@ function giftCards() {
   )
 }
 
-export default giftCards
+export default GiftCards

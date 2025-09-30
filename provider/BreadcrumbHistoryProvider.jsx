@@ -45,6 +45,7 @@ export const BreadcrumbHistoryProvider = ({ children }) => {
     "/en/dashboard/menus",
     "/en/dashboard/sections",
     "/en/dashboard/items",
+    "/en/dashboard/restaurants",
   ];
 
   const label = getSmartLabel(pathname, Menus, Sections, Items);

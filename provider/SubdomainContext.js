@@ -14,33 +14,37 @@ export const SubdominProvider = ({ children }) => {
     setSubdomin(subdomain);
   }, []);
 
+  //  ======  test version
+
   useEffect(() => {
     // get domin
-    const detectedSubdomain = getSubdomain();
-    // setSubdomin(detectedSubdomain);
     setSubdomin("nst-new");
   }, []);
 
   useEffect(() => {
     if (subdomain) {
-      const baseUrl = BASE_URL();
-      // let cleanedBaseUrl = baseUrl?.replace(/\/api\/?$/, "");
-      let cleanedBaseUrl = "http://staging.myres.me";
-      // setApiBaseUrl(`${cleanedBaseUrl}/${subdomain}/api`);
-      setApiBaseUrl(`${cleanedBaseUrl}/api`);
+      // let cleanedBaseUrl = "http://staging.myres.me";
+      // setApiBaseUrl(`${cleanedBaseUrl}/api`);
     }
   }, [subdomain]);
+
+  //   ======   live version
+
+  // useEffect(() => {
+  //   // get domin
+  //   const detectedSubdomain = getSubdomain();
+  //   setSubdomin(detectedSubdomain);
+  // }, []);
+
+
   // useEffect(() => {
   //   if (subdomain) {
-  //     if (process.env.NODE_ENV === "development") {
-  //       setApiBaseUrl(`/api-proxy`);
-  //     } else if (process.env.NODE_ENV === "production") {
-  //       const baseUrl = BASE_URL();
-  //       let cleanedBaseUrl = baseUrl?.replace(/\/api\/?$/, "");
-  //       setApiBaseUrl(`${cleanedBaseUrl}/${subdomain}/api`);
-  //     }
+  //     const baseUrl = BASE_URL();
+  //     let cleanedBaseUrl = baseUrl?.replace(/\/api\/?$/, "");
+  //     setApiBaseUrl(`${cleanedBaseUrl}/${subdomain}/api`);
   //   }
   // }, [subdomain]);
+
 
   return (
     <subdomainContext.Provider value={{ subdomain, apiBaseUrl }}>

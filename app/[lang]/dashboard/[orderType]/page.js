@@ -189,7 +189,7 @@ function CreateOrder({ params }) {
     queryFn: () => fetchRestaurantsList(token, apiBaseUrl),
     enabled: !!token,
   });
-
+ console.log("apiBaseUrl", apiBaseUrl);
   const {
     data: branches,
     isLoadingBranchs,
