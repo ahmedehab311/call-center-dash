@@ -28,7 +28,6 @@ function OrdersType() {
   const { addCustomBreadcrumb, clearCustomBreadcrumbs } = useBreadcrumbHistory();
   const { apiBaseUrl } = useSubdomin();
   const isOnline = useOnlineStatus();
-  // const [selectedStatus, setSelectedStatus] = useState("Total");
   const { selectedStatus, setSelectedStatus } = useOrder();
   const [selectedDayNumber, setSelectedDayNumber] = useState(1);
   const [token, setToken] = useState(null);

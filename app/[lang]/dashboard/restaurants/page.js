@@ -33,6 +33,7 @@ const Items = ({ params: { lang } }) => {
       navigate="restaurant"
       pageType="restaurants"
       enter = "restaurant"
+      
     />
   );
 };

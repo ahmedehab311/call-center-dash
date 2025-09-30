@@ -26,13 +26,16 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
             <div className="flex gap-3">
                 <AlertDialog>
                     <AlertDialogTrigger asChild>
-                        <Button
-                            className="w-full"
-                            color="destructive"
-                            disabled={loadingVoid}
-                        >
-                            {loadingVoid ? "Voiding..." : "Void"}
-                        </Button>
+                        {["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) && (
+                            <Button
+                                className="w-full"
+                                color="destructive"
+                                disabled={loadingVoid}
+                            >
+                                {loadingVoid ? "Voiding..." : "Void"}
+                            </Button>
+                        )}
+
                     </AlertDialogTrigger>
                     <AlertDialogContent className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
                         <AlertDialogHeader>
@@ -63,13 +66,16 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
                     </AlertDialogContent>
                 </AlertDialog>
 
+                {["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) && (
 
-                <Button
-                    className="py-[6px] px- text-sm"
-                    onClick={handleEditOrder}
-                >
-                    Edit
-                </Button>
+                    <Button
+                        className="py-[6px] px- text-sm"
+                        onClick={handleEditOrder}
+                    >
+                        Edit
+                    </Button>
+                )}
+
 
             </div>
         </div>

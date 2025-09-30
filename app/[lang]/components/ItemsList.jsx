@@ -49,6 +49,7 @@ export default function ItemsList({
   navigate,
 enter,
   pageType,
+  labelLoading
 }) {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -306,7 +307,7 @@ enter,
           trans={trans}
           isLoadingStatus={isLoadingStatus}
           isDefaultForMenu={false}
-          labelLoading="items"
+          labelLoading={pageType}
           handleRestore={handleRestore}
           handleEnter={handleEnter}
           handleViewEdit={handleViewEdit}

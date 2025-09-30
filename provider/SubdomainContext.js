@@ -23,8 +23,8 @@ export const SubdominProvider = ({ children }) => {
 
   useEffect(() => {
     if (subdomain) {
-      // let cleanedBaseUrl = "http://staging.myres.me";
-      // setApiBaseUrl(`${cleanedBaseUrl}/api`);
+      let cleanedBaseUrl = "http://staging.myres.me";
+      setApiBaseUrl(`${cleanedBaseUrl}/api`);
     }
   }, [subdomain]);
 
