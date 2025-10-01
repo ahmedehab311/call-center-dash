@@ -27,7 +27,7 @@ export default function TableBasic({ OrderDetailsItem }) {
                         <React.Fragment key={item.id || index}>
                             {/* الصف الرئيسي */}
                             <TableRow>
-                                <TableCell className="font-medium">
+                                <TableCell className={`${item?.count === 0 ? 'text-red-600' : ''} font-medium`}>
                                     {item?.count} ×{" "}
                                     {item?.info?.size_en || item?.name?.item_name}
                                 </TableCell>

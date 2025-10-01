@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { fetchGiftCards } from './giftCardsApis';
 import {
@@ -41,8 +41,9 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import toast from "react-hot-toast";
 import { Label } from "@/components/ui/label";
-import { FiTrash2 } from 'react-icons/fi'
-
+import { useSections } from "../sections/apisSection";
+import { FaFileExcel } from "react-icons/fa";
+import { SiMicrosoftexcel } from "react-icons/si";
 const formSchema = z.object({
   cardsCount: z
     .number({ invalid_type_error: "Cards Count must be a number" })
@@ -82,12 +83,34 @@ function GiftCards() {
       expiredAt: "",
     },
   });
-
-
   const token = localStorage.getItem("token")
   const { apiBaseUrl, subdomain } = useSubdomin();
- 
-  
+  const {
+    data: Cards,
+    isLoading: lodaingFetchCards,
+    error: errorFetchCards,
+    refetch,
+  } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "gift-cards");
+  if (process.env.NODE_ENV === "development") {
+    // console.log("apiBaseUrl", apiBaseUrl);
+    console.log("cards", Cards);
+    // console.log("token", token);
+  }
+  const [selectedCardId, setSelectedCardId] = useState(null);
+  const {
+    data: Card,
+    isLoading: lodaingFetchCard,
+    error: errorFetchCard,
+    refetchcard,
+  } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "gift-cards", selectedCardId);
+  if (process.env.NODE_ENV === "development") {
+    // console.log("apiBaseUrl", apiBaseUrl);
+    console.log("cards", Cards);
+    // console.log("token", token);
+  }
+
+
+
   // const {
   //   data: dataG,
   //   isLoading,
@@ -108,48 +131,28 @@ function GiftCards() {
     "application/vnd.ms-excel",
   ];
   const tableHeaders = [
-    "#",
     "Card Number",
     "Value",
     "Group",
     "Check",
-    "Branch",
-    "Agent",
+    // "Branch",
+    // "Agent",
     "Created At",
     "Updated At",
     "Expired At",
     "Used",
     "Action",
   ];
-
-  const tableData = [
-    {
-      id: 1,
-      cardNumber: "GC-12345",
-      value: "$50",
-      group: "Promo",
-      check: "✔",
-      branch: "Cairo",
-      agent: "Ahmed",
-      createdAt: "2024-09-01",
-      updatedAt: "2024-09-15",
-      expiredAt: "2025-01-01",
-      used: "No",
-    },
-    {
-      id: 2,
-      cardNumber: "GC-67890",
-      value: "$100",
-      group: "Loyalty",
-      check: "✔",
-      branch: "Alex",
-      agent: "Sara",
-      createdAt: "2024-08-01",
-      updatedAt: "2024-08-20",
-      expiredAt: "2024-12-31",
-      used: "Yes",
-    },
-  ];
+  // useEffect(() => {
+  //   if (Card) {
+  //     resetEdit({
+  //       cardsCount: Card.coins,        // coins = Cards Count
+  //       cardsValue: Card.spent,        // مثال: spent أو value عندك
+  //       cardsGroup: Card.card_group,   // card_group
+  //       expiredAt: Card.expired_at ? Card.expired_at.split(" ")[0] : "" // بس التاريخ
+  //     });
+  //   }
+  // }, [Card, resetEdit]);
   const validateFile = (file) => {
     if (!file) return;
     if (validTypes.includes(file.type)) {
@@ -198,7 +201,15 @@ function GiftCards() {
       <div className="flex justify-between gap-4 my-4 items-center">
         <Dialog>
           <DialogTrigger asChild>
-            <Button >import Excel</Button>
+            {/* <Button >    <FaFileExcel className="text-green-600 w-6 h-6" /> import</Button> */}
+
+
+            <Button className="flex gap-1 items-center capitalize"><img
+              src="https://img.icons8.com/color/48/microsoft-excel-2019--v1.png"
+              alt="Excel"
+              className="w-6 h-6"
+            />  import</Button>
+
           </DialogTrigger>
           <DialogContent size="lg">
             <DialogHeader>
@@ -262,7 +273,7 @@ function GiftCards() {
             {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
             <DialogFooter>
               <Button
-              className="capitalize"
+                className="capitalize"
                 disabled={!file}
                 onClick={() => {
                   alert("Upload: " + file.name);
@@ -275,58 +286,61 @@ function GiftCards() {
           </DialogContent>
         </Dialog>
 
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button className="capitalize">add card</Button>
-          </DialogTrigger>
-          <DialogContent size="lg">
-            <DialogHeader>
-              <DialogTitle className="text-important">Add New Card</DialogTitle>
-            </DialogHeader>
+        <div className="flex gap-4 items-center">
+          <Button className="capitalize">Generate card</Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button className="capitalize">add card</Button>
+            </DialogTrigger>
+            <DialogContent size="lg">
+              <DialogHeader>
+                <DialogTitle className="text-important">Add New Card</DialogTitle>
+              </DialogHeader>
 
-            <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
-              {/* Cards Count */}
-              <div>
-                <Label>Cards Count</Label>
-                <Input type="number" {...register("cardsCount", { valueAsNumber: true })} />
-                {errors.cardsCount && (
-                  <p className="text-sm text-red-600">{errors.cardsCount.message}</p>
-                )}
-              </div>
+              <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
+                {/* Cards Count */}
+                <div>
+                  <Label>Cards Count</Label>
+                  <Input type="number" {...register("cardsCount", { valueAsNumber: true })} />
+                  {errors.cardsCount && (
+                    <p className="text-sm text-red-600">{errors.cardsCount.message}</p>
+                  )}
+                </div>
 
-              {/* Cards Value */}
-              <div>
-                <Label>Cards Value</Label>
-                <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
-                {errors.cardsValue && (
-                  <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
-                )}
-              </div>
+                {/* Cards Value */}
+                <div>
+                  <Label>Cards Value</Label>
+                  <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
+                  {errors.cardsValue && (
+                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
+                  )}
+                </div>
 
-              {/* Cards Group */}
-              <div>
-                <Label>Cards Group</Label>
-                <Input type="text" {...register("cardsGroup")} />
-                {errors.cardsGroup && (
-                  <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
-                )}
-              </div>
+                {/* Cards Group */}
+                <div>
+                  <Label>Cards Group</Label>
+                  <Input type="text" {...register("cardsGroup")} />
+                  {errors.cardsGroup && (
+                    <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
+                  )}
+                </div>
 
-              {/* Expired At */}
-              <div>
-                <Label>Expired At</Label>
-                <Input type="date" {...register("expiredAt")} />
-                {errors.expiredAt && (
-                  <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
-                )}
-              </div>
+                {/* Expired At */}
+                <div>
+                  <Label>Expired At</Label>
+                  <Input type="date" {...register("expiredAt")} />
+                  {errors.expiredAt && (
+                    <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
+                  )}
+                </div>
 
-              <DialogFooter>
-                <Button type="submit" className='capitalize'>Add gift card</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
+                <DialogFooter>
+                  <Button type="submit" className='capitalize'>Add gift card</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
 
       </div>
       <Card className="p-4">
@@ -342,25 +356,25 @@ function GiftCards() {
 
           {/* ===== Body ===== */}
           <TableBody>
-            {tableData.map((row, index) => (
+            {Cards?.map((row, index) => (
               <TableRow key={row.id}>
-                <TableCell className='text-important'>{index + 1}</TableCell>
-                <TableCell className='text-important'>{row.cardNumber}</TableCell>
-                <TableCell className='text-important'>{row.value}</TableCell>
-                <TableCell className='text-important'>{row.group}</TableCell>
-                <TableCell className='text-important'>{row.check}</TableCell>
-                <TableCell className='text-important'>{row.branch}</TableCell>
-                <TableCell className='text-important'>{row.agent}</TableCell>
-                <TableCell className='text-important'>{row.createdAt}</TableCell>
-                <TableCell className='text-important'>{row.updatedAt}</TableCell>
-                <TableCell className='text-important'>{row.expiredAt}</TableCell>
-                <TableCell className='text-important'>{row.used}</TableCell>
+                {/* <TableCell className='text-important'>{index + 1}</TableCell> */}
+                <TableCell className='text-important'>{row.card_number}</TableCell>
+                <TableCell className='text-important'>{row.coins}</TableCell>
+                <TableCell className='text-important'>{row.card_group}</TableCell>
+                <TableCell className='text-important'>{row.used ? "true" : "false"}</TableCell>
+                {/* <TableCell className='text-important'>{row.branch}</TableCell>
+                <TableCell className='text-important'>{row.agent}</TableCell> */}
+                <TableCell className='text-important'>{row.created_at}</TableCell>
+                <TableCell className='text-important'>{row.updated_at}</TableCell>
+                <TableCell className='text-important'>{row.expired_at}</TableCell>
+                <TableCell className='text-important'>{row.used ? "true" : "false"}</TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-3">
 
-                    <Dialog>
+                    {/* <Dialog>
                       <DialogTrigger asChild>
-                        <button className="text-blue-600 hover:underline text-sm">
+                        <button className="text-blue-600 hover:underline text-sm" onClick={() => setSelectedCardId(row.id)} >
                           <Edit2 className="h-5 w-5" />
                         </button>
                       </DialogTrigger>
@@ -408,41 +422,8 @@ function GiftCards() {
                         </form>
 
                       </DialogContent>
-                    </Dialog>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <button className="flex items-center text-red-500 hover:text-red-400 gap-[2px] disabled:cursor-not-allowed disabled:opacity-50" >
-                          <FiTrash2 className="w-4 h-4" />
-                        </button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
-                        <AlertDialogHeader>
-                          <AlertDialogTitle className="text-gray-800 dark:text-gray-200">
-                            Are you absolutely sure?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription className="text-gray-600 dark:text-gray-400">
-                            Are you sure you want to delete this gift card? This action cannot be undone.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel
-                            type="button"
-                            variant="outline"
-                            className="text-gray-800 dark:text-gray-200 border-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700"
-                          >
-                            Cancel
-                          </AlertDialogCancel>
-                          <AlertDialogAction
-                            className="bg-red-600 hover:bg-red-500 text-white"
-                            onClick={() =>
-                              handleRemoveGiftCard(row.id)
-                            }
-                          >
-                            Ok
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                    </Dialog> */}
+
 
                   </div>
                 </TableCell>
@@ -452,7 +433,7 @@ function GiftCards() {
           </TableBody>
         </Table>
       </Card>
-    </div>
+    </div >
   )
 }
 

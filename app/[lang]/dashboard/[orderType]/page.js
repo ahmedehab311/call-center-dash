@@ -1423,10 +1423,17 @@ function CreateOrder({ params }) {
             ?.price?.price
         ) || 0;
 
-      const extrasTotal = (selectedItem.selectedExtras || []).reduce(
-        (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-        0
-      );
+      // const extrasTotal = (selectedItem.selectedExtras || []).reduce(
+      //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+      //   0
+      // );
+      const extrasTotal = Object.values(selectedItem.selectedExtras || {})
+        .flat() // نجمع كل الإكستراز من كل الجروبات
+        .reduce(
+          (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+          0
+        );
+
       const mainExtrasTotal = (selectedItem.selectedMainExtras || []).reduce(
         (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
         0
@@ -1460,7 +1467,8 @@ function CreateOrder({ params }) {
             cartId: selectedItem.cartId, // مهم
             mainExtras: [...(selectedItem.mainExtras || [])],
             selectedMainExtras: [...(selectedItem.selectedMainExtras || [])],
-            selectedExtras: [...(selectedItem.selectedExtras || [])],
+            // selectedExtras: [...(selectedItem.selectedExtras || {})],
+            selectedExtras: Object.values(selectedItem.selectedExtras || {}).flat(),
             selectedIdSize: selectedItem.selectedIdSize,
             selectedInfo: selectedItem.selectedInfo,
             groupExtrasRules: selectedItem.groupExtrasRules,
@@ -1483,7 +1491,8 @@ function CreateOrder({ params }) {
           cartId: uuidv4(),
           mainExtras: [...(selectedItem.mainExtras || [])],
           selectedMainExtras: [...(selectedItem.selectedMainExtras || [])],
-          selectedExtras: [...(selectedItem.selectedExtras || [])],
+          // selectedExtras: [...(selectedItem.selectedExtras || {})],
+          selectedExtras: Object.values(selectedItem.selectedExtras || {}).flat(),
           selectedIdSize: selectedItem.selectedIdSize,
           selectedInfo: selectedItem.selectedInfo, isOld: false,
         },
@@ -2594,7 +2603,7 @@ function CreateOrder({ params }) {
                     <div className="flex items-center space-">
                       {/* السعر الإجمالي */}
                       <p className="text-sm font-semibold text-gray-">
-                        {(selectedItem?.price * counter).toFixed(2)} EGP
+                        {(selectedItem?.price ).toFixed(2)} EGP
                       </p>
 
                       <button
