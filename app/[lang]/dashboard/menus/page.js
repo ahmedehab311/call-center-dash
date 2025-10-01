@@ -51,11 +51,11 @@ const Menu = ({ params: { lang } }) => {
     error,
     refetch,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "menus");
-  // if (process.env.NODE_ENV === "development") {
-  //   console.log("apiBaseUrl", apiBaseUrl);
-  //   console.log("Menus", Menus);
-  //   console.log("token", token);
-  // }
+  if (process.env.NODE_ENV === "development") {
+    console.log("apiBaseUrl", apiBaseUrl);
+    // console.log("Menus", Menus);
+    // console.log("token", token);
+  }
 
   const { trans } = useTranslate(lang);
 

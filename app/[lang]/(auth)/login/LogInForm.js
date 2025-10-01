@@ -91,7 +91,6 @@ const LogInForm = ({ children }) => {
       );
 
       if (loginUser.fulfilled.match(resultAction)) {
-        console.log("Login successful:", resultAction.payload);
         const payload = resultAction.payload;
         if (payload?.token) {
           localStorage.setItem("language", "en");

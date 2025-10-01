@@ -11,6 +11,7 @@ export const fetchAllSections = async (token, apiBaseUrl, name, id,forRestaurant
       url += "/for-restaurant"
     }
     url += `?api_token=${token}`;
+console.log("url",url);
 
     const response = await axios.get(url);
     const message = response?.data?.message;

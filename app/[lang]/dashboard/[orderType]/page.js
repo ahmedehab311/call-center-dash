@@ -189,7 +189,7 @@ function CreateOrder({ params }) {
     queryFn: () => fetchRestaurantsList(token, apiBaseUrl),
     enabled: !!token,
   });
- console.log("apiBaseUrl", apiBaseUrl);
+  //  console.log("apiBaseUrl", apiBaseUrl);
   const {
     data: branches,
     isLoadingBranchs,
@@ -207,11 +207,7 @@ function CreateOrder({ params }) {
     enabled: !!selectedRestaurantId && !!token,
   });
   // if (process.env.NODE_ENV === "development") {
-  //   console.log("branches", branches);
-  //   console.log("selectedRestaurantId", selectedRestaurantId);
-  //   console.log("selectedAddress?.area", selectedAddress);
-  //   console.log("selectedAddress?.area", selectedAddress?.area);
-  //   // console.log("apiBaseUrl from create order", apiBaseUrl);
+  //   console.log("apiBaseUrl from create order", apiBaseUrl);
   //   // console.log("subdomain from create order", subdomain);
   // }
   const {
@@ -330,13 +326,17 @@ function CreateOrder({ params }) {
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [openEditAddressDialog, setOpenEditAddressDialog] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
+  if (process.env.NODE_ENV === "development") {
+    // console.log("branches", branches);
+    console.log("selectedItem", selectedItem);
+  }
   const [restaurantsSelect, setRestaurantsSelect] = useState([]);
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   const [isNewAddressDialogOpen, setIsNewAddressDialogOpen] = useState(false);
   const [createOrderDialogOpen, setCreateOrderDialogOpen] = useState(false);
   const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
   const [iSLastOrderDialogOpen, setLastOrderDialogOpen] = useState(false);
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState({});
   const [isOpenMainExtra, setIsOpenMainExtra] = useState(true);
   const [massegeNotSerachPhone, setMassegeNotSerachPhone] = useState(null);
   const [isOpenMainOption, setIsOpenMainOption] = useState(true);
@@ -352,7 +352,10 @@ function CreateOrder({ params }) {
   const [totalOptionPrices, setTotalOptionPrices] = useState(0);
   const [totalExtrasPrices, setTotalExtrasPrices] = useState(0);
   const [totalMainExtrasPrices, setTotalMainExtrasPrices] = useState(0);
-  const [height, setHeight] = useState("0px");
+  // const [height, setHeight] = useState("0px");
+  const [heights, setHeights] = useState({});
+  const contentRefs = useRef({});
+
   const [initialized, setInitialized] = useState(false);
   const [search, setSearch] = useState("");
   const [allUserData, setAllUserData] = useState(null);
@@ -379,8 +382,7 @@ function CreateOrder({ params }) {
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
 
-  const contentRef = useRef(null);
- const validRoutes = ["create-order","edit-order", "menus", "sections","items"]; // اللي عندك فعلاً
+  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items"]; // اللي عندك فعلاً
   if (!validRoutes.includes(orderType)) {
     notFound(); // يفتح صفحة not-found.js
   }
@@ -398,40 +400,119 @@ function CreateOrder({ params }) {
     }
   }, []);
 
+  // useEffect(() => {
+  //   const extrasTotal =
+  //     selectedItem?.selectedExtras?.reduce((sum, ex) => {
+  //       return sum + (ex.price || 0) * (ex.quantity || 1);
+  //     }, 0) || 0;
+  //   const mainExtrasTotal =
+  //     selectedItem?.selectedMainExtras?.reduce((sum, ex) => {
+  //       return sum + (ex.price || 0) * (ex.quantity || 1);
+  //     }, 0) || 0;
+
+  //   const optionTotal = selectedItem?.selectedOption?.[0].price || 0;
+  //   setTotalOptionPrices(optionTotal);
+  //   setTotalExtrasPrices(extrasTotal);
+  //   setTotalMainExtrasPrices(mainExtrasTotal);
+  // }, [selectedItem]);
   useEffect(() => {
     const extrasTotal =
-      selectedItem?.selectedExtras?.reduce((sum, ex) => {
-        return sum + (ex.price || 0) * (ex.quantity || 1);
-      }, 0) || 0;
-    const mainExtrasTotal =
-      selectedItem?.selectedMainExtras?.reduce((sum, ex) => {
-        return sum + (ex.price || 0) * (ex.quantity || 1);
-      }, 0) || 0;
+      Object.values(selectedItem?.selectedExtras || {})
+        .flat()
+        .reduce((sum, ex) => sum + (ex.price || 0) * (ex.quantity || 1), 0);
 
-    const optionTotal = selectedItem?.selectedOption?.[0].price || 0;
+    const mainExtrasTotal =
+      (selectedItem?.selectedMainExtras || []).reduce(
+        (sum, ex) => sum + (ex.price || 0) * (ex.quantity || 1),
+        0
+      );
+
+    const optionTotal = selectedItem?.selectedOption?.[0]?.price || 0;
+
     setTotalOptionPrices(optionTotal);
     setTotalExtrasPrices(extrasTotal);
     setTotalMainExtrasPrices(mainExtrasTotal);
   }, [selectedItem]);
 
-  useEffect(() => {
-    if (contentRef.current && selectedItem?.extrasData?.length > 0) {
-      if (isOpen) {
-        const scrollHeight = contentRef.current.scrollHeight;
-        setHeight(`${scrollHeight}px`);
 
+  // useEffect(() => {
+  //   if (contentRef.current && selectedItem?.extrasData?.length > 0) {
+  //     if (isOpen) {
+  //       const scrollHeight = contentRef.current.scrollHeight;
+  //       setHeight(`${scrollHeight}px`);
+
+  //       const timeout = setTimeout(() => {
+  //         setHeight("auto");
+  //       }, 300);
+  //       return () => clearTimeout(timeout);
+  //     } else {
+  //       setHeight(`${contentRef.current.scrollHeight}px`);
+  //       requestAnimationFrame(() => {
+  //         setHeight("0px");
+  //       });
+  //     }
+  //   }
+  // }, [isOpen, selectedItem?.extrasData]);
+  useEffect(() => {
+    if (selectedItem?.itemExtras?.length > 0) {
+      const initState = {};
+      selectedItem.itemExtras.forEach((group) => {
+        initState[group.id] = true; // كله مفتوح
+      });
+      setIsOpen(initState);
+    }
+  }, [selectedItem]);
+
+  // ✅ احسب الارتفاع لكل جروب علشان الانيميشن
+  useEffect(() => {
+    Object.keys(isOpen).forEach((groupId) => {
+      const ref = contentRefs.current[groupId];
+      if (!ref) return;
+
+      if (isOpen[groupId]) {
+        const scrollHeight = ref.scrollHeight;
+        setHeights((prev) => ({ ...prev, [groupId]: `${scrollHeight}px` }));
         const timeout = setTimeout(() => {
-          setHeight("auto");
+          setHeights((prev) => ({ ...prev, [groupId]: "auto" }));
         }, 300);
         return () => clearTimeout(timeout);
       } else {
-        setHeight(`${contentRef.current.scrollHeight}px`);
+        setHeights((prev) => ({ ...prev, [groupId]: `${ref.scrollHeight}px` }));
         requestAnimationFrame(() => {
-          setHeight("0px");
+          setHeights((prev) => ({ ...prev, [groupId]: "0px" }));
         });
       }
-    }
-  }, [isOpen, selectedItem?.extrasData]);
+    });
+  }, [isOpen]);
+
+  // useEffect(() => {
+  //   if (selectedItem?.itemExtras?.length > 0) {
+  //     Object.keys(isOpen).forEach((groupId) => {
+  //       const ref = contentRefs.current[groupId];
+  //       if (!ref) return;
+
+  //       if (isOpen[groupId]) {
+  //         const scrollHeight = ref.scrollHeight;
+  //         setHeights((prev) => ({ ...prev, [groupId]: `${scrollHeight}px` }));
+
+  //         const timeout = setTimeout(() => {
+  //           setHeights((prev) => ({ ...prev, [groupId]: "auto" }));
+  //         }, 300);
+
+  //         return () => clearTimeout(timeout);
+  //       } else {
+  //         setHeights((prev) => ({
+  //           ...prev,
+  //           [groupId]: `${ref.scrollHeight}px`,
+  //         }));
+  //         requestAnimationFrame(() => {
+  //           setHeights((prev) => ({ ...prev, [groupId]: "0px" }));
+  //         });
+  //       }
+  //     });
+  //   }
+  // }, [isOpen, selectedItem?.itemExtras]);
+
 
   useEffect(() => {
     setCollapsed(true);
@@ -472,21 +553,54 @@ function CreateOrder({ params }) {
   const selectedCount = selectedExtras?.length;
   // console.log("groupMainExtraMax",groupMainExtraMax);
 
+  // useEffect(() => {
+  //   if (!selectedItem) return;
+  //   const totalSelected = Object.values(selectedItem?.selectedExtras || {})
+  //     .flat()
+  //     .reduce((sum, ex) => sum + (ex.quantity || 0), 0);
+  //   const totalMainSelected = selectedItem?.selectedMainExtras?.length;
+
+  //   if (
+  //     (groupMax > 0 && totalSelected === groupMax) ||
+  //     (groupMax === 0 && totalSelected === extrasCount)
+  //   ) {
+  //     setIsOpen(false);
+  //   }
+  //   if (
+  //     (groupMainExtraMax > 0 && totalMainSelected === groupMainExtraMax) ||
+  //     (groupMainExtraMax === 0 && totalMainSelected === extrasmainExtrasCount)
+  //   ) {
+  //     setIsOpenMainExtra(false);
+  //   }
+  // }, [
+  //   selectedItem?.selectedExtras,
+  //   selectedItem?.selectedIdSize,
+  //   selectedItem?.selectedMainExtras,
+  // ]);
+
   useEffect(() => {
     if (!selectedItem) return;
 
-    const totalSelected = selectedItem?.selectedExtras?.reduce(
-      (sum, ex) => sum + (ex.quantity || 0),
-      0
-    );
-    const totalMainSelected = selectedItem?.selectedMainExtras?.length;
+    // 🔹 نحسب لكل جروب على حدة
+    Object.entries(selectedItem?.selectedExtras || {}).forEach(([groupId, extras]) => {
+      const totalSelectedForGroup = extras.reduce(
+        (sum, ex) => sum + (ex.quantity || 0),
+        0
+      );
+      const groups = selectedItem?.itemExtras || [];
+      // هنا بنجيب الماكس من بيانات الجروب نفسه
+      const groupMaxValue = groups.find((g) => g.id === Number(groupId))?.max || 0;
 
-    if (
-      (groupMax > 0 && totalSelected === groupMax) ||
-      (groupMax === 0 && totalSelected === extrasCount)
-    ) {
-      setIsOpen(false);
-    }
+      if (
+        (groupMaxValue > 0 && totalSelectedForGroup >= groupMaxValue) ||
+        (groupMaxValue === 0 && totalSelectedForGroup === extras.length)
+      ) {
+        setIsOpen((prev) => ({ ...prev, [groupId]: false }));
+      }
+    });
+
+    // ✅ نفس المنطق مع الـ Main Extras
+    const totalMainSelected = selectedItem?.selectedMainExtras?.length || 0;
     if (
       (groupMainExtraMax > 0 && totalMainSelected === groupMainExtraMax) ||
       (groupMainExtraMax === 0 && totalMainSelected === extrasmainExtrasCount)
@@ -498,6 +612,7 @@ function CreateOrder({ params }) {
     selectedItem?.selectedIdSize,
     selectedItem?.selectedMainExtras,
   ]);
+
   // console.log("selectedItem?.selectedIdSize", selectedItem?.selectedIdSize);
 
   // console.log("selectedItem?.selectedExtras", selectedItem?.selectedExtras);
@@ -568,6 +683,8 @@ function CreateOrder({ params }) {
       }
       setMassegeInvaildToken(null);
       if (response) {
+        console.log("branch", savedBranch?.value || selectedBranchInSelected?.value || selectedUser?.address[0].branch[0].id,);
+        console.log("response", response);
         const firstInfo = response?.sizes?.[0] || null;
         const sizeCondiments = firstInfo?.size_condiments || [];
         const itemCondiments = response?.item_condiments || [];
@@ -596,7 +713,12 @@ function CreateOrder({ params }) {
           selectedMainExtrasIds: [],
           mainExtras: extraMainGroup?.condiments || [], // الاكسترات الاساسية للايتم
           groupNameMainExtras: extraMainGroup?.group_name || [], // group_name للاكسترات الاساسية للايتم
-          itemExtras: firstInfo?.size_condiments || [],
+          // itemExtras: firstInfo?.size_condiments || [],
+          itemExtras: [
+            ...(response?.item_condiments?.filter(g => g.type === "extra") || []),
+            ...(firstInfo?.size_condiments?.filter(g => g.type === "extra") || []),
+          ],
+
           extrasData: extraGroup?.condiments || [], // الاكسترات الموجودة للسايز
           groupExtrasRules: {
             max: extraGroup?.max,
@@ -611,10 +733,8 @@ function CreateOrder({ params }) {
           optionSize: optionGroup?.condiments || [], //
           groupNameSizes: optionGroup?.group_name || [], // group_name للاكسترات الخاص بالسايزات
 
-          selectedExtras: [],
-          selectedoption: [],
-          // selectedoptionId: [],
-          // selectedExtrasIds: [],
+          selectedExtras: {},
+          selectedExtrasIds: [],
           selectedoption:
             optionGroup?.condiments?.length > 0
               ? [optionGroup.condiments[0]]
@@ -782,7 +902,12 @@ function CreateOrder({ params }) {
             max: extraMainGroup?.max,
             min: extraMainGroup?.min,
           },
-          itemExtras: selectedSizeInfo?.size_condiments || [],
+          // itemExtras: selectedSizeInfo?.size_condiments || [],
+          itemExtras: [
+            ...(response?.item_condiments?.filter(g => g.type === "extra") || []),
+            ...(firstInfo?.size_condiments?.filter(g => g.type === "extra") || []),
+          ],
+
           extrasData: extraGroup?.condiments || [],
           groupNameExtrasData: extraGroup?.group_name || [],
           groupExtrasRules: {
@@ -823,8 +948,11 @@ function CreateOrder({ params }) {
   const toggleOption = () => {
     setIsOpenMainOption(!isOpenMainOption);
   };
-  const toggleExtras = () => {
-    setIsOpen(!isOpen);
+  const toggleExtras = (id) => {
+    setIsOpen((prev) => ({
+      ...prev,
+      [id]: !prev[id], // فتح/قفل الجروب ده فقط
+    }));
   };
   const toggleExtrasMainExtra = () => {
     setIsOpenMainExtra(!isOpenMainExtra);
@@ -1408,6 +1536,161 @@ function CreateOrder({ params }) {
       console.error("Error reordering:", error);
       toast.error("Failed to reorder. Please try again.");
     }
+  };
+
+  // const handleSelectExtra = (group, extra) => {
+  //   setSelectedItem((prev) => {
+  //     const groupExtras = prev.selectedExtras[group.id] || [];
+
+  //     // check لو موجود بالفعل
+  //     const exists = groupExtras.some((ex) => ex.id === extra.id);
+
+  //     let updatedExtras;
+  //     if (exists) {
+  //       // شيله
+  //       updatedExtras = groupExtras.filter((ex) => ex.id !== extra.id);
+  //     } else {
+  //       // ضيفه
+  //       updatedExtras = [
+  //         ...groupExtras,
+  //         { id: extra.id, name: extra.name, price: extra.price, quantity: 1 },
+  //       ];
+  //     }
+
+  //     const newSelectedExtras = {
+  //       ...prev.selectedExtras,
+  //       [group.id]: updatedExtras,
+  //     };
+
+  //     return {
+  //       ...prev,
+  //       selectedExtras: newSelectedExtras,
+  //       selectedExtrasIds: [
+  //         ...new Set(Object.values(newSelectedExtras).flat().map((ex) => ex.id)),
+  //       ],
+  //     };
+  //   });
+  // };
+
+  // const handleSelectExtra = (group, extra) => {
+  //   setSelectedItem((prev) => {
+  //     const groupExtras = prev.selectedExtras[group.id] || [];
+
+  //     // check لو موجود بالفعل
+  //     const exists = groupExtras.some((ex) => ex.id === extra.id);
+
+  //     let updatedExtras;
+
+  //     if (exists) {
+  //       // لو موجود، نشيله
+  //       updatedExtras = groupExtras.filter((ex) => ex.id !== extra.id);
+  //     } else {
+  //       // ✅ تحقق من الماكس قبل الإضافة
+  //       if (group.max > 0 && groupExtras.length >= group.max) {
+  //         return prev; // ما تضيفش حاجة
+  //       }
+
+  //       updatedExtras = [
+  //         ...groupExtras,
+  //         { id: extra.id, name: extra.name, price: extra.price, quantity: 1 },
+  //       ];
+  //     }
+
+  //     const newSelectedExtras = {
+  //       ...prev.selectedExtras,
+  //       [group.id]: updatedExtras,
+  //     };
+
+  //     return {
+  //       ...prev,
+  //       selectedExtras: newSelectedExtras,
+  //       selectedExtrasIds: [
+  //         ...new Set(Object.values(newSelectedExtras).flat().map((ex) => ex.id)),
+  //       ],
+  //     };
+  //   });
+  // };
+  // const handleSelectExtra = (group, extra) => {
+  //   setSelectedItem((prev) => {
+  //     const groupExtras = prev.selectedExtras[group.id] || [];
+  //     const existing = groupExtras.find((ex) => ex.id === extra.id);
+
+  //     let updatedExtras;
+  //     if (existing) {
+  //       // لو موجود شيّله
+  //       updatedExtras = groupExtras.filter((ex) => ex.id !== extra.id);
+  //     } else {
+  //       // لو مش موجود ضيفه
+  //       updatedExtras = [...groupExtras, { ...extra, quantity: 1 }];
+  //     }
+
+  //     const newSelectedExtras = {
+  //       ...prev.selectedExtras,
+  //       [group.id]: updatedExtras,
+  //     };
+
+  //     // 👇 هنا احسب العدد بس للجروب الحالي
+  //     const totalSelectedCount = updatedExtras.reduce(
+  //       (sum, ex) => sum + (ex.quantity || 0),
+  //       0
+  //     );
+
+  //     // لو وصل الماكس قفل الجروب ده بس
+  //     if (
+  //       (group.max > 0 && totalSelectedCount >= group.max) ||
+  //       (group.max === 0 && totalSelectedCount >= group.condiments.length)
+  //     ) {
+  //       setIsOpen((prevOpen) => ({
+  //         ...prevOpen,
+  //         [group.id]: false,
+  //       }));
+  //     }
+
+  //     return {
+  //       ...prev,
+  //       selectedExtras: newSelectedExtras,
+  //       selectedExtrasIds: [
+  //         ...new Set(Object.values(newSelectedExtras).flat().map((ex) => ex.id)),
+  //       ],
+  //     };
+  //   });
+  // };
+  const handleSelectExtra = (group, extra) => {
+    setSelectedItem((prev) => {
+      const groupExtras = prev.selectedExtras[group.id] || [];
+      const existing = groupExtras.find((ex) => ex.id === extra.id);
+
+      // ✅ احسب العدد الكلي الحالي للجروب
+      const totalSelectedCount = groupExtras.reduce(
+        (sum, ex) => sum + (ex.quantity || 0),
+        0
+      );
+
+      let updatedExtras;
+      if (existing) {
+        // لو موجود شيّله
+        updatedExtras = groupExtras.filter((ex) => ex.id !== extra.id);
+      } else {
+        // ✅ لو مش موجود و لسه فيه مكان في الماكس → ضيفه
+        if (group.max > 0 && totalSelectedCount >= group.max) {
+          return prev; // ❌ متضيفش حاجة
+        }
+        updatedExtras = [...groupExtras, { ...extra, quantity: 1 }];
+      }
+
+      const newSelectedExtras = {
+        ...prev.selectedExtras,
+        [group.id]: updatedExtras,
+      };
+
+      return {
+        ...prev,
+        selectedExtras: newSelectedExtras,
+        selectedExtrasIds: [
+          ...new Set(Object.values(newSelectedExtras).flat().map((ex) => ex.id)),
+        ],
+      };
+    });
   };
 
 
@@ -2504,7 +2787,7 @@ function CreateOrder({ params }) {
                       </div>
                     </div>
                   )}
-                  {selectedItem?.extrasData?.length > 0 && (
+                  {/* {selectedItem?.itemExtras?.length > 0 && (
                     <div className="border rounded-lg overflow-hidden shadow-md">
                       <div className="flex  items-center justify-between">
                         <div
@@ -2537,7 +2820,7 @@ function CreateOrder({ params }) {
                           </p>
                         )}
                       </div>
-                      {/* العناصر المختارة */}
+               
                       {selectedItem?.selectedExtras?.length > 0 && (
                         <div className="p-3 bg-gray- border-t">
                           <span className="text-gray-500 font-medium">
@@ -2551,7 +2834,6 @@ function CreateOrder({ params }) {
                         </div>
                       )}
 
-                      {/* الاختيارات */}
                       <div
                         className="transition-all duration-300 ease-in-out overflow-hidden"
                         style={{ height }}
@@ -2756,7 +3038,204 @@ function CreateOrder({ params }) {
                         </div>
                       </div>
                     </div>
-                  )}
+                  )} */}
+                  {selectedItem?.itemExtras?.map((group, gIndex) => {
+                    const grpupMax = group?.max || 0;
+                    return (
+                      <div key={group.id} className="border rounded-lg overflow-hidden shadow-md ">
+                        <div className="p-3 bg-gray- cursor-pointer flex gap-4 items-center" onClick={() => toggleExtras(group.id)}  >
+                          <h3
+                            className={`font-bold text-[16px] ${extrasError
+                              ? "text-red-500"
+                              : "text-black dark:text-white"
+                              }`}
+                          >
+                            {group.group_name}
+                          </h3>
+                          <h3 className="text-[16px]">
+                            (Choose up to {groupMax === 0 ? group.condiments?.length : grpupMax} Items)
+                          </h3>
+                          <span className="text-gray-600">{isOpen[group.id] ? "▲" : "▼"}</span>
+
+                          {extrasError && (
+                            <p className="text-red-500 text-sm px-3 py-1">
+                              {extrasError}
+                            </p>
+                          )}
+                        </div>
+
+                        {(selectedItem?.selectedExtras?.[group.id] || []).length > 0 && (
+                          <div className="p-3 bg-gray- border-t">
+                            <span className="text-gray-500 font-medium">
+                              {selectedItem.selectedExtras[group.id]
+                                .map((extra) => `${extra.name} x${extra.quantity || 1}`)
+                                .join(", ")}
+                            </span>
+                          </div>
+                        )}
+
+
+                        <div
+                          className="transition-all duration-300 ease-in-out overflow-hidden"
+                          ref={(el) => (contentRefs.current[group.id] = el)}
+                          style={{ height: heights[group.id] || "0px" }}
+                        >
+                          <div
+
+                            // ref={(el) => (contentRefs.current[group.id] = el)}
+                            className="p-3 flex flex-wrap gap-2"
+                          >
+
+                            {group?.condiments?.map((extra, index) => {
+
+                              const selected =
+                                (selectedItem.selectedExtras[group.id] || []).find(
+                                  (ex) => ex.id === extra.id
+                                );
+
+                              const quantity = selected?.quantity || 0;
+
+                              const totalSelectedCount = (selectedItem.selectedExtras[group.id] || []).reduce(
+                                (sum, ex) => sum + (ex.quantity || 0),
+                                0
+                              );
+
+                              return (
+                                <div
+                                  key={index}
+
+                                  onClick={() => handleSelectExtra(group, extra)}
+                                  className="flex items-center gap-2 border p-2 rounded cursor-pointer"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={!!selected}
+                                    readOnly
+                                  />
+                                  <span className="text-important">
+                                    {extra.name}
+                                  </span>
+                                  <span className="text-important">
+                                    {Number(extra.price) > 0 &&
+                                      `(${Number(extra.price).toFixed(
+                                        2
+                                      )} EGP)`}{" "}
+                                  </span>
+
+                                  {extra.max !== 1 && (
+                                    <div className="flex items-center gap-1">
+                                      {/* زرار - */}
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          if (!selected) return;
+
+                                          setSelectedItem((prev) => {
+                                            const groupExtras = prev.selectedExtras[group.id] || [];
+                                            const existing = groupExtras.find((ex) => ex.id === extra.id);
+
+                                            let updatedExtras;
+                                            if (!existing) return prev;
+
+                                            if (existing.quantity === 1) {
+                                              // احذف الاكسترا لو الكمية = 1
+                                              updatedExtras = groupExtras.filter((ex) => ex.id !== extra.id);
+                                            } else {
+                                              updatedExtras = groupExtras.map((ex) =>
+                                                ex.id === extra.id
+                                                  ? { ...ex, quantity: ex.quantity - 1 }
+                                                  : ex
+                                              );
+                                            }
+
+                                            const newSelectedExtras = {
+                                              ...prev.selectedExtras,
+                                              [group.id]: updatedExtras,
+                                            };
+
+                                            return {
+                                              ...prev,
+                                              selectedExtras: newSelectedExtras,
+                                              selectedExtrasIds: [
+                                                ...new Set(
+                                                  Object.values(newSelectedExtras).flat().map((ex) => ex.id)
+                                                ),
+                                              ],
+                                            };
+                                          });
+                                        }}
+                                        className={`px-2 text-sm border rounded ${!selected ? "opacity-50 pointer-events-none" : ""
+                                          }`}
+                                      >
+                                        -
+                                      </button>
+
+                                      <span className="w-4 text-center">{quantity}</span>
+
+                                      {/* زرار + */}
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          if (!selected) return;
+
+                                          setSelectedItem((prev) => {
+                                            const groupExtras = prev.selectedExtras[group.id] || [];
+                                            const existing = groupExtras.find((ex) => ex.id === extra.id);
+
+                                            // اجمالي الكمية في الجروب الحالي
+                                            const totalInGroup = groupExtras.reduce(
+                                              (sum, ex) => sum + (ex.quantity || 0),
+                                              0
+                                            );
+
+                                            // وقف لو وصلنا الماكس بتاع الجروب
+                                            if (group.max > 0 && totalInGroup >= group.max) return prev;
+
+                                            // وقف لو وصلنا الماكس بتاع الاكسترا نفسها
+                                            if (extra.max > 0 && existing?.quantity >= extra.max) return prev;
+
+                                            let updatedExtras;
+                                            if (existing) {
+                                              updatedExtras = groupExtras.map((ex) =>
+                                                ex.id === extra.id
+                                                  ? { ...ex, quantity: ex.quantity + 1 }
+                                                  : ex
+                                              );
+                                            } else {
+                                              updatedExtras = [...groupExtras, { ...extra, quantity: 1 }];
+                                            }
+
+                                            const newSelectedExtras = {
+                                              ...prev.selectedExtras,
+                                              [group.id]: updatedExtras,
+                                            };
+
+                                            return {
+                                              ...prev,
+                                              selectedExtras: newSelectedExtras,
+                                            };
+                                          });
+                                        }}
+                                        className={`px-2 text-sm border rounded ${!selected ? "opacity-50 pointer-events-none" : ""
+                                          }`}
+                                      >
+                                        +
+                                      </button>
+                                    </div>
+                                  )}
+
+                                </div>
+                              );
+                            })}
+
+
+
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+
                   {selectedItem?.mainExtras?.length > 0 && (
                     <div className="border rounded-lg overflow-hidden shadow-md">
                       <div
@@ -2868,7 +3347,7 @@ function CreateOrder({ params }) {
                       placeholder="Note"
                       className="w-full text-important"
                     />
-                  </div>  
+                  </div>
                   <div className="sticky bottom-[-23px] bg-white dark:bg-black p-4 border-t border-gray-300 dark:border-gray-700 shadow-md z-50 mt-4">
                     <div className="flex items-center justify-between">
                       <div>
@@ -2896,7 +3375,7 @@ function CreateOrder({ params }) {
                     </div>
                     <div className="flex justify-between items-center">
                       <div className="text-sm font-semibold flex flex-wrap max-w-[500px]">
-                        <p className="text-gray-500 ml-3">
+                        <p className="text-gray-500 ml-3 ">
                           {(selectedItem?.selectedoption || [])
                             .map((option) => option.name)
                             .join(", ")}
@@ -2907,13 +3386,15 @@ function CreateOrder({ params }) {
                             ", "}
 
                           {/* الإكسترا مع الكمية */}
-                          {(selectedItem?.selectedExtras || [])
+                          {Object.values(selectedItem?.selectedExtras || {})
+                            .flat()
                             .map((extra) =>
                               extra.quantity > 1
                                 ? `${extra.name} x${extra.quantity}`
                                 : `${extra.name}`
                             )
                             .join(", ")}
+
 
                           {/* فاصل لو في main extras */}
                           {selectedItem?.selectedMainExtras?.length > 0 &&
