@@ -338,6 +338,7 @@ function CreateOrder({ params }) {
   const [iSLastOrderDialogOpen, setLastOrderDialogOpen] = useState(false);
   const [isOpen, setIsOpen] = useState({});
   const [openGroups, setOpenGroups] = useState({});
+
   const [isOpenMainExtra, setIsOpenMainExtra] = useState(true);
   const [isOpenMainOptions, setIsOpenMainOptions] = useState(true);
   const [massegeNotSerachPhone, setMassegeNotSerachPhone] = useState(null);
@@ -465,17 +466,26 @@ function CreateOrder({ params }) {
       });
       setIsOpen(initState);
     }
-    if (selectedItem) {
-      const initStatemainOptions = {};
-      selectedItem?.mainOptions?.forEach((group) => {
-        initStatemainOptions[`main-${group.id}`] = true;
-      });
 
-      setOpenGroups(initStatemainOptions);
-    }
+
   }, [selectedItem]);
+  useEffect(() => {
+    if (!selectedItem?.mainOptions) return;
 
-  // ✅ احسب الارتفاع لكل جروب علشان الانيميشن
+    setOpenGroups((prev) => {
+
+      if (Object.keys(prev).length === 0) {
+        const initState = {};
+        selectedItem.mainOptions.forEach((group) => {
+          initState[group.id] = true;
+        });
+        return initState;
+      }
+
+      return prev;
+    });
+  }, [selectedItem?.mainOptions]);
+
   useEffect(() => {
     Object.keys(isOpen).forEach((groupId) => {
       const ref = contentRefs.current[groupId];
@@ -496,34 +506,27 @@ function CreateOrder({ params }) {
       }
     });
   }, [isOpen]);
+  useEffect(() => {
+    Object.keys(openGroups).forEach((groupId) => {
+      const ref = contentRefs.current[groupId];
+      if (!ref) return;
 
-  // useEffect(() => {
-  //   if (selectedItem?.itemExtras?.length > 0) {
-  //     Object.keys(isOpen).forEach((groupId) => {
-  //       const ref = contentRefs.current[groupId];
-  //       if (!ref) return;
+      if (openGroups[groupId]) {
+        const scrollHeight = ref.scrollHeight;
+        setHeights((prev) => ({ ...prev, [groupId]: `${scrollHeight}px` }));
+        const timeout = setTimeout(() => {
+          setHeights((prev) => ({ ...prev, [groupId]: "auto" }));
+        }, 300);
+        return () => clearTimeout(timeout);
+      } else {
+        setHeights((prev) => ({ ...prev, [groupId]: `${ref.scrollHeight}px` }));
+        requestAnimationFrame(() => {
+          setHeights((prev) => ({ ...prev, [groupId]: "0px" }));
+        });
+      }
+    });
+  }, [openGroups]);
 
-  //       if (isOpen[groupId]) {
-  //         const scrollHeight = ref.scrollHeight;
-  //         setHeights((prev) => ({ ...prev, [groupId]: `${scrollHeight}px` }));
-
-  //         const timeout = setTimeout(() => {
-  //           setHeights((prev) => ({ ...prev, [groupId]: "auto" }));
-  //         }, 300);
-
-  //         return () => clearTimeout(timeout);
-  //       } else {
-  //         setHeights((prev) => ({
-  //           ...prev,
-  //           [groupId]: `${ref.scrollHeight}px`,
-  //         }));
-  //         requestAnimationFrame(() => {
-  //           setHeights((prev) => ({ ...prev, [groupId]: "0px" }));
-  //         });
-  //       }
-  //     });
-  //   }
-  // }, [isOpen, selectedItem?.itemExtras]);
 
 
   useEffect(() => {
@@ -536,7 +539,7 @@ function CreateOrder({ params }) {
     setIsOpen(true); // extras
     setIsOpenMainExtra(true); // mainExtras
     setIsOpenMainOption(true); // optionSize
-    setIsOpenMainOptions(true); // optionSize
+
 
     setInitialized(true);
   }, [selectedItem, initialized]);
@@ -566,30 +569,6 @@ function CreateOrder({ params }) {
   const selectedCount = selectedExtras?.length;
   // console.log("groupMainExtraMax",groupMainExtraMax);
 
-  // useEffect(() => {
-  //   if (!selectedItem) return;
-  //   const totalSelected = Object.values(selectedItem?.selectedExtras || {})
-  //     .flat()
-  //     .reduce((sum, ex) => sum + (ex.quantity || 0), 0);
-  //   const totalMainSelected = selectedItem?.selectedMainExtras?.length;
-
-  //   if (
-  //     (groupMax > 0 && totalSelected === groupMax) ||
-  //     (groupMax === 0 && totalSelected === extrasCount)
-  //   ) {
-  //     setIsOpen(false);
-  //   }
-  //   if (
-  //     (groupMainExtraMax > 0 && totalMainSelected === groupMainExtraMax) ||
-  //     (groupMainExtraMax === 0 && totalMainSelected === extrasmainExtrasCount)
-  //   ) {
-  //     setIsOpenMainExtra(false);
-  //   }
-  // }, [
-  //   selectedItem?.selectedExtras,
-  //   selectedItem?.selectedIdSize,
-  //   selectedItem?.selectedMainExtras,
-  // ]);
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -641,7 +620,7 @@ function CreateOrder({ params }) {
     orderId,
     orderCheck,
   });
-  console.log("cartItems ", cartItems);
+  // console.log("cartItems ", cartItems);
   const handleItemClick = async (item) => {
     // console.log("item", item);
 
@@ -668,6 +647,11 @@ function CreateOrder({ params }) {
     setIsOpen(true); // يفتح تبويب extras
     setIsOpenMainExtra(true); // يفتح تبويب mainExtras
     setInitialized(false);
+    const initOpenGroups = {};
+    (item.mainOptions || []).forEach(group => {
+      initOpenGroups[group.id] = true; // كل تاب يفتح تلقائي
+    });
+    setOpenGroups(initOpenGroups);
 
 
     if (
@@ -735,8 +719,8 @@ function CreateOrder({ params }) {
             ...(firstInfo?.size_condiments?.filter(g => g.type === "extra") || []),
           ],
           mainOptions: optionMainGroups,
-          // groupNameMainOptions: optionMainGroup?.group_name || "",
-          // selectedMainOption: optionMainGroup?.condiments?.[0] || null,
+
+          // selectedMainOption: Object.values(selectedItem.selectedMainOption || {}).flat(),
           // selectedMainOptionId: optionMainGroup?.condiments?.[0]?.id || null,
           extrasData: extraGroup?.condiments || [], // الاكسترات الموجودة للسايز
           groupExtrasRules: {
@@ -974,18 +958,16 @@ function CreateOrder({ params }) {
       [id]: !prev[id], // فتح/قفل الجروب ده فقط
     }));
   };
-  // const toggleMainOptions = (id) => {
-  //   setIsOpen((prev) => ({
-  //     ...prev,
-  //     [id]: !prev[id], // فتح/قفل الجروب ده فقط
-  //   }));
-  // };
+  const toggleMainOptions = (id) => {
+    setOpenGroups((prev) => ({
+      ...prev,
+      [id]: !prev[id], // فتح/قفل الجروب ده فقط
+    }));
+  };
   const toggleExtrasMainExtra = () => {
     setIsOpenMainExtra(!isOpenMainExtra);
   };
-  const toggleMainOptions = () => {
-    setIsOpenMainOptions(!isOpenMainOptions);
-  };
+
 
   const handleNewUserClick = () => {
     setSelectedItem(null);
@@ -1534,7 +1516,7 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
-  // console.log("cartItems", cartItems);
+  console.log("cartItems", cartItems);
 
   const handleReorder = async (order) => {
     try {
@@ -2494,19 +2476,6 @@ function CreateOrder({ params }) {
     };
   }, [queryClient]);
 
-  // if (isLoadingMenu) {
-  //   return <div>Loading...</div>;
-  // }
-
-  // if (errorMenu) {
-  //   return <div>Error: fetch data</div>;
-  // }
-
-  // if (!menu || !menu.sections || menu.sections.length === 0) {
-  //   return <div>No results.</div>;
-  // }
-  // if (isLoadingBranchs) return <p>Loading branches...</p>;
-  // if (errorBranchs) return <p>Error loading branches: {error.message}</p>;
   return (
     <div className="flex flex-col gap-4">
 
@@ -2730,9 +2699,6 @@ function CreateOrder({ params }) {
 
                                 groupNameExtrasData:
                                   newExtraGroup?.group_name || "",
-                                // selectedoption:newOptionGroup?.condiments?.length > 0 ? [newOptionGroup[0]] : [],
-                                // selectedoptionId:newOptionGroup?.condiments?.length > 0 ? [newOptionGroup[0]?.id] : [],
-
                                 selectedoption:
                                   newOptionGroup?.condiments?.length > 0
                                     ? [newOptionGroup.condiments[0]]
@@ -2827,258 +2793,7 @@ function CreateOrder({ params }) {
                       </div>
                     </div>
                   )}
-                  {/* {selectedItem?.itemExtras?.length > 0 && (
-                    <div className="border rounded-lg overflow-hidden shadow-md">
-                      <div className="flex  items-center justify-between">
-                        <div
-                          className="p-3 bg-gray- cursor-pointer flex gap-4 items-center"
-                          onClick={toggleExtras}
-                        >
-                          <h3
-                            className={`font-bold text-[16px] ${extrasError
-                              ? "text-red-500"
-                              : "text-black dark:text-white"
-                              }`}
-                          >
-                            {selectedItem?.groupNameExtrasData}
-                          </h3>
-                          <h3 className="text-[16px]">
-                            (Choose up to{" "}
-                            {selectedItem?.groupExtrasRules?.max === 0
-                              ? selectedItem?.mainExtras?.length
-                              : selectedItem?.groupExtrasRules?.max}{" "}
-                            Items)
-                          </h3>
 
-                          <span className="text-gray-600">
-                            {isOpen ? "▲" : "▼"}
-                          </span>
-                        </div>
-                        {extrasError && (
-                          <p className="text-red-500 text-sm px-3 py-1">
-                            {extrasError}
-                          </p>
-                        )}
-                      </div>
-               
-                      {selectedItem?.selectedExtras?.length > 0 && (
-                        <div className="p-3 bg-gray- border-t">
-                          <span className="text-gray-500 font-medium">
-                            {selectedItem.selectedExtras
-                              .map(
-                                (extra) =>
-                                  `${extra.name} x${extra.quantity || 1}`
-                              )
-                              .join(", ")}
-                          </span>
-                        </div>
-                      )}
-
-                      <div
-                        className="transition-all duration-300 ease-in-out overflow-hidden"
-                        style={{ height }}
-                      >
-                        <div
-                          ref={contentRef}
-                          className="p-3 flex flex-wrap gap-2"
-                        >
-                          {selectedItem?.extrasData?.map((extra, index) => {
-                            const selected =
-                              selectedItem.selectedExtras.find(
-                                (ex) => ex.id === extra.id
-                              );
-                            const quantity = selected?.quantity || 0;
-                            const totalSelectedCount =
-                              selectedItem.selectedExtras.reduce(
-                                (sum, ex) => sum + (ex.quantity || 0),
-                                0
-                              );
-
-                            return (
-                              <div
-                                key={index}
-                                onClick={() => {
-                                  if (selected) {
-                                    // لو العنصر متعلم، إحذفه
-                                    setSelectedItem((prev) => {
-                                      const updatedExtras =
-                                        prev.selectedExtras.filter(
-                                          (ex) => ex.id !== extra.id
-                                        );
-                                      return {
-                                        ...prev,
-                                        selectedExtras: updatedExtras,
-                                        selectedExtrasIds:
-                                          updatedExtras.map((ex) => ex.id),
-                                      };
-                                    });
-                                  } else {
-                                    // لو مش متعلم، ضيفه لكن بعد التأكد إنه مش مكرر
-                                    setSelectedItem((prev) => {
-                                      const totalSelectedCount =
-                                        prev.selectedExtras.reduce(
-                                          (sum, ex) =>
-                                            sum + (ex.quantity || 0),
-                                          0
-                                        );
-
-                                      if (
-                                        groupMax > 0 &&
-                                        totalSelectedCount >= groupMax
-                                      ) {
-                                        return prev;
-                                      }
-
-                                      const alreadyExists =
-                                        prev.selectedExtras.some(
-                                          (ex) => ex.id === extra.id
-                                        );
-                                      if (alreadyExists) return prev;
-
-                                      const updatedExtras = [
-                                        ...prev.selectedExtras,
-                                        {
-                                          id: extra.id,
-                                          name: extra.name,
-                                          price: extra.price,
-                                          quantity: 1,
-                                        },
-                                      ];
-
-                                      return {
-                                        ...prev,
-                                        selectedExtras: updatedExtras,
-                                        selectedExtrasIds:
-                                          updatedExtras.map((ex) => ex.id),
-                                      };
-                                    });
-                                  }
-                                }}
-                                className="flex items-center gap-2 border p-2 rounded cursor-pointer"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={!!selected}
-                                  readOnly
-                                />
-                                <span className="text-important">
-                                  {extra.name}
-                                </span>
-                                <span className="text-important">
-                                  {Number(extra.price) > 0 &&
-                                    `(${Number(extra.price).toFixed(
-                                      2
-                                    )} EGP)`}{" "}
-                                </span>
-
-                                {extra.max !== 1 && (
-                                  <div className="flex items-center gap-1">
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (!selected) return;
-
-                                        setSelectedItem((prev) => {
-                                          const existing =
-                                            prev.selectedExtras.find(
-                                              (ex) => ex.id === extra.id
-                                            );
-                                          let updatedExtras;
-
-                                          if (existing.quantity === 1) {
-                                            // احذف العنصر لو الكمية = 1
-                                            updatedExtras =
-                                              prev.selectedExtras.filter(
-                                                (ex) => ex.id !== extra.id
-                                              );
-                                          } else {
-                                            // قلل الكمية
-                                            updatedExtras =
-                                              prev.selectedExtras.map(
-                                                (ex) =>
-                                                  ex.id === extra.id
-                                                    ? {
-                                                      ...ex,
-                                                      quantity:
-                                                        ex.quantity - 1,
-                                                    }
-                                                    : ex
-                                              );
-                                          }
-
-                                          return {
-                                            ...prev,
-                                            selectedExtras: updatedExtras,
-                                            selectedExtrasIds:
-                                              updatedExtras.map(
-                                                (ex) => ex.id
-                                              ),
-                                          };
-                                        });
-                                      }}
-                                      className={`px-2 text-sm border rounded ${!selected
-                                        ? "opacity-50 pointer-events-none"
-                                        : ""
-                                        }`}
-                                    >
-                                      -
-                                    </button>
-
-                                    <span className="w-4 text-center">
-                                      {quantity}
-                                    </span>
-
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (
-                                          !selected ||
-                                          (extra.max > 0 &&
-                                            quantity >= extra.max)
-                                        )
-                                          return;
-
-                                        setSelectedItem((prev) => {
-                                          const updatedExtras =
-                                            prev.selectedExtras.map((ex) =>
-                                              ex.id === extra.id
-                                                ? {
-                                                  ...ex,
-                                                  quantity:
-                                                    ex.quantity + 1,
-                                                }
-                                                : ex
-                                            );
-
-                                          return {
-                                            ...prev,
-                                            selectedExtras: updatedExtras,
-                                          };
-                                        });
-                                      }}
-                                      disabled={
-                                        !selected ||
-                                        (groupMax > 0 &&
-                                          totalSelectedCount >= groupMax)
-                                      }
-                                      className={`px-2 text-sm border rounded ${!selected ||
-                                        (extra.max > 0 &&
-                                          quantity >= extra.max)
-                                        ? "opacity-50 pointer-events-none"
-                                        : ""
-                                        }`}
-                                    >
-                                      +
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  )} */}
                   {selectedItem?.itemExtras?.map((group, gIndex) => {
                     const grpupMax = group?.max || 0;
                     return (
@@ -3375,96 +3090,39 @@ function CreateOrder({ params }) {
                     </div>
                   )}
 
-                  {/* {selectedItem?.mainOptions?.length > 0 && (
-                    <div className="border rounded-lg overflow-hidden shadow-md">
-                      <div
-                        className="p-3 bg-gray- cursor-pointer flex gap-4 items-center"
-                        onClick={toggleMainOptions} // نفس فكرة isOpenMainExtra
-                      >
-                        <h3 className="font-bold text-[16px] ">
-                          {selectedItem?.groupNameMainOptions}
-                        </h3>
-                        <h3 className="text-[16px] ">
-                          (Choose 1 Item)
-                        </h3>
-
-                        <span className="text-gray-600">
-                          {isOpenMainOptions ? "▲" : "▼"}
-                        </span>
-                      </div>
-
-              
-                      {selectedItem?.selectedMainOption && (
-                        <div className="p-3 bg-gray- border-t">
-                          <span className="text-important font-medium">
-                            {selectedItem.selectedMainOption?.name}
-                          </span>
-                        </div>
-                      )}
-
-                     <div
-                        className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpenMainOptions ? "max-h-96" : "max-h-0"
-                          }`}
-                      >
-                <div className="p-3 flex flex- flex-wrap gap-2">
-                          {selectedItem?.mainOptions?.map((option, index) => (
-                            <label key={index} className="flex items-center space-x-2">
-                              <input
-                               className="flex items-center space-x-2"
-                                type="radio"
-                                name="mainOption"
-                                value={option.id}
-                                checked={selectedItem.selectedMainOptionId === option.id}
-                                onChange={() => {
-                                   setIsOpenMainOptions(false);
-                                  setSelectedItem((prev) => ({
-                                    ...prev,
-                                    selectedMainOption: option,
-                                    selectedMainOptionId: option.id,
-                                  }));
-                                }}
-                              />
-                              <span className="text-important">{option.name}</span>
-                              <span className="text-important">
-                                {Number(option.price) > 0 &&
-                                  `(${Number(option.price).toFixed(2)} EGP)`}
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )} */}
                   {selectedItem?.mainOptions?.map((group, gIndex) => {
-                    const key = `main-${group.id}`;
-                    const isOpen = openGroups[key];
 
                     return (
-                      <div key={gIndex} className="border rounded-lg overflow-hidden shadow-md mb-3">
+                      <div key={group.id} className="border rounded-lg overflow-hidden shadow-md mb-3">
                         <div
                           className="p-3 bg-gray- cursor-pointer flex gap-4 items-center"
-                          onClick={() =>
-                            setOpenGroups((prev) => ({
-                              ...prev,
-                              [key]: !prev[key], // فتح/قفل حسب الـ key
-                            }))
-                          }
+                          onClick={() => toggleMainOptions(group.id)}
                         >
                           <h3 className="font-bold text-[16px]">{group?.group_name}</h3>
                           <h3 className="text-[16px]">(Choose {group?.max || 1} Item)</h3>
-                          <span className="text-gray-600">{isOpen ? "▲" : "▼"}</span>
+                          <span className="text-gray-600">{openGroups[group.id] ? "▲" : "▼"}</span>
                         </div>
-
+                        {(selectedItem?.selectedMainOption?.[group.id] || []).length > 0 && (
+                          <div className="p-3 bg-gray- border-t">
+                            <span className="text-gray-500 font-medium">
+                              {selectedItem.selectedMainOption[group.id]
+                                .map((extra) => `${extra.name} x${extra.quantity || 1}`)
+                                .join(", ")}
+                            </span>
+                          </div>
+                        )}
                         <div
-                          className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpen ? "max-h-96" : "max-h-0"
-                            }`}
+                          className="transition-all duration-300 ease-in-out overflow-hidden"
+                          ref={(el) => (contentRefs.current[group.id] = el)}
+                          style={{ height: heights[group.id] || "0px", transition: "height 0.3s ease" }}
                         >
                           <div className="p-3 flex flex-wrap gap-2">
                             {group?.condiments?.map((option, index) => (
                               <label key={index} className="flex items-center space-x-2">
                                 <input
+                                  onClick={(e) => e.stopPropagation()}
                                   type={group?.max > 1 ? "checkbox" : "radio"}
-                                  name={`group-${gIndex}`}
+                                  name={`group-${index}`}
                                   value={option.id}
                                   checked={
                                     group.max > 1
@@ -3477,12 +3135,8 @@ function CreateOrder({ params }) {
                                         (index === 0 && !selectedItem.selectedMainOptionId) // أول واحد
                                       )
                                   }
-                                  onChange={() => {
-                                    setOpenGroups((prev) => ({
-                                      ...prev,
-                                      [gIndex]: false, // يقفل الجروب بعد الاختيار
-                                    }));
 
+                                  onChange={() => {
                                     setSelectedItem((prev) => {
                                       if (group.max > 1) {
                                         const already = prev.selectedMainOptionsIds || [];
@@ -3492,16 +3146,34 @@ function CreateOrder({ params }) {
                                         return {
                                           ...prev,
                                           selectedMainOptionsIds: newIds,
+                                          selectedMainOption: {
+                                            ...(prev.selectedMainOption || {}),
+                                            [group.id]: (prev.selectedMainOption?.[group.id] || []).some((x) => x.id === option.id)
+                                              ? prev.selectedMainOption[group.id].filter((x) => x.id !== option.id)
+                                              : [...(prev.selectedMainOption[group.id] || []), option],
+                                          },
                                         };
                                       } else {
                                         return {
                                           ...prev,
-                                          selectedMainOption: { ...option, groupId: group.id },
+                                          selectedMainOption: {
+                                            ...(prev.selectedMainOption || {}),
+                                            [group.id]: [option], // نخزن الاختيار الجديد جوه الجروب
+                                          },
                                           selectedMainOptionId: option.id,
                                         };
                                       }
                                     });
+
+                                    // 👇 هنا هنقفل التاب بعد الاختيار
+                                    setOpenGroups((prev) => ({
+                                      ...prev,
+                                      [group.id]: false,
+                                    }));
                                   }}
+
+
+
                                 />
                                 <span className="text-important">{option.name}</span>
                                 {Number(option.price) > 0 && (
@@ -4091,27 +3763,19 @@ function CreateOrder({ params }) {
                               {/* <span className="text-end">{(extra.price * extra.quantity)?.toFixed(2)} EGP</span> */}
                             </div>
                           )}
-                          {Array.isArray(item?.mainOptions) && item?.selectedMainOption && (
-                            <div>
-                              <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
-                                <React.Fragment key={item.id}>
-                                  <span className="truncate">
-                                    {item.selectedMainOption.name}
-                                  </span>
-                                  <span className="text-center">
-                                    ×1
-                                  </span>
-                                  <span className="text-end">
-                                    {(
-                                      Number(item.selectedMainOption?.price) || 0
-                                    ).toFixed(2)}{" "}
-                                    EGP
-                                  </span>
-                                </React.Fragment>
-                              </div>
-                              {/* <span className="text-end">{(extra.price * extra.quantity)?.toFixed(2)} EGP</span> */}
-                            </div>
-                          )}
+
+                          <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
+                            {item?.selectedMainOption &&
+                              Object.values(item.selectedMainOption) // ناخد كل arrays الموجودة جوه object
+                                .flat() // نسطحها لو في nested arrays
+                                .map((opt, i) => (
+                                  <React.Fragment key={opt.id || i}>
+                                    <span className="truncate">{opt.name}</span>
+                                    <span className="text-center">×1</span>
+                                    <span className="text-end">{(Number(opt?.price) || 0).toFixed(2)} EGP</span>
+                                  </React.Fragment>
+                                ))}
+                          </div>
 
                           {/* Extras */}
                           {Array.isArray(item?.selectedoption) && item?.selectedExtras?.length > 0 && (

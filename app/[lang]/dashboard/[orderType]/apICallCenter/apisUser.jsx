@@ -150,6 +150,15 @@ export const createOrder = async ({
   const formattedItems = {
     items: items.map((item) => {
       let condiments = [];
+      const mainOptionForCart = item?.selectedMainOption
+        ? Object.values(item.selectedMainOption) // ناخد كل arrays جوه object
+          .flat() // نسطحهم لو في nested arrays
+          .map(opt => ({
+            id: opt.id,
+            count: 1, // على حسب المطلوب
+            price: Number(opt.price || 0),
+          }))
+        : [];
       if (isEditMode && Array.isArray(item.size_condiments) && item.size_condiments.length > 0) {
         condiments = item.size_condiments.map((cond) => ({
           id: cond.condiment_id,
@@ -173,16 +182,8 @@ export const createOrder = async ({
             price: parseFloat(extra.price),
             count: extra.quantity || 1,
           })),
-          ...(item?.mainOptions?.length > 0 && item?.selectedMainOptionId
-            ? [{
-              id: item.selectedMainOptionId,
-              price: parseFloat(
-                String(item?.selectedMainOption?.price || "0").replace(/[^0-9.]/g, "")
-              ),
-              count: 1,
-            }]
-            : [])
-
+     
+          ...mainOptionForCart,
         ];
       }
       return {
