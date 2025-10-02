@@ -3,7 +3,7 @@ import "@/app/[lang]/dashboard/menus/index.css";
 import "@/app/[lang]/dashboard/items/main.css";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { useSections } from "../../sections/apisSection";
+import { useSectionsById } from "../../sections/apisSection";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useToken } from "@/provider/TokenContext";
 import ItemsList from "@/app/[lang]/components/ItemsList";
@@ -19,7 +19,8 @@ const ItemsForSection = ({ params: { lang } }) => {
     isLoading,
     error,
     refetch,
-  } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "items", id);
+  } = useSectionsById(token && apiBaseUrl ? token : null, apiBaseUrl, "items","section_id", id);
+  console.log("Sections", Sections);
   
   const [wasOffline, setWasOffline] = useState(false);
 

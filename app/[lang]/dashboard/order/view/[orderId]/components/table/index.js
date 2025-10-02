@@ -8,8 +8,8 @@ import {
     TableHeader,
 } from "@/components/ui/table";
 // import { TableHeadOrder } from "./TableHeadOrder"
-export default function TableBasic({ OrderDetailsItem }) {
-    const tableHeaderArray = ['Item', 'Notes', 'Price', 'Total']
+export default function TableBasic({ OrderDetailsItem,loadingOrders }) {
+
     return (
         <div className="max-h-[400px] overflow-auto rounded-md border">
             <Table>
@@ -27,15 +27,15 @@ export default function TableBasic({ OrderDetailsItem }) {
                         <React.Fragment key={item.id || index}>
                             {/* الصف الرئيسي */}
                             <TableRow>
-                                <TableCell className={`${item?.count === 0 ? 'text-red-600' : ''} font-medium`}>
+                                <TableCell className={`${item?.count === 0 ? 'text-red-600' : 'text-important'} font-medium `}>
                                     {item?.count} ×{" "}
                                     {item?.info?.size_en || item?.name?.item_name}
                                 </TableCell>
-                                <TableCell>{item?.special || "—"}</TableCell>
-                                <TableCell className="text">
+                                <TableCell className='text-important'>{item?.special || "—"}</TableCell>
+                                <TableCell className="text-important">
                                     {parseFloat(item?.sub_total || 0).toFixed(2)}
                                 </TableCell>
-                                <TableCell className="text-right">
+                                <TableCell تclassName="text-right text-important">
                                     {parseFloat(item?.total_price || 0).toFixed(2)}
                                 </TableCell>
                             </TableRow>
@@ -54,11 +54,12 @@ export default function TableBasic({ OrderDetailsItem }) {
                                         <TableCell className="pl-6 text-sm text-gray-600 dark:text-gray-300">
                                             {count} × {condiment.condiment_info?.name_en}
                                         </TableCell>
+                                        
                                         <TableCell />
-                                        <TableCell className="text-sm text-right text-gray-600 dark:text-gray-300">
+                                        <TableCell className="text-sm  text-gray-600 dark:text-gray-300">
                                             {price.toFixed(2)}
                                         </TableCell>
-                                        <TableCell className="text-sm text-right text-gray-600 dark:text-gray-300">
+                                        <TableCell className="text-sm  text-gray-600 dark:text-gray-300">
                                             {total}
                                         </TableCell>
                                     </TableRow>

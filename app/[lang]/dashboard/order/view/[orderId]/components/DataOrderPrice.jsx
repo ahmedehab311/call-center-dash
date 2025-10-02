@@ -1,10 +1,11 @@
 import React from 'react'
 
-export default function DataOrderPrice({ OrderDetails }) {
+export default function DataOrderPrice({ OrderDetails, loadingOrders }) {
+   
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 my-4 mx-2 text-sm p-2 justify-items-center">
             {/* العمود الأول */}
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 mr-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
                     <span className="font-semibold w-28">Payment type:</span>
                     <span>{OrderDetails?.payment_method === 1 ? "Cash" : "Visa"}</span>
@@ -16,7 +17,7 @@ export default function DataOrderPrice({ OrderDetails }) {
             </div>
 
             {/* العمود الثاني */}
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 mr-">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
                     <span className="font-semibold w-28">Delivery fees:</span>
                     <span>
@@ -32,7 +33,7 @@ export default function DataOrderPrice({ OrderDetails }) {
             </div>
 
             {/* العمود الثالث */}
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4 ml-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
                     <span className="font-semibold w-28">Tax fees:</span>
                     <span>{OrderDetails?.tax_fees}</span>

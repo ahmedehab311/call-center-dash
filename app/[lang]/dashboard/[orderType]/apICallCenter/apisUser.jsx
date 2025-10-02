@@ -173,6 +173,16 @@ export const createOrder = async ({
             price: parseFloat(extra.price),
             count: extra.quantity || 1,
           })),
+          ...(item?.mainOptions?.length > 0 && item?.selectedMainOptionId
+            ? [{
+              id: item.selectedMainOptionId,
+              price: parseFloat(
+                String(item?.selectedMainOption?.price || "0").replace(/[^0-9.]/g, "")
+              ),
+              count: 1,
+            }]
+            : [])
+
         ];
       }
       return {

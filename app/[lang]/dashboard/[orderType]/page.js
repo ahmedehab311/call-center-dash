@@ -326,10 +326,10 @@ function CreateOrder({ params }) {
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [openEditAddressDialog, setOpenEditAddressDialog] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
-  if (process.env.NODE_ENV === "development") {
-    // console.log("branches", branches);
-    console.log("selectedItem", selectedItem);
-  }
+  // if (process.env.NODE_ENV === "development") {
+  //   // console.log("branches", branches);
+  //   console.log("selectedItem", selectedItem);
+  // }
   const [restaurantsSelect, setRestaurantsSelect] = useState([]);
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   const [isNewAddressDialogOpen, setIsNewAddressDialogOpen] = useState(false);
@@ -337,7 +337,9 @@ function CreateOrder({ params }) {
   const [isItemDialogOpen, setIsItemDialogOpen] = useState(false);
   const [iSLastOrderDialogOpen, setLastOrderDialogOpen] = useState(false);
   const [isOpen, setIsOpen] = useState({});
+  const [openGroups, setOpenGroups] = useState({});
   const [isOpenMainExtra, setIsOpenMainExtra] = useState(true);
+  const [isOpenMainOptions, setIsOpenMainOptions] = useState(true);
   const [massegeNotSerachPhone, setMassegeNotSerachPhone] = useState(null);
   const [isOpenMainOption, setIsOpenMainOption] = useState(true);
   const [massegeNotSelectedBranch, setMassegeNotSelectedBranch] =
@@ -455,11 +457,21 @@ function CreateOrder({ params }) {
   // }, [isOpen, selectedItem?.extrasData]);
   useEffect(() => {
     if (selectedItem?.itemExtras?.length > 0) {
+
       const initState = {};
+
       selectedItem.itemExtras.forEach((group) => {
         initState[group.id] = true; // كله مفتوح
       });
       setIsOpen(initState);
+    }
+    if (selectedItem) {
+      const initStatemainOptions = {};
+      selectedItem?.mainOptions?.forEach((group) => {
+        initStatemainOptions[`main-${group.id}`] = true;
+      });
+
+      setOpenGroups(initStatemainOptions);
     }
   }, [selectedItem]);
 
@@ -524,6 +536,7 @@ function CreateOrder({ params }) {
     setIsOpen(true); // extras
     setIsOpenMainExtra(true); // mainExtras
     setIsOpenMainOption(true); // optionSize
+    setIsOpenMainOptions(true); // optionSize
 
     setInitialized(true);
   }, [selectedItem, initialized]);
@@ -628,9 +641,9 @@ function CreateOrder({ params }) {
     orderId,
     orderCheck,
   });
-  // console.log("cartItems ", cartItems);
+  console.log("cartItems ", cartItems);
   const handleItemClick = async (item) => {
-    console.log("item", item);
+    // console.log("item", item);
 
     if (!selectedUser) {
       setShowUserWarningDialog(true);
@@ -644,10 +657,6 @@ function CreateOrder({ params }) {
       // setMassegeNotSelectedBranch("Select branch first");
       return;
     }
-    //  if (massegeInvaildToken) {
-    //   setSessionExpiredDialog(true); // افتح ديالوج السيشن
-    //   return;
-    // }
     setSelectedItem(item);
     setIsItemDialogOpen(true);
     // setIsOpen(!isOpen);
@@ -655,6 +664,7 @@ function CreateOrder({ params }) {
     setCounter(1);
     setTotalExtrasPrice(0);
     setIsOpenMainOption(true); // يفتح تبويب optionSize
+    setIsOpenMainExtra(true); // يفتح تبويب optionSize
     setIsOpen(true); // يفتح تبويب extras
     setIsOpenMainExtra(true); // يفتح تبويب mainExtras
     setInitialized(false);
@@ -683,21 +693,27 @@ function CreateOrder({ params }) {
       }
       setMassegeInvaildToken(null);
       if (response) {
-        console.log("branch", savedBranch?.value || selectedBranchInSelected?.value || selectedUser?.address[0].branch[0].id,);
-        console.log("response", response);
+        // console.log("branch", savedBranch?.value || selectedBranchInSelected?.value || selectedUser?.address[0].branch[0].id,);
+        // console.log("response", response?.item_condiments);
         const firstInfo = response?.sizes?.[0] || null;
+        // console.log("firstInfo", response?.item_condiments);
+
         const sizeCondiments = firstInfo?.size_condiments || [];
         const itemCondiments = response?.item_condiments || [];
-
         const extraMainGroup = itemCondiments.find(
           (group) => group?.type === "extra"
         );
+        const optionMainGroups = itemCondiments.filter(
+          (group) => group?.type === "option"
+        );
+
         const extraGroup = sizeCondiments.find(
           (group) => group?.type === "extra"
         );
         const optionGroup = sizeCondiments.find(
           (group) => group?.type === "option"
         );
+
         setSelectedItem({
           id: response?.id,
           name: response?.name_en,
@@ -718,7 +734,10 @@ function CreateOrder({ params }) {
             ...(response?.item_condiments?.filter(g => g.type === "extra") || []),
             ...(firstInfo?.size_condiments?.filter(g => g.type === "extra") || []),
           ],
-
+          mainOptions: optionMainGroups,
+          // groupNameMainOptions: optionMainGroup?.group_name || "",
+          // selectedMainOption: optionMainGroup?.condiments?.[0] || null,
+          // selectedMainOptionId: optionMainGroup?.condiments?.[0]?.id || null,
           extrasData: extraGroup?.condiments || [], // الاكسترات الموجودة للسايز
           groupExtrasRules: {
             max: extraGroup?.max,
@@ -748,6 +767,7 @@ function CreateOrder({ params }) {
     } catch (error) {
       console.error("Error fetching item details:", error);
     }
+
   };
 
 
@@ -881,7 +901,7 @@ function CreateOrder({ params }) {
               0
             )) *
           (cartItem.quantity || 0);
-        console.log("total", total);
+        // console.log("total", total);
 
 
         setSelectedItem({
@@ -954,8 +974,17 @@ function CreateOrder({ params }) {
       [id]: !prev[id], // فتح/قفل الجروب ده فقط
     }));
   };
+  // const toggleMainOptions = (id) => {
+  //   setIsOpen((prev) => ({
+  //     ...prev,
+  //     [id]: !prev[id], // فتح/قفل الجروب ده فقط
+  //   }));
+  // };
   const toggleExtrasMainExtra = () => {
     setIsOpenMainExtra(!isOpenMainExtra);
+  };
+  const toggleMainOptions = () => {
+    setIsOpenMainOptions(!isOpenMainOptions);
   };
 
   const handleNewUserClick = () => {
@@ -1113,7 +1142,7 @@ function CreateOrder({ params }) {
       }
       // setNotesOrderNotes(orderNote);
       const items = orderData?.items;
-      console.log("orderData", orderData);
+      // console.log("orderData", orderData);
 
 
       if (Array.isArray(items)) {
@@ -1148,7 +1177,7 @@ function CreateOrder({ params }) {
           };
         });
 
-        console.log("loaded cart items:", transformedItems);
+        // console.log("loaded cart items:", transformedItems);
         setCartItems(transformedItems);
       } else {
         console.log("No valid items array found in parsedOrder.");
@@ -1406,9 +1435,8 @@ function CreateOrder({ params }) {
 
   const filteredCartItems = cartItems.filter(item => !(item.isOld && item.quantity === 0));
 
-  // console.log("selectedItem", selectedItem);
+  console.log("selectedItem", selectedItem);
   const handleAddToCart = () => {
-    console.log("NOTE عند الإضافة:", note);
     if (groupMin === 1 && selectedExtras.length === 0) {
       setExtrasError("Please select at least one from this group.");
       setIsOpen(true);
@@ -1466,6 +1494,7 @@ function CreateOrder({ params }) {
             note: note,
             cartId: selectedItem.cartId, // مهم
             mainExtras: [...(selectedItem.mainExtras || [])],
+            mainOptions: [...(selectedItem.mainOptions || [])],
             selectedMainExtras: [...(selectedItem.selectedMainExtras || [])],
             // selectedExtras: [...(selectedItem.selectedExtras || {})],
             selectedExtras: Object.values(selectedItem.selectedExtras || {}).flat(),
@@ -1490,6 +1519,7 @@ function CreateOrder({ params }) {
           note: note,
           cartId: uuidv4(),
           mainExtras: [...(selectedItem.mainExtras || [])],
+          mainOptions: [...(selectedItem.mainOptions || [])],
           selectedMainExtras: [...(selectedItem.selectedMainExtras || [])],
           // selectedExtras: [...(selectedItem.selectedExtras || {})],
           selectedExtras: Object.values(selectedItem.selectedExtras || {}).flat(),
@@ -1504,6 +1534,7 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
+  // console.log("cartItems", cartItems);
 
   const handleReorder = async (order) => {
     try {
@@ -2200,9 +2231,8 @@ function CreateOrder({ params }) {
     setVisibleItems((prev) => prev + 12); // كل مرة يزود 12
   };
 
-  // console.log("savedBranch", savedBranch);
   const onSubmithandleCreateOrder = async (data) => {
-    // console.log(" بيانات الطلب:", data);
+    console.log(" بيانات الطلب:", data);
     setLodaingCreateOrder(true);
 
     try {
@@ -2230,7 +2260,8 @@ function CreateOrder({ params }) {
         orderCheck,
       });
       // console.log("cartItems createOrder",cartItems);
-      // console.log("orderId", orderId);
+      console.log("savedBranchafter ", savedBranch);
+      console.log("savedBranch?.value after ", savedBranch?.value);
       // console.log("orderCheck", orderCheck);
 
       toast.success(`Order ${isEditMode ? "updated" : "created"} successfully`);
@@ -2603,7 +2634,7 @@ function CreateOrder({ params }) {
                     <div className="flex items-center space-">
                       {/* السعر الإجمالي */}
                       <p className="text-sm font-semibold text-gray-">
-                        {(selectedItem?.price ).toFixed(2)} EGP
+                        {(selectedItem?.price).toFixed(2)} EGP
                       </p>
 
                       <button
@@ -3133,7 +3164,6 @@ function CreateOrder({ params }) {
 
                                   {extra.max !== 1 && (
                                     <div className="flex items-center gap-1">
-                                      {/* زرار - */}
                                       <button
                                         onClick={(e) => {
                                           e.stopPropagation();
@@ -3264,7 +3294,6 @@ function CreateOrder({ params }) {
                         </span>
                       </div>
 
-                      {/* العناصر المختارة */}
                       {selectedItem?.selectedMainExtras?.length > 0 && (
                         <div className="p-3 bg-gray- border-t">
                           <span className="text-gray-500 font-medium">
@@ -3275,7 +3304,6 @@ function CreateOrder({ params }) {
                         </div>
                       )}
 
-                      {/* الاختيارات */}
                       <div
                         className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpenMainExtra ? "max-h-96" : "max-h-0"
                           }`}
@@ -3347,6 +3375,150 @@ function CreateOrder({ params }) {
                     </div>
                   )}
 
+                  {/* {selectedItem?.mainOptions?.length > 0 && (
+                    <div className="border rounded-lg overflow-hidden shadow-md">
+                      <div
+                        className="p-3 bg-gray- cursor-pointer flex gap-4 items-center"
+                        onClick={toggleMainOptions} // نفس فكرة isOpenMainExtra
+                      >
+                        <h3 className="font-bold text-[16px] ">
+                          {selectedItem?.groupNameMainOptions}
+                        </h3>
+                        <h3 className="text-[16px] ">
+                          (Choose 1 Item)
+                        </h3>
+
+                        <span className="text-gray-600">
+                          {isOpenMainOptions ? "▲" : "▼"}
+                        </span>
+                      </div>
+
+              
+                      {selectedItem?.selectedMainOption && (
+                        <div className="p-3 bg-gray- border-t">
+                          <span className="text-important font-medium">
+                            {selectedItem.selectedMainOption?.name}
+                          </span>
+                        </div>
+                      )}
+
+                     <div
+                        className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpenMainOptions ? "max-h-96" : "max-h-0"
+                          }`}
+                      >
+                <div className="p-3 flex flex- flex-wrap gap-2">
+                          {selectedItem?.mainOptions?.map((option, index) => (
+                            <label key={index} className="flex items-center space-x-2">
+                              <input
+                               className="flex items-center space-x-2"
+                                type="radio"
+                                name="mainOption"
+                                value={option.id}
+                                checked={selectedItem.selectedMainOptionId === option.id}
+                                onChange={() => {
+                                   setIsOpenMainOptions(false);
+                                  setSelectedItem((prev) => ({
+                                    ...prev,
+                                    selectedMainOption: option,
+                                    selectedMainOptionId: option.id,
+                                  }));
+                                }}
+                              />
+                              <span className="text-important">{option.name}</span>
+                              <span className="text-important">
+                                {Number(option.price) > 0 &&
+                                  `(${Number(option.price).toFixed(2)} EGP)`}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )} */}
+                  {selectedItem?.mainOptions?.map((group, gIndex) => {
+                    const key = `main-${group.id}`;
+                    const isOpen = openGroups[key];
+
+                    return (
+                      <div key={gIndex} className="border rounded-lg overflow-hidden shadow-md mb-3">
+                        <div
+                          className="p-3 bg-gray- cursor-pointer flex gap-4 items-center"
+                          onClick={() =>
+                            setOpenGroups((prev) => ({
+                              ...prev,
+                              [key]: !prev[key], // فتح/قفل حسب الـ key
+                            }))
+                          }
+                        >
+                          <h3 className="font-bold text-[16px]">{group?.group_name}</h3>
+                          <h3 className="text-[16px]">(Choose {group?.max || 1} Item)</h3>
+                          <span className="text-gray-600">{isOpen ? "▲" : "▼"}</span>
+                        </div>
+
+                        <div
+                          className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpen ? "max-h-96" : "max-h-0"
+                            }`}
+                        >
+                          <div className="p-3 flex flex-wrap gap-2">
+                            {group?.condiments?.map((option, index) => (
+                              <label key={index} className="flex items-center space-x-2">
+                                <input
+                                  type={group?.max > 1 ? "checkbox" : "radio"}
+                                  name={`group-${gIndex}`}
+                                  value={option.id}
+                                  checked={
+                                    group.max > 1
+                                      ? (
+                                        selectedItem.selectedMainOptionsIds?.includes(option.id) ||
+                                        (index === 0 && !(selectedItem.selectedMainOptionsIds?.length > 0)) // أول واحد
+                                      )
+                                      : (
+                                        selectedItem.selectedMainOptionId === option.id ||
+                                        (index === 0 && !selectedItem.selectedMainOptionId) // أول واحد
+                                      )
+                                  }
+                                  onChange={() => {
+                                    setOpenGroups((prev) => ({
+                                      ...prev,
+                                      [gIndex]: false, // يقفل الجروب بعد الاختيار
+                                    }));
+
+                                    setSelectedItem((prev) => {
+                                      if (group.max > 1) {
+                                        const already = prev.selectedMainOptionsIds || [];
+                                        const newIds = already.includes(option.id)
+                                          ? already.filter((id) => id !== option.id)
+                                          : [...already, option.id];
+                                        return {
+                                          ...prev,
+                                          selectedMainOptionsIds: newIds,
+                                        };
+                                      } else {
+                                        return {
+                                          ...prev,
+                                          selectedMainOption: { ...option, groupId: group.id },
+                                          selectedMainOptionId: option.id,
+                                        };
+                                      }
+                                    });
+                                  }}
+                                />
+                                <span className="text-important">{option.name}</span>
+                                {Number(option.price) > 0 && (
+                                  <span className="text-important">
+                                    ({Number(option.price).toFixed(2)} EGP)
+                                  </span>
+                                )}
+                              </label>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+
+
                   <div className="sticky  flex flex-col lg:flex-row lg:items-center gap-2 my-4">
                     <Label className="lg:min-w-[100px]">Note:</Label>
                     <Input
@@ -3389,12 +3561,10 @@ function CreateOrder({ params }) {
                             .map((option) => option.name)
                             .join(", ")}
 
-                          {/* فاصل لو في option و extras */}
                           {selectedItem?.selectedoption?.length > 0 &&
                             selectedItem?.selectedExtras?.length > 0 &&
                             ", "}
 
-                          {/* الإكسترا مع الكمية */}
                           {Object.values(selectedItem?.selectedExtras || {})
                             .flat()
                             .map((extra) =>
@@ -3405,13 +3575,11 @@ function CreateOrder({ params }) {
                             .join(", ")}
 
 
-                          {/* فاصل لو في main extras */}
                           {selectedItem?.selectedMainExtras?.length > 0 &&
                             (selectedItem?.selectedoption?.length > 0 ||
                               selectedItem?.selectedExtras?.length > 0) &&
                             ", "}
 
-                          {/* main extras */}
                           {(selectedItem?.selectedMainExtras || [])
                             .map((extra) =>
                               extra.quantity > 1
@@ -3424,9 +3592,7 @@ function CreateOrder({ params }) {
 
                       <DialogFooter className="mt-4">
                         <div className="flex items-center gap-4">
-                          {/* <p className="text-sm font-semibold mr-1 ">
-                                                {selectedUser ? massegeNotSerachPhone : ""} 
-                                                </p> */}
+
                           {!selectedUser && massegeNotSerachPhone && (
                             <p className="text-sm font-semibold mr-1">
                               {massegeNotSerachPhone}
@@ -3521,7 +3687,7 @@ function CreateOrder({ params }) {
         </div>
 
         <div className="flex flex-col gap-4 order-1 lg:order-2  ">
-          {restaurantsSelect?.length > 1 && (
+          {restaurantsSelect?.length > 1 && !isEditMode && (
             <Select
               placeholder="Select Restaurant"
               className="react-select  mb-0"
@@ -3921,6 +4087,27 @@ function CreateOrder({ params }) {
                                     </span>
                                   </React.Fragment>
                                 ))}
+                              </div>
+                              {/* <span className="text-end">{(extra.price * extra.quantity)?.toFixed(2)} EGP</span> */}
+                            </div>
+                          )}
+                          {Array.isArray(item?.mainOptions) && item?.selectedMainOption && (
+                            <div>
+                              <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
+                                <React.Fragment key={item.id}>
+                                  <span className="truncate">
+                                    {item.selectedMainOption.name}
+                                  </span>
+                                  <span className="text-center">
+                                    ×1
+                                  </span>
+                                  <span className="text-end">
+                                    {(
+                                      Number(item.selectedMainOption?.price) || 0
+                                    ).toFixed(2)}{" "}
+                                    EGP
+                                  </span>
+                                </React.Fragment>
                               </div>
                               {/* <span className="text-end">{(extra.price * extra.quantity)?.toFixed(2)} EGP</span> */}
                             </div>

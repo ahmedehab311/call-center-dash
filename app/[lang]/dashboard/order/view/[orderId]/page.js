@@ -30,6 +30,7 @@ export default function OrderViewPage({ params }) {
   const [color, setColor] = useState("");
   const [order, setOrder] = useState([]);
   const [OrderDetails, setOrderDetails] = useState([]);
+  const [loadingOrders, setLoadingOrders] = useState([]);
   const [OrderDetailsItem, setOrderDetailsItem] = useState([]);
 
   const {
@@ -81,18 +82,28 @@ export default function OrderViewPage({ params }) {
   const [selectedDelivery, setSelectedDelivery] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState(null);
   const fetchdata = async () => {
-    const response = await fetchViewOrder(token, apiBaseUrl, orderId);
-    // console.log("response", response);
-    if (response) {
-      setOrder(response);
-      setOrderDetails(response.details);
-      setOrderDetailsItem(response.items);
+
+    try {
+      setLoadingOrders(true)
+      const response = await fetchViewOrder(token, apiBaseUrl, orderId);
+      if (response) {
+        setOrder(response);
+        setOrderDetails(response.details);
+        setOrderDetailsItem(response.items);
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      toast.error("Failed to fetch order data. Please try again.");
+    } finally {
+      setLoadingOrders(false)
     }
+    // console.log("response", response);
+
   };
   useEffect(() => {
     fetchdata();
   }, [apiBaseUrl, orderId, token]);
-  const { handleVoidItems, cartItems, setCartItems,loadingVoid} = useVoidOrder({
+  const { handleVoidItems, cartItems, setCartItems, loadingVoid } = useVoidOrder({
     // selectedUser,
     userId: OrderDetails?.user?.lookup_id,
     addressId: OrderDetails?.address,
@@ -183,7 +194,7 @@ export default function OrderViewPage({ params }) {
 
       if (response) {
         toast.success(response.data.data.message);
-
+        fetchdata();
         // console.log("selectedStatus.value",selectedStatus.value);
 
       } else {
@@ -267,7 +278,7 @@ export default function OrderViewPage({ params }) {
           <Card title="Order Info" className="p-4 shadow-sm rounded-2xl">
             <BasicTable
               OrderDetailsItem={OrderDetailsItem}
-              OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid= {loadingVoid}
+              OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders}
             />
           </Card>
         </div>

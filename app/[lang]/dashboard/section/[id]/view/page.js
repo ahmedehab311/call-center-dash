@@ -20,7 +20,7 @@ import {
 import { useParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { BASE_URL } from "/api/BaseUrl";
-import { useSections } from "../../../sections/apisSection";
+import { fetchSectionsById, useSections } from "../../../sections/apisSection";
 import { sectionSchema } from "../../../create-section/sectionSchema";
 import { useToken } from "/provider/TokenContext";
 function ViewAndEditSection() {
@@ -39,7 +39,7 @@ function ViewAndEditSection() {
     isLoading,
     error,
     refetch,
-  } = useSections(token, apiBaseUrl, "section", id);
+  } = fetchSectionsById(token, apiBaseUrl, "section","section_id", id);
 
   const {
     data: Menus,

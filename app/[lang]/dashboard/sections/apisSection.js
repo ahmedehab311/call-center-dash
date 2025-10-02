@@ -1,17 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
-export const fetchAllSections = async (token, apiBaseUrl, name, id,forRestaurant) => {
+export const fetchAllSections = async (token, apiBaseUrl, name, id) => {
   try {
-    // const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
-    let url = id
-      ? `${apiBaseUrl}/v1.1.0/admin/${name}/${id}`
-      : `${apiBaseUrl}/v1.1.0/admin/${name}`;
 
-    if (id && forRestaurant) {
-      url += "/for-restaurant"
-    }
-    url += `?api_token=${token}`;
-console.log("url",url);
+    let url = id
+      ? `${apiBaseUrl}/v1.1.0/admin/${name}?restaurant_id=${id}&api_token=${token}`
+      : `${apiBaseUrl}/v1.1.0/admin/${name}?api_token=${token}`;
+    console.log("url", url);
 
     const response = await axios.get(url);
     const message = response?.data?.message;
@@ -22,6 +17,7 @@ console.log("url",url);
       throw new Error("Invalid token");
     }
     // console.log("response", response);
+    // console.log("response.data.response.data", response.data.response.data);
     return response.data.response.data;
   } catch (error) {
     console.error("Error fetching menu:", error);
@@ -29,10 +25,45 @@ console.log("url",url);
   }
 };
 
-export const useSections = (token, apiBaseUrl, name, id,forRestaurant) =>
+export const useSections = (token, apiBaseUrl, name, id) =>
   useQuery({
     queryKey: ["SectionList", name, id],
-    queryFn: () => fetchAllSections(token, apiBaseUrl, name, id,forRestaurant),
+    queryFn: () => fetchAllSections(token, apiBaseUrl, name, id),
+    enabled: !!token && !!name,
+    cacheTime: 0,
+    staleTime: 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
+  });
+export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
+  try {
+    // const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
+    let url = `${apiBaseUrl}/v1.1.0/admin/${name}?${idName}=${id}&api_token=${token}`
+
+
+    // url += `?api_token=${token}`;
+    console.log("url id", url);
+
+    const response = await axios.get(url);
+    const message = response?.data?.message;
+    if (
+      typeof message === "string" &&
+      message.toLowerCase().includes("invalid token")
+    ) {
+      throw new Error("Invalid token");
+    }
+    // console.log("response id", response);
+    return response.data.response.data;
+  } catch (error) {
+    console.error("Error fetching menu:", error);
+    throw error;
+  }
+};
+
+export const useSectionsById = (token, apiBaseUrl, name, idName, id) =>
+  useQuery({
+    queryKey: ["SectionList", name, id],
+    queryFn: () => fetchSectionsById(token, apiBaseUrl, name, idName, id),
     enabled: !!token && !!name,
     cacheTime: 0,
     staleTime: 0,

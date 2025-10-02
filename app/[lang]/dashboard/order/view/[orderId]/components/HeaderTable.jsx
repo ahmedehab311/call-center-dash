@@ -10,7 +10,7 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid }) {
+export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid,loadingOrders }) {
 
     return (
 

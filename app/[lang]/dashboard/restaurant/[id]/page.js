@@ -17,7 +17,9 @@ export default function SectionsForMenu({ params: { lang } }) {
         isLoading,
         error,
         refetch,
-    } = useSections(token, apiBaseUrl, "menus", id, true);
+    } = useSections(token, apiBaseUrl, "menus",id);
+
+    
     const isOnline = useOnlineStatus();
     const [wasOffline, setWasOffline] = useState(false);
 const [isInternalLoading, setIsInternalLoading] = useState(false);
