@@ -620,6 +620,8 @@ function CreateOrder({ params }) {
     orderId,
     orderCheck,
   });
+
+  const [isEditingSelectedItem, setIsEditingSelectedItem] = useState(false);
   // console.log("cartItems ", cartItems);
   const handleItemClick = async (item) => {
     // console.log("item", item);
@@ -628,6 +630,7 @@ function CreateOrder({ params }) {
       setShowUserWarningDialog(true);
       return;
     }
+setIsEditingSelectedItem(false)
     if (
       (deliveryMethod === "pickup" && !isBranchManuallySelected) ||
       savedBranch?.value === null
@@ -636,6 +639,8 @@ function CreateOrder({ params }) {
       // setMassegeNotSelectedBranch("Select branch first");
       return;
     }
+
+    
     setSelectedItem(item);
     setIsItemDialogOpen(true);
     // setIsOpen(!isOpen);
@@ -691,12 +696,18 @@ function CreateOrder({ params }) {
           (group) => group?.type === "option"
         );
 
+
         const extraGroup = sizeCondiments.find(
           (group) => group?.type === "extra"
         );
         const optionGroup = sizeCondiments.find(
           (group) => group?.type === "option"
         );
+        // 🟢 البحث عن الأيتم المطابق من الكارت
+        const firstCondimentId = selectedItem?.mainOptions?.[0]?.condiments?.[0]?.id || null;
+        console.log("firstCondimentId:", firstCondimentId);
+        console.log("matchingCartItemsssss", selectedItem?.mainOptions);
+
 
         setSelectedItem({
           id: response?.id,
@@ -720,8 +731,9 @@ function CreateOrder({ params }) {
           ],
           mainOptions: optionMainGroups,
 
+          selectedMainOption: firstCondimentId || null,
           // selectedMainOption: Object.values(selectedItem.selectedMainOption || {}).flat(),
-          // selectedMainOptionId: optionMainGroup?.condiments?.[0]?.id || null,
+          // selectedMainOptionId: optionMainGroups?.condiments?.[0]?.id || null,
           extrasData: extraGroup?.condiments || [], // الاكسترات الموجودة للسايز
           groupExtrasRules: {
             max: extraGroup?.max,
@@ -754,6 +766,28 @@ function CreateOrder({ params }) {
 
   };
 
+useEffect(() => {
+   if (isEditingSelectedItem) return; 
+  const hasMainOption =
+    selectedItem?.selectedMainOption?.[selectedItem?.mainOptions?.[0]?.arrangement];
+
+  if (
+    selectedItem?.mainOptions?.[0]?.condiments?.[0] &&
+    !hasMainOption // 👈 تأكد إن مفيش اختيار مسبق
+  ) {
+    const firstCondiment = selectedItem.mainOptions[0].condiments[0];
+
+    setSelectedItem((prev) => ({
+      ...prev,
+      selectedMainOption: {
+        ...(prev.selectedMainOption || {}),
+        [selectedItem.mainOptions[0].arrangement]: [firstCondiment],
+      },
+    }));
+  }
+  // 👇 مفيش داعي تحط selectedItem بالكامل هنا
+  // نحط بس اللي بنعتمد عليه فعلاً
+}, [selectedItem?.mainOptions,isEditingSelectedItem]);
 
   const handleEditItem = async (item) => {
     setNote(item.note || "");
@@ -763,6 +797,7 @@ function CreateOrder({ params }) {
 
     const cartItem = cartItems.find((c) => c.cartId === item.cartId);
     if (!cartItem) return;
+ setIsEditingSelectedItem(true);
 
     try {
       const response = await fetchViewItem(
@@ -791,6 +826,9 @@ function CreateOrder({ params }) {
         const extraGroup = sizeCondiments.find((g) => g.type === "extra");
         const optionGroup = sizeCondiments.find((g) => g.type === "option");
 
+        const optionMainGroups = itemCondiments.filter(
+          (group) => group?.type === "option"
+        );
         const fullCondiments = cartItem.size_condiments?.length
           ? cartItem.size_condiments
           : [
@@ -813,6 +851,8 @@ function CreateOrder({ params }) {
               condiment_info: { name_en: e.name },
             })),
           ];
+        // console.log("fullCondiments", fullCondiments);
+        // console.log("fullCondiments[0].condiment_id", fullCondiments[0]?.condiment_id);
 
         // 🟢 حساب الإضافات مرة واحدة
         const filledExtras = fullCondiments
@@ -869,6 +909,48 @@ function CreateOrder({ params }) {
             };
           });
 
+        const filledNewOptions = (optionGroup?.condiments || []).map((option) => {
+          const isSelected = cartItem.selectedoptionId?.includes(option.id);
+          return {
+            id: option.id,
+            name: option.name_en,
+            price: parseFloat(option.price),
+            quantity: isSelected ? 1 : 0, // أو القيمة اللي انت عايزها
+          };
+        });
+        // const filledMainOptions = fullCondiments
+        //       .map((cond) => {
+        //         const matched = extraGroup.condiments.find(
+        //           (e) => e.id === cond.condiment_id
+        //         );
+        //         return {
+        //           id: cond.condiment_id,
+        //           name: matched?.name || cond.condiment_info?.name_en,
+        //           price: parseFloat(cond.price),
+        //           quantity: cond.count,
+        //         };
+        //       });
+
+        // لو عايز تعمل array بس باللي مختار
+        const selectedOptionsFromCart = filledNewOptions.filter(o => o.quantity > 0);
+        const matchCartItem = cartItems.find((c) => c.selectedIdSize === (response?.selectedIdSize || response?.id))
+
+        let selectedMainOptionId = null;
+        if (matchCartItem?.selectedMainOption) {
+          const firstGroup = Object.values(matchCartItem.selectedMainOption)?.[0];
+          if (firstGroup?.[0]?.id) {
+            selectedMainOptionId = firstGroup[0].id;
+          }
+        }
+
+        // ✅ fallback لو مش موجود
+        if (!selectedMainOptionId) {
+          selectedMainOptionId = fullCondiments?.[0]?.condiment_id || null;
+        }
+
+        console.log("✅ selectedMainOptionId:", selectedMainOptionId);
+        console.log("matchCartItem", matchCartItem);
+
         // 🟢 حساب التوتال للمخزن
         const total =
           (Number(selectedSizeInfo?.price?.price || 0) +
@@ -909,9 +991,9 @@ function CreateOrder({ params }) {
           // itemExtras: selectedSizeInfo?.size_condiments || [],
           itemExtras: [
             ...(response?.item_condiments?.filter(g => g.type === "extra") || []),
-            ...(firstInfo?.size_condiments?.filter(g => g.type === "extra") || []),
+            // ...(firstInfo?.size_condiments?.filter(g => g.type === "extra") || []),
           ],
-
+          mainOptions: optionMainGroups,
           extrasData: extraGroup?.condiments || [],
           groupNameExtrasData: extraGroup?.group_name || [],
           groupExtrasRules: {
@@ -925,7 +1007,9 @@ function CreateOrder({ params }) {
           optionSize: optionGroup?.condiments || [],
           groupNameSizes: optionGroup?.group_name || [],
           cartId: cartItem.cartId,
-
+          selectedoption: selectedOptionsFromCart,
+          selectedoptionId: selectedOptionsFromCart.map(o => o.id),
+          selectedMainOptionId: selectedMainOptionId || fullCondiments[0]?.condiment_id || null,
           // 🟡 ملئ الإضافات المختارة
           selectedMainExtras: filledMainExtras,
           selectedMainExtrasIds: filledMainExtras.map((e) => e.id),
@@ -2602,10 +2686,13 @@ function CreateOrder({ params }) {
 
                     <div className="flex items-center space-">
                       {/* السعر الإجمالي */}
-                      <p className="text-sm font-semibold text-gray-">
+                      {/* <p className="text-sm font-semibold text-gray-">
                         {(selectedItem?.price).toFixed(2)} EGP
-                      </p>
+                      </p> */}
 
+                      <p className="text-sm font-semibold text-gray-">
+                        {(selectedItem?.price ?? 0).toFixed(2)} EGP
+                      </p>
                       <button
                         onClick={() =>
                           setCounter((prev) => (prev > 1 ? prev - 1 : 1))
@@ -3102,7 +3189,7 @@ function CreateOrder({ params }) {
                           <h3 className="text-[16px]">(Choose {group?.max || 1} Item)</h3>
                           <span className="text-gray-600">{openGroups[group.id] ? "▲" : "▼"}</span>
                         </div>
-                        {(selectedItem?.selectedMainOption?.[group.id] || []).length > 0 && (
+                        {/* {(selectedItem?.selectedMainOption?.[group.id] || []).length > 0 && (
                           <div className="p-3 bg-gray- border-t">
                             <span className="text-gray-500 font-medium">
                               {selectedItem.selectedMainOption[group.id]
@@ -3110,7 +3197,18 @@ function CreateOrder({ params }) {
                                 .join(", ")}
                             </span>
                           </div>
-                        )}
+                        )} */}
+                        {Array.isArray(selectedItem?.selectedMainOption?.[group.id]) &&
+                          selectedItem.selectedMainOption[group.id].length > 0 && (
+                            <div className="p-3 bg-gray- border-t">
+                              <span className="text-gray-500 font-medium">
+                                {selectedItem.selectedMainOption[group.id]
+                                  .map((extra) => `${extra.name} x${extra.quantity || 1}`)
+                                  .join(", ")}
+                              </span>
+                            </div>
+                          )}
+
                         <div
                           className="transition-all duration-300 ease-in-out overflow-hidden"
                           ref={(el) => (contentRefs.current[group.id] = el)}
