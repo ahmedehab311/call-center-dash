@@ -4,11 +4,11 @@ import { useParams } from "next/navigation";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import useTranslate from "@/hooks/useTranslate";
 import { useToken } from "@/provider/TokenContext";
-import { useSections } from "../../sections/apisSection";
+import { useSectionsById } from "../../sections/apisSection";
 export default function SizeForItem({ params: { lang } }) {
   const { id } = useParams();
   // const { token } = useToken();
-  const token = localStorage.getItem("token") 
+  const token = localStorage.getItem("token")
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { trans } = useTranslate(lang);
   const {
@@ -16,7 +16,9 @@ export default function SizeForItem({ params: { lang } }) {
     isLoading,
     error,
     refetch,
-  } = useSections(token, apiBaseUrl, "sizes", id);
+  } = useSectionsById(token, apiBaseUrl, "sizes", "item_id", id);
+
+
   console.log("Sizes", Sizes);
 
   return (
@@ -32,7 +34,7 @@ export default function SizeForItem({ params: { lang } }) {
       apiBaseUrl={apiBaseUrl}
       navigate="size"
       pageType="sizes"
-         
+      edit='size'
     />
   );
 }

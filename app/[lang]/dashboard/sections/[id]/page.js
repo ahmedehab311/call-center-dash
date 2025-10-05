@@ -8,6 +8,7 @@ import { useSectionsById } from "../apisSection";
 import SectionList from "@/app/[lang]/components/SectionList";
 import { useEffect, useState } from "react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import toast from "react-hot-toast";
 export default function SectionsForMenu({ params: { lang } }) {
   const { id } = useParams();
   // const { token } = useToken();

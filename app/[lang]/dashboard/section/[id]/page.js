@@ -19,9 +19,11 @@ const ItemsForSection = ({ params: { lang } }) => {
     isLoading,
     error,
     refetch,
-  } = useSectionsById(token && apiBaseUrl ? token : null, apiBaseUrl, "items","section_id", id);
-  console.log("Sections", Sections);
-  
+  } = useSectionsById(token, apiBaseUrl, "items", "section_id", id);
+
+
+  console.log("SectionsItemsForSection", Sections);
+
   const [wasOffline, setWasOffline] = useState(false);
 
   useEffect(() => {
@@ -47,6 +49,7 @@ const ItemsForSection = ({ params: { lang } }) => {
         subSections={true}
         navigate="item"
         pageType="items"
+        enter='sizes'
       />
     </>
   );

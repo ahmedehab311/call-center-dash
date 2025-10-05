@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import Card from "@/components/ui/card-snippet";
+import { Card } from "@/components/ui/CardSections";
 import { selectStyles } from "@/lib/utils";
 import { menuSchema } from "../../../create-menu/menuSchema";
 import { useForm } from "react-hook-form";
@@ -20,7 +20,7 @@ import {
 } from "@/app/[lang]/components/FormFields";
 import { useParams } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
-import { useSections } from "../../../sections/apisSection";
+import { useOneSectionById, useSections } from "../../../sections/apisSection";
 
 function ViewAndEditMenu() {
   const { menuId } = useParams();
@@ -33,13 +33,15 @@ function ViewAndEditMenu() {
     isLoading,
     error,
     refetch,
-  } = useSections(token, apiBaseUrl, "menu", menuId);
+  } = useOneSectionById(token, apiBaseUrl, "menus", menuId);
+
   const {
     data: Restaurant,
     isLoadingRestaurant,
     errorRestaurant,
     refetchRestaurant,
   } = useSections(token, apiBaseUrl, "restaurants");
+console.log("Restaurant",Restaurant);
 
   const { theme, color } = useThemeColor();
   // const { restaurantOptions } = useRestaurantFetch();
@@ -50,9 +52,9 @@ function ViewAndEditMenu() {
   const restaurantOptions =
     Array.isArray(Restaurant) && Restaurant.length > 0
       ? Restaurant.map((res) => ({
-          value: res.id,
-          label: res.name_en,
-        }))
+        value: res.id,
+        label: res.name_en,
+      }))
       : [];
   const {
     register,
@@ -79,7 +81,11 @@ function ViewAndEditMenu() {
       setValue("arName", Menus.name_ar);
       setValue("enDesc", Menus.description_en);
       setValue("arDesc", Menus.description_ar);
-      setValue("restaurant", Menus.restaurant_id);
+      // setValue("restaurant", Menus.restaurant_id);
+       const selectedRestaurant = restaurantOptions.find(
+      (r) => r.value === Menus.restaurant_id
+    );
+    setValue("restaurant", selectedRestaurant || null);
       setValue("status", Menus.status ? 1 : 2);
       setValue("default", Menus.default ? 1 : 2);
       if (Menus.image) {
@@ -102,7 +108,7 @@ function ViewAndEditMenu() {
     setIsEditing((prev) => !prev);
   };
   return (
-    <Card>
+    <Card className="gap-6 p-4 mt-3 ">
       <EditAndViewButton
         label="edit"
         isEditing={isEditing}

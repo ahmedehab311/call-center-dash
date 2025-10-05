@@ -47,8 +47,9 @@ export default function ItemsList({
   isInternalLoading,
   setIsInternalLoading,
   navigate,
-enter,
+  enter,
   pageType,
+  edit,
   labelLoading
 }) {
   const router = useRouter();
@@ -56,6 +57,9 @@ enter,
   const { trans } = useTranslate(lang);
   const [filteredItem, setFilteredItem] = useState([]);
   const [filteredSubSection, setFilteredSubSection] = useState([]);
+  // console.log('filteredSubSection',filteredSubSection);
+  // console.log('subSections',subSections);
+  
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOption, setSortOption] = useState("");
   const [arrangement, setArrangement] = useState([]);
@@ -147,7 +151,7 @@ enter,
     router.push(`/${lang}/dashboard/${enter}/${itemId}`);
   };
   const handleViewEdit = (itemId) => {
-    router.push(`/${lang}/dashboard/item/${itemId}/view`);
+    router.push(`/${lang}/dashboard/${edit}/${itemId}/view`);
   };
   const handleDelete = async (id) => {
     try {
@@ -207,7 +211,7 @@ enter,
         res?.data?.responseStatus &&
         res?.data?.messages.length > 0
       ) {
-      
+
         refetch();
         toast.success(res?.message);
       }
@@ -272,9 +276,9 @@ enter,
 
   return (
     <>
-      {subSections && (
+      {/* {subSections && filteredSubSection && (
         <SubSectionView lang={lang} filteredSubSection={filteredSubSection} />
-      )}
+      )} */}
       <Card className="gap-6 p-4 mt-3 ">
         <TaskHeader
           onSearch={(term) => setSearchTerm(term)}

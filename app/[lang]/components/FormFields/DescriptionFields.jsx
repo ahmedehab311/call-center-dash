@@ -16,7 +16,7 @@ function DescriptionFields({
         <div className="flex flex-col w-full">
           <Textarea
             {...register("enDesc")}
-            className="w-[50%]"
+            className="w-[50%] text-important font-bold"    
             disabled={isEditing}
           />
           {errors.enDesc && (
@@ -38,7 +38,7 @@ function DescriptionFields({
         <Label className="lg:min-w-[160px] capitalize">{labelAr}:</Label>
         <Textarea
           {...register("arDesc")}
-          className="w-[50%]"
+          className="w-[50%] text-important font-bold"
           disabled={isEditing}
         />
       </div>

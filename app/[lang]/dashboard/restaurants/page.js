@@ -7,11 +7,11 @@ import { useSubdomin } from "@/provider/SubdomainContext";
 import { useToken } from "@/provider/TokenContext";
 import ItemsList from "@/app/[lang]/components/ItemsList";
 import { useState } from "react";
-const Items = ({ params: { lang } }) => {
+const restaurants = ({ params: { lang } }) => {
   const token = localStorage.getItem("token") 
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {
-    data: Sections,
+    data: restaurants,
     isLoading,
     error,
     refetch,
@@ -20,7 +20,7 @@ const Items = ({ params: { lang } }) => {
   return (
     <ItemsList
       lang={lang}
-      Sections={Sections}
+      Sections={restaurants}
       isLoading={isLoading}
       error={error}
       refetch={refetch}
@@ -38,4 +38,4 @@ const Items = ({ params: { lang } }) => {
   );
 };
 
-export default Items;
+export default restaurants;
