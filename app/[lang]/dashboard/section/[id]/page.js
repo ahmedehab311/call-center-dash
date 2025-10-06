@@ -3,14 +3,16 @@ import "@/app/[lang]/dashboard/menus/index.css";
 import "@/app/[lang]/dashboard/items/main.css";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { useSectionsById } from "../../sections/apisSection";
+import { useOneSectionById, useSectionsById } from "../../sections/apisSection";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useToken } from "@/provider/TokenContext";
 import ItemsList from "@/app/[lang]/components/ItemsList";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import toast from "react-hot-toast";
+import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 const ItemsForSection = ({ params: { lang } }) => {
   const token = localStorage.getItem("token")
+  const { updateBreadcrumbLabel } = useBreadcrumbHistory();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { id } = useParams();
   const isOnline = useOnlineStatus();
@@ -21,8 +23,13 @@ const ItemsForSection = ({ params: { lang } }) => {
     refetch,
   } = useSectionsById(token, apiBaseUrl, "items", "section_id", id);
 
-
-  console.log("SectionsItemsForSection", Sections);
+  // for breadcrumb
+  const {
+    data: Section,
+    isLoading: load,
+    error: err,
+    refetch: ref,
+  } = useOneSectionById(token, apiBaseUrl, "sections", id);
 
   const [wasOffline, setWasOffline] = useState(false);
 
@@ -35,6 +42,12 @@ const ItemsForSection = ({ params: { lang } }) => {
       setWasOffline(false);
     }
   }, [isOnline, wasOffline]);
+  // for breadcrumb
+  useEffect(() => {
+    if (Section?.name_en) {
+      updateBreadcrumbLabel(`/en/dashboard/section/${id}`, Section.name_en);
+    }
+  }, [Section?.name_en, id]);
   return (
     <>
       <ItemsList
@@ -50,6 +63,8 @@ const ItemsForSection = ({ params: { lang } }) => {
         navigate="item"
         pageType="items"
         enter='sizes'
+        edit='item'
+        apis='items'
       />
     </>
   );

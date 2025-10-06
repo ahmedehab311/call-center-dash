@@ -4,12 +4,15 @@ import { useParams } from "next/navigation";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import useTranslate from "@/hooks/useTranslate";
 import { useToken } from "@/provider/TokenContext";
-import { useSectionsById } from "../../sections/apisSection";
+import { useOneSectionById, useSectionsById } from "../../sections/apisSection";
+import { useEffect } from "react";
+import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 export default function SizeForItem({ params: { lang } }) {
   const { id } = useParams();
   // const { token } = useToken();
   const token = localStorage.getItem("token")
   const { apiBaseUrl, subdomain } = useSubdomin();
+  const { updateBreadcrumbLabel } = useBreadcrumbHistory();
   const { trans } = useTranslate(lang);
   const {
     data: Sizes,
@@ -17,10 +20,19 @@ export default function SizeForItem({ params: { lang } }) {
     error,
     refetch,
   } = useSectionsById(token, apiBaseUrl, "sizes", "item_id", id);
+  const {
+    data: Item,
+    isLoading: load,
+    error: err,
+    refetch: ref,
+  } = useOneSectionById(token, apiBaseUrl, "items", id);
 
 
-  console.log("Sizes", Sizes);
-
+  useEffect(() => {
+    if (Item?.name_en) {
+      updateBreadcrumbLabel(`/en/dashboard/sizes/${id}`, Item.name_en);
+    }
+  }, [Item?.name_en, id]);
   return (
     <SectionList
       lang={lang}
@@ -35,6 +47,7 @@ export default function SizeForItem({ params: { lang } }) {
       navigate="size"
       pageType="sizes"
       edit='size'
+      apis='sizes'
     />
   );
 }

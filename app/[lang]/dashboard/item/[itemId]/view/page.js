@@ -2,7 +2,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import Card from "@/components/ui/card-snippet";
+import { Card } from "@/components/ui/CardSections";
 import { selectStyles } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,14 +21,17 @@ import { useParams } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
 import {
   AssignItemToSection,
+  useOneSectionById,
   useSections,
 } from "../../../sections/apisSection";
 import { itemSchema } from "../../../create-item/itemSchema";
 import toast from "react-hot-toast";
+import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 function ViewAndEditItem() {
   const { itemId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   // const { token } = useToken();
+  const { setBreadcrumbsList } = useBreadcrumbHistory();
   const token = localStorage.getItem("token");
 
   const {
@@ -42,7 +45,7 @@ function ViewAndEditItem() {
     isLoading,
     error,
     refetch,
-  } = useSections(token, apiBaseUrl, "item", itemId);
+  } = useOneSectionById(token, apiBaseUrl, "items", itemId);
 
   const {
     data: Menus,
@@ -53,24 +56,23 @@ function ViewAndEditItem() {
   const menuOptions =
     Array.isArray(Menus) && Menus.length > 0
       ? Menus.map((menu) => ({
-          value: menu.id,
-          label: menu.name_en,
-        }))
+        value: menu.id,
+        label: menu.name_en,
+      }))
       : [];
 
   const sectionsOptions =
     Array.isArray(AllSections) && AllSections.length > 0
       ? AllSections.map((section) => ({
-          value: section.id,
-          label: section.name_en,
-        }))
+        value: section.id,
+        label: section.name_en,
+      }))
       : [];
   const { theme, color } = useThemeColor();
   const [formInitialized, setFormInitialized] = useState(false);
   const selectedMenu = menuOptions?.find(
     (menu) => menu.value === Item?.menu_id
   );
-  console.log("menuOptions", menuOptions);
 
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
@@ -133,31 +135,30 @@ function ViewAndEditItem() {
       }
     }
   }, [setValue, Item, subdomain]);
-  // console.log("Item", Item);
+  useEffect(() => {
+    if (Item?.name_en) {
+      setBreadcrumbsList((prev) => {
+        const updated = [...prev];
+        const index = updated.findIndex(
+          (item) => item.path === `/en/dashboard/sizes/${itemId}/view`
+        );
 
-  //   useEffect(() => {
-  //   if (Item) {
-  //     reset({
-  //       enName: Item.name_en,
-  //       arName: Item.name_ar,
-  //       enDesc: Item.description_en,
-  //       arDesc: Item.description_ar,
-  //       status: Item.status ? 1 : 2,
-  //       offer: Item.offer ? 1 : 2,
-  //       section: Item.section
-  //         ? {
-  //             value: Item.section.id,
-  //             label: Item.section.name_en,
-  //           }
-  //         : null,
-  //       Menu: selectedMenu || null,
-  //     });
+        // نضيف كلمة "View" مع الاسم في نفس اللابل
+        const combinedLabel = `${Item.name_en} View`;
 
-  //     if (Item.image) {
-  //       setImagePreview(`${BASE_URL()}/${subdomain}/${Item.image}`);
-  //     }
-  //   }
-  // }, [Item, selectedMenu, subdomain, reset]);
+        if (index !== -1) {
+          updated[index] = { ...updated[index], label: combinedLabel };
+        } else {
+          updated.push({
+            label: combinedLabel,
+            path: `/en/dashboard/sizes/${itemId}/view`,
+          });
+        }
+
+        return updated;
+      });
+    }
+  }, [Item?.name_en, itemId]);
 
   const handleSectionChange = async (selctedOption, fieldOnchange) => {
     const newSectionId = selctedOption.value;
@@ -199,7 +200,7 @@ function ViewAndEditItem() {
   };
   return (
     <>
-      <Card>
+      <Card className="gap-6 p-4 mt-3  w-[50]">
         <form onSubmit={handleSubmit(onSubmit)}>
           <EditAndViewButton
             label="edit"
@@ -221,7 +222,8 @@ function ViewAndEditItem() {
             errors={errors}
             labelEn="description En"
             labelAr="description AR"
-            // maxLength={20} isEditing={isEditing}
+            // maxLength={20} 
+            isEditing={isEditing}
           />
 
           <MenuField

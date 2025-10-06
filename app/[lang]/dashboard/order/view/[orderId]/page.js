@@ -118,7 +118,7 @@ export default function OrderViewPage({ params }) {
     orderCheck: OrderDetails?.check_id,
     OrderDetailsItem, refetch: fetchdata,
   });
-  console.log("cartItems", cartItems);
+  // console.log("cartItems", cartItems);
 
   useEffect(() => {
     if (branches?.length > 0) {

@@ -106,7 +106,7 @@ export function useVoidOrder({
                 orderCheck,
                 source: "call center"
             });
-            console.log("cartItems after useVoidOrder", cartItems);
+            // console.log("cartItems after useVoidOrder", cartItems);
 
             toast.success("Void order sent successfully");
             router.push(`/${language}/dashboard`);

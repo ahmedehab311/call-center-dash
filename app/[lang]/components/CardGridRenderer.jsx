@@ -38,7 +38,7 @@ function CardGridRenderer({
 }) {
   const isOnline = useOnlineStatus();
   // const [wasOffline, setWasOffline] = useState(false);
-  
+
   const { handleInvalidToken } = useSession();
   // useEffect(() => {
   //   if (!isOnline) {

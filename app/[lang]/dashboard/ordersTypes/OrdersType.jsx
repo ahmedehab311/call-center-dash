@@ -24,8 +24,10 @@ import { useSession } from "@/provider/SessionContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useOrder } from "@/hooks/OrderContext";
+import { usePathname } from "next/navigation";
 function OrdersType() {
-  const { addCustomBreadcrumb, clearCustomBreadcrumbs } = useBreadcrumbHistory();
+  const pathname = usePathname();
+  const { addCustomBreadcrumbs, clearCustomBreadcrumbs } = useBreadcrumbHistory();
   const { apiBaseUrl } = useSubdomin();
   const isOnline = useOnlineStatus();
   const { selectedStatus, setSelectedStatus } = useOrder();
@@ -53,7 +55,7 @@ function OrdersType() {
         return;
       }
 
-      // ✅ بيانات سليمة
+
       setAllOrders(orders.data.data);
       setDisplayOrders(orders.data.data);
     },
@@ -156,7 +158,12 @@ function OrdersType() {
     },
 
   ];
-
+  useEffect(() => {
+    // لو رجعت للداشبورد نفسها، رجّعها على Total
+    if (pathname === "/en/dashboard") {
+      setSelectedStatus("Total");
+    }
+  }, [pathname]);
   return (
     <>
 
@@ -225,7 +232,8 @@ function OrdersType() {
                   } else {
                     setSelectedStatus(stat.statusKey);
                     clearCustomBreadcrumbs();
-                    addCustomBreadcrumb(`${stat.label} Orders`);
+                    // addCustomBreadcrumbs(`${stat.label} Orders`);
+                    addCustomBreadcrumbs(`${stat.label}`);
                   }
                 }}
                 color={stat.color}
@@ -234,6 +242,7 @@ function OrdersType() {
                 errororders={errororders}
                 isLoadingorders={isLoadingorders}
                 selectedStatus={selectedStatus}
+                setSelectedStatus={setSelectedStatus}
                 statusKey={stat.statusKey}
               />
             ))}

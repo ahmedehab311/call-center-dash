@@ -33,6 +33,7 @@ export default function CondimentsView({ params: { lang } }) {
       apiBaseUrl={apiBaseUrl}
       navigate="condiment"
       pageType="Condiments"
+      apis=''
     />
   );
 }

@@ -46,6 +46,7 @@ const Sections = ({ params: { lang } }) => {
       navigate="section"
       isOnline={isOnline}
       pageType="sections"
+      apis="sections"
     />
   );
 };

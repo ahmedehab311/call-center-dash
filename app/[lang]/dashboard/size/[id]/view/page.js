@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import Card from "@/components/ui/card-snippet";
+import { Card } from "@/components/ui/CardSections";
 import { selectStyles } from "@/lib/utils";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,7 +17,7 @@ import {
 } from "../../../../components/FormFields";
 import { useParams } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
-import { useSections } from "../../../sections/apisSection";
+import { useSections,useOneSectionById } from "../../../sections/apisSection";
 import PriceField from "../../../../components/FormFields/PriceField";
 import { sizeShcema } from "../../sizeSchema";
 import ItemForSizeSelect from "../../../../components/FormFields/ItemForSizeSelect";
@@ -38,8 +38,7 @@ export default function SiseForItem({ params: { lang } }) {
     isLoading,
     error,
     refetch,
-  } = useSections(token, apiBaseUrl, "size", id);
-  console.log("Size", Size);
+  } = useOneSectionById(token, apiBaseUrl, "sizes", id);
   const {
     data: AllItem,
     isLoadingAllItem,
@@ -125,7 +124,7 @@ export default function SiseForItem({ params: { lang } }) {
     setIsEditing((prev) => !prev);
   };
   return (
-    <Card>
+    <Card className="gap-6 p-4 mt-3 ">
       <EditAndViewButton
         label="edit"
         isEditing={isEditing}
@@ -150,7 +149,7 @@ export default function SiseForItem({ params: { lang } }) {
           errors={errors}
         />
         <div className="mb-3">
-          <PriceField PriceLists={PriceLists} prices={Size?.prices} />
+          <PriceField PriceLists={PriceLists} prices={Size?.prices}    isEditing={isEditing}/>
         </div>
         <MenuItemId register={register} errors={errors} isEditing={isEditing} />
 

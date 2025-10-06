@@ -3,14 +3,16 @@ import { useParams } from "next/navigation";
 import "@/app/[lang]/dashboard/items/main.css";
 import useTranslate from "@/hooks/useTranslate";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import { useSectionsById } from "../../sections/apisSection";
+import { useOneSectionById, useSectionsById } from "../../sections/apisSection";
 import { useEffect, useState } from "react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import ItemsList from "@/app/[lang]/components/ItemsList";
+import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 export default function RestaurantsForMenu({ params: { lang } }) {
     const { id } = useParams();
     const token = localStorage.getItem("token")
     const { apiBaseUrl, subdomain } = useSubdomin();
+    const { updateBreadcrumbLabel } = useBreadcrumbHistory();
     const { trans } = useTranslate(lang);
     const {
         data: Restaurants,
@@ -19,7 +21,13 @@ export default function RestaurantsForMenu({ params: { lang } }) {
         refetch,
     } = useSectionsById(token, apiBaseUrl, "menus", "restaurant_id", id);
 
-    // console.log("Restaurants", Restaurants);
+    // for breadcrumb
+    const {
+        data: Restaurant,
+        isLoading: load,
+        error: err,
+        refetch: ref,
+    } = useOneSectionById(token, apiBaseUrl, "restaurants", id);
 
     const isOnline = useOnlineStatus();
     const [wasOffline, setWasOffline] = useState(false);
@@ -33,6 +41,13 @@ export default function RestaurantsForMenu({ params: { lang } }) {
             setWasOffline(false);
         }
     }, [isOnline, wasOffline]);
+    // for breadcrumb
+    useEffect(() => {
+        if (Restaurant?.name_en) {
+            updateBreadcrumbLabel(`/en/dashboard/restaurant/${id}`, Restaurant.name_en);
+        }
+    }, [Restaurant?.name_en, id]);
+
     return (
         <ItemsList
             lang={lang}
@@ -46,9 +61,11 @@ export default function RestaurantsForMenu({ params: { lang } }) {
             subSections={false}
             isInternalLoading={isInternalLoading}
             setIsInternalLoading={setIsInternalLoading}
+            isDefaultForMenu={true}
             navigate="restaurant"
             edit='menu'
             pageType="restaurants"
+            apis="menus"
             enter="sections"
         />
     );

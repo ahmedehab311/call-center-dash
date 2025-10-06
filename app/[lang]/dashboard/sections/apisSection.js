@@ -76,7 +76,7 @@ export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
     // const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
     let url = `${apiBaseUrl}/v1.1.0/admin/${name}/${id}?api_token=${token}`
 
-    console.log("url one section id", url);
+    // console.log("url one section id", url);
 
     const response = await axios.get(url);
     const message = response?.data?.message;
@@ -86,7 +86,7 @@ export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
     ) {
       throw new Error("Invalid token");
     }
-    console.log("response  one id", response?.data?.response.data);
+    // console.log("response  one id", response?.data?.response.data);
     return response.data.response.data;
   } catch (error) {
     console.error("Error fetching menu:", error);
@@ -198,12 +198,9 @@ export const deleteItem = async (apiBaseUrl, token, id, name) => {
 export const deleteItemTest = async (apiBaseUrl, token, id, name) => {
   try {
     const url = `${apiBaseUrl}/v1.1.0/call-center/${name}/${id}?api_token=${token}`;
-    console.log("url", url);
-    console.log("apiBaseUrl", apiBaseUrl);
 
     const res = await axios.delete(url);
 
-    console.log("res", res);
     return res.data;
   } catch (err) {
     console.error("Error deleting item:", err);

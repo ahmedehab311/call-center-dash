@@ -4,16 +4,18 @@ import "@/app/[lang]/dashboard/items/main.css";
 import useTranslate from "@/hooks/useTranslate";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useToken } from "@/provider/TokenContext";
-import { useSectionsById } from "../apisSection";
+import { useOneSectionById, useSectionsById } from "../apisSection";
 import SectionList from "@/app/[lang]/components/SectionList";
 import { useEffect, useState } from "react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import toast from "react-hot-toast";
+import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 export default function SectionsForMenu({ params: { lang } }) {
   const { id } = useParams();
   // const { token } = useToken();
   const token = localStorage.getItem("token")
   const { apiBaseUrl, subdomain } = useSubdomin();
+  const { updateBreadcrumbLabel } = useBreadcrumbHistory();
   const { trans } = useTranslate(lang);
   const {
     data: sections,
@@ -21,8 +23,14 @@ export default function SectionsForMenu({ params: { lang } }) {
     error,
     refetch,
   } = useSectionsById(token, apiBaseUrl, "sections", "menu_id", id);
-  console.log("sections SectionsForMenu", sections);
-  
+// for breadcrumb
+  const {
+    data: Menu,
+    isLoading: load,
+    error: err,
+    refetch: ref,
+  } = useOneSectionById(token, apiBaseUrl, "menus", id);
+
   const isOnline = useOnlineStatus();
   const [wasOffline, setWasOffline] = useState(false);
 
@@ -35,6 +43,13 @@ export default function SectionsForMenu({ params: { lang } }) {
       setWasOffline(false);
     }
   }, [isOnline, wasOffline]);
+
+// for breadcrumb
+  useEffect(() => {
+    if (Menu?.name_en) {
+      updateBreadcrumbLabel(`/en/dashboard/sections/${id}`, Menu.name_en);
+    }
+  }, [Menu?.name_en, id]);
   return (
     <SectionList
       lang={lang}
@@ -48,6 +63,7 @@ export default function SectionsForMenu({ params: { lang } }) {
       apiBaseUrl={apiBaseUrl}
       navigate="section"
       pageType="sections"
+      apis='sections'
     />
   );
 }

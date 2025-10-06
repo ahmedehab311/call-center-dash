@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import Card from "@/components/ui/card-snippet";
+import { Card } from "@/components/ui/CardSections";
 import { selectStyles } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,14 +20,15 @@ import {
 import { useParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { BASE_URL } from "/api/BaseUrl";
-import { fetchSectionsById, useSections } from "../../../sections/apisSection";
+import { useOneSectionById, useSections } from "../../../sections/apisSection";
 import { sectionSchema } from "../../../create-section/sectionSchema";
 import { useToken } from "/provider/TokenContext";
+import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 function ViewAndEditSection() {
   const { id: id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const token = localStorage.getItem("token");
-
+  const { updateBreadcrumbLabel, setBreadcrumbsList } = useBreadcrumbHistory();
   const {
     data: AllSections,
     isLoadingAllSections,
@@ -39,7 +40,7 @@ function ViewAndEditSection() {
     isLoading,
     error,
     refetch,
-  } = fetchSectionsById(token, apiBaseUrl, "section","section_id", id);
+  } = useOneSectionById(token, apiBaseUrl, "sections", id);
 
   const {
     data: Menus,
@@ -50,16 +51,16 @@ function ViewAndEditSection() {
   const menuOptions =
     Array.isArray(Menus) && Menus.length > 0
       ? Menus.map((menu) => ({
-          value: menu.id,
-          label: menu.name_en,
-        }))
+        value: menu.id,
+        label: menu.name_en,
+      }))
       : [];
   const sectionsOptions =
     Array.isArray(AllSections) && AllSections.length > 0
       ? AllSections.map((section) => ({
-          value: section.id,
-          label: section.name_en,
-        }))
+        value: section.id,
+        label: section.name_en,
+      }))
       : [];
   // const Sections = Sections?.find((section) => section.id === Number(id));
 
@@ -128,6 +129,30 @@ function ViewAndEditSection() {
     }
   }, [setValue, Section, subdomain]);
 
+  useEffect(() => {
+    if (Section?.name_en) {
+      setBreadcrumbsList((prev) => {
+        const updated = [...prev];
+        const index = updated.findIndex(
+          (item) => item.path === `/en/dashboard/sizes/${id}/view`
+        );
+
+        // نضيف كلمة "View" مع الاسم في نفس اللابل
+        const combinedLabel = `${Section.name_en} View`;
+
+        if (index !== -1) {
+          updated[index] = { ...updated[index], label: combinedLabel };
+        } else {
+          updated.push({
+            label: combinedLabel,
+            path: `/en/dashboard/sizes/${id}/view`,
+          });
+        }
+
+        return updated;
+      });
+    }
+  }, [Section?.name_en, id]);
   const handleRemoveImage = () => {
     setImagePreview(null);
     setValue("image", null);
@@ -142,7 +167,7 @@ function ViewAndEditSection() {
     setIsEditing((prev) => !prev);
   };
   return (
-    <Card>
+    <Card className="gap-6 p-4 mt-3 ">
       <form onSubmit={handleSubmit(onSubmit)}>
         <EditAndViewButton
           label="edit"

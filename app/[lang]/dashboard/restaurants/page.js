@@ -8,7 +8,7 @@ import { useToken } from "@/provider/TokenContext";
 import ItemsList from "@/app/[lang]/components/ItemsList";
 import { useState } from "react";
 const restaurants = ({ params: { lang } }) => {
-  const token = localStorage.getItem("token") 
+  const token = localStorage.getItem("token")
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {
     data: restaurants,
@@ -32,8 +32,9 @@ const restaurants = ({ params: { lang } }) => {
       setIsInternalLoading={setIsInternalLoading}
       navigate="restaurant"
       pageType="restaurants"
-      enter = "restaurant"
-      
+      enter="restaurant"
+      edit='restaurant'
+      apis="restaurants"
     />
   );
 };

@@ -21,6 +21,7 @@ import {
 import { useParams } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
 import { useOneSectionById, useSections } from "../../../sections/apisSection";
+import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 
 function ViewAndEditMenu() {
   const { menuId } = useParams();
@@ -29,7 +30,7 @@ function ViewAndEditMenu() {
   const token =
     typeof window !== "undefined" ? localStorage.getItem("token") : null;
   const {
-    data: Menus,
+    data: Menu,
     isLoading,
     error,
     refetch,
@@ -41,10 +42,10 @@ function ViewAndEditMenu() {
     errorRestaurant,
     refetchRestaurant,
   } = useSections(token, apiBaseUrl, "restaurants");
-console.log("Restaurant",Restaurant);
+  console.log("Restaurant", Restaurant);
 
   const { theme, color } = useThemeColor();
-  // const { restaurantOptions } = useRestaurantFetch();
+  const { updateBreadcrumbLabel,setBreadcrumbsList } = useBreadcrumbHistory();
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
   const [trans, setTrans] = useState(null);
@@ -67,7 +68,7 @@ console.log("Restaurant",Restaurant);
   } = useForm({
     resolver: zodResolver(menuSchema),
     defaultValues: {
-      ...Menus,
+      ...Menu,
     },
   });
   useEffect(() => {
@@ -76,23 +77,51 @@ console.log("Restaurant",Restaurant);
     }
   }, [restaurantOptions, setValue]);
   useEffect(() => {
-    if (Menus) {
-      setValue("enName", Menus.name_en);
-      setValue("arName", Menus.name_ar);
-      setValue("enDesc", Menus.description_en);
-      setValue("arDesc", Menus.description_ar);
-      // setValue("restaurant", Menus.restaurant_id);
-       const selectedRestaurant = restaurantOptions.find(
-      (r) => r.value === Menus.restaurant_id
-    );
-    setValue("restaurant", selectedRestaurant || null);
-      setValue("status", Menus.status ? 1 : 2);
-      setValue("default", Menus.default ? 1 : 2);
-      if (Menus.image) {
-        setImagePreview(`${BASE_URL()}/${subdomain}/${Menus.image}`);
+    if (Menu) {
+      setValue("enName", Menu.name_en);
+      setValue("arName", Menu.name_ar);
+      setValue("enDesc", Menu.description_en);
+      setValue("arDesc", Menu.description_ar);
+      // setValue("restaurant", Menu.restaurant_id);
+      const selectedRestaurant = restaurantOptions.find(
+        (r) => r.value === Menu.restaurant_id
+      );
+      setValue("restaurant", selectedRestaurant || null);
+      setValue("status", Menu.status ? 1 : 2);
+      setValue("default", Menu.default ? 1 : 2);
+      if (Menu.image) {
+        setImagePreview(`${BASE_URL()}/${subdomain}/${Menu.image}`);
       }
     }
-  }, [setValue, Menus, subdomain]);
+  }, [setValue, Menu, subdomain]);
+
+useEffect(() => {
+  if (Menu?.name_en) {
+    setBreadcrumbsList((prev) => {
+      const updated = [...prev];
+      const index = updated.findIndex(
+        (item) => item.path === `/en/dashboard/sizes/${menuId}/view`
+      );
+
+      // نضيف كلمة "View" مع الاسم في نفس اللابل
+      const combinedLabel = `${Menu.name_en} View`;
+
+      if (index !== -1) {
+        updated[index] = { ...updated[index], label: combinedLabel };
+      } else {
+        updated.push({
+          label: combinedLabel,
+          path: `/en/dashboard/sizes/${menuId}/view`,
+        });
+      }
+
+      return updated;
+    });
+  }
+}, [Menu?.name_en, menuId]);
+
+
+
 
   const handleRemoveImage = () => {
     setImagePreview(null);

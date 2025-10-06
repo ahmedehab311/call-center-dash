@@ -50,7 +50,7 @@ export default function ItemsList({
   enter,
   pageType,
   edit,
-  labelLoading
+  labelLoading, apis, isDefaultForMenu
 }) {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -59,12 +59,12 @@ export default function ItemsList({
   const [filteredSubSection, setFilteredSubSection] = useState([]);
   // console.log('filteredSubSection',filteredSubSection);
   // console.log('subSections',subSections);
-  
+
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOption, setSortOption] = useState("");
   const [arrangement, setArrangement] = useState([]);
   const [filterOption, setFilterOption] = useState("");
-  const [pageSize, setPageSize] = useState("10");
+  const [pageSize, setPageSize] = useState("15");
   const [draggedIndex, setDraggedIndex] = useState(null);
   const [isSettingLoading, setIsSettingDefaultLoading] = useState(false);
   const itemsCount = filteredItem?.length;
@@ -156,7 +156,7 @@ export default function ItemsList({
   const handleDelete = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await deleteItem(apiBaseUrl, token, id, pageType);
+      const res = await deleteItem(apiBaseUrl, token, id, apis);
       if (
         res.messages?.[0]?.includes("so you can't delete") ||
         res.messages?.[0]?.includes("is deleted")
@@ -185,7 +185,7 @@ export default function ItemsList({
   const handleRestore = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await restoreItem(token, apiBaseUrl, id, pageType);
+      const res = await restoreItem(token, apiBaseUrl, id, apis);
 
       if (
         res?.data?.responseStatus &&
@@ -204,7 +204,7 @@ export default function ItemsList({
   const handlechangeStatus = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await changeItemStatus(apiBaseUrl, token, id, pageType);
+      const res = await changeItemStatus(apiBaseUrl, token, id, apis);
 
 
       if (
@@ -234,7 +234,7 @@ export default function ItemsList({
     };
     try {
       setIsSettingDefaultLoading(true);
-      const res = await saveArrangement(token, apiBaseUrl, pageType, body);
+      const res = await saveArrangement(token, apiBaseUrl, apis, body);
       // console.log("respone data :", result);
       if (
         res?.responseStatus &&
@@ -310,7 +310,7 @@ export default function ItemsList({
           setLocalStatuses={setLocalStatuses}
           trans={trans}
           isLoadingStatus={isLoadingStatus}
-          isDefaultForMenu={false}
+          isDefaultForMenu={isDefaultForMenu}
           labelLoading={pageType}
           handleRestore={handleRestore}
           handleEnter={handleEnter}

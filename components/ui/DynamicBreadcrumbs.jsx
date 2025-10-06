@@ -338,7 +338,7 @@ import { useOrder } from "@/hooks/OrderContext";
 
 const DynamicBreadcrumbs = () => {
   const { selectedStatus, setSelectedStatus } = useOrder();
-  const { breadcrumbs, clearCustomBreadcrumbs } = useBreadcrumbHistory();
+  const { breadcrumbs, clearCustomBreadcrumbs, trimBreadcrumbsAfter } = useBreadcrumbHistory();
   const pathname = usePathname();
 
   const handleDashboardClick = (e) => {
@@ -376,42 +376,38 @@ const DynamicBreadcrumbs = () => {
             <BreadcrumbItem
               key={i}
               isCurrent={isLast && customBreadcrumbs.length === 0}
-              className={isActive ? "text-primary font-semibold" : ""}
+              className={isActive ? "text-primary font-semibold capitalize" : ""}
             >
               {isDashboardLink ? (
                 // Dashboard link - بيتصرف بشكل مختلف حسب الحالة
                 isDashboardPage && selectedStatus !== "Total" ? (
-                  // في الداشبورد و selectedStatus != Total - بيكون لينك يضبط الحالة
                   <Link
                     href={crumb.path}
                     onClick={handleDashboardClick}
-                    className="text-important font-semibold "
+                    className="text-important font-semibold capitalize"
                   >
-                    {/* {crumb.label}/Total */}
 
-                    {/* Total */}
                     {crumb.label}
                   </Link>
                 ) : (
-                  // في صفحة تانية أو selectedStatus = Total - بيكون لينك عادي
-                  <Link href={crumb.path}>
+
+                  <Link href={crumb.path} className="text- font-semibold ">
+
                     {crumb.label}
                   </Link>
                 )
               ) : (
-                // أي لينك تاني غير Dashboard
-                <Link  href={crumb.path}>{crumb.label} </Link>
+                <Link href={crumb.path} onClick={() => trimBreadcrumbsAfter(crumb.path)} className=" capitalize" >{crumb.label} </Link>
               )}
             </BreadcrumbItem>
           );
         })}
 
-        {/* نعرض خانة الأوردرز فقط إذا كانت موجودة */}
         {customBreadcrumbs.map((crumb, i) => (
           <BreadcrumbItem
             key={`custom-${i}`}
             isCurrent={true}
-            className="text-primary font-semibold"
+            className="text-primary font-semibold capitalize"
           >
             <span>{crumb.label}</span>
           </BreadcrumbItem>

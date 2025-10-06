@@ -32,6 +32,7 @@ const SubSectionView = ({ lang, filteredSubSection }) => {
       apiBaseUrl={apiBaseUrl}
       navigate="section"
       pageType="sections"
+      apis='sections'
     />
   );
 };

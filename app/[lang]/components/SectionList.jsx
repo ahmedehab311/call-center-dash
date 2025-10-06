@@ -28,15 +28,16 @@ function SectionList({
   apiBaseUrl,
   navigate,
   pageType,
+  apis
 }) {
   const router = useRouter();
-   const isOnline = useOnlineStatus();
+  const isOnline = useOnlineStatus();
   const [filteredSections, setFilteredSections] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOption, setSortOption] = useState("");
   const [arrangement, setArrangement] = useState([]);
   const [filterOption, setFilterOption] = useState("");
-  const [pageSize, setPageSize] = useState("10");
+  const [pageSize, setPageSize] = useState("15");
   const [draggedIndex, setDraggedIndex] = useState(null);
   const [isSettingLoading, setIsSettingDefaultLoading] = useState(false);
   const itemsCount = filteredSections?.length;
@@ -47,95 +48,95 @@ function SectionList({
   const wasSearching = useRef(false);
   const itemsPerPage =
     pageSize === "all" ? filteredSections.length : parseInt(pageSize);
-useEffect(() => {
-  // reset الصفحة هنا
-  setCurrentPage(0);
+  useEffect(() => {
+    // reset الصفحة هنا
+    setCurrentPage(0);
 
-  const updatedSections = applyFiltersAndSort({
-    data: sections,
-    searchTerm,
-    filters: filterOption,
-    sortOption,
-    pageSize,
-  });
+    const updatedSections = applyFiltersAndSort({
+      data: sections,
+      searchTerm,
+      filters: filterOption,
+      sortOption,
+      pageSize,
+    });
 
-  setFilteredSections(updatedSections);
-}, [sections, searchTerm, filterOption, sortOption, pageSize]);
+    setFilteredSections(updatedSections);
+  }, [sections, searchTerm, filterOption, sortOption, pageSize]);
 
-//   const applyFiltersAndSort = () => {
-//     if (!Array.isArray(sections)) return;
-//     let updatedSections = [...sections];
+  //   const applyFiltersAndSort = () => {
+  //     if (!Array.isArray(sections)) return;
+  //     let updatedSections = [...sections];
 
-//     // search
-//     if (searchTerm) {
-//       updatedSections = updatedSections.filter(
-//         (section) =>
-//           section.name_en?.toLowerCase()?.includes(searchTerm.toLowerCase()) ||
-//           section?.description_en
-//             ?.toLowerCase()
-//             ?.includes(searchTerm.toLowerCase())
-//       );
-//     }
+  //     // search
+  //     if (searchTerm) {
+  //       updatedSections = updatedSections.filter(
+  //         (section) =>
+  //           section.name_en?.toLowerCase()?.includes(searchTerm.toLowerCase()) ||
+  //           section?.description_en
+  //             ?.toLowerCase()
+  //             ?.includes(searchTerm.toLowerCase())
+  //       );
+  //     }
 
-//     // filter
-//     // if (filterOption === "active") {
-//     //   updatedSections = updatedSections.filter(
-//     //     (section) => section?.status === true
-//     //   );
-//     // } else if (filterOption === "inactive") {
-//     //   updatedSections = updatedSections.filter(
-//     //     (section) => section?.status === false
-//     //   );
-//     // } else if (filterOption === "deleted") {
-//     //   updatedSections = updatedSections.filter(
-//     //     (section) => section?.deleted_at !== ""
-//     //   );
-//     // } else if (filterOption === "have_image") {
-//     //   updatedSections = updatedSections.filter((section) => section.image);
-//     // }
-//     // filter
-// if (Array.isArray(filterOption) && filterOption.length > 0) {
-//   if (filterOption.includes("all")) {
-//     // سيبها زي ماهي (يعني كل العناصر)
-//   } else {
-//     if (filterOption.includes("active")) {
-//       updatedSections = updatedSections.filter(
-//         (section) => section?.status === true
-//       );
-//     }
-//     if (filterOption.includes("inactive")) {
-//       updatedSections = updatedSections.filter(
-//         (section) => section?.status === false
-//       );
-//     }
-//     if (filterOption.includes("deleted")) {
-//       updatedSections = updatedSections.filter(
-//         (section) => section?.deleted_at !== ""
-//       );
-//     }
-//     if (filterOption.includes("have_image")) {
-//       updatedSections = updatedSections.filter((section) => section.image);
-//     }
-//   }
-// }
+  //     // filter
+  //     // if (filterOption === "active") {
+  //     //   updatedSections = updatedSections.filter(
+  //     //     (section) => section?.status === true
+  //     //   );
+  //     // } else if (filterOption === "inactive") {
+  //     //   updatedSections = updatedSections.filter(
+  //     //     (section) => section?.status === false
+  //     //   );
+  //     // } else if (filterOption === "deleted") {
+  //     //   updatedSections = updatedSections.filter(
+  //     //     (section) => section?.deleted_at !== ""
+  //     //   );
+  //     // } else if (filterOption === "have_image") {
+  //     //   updatedSections = updatedSections.filter((section) => section.image);
+  //     // }
+  //     // filter
+  // if (Array.isArray(filterOption) && filterOption.length > 0) {
+  //   if (filterOption.includes("all")) {
+  //     // سيبها زي ماهي (يعني كل العناصر)
+  //   } else {
+  //     if (filterOption.includes("active")) {
+  //       updatedSections = updatedSections.filter(
+  //         (section) => section?.status === true
+  //       );
+  //     }
+  //     if (filterOption.includes("inactive")) {
+  //       updatedSections = updatedSections.filter(
+  //         (section) => section?.status === false
+  //       );
+  //     }
+  //     if (filterOption.includes("deleted")) {
+  //       updatedSections = updatedSections.filter(
+  //         (section) => section?.deleted_at !== ""
+  //       );
+  //     }
+  //     if (filterOption.includes("have_image")) {
+  //       updatedSections = updatedSections.filter((section) => section.image);
+  //     }
+  //   }
+  // }
 
 
-//     // arang
-//     if (sortOption === "alphabetical") {
-//       updatedSections.sort((a, b) => a.name_en.localeCompare(b.name_en));
-//     } else if (sortOption === "recent") {
-//       updatedSections.sort((a, b) => b.id - a.id);
-//     } else if (sortOption === "old") {
-//       updatedSections.sort((a, b) => a.id - b.id);
-//     }
-//     // pagenation
-//     // if (pageSize !== "all") {
-//     //   const size = parseInt(pageSize, 10);
-//     //   updatedSections = updatedSections.slice(0, size);
-//     // }
+  //     // arang
+  //     if (sortOption === "alphabetical") {
+  //       updatedSections.sort((a, b) => a.name_en.localeCompare(b.name_en));
+  //     } else if (sortOption === "recent") {
+  //       updatedSections.sort((a, b) => b.id - a.id);
+  //     } else if (sortOption === "old") {
+  //       updatedSections.sort((a, b) => a.id - b.id);
+  //     }
+  //     // pagenation
+  //     // if (pageSize !== "all") {
+  //     //   const size = parseInt(pageSize, 10);
+  //     //   updatedSections = updatedSections.slice(0, size);
+  //     // }
 
-//     setFilteredSections(updatedSections);
-//   };
+  //     setFilteredSections(updatedSections);
+  //   };
 
   useEffect(() => {
     if (searchTerm && !wasSearching.current) {
@@ -160,21 +161,22 @@ useEffect(() => {
   const handleDelete = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await deleteItem(apiBaseUrl, token, id, navigate);
+      const res = await deleteItem(apiBaseUrl, token, id, apis);
+      //  console.log("res handlechangeStatus", res);
       if (res.messages?.[0]?.includes("so you can't delete")) {
-        toast.error(res.messages[0]);
+        toast.error(res.message);
         return;
       }
       if (
-        res?.responseStatus &&
-        Array.isArray(res.messages) &&
-        res.messages.length > 0
+        res?.success &&
+        Array.isArray(res.data.messages) &&
+        res.data.messages.length > 0
       ) {
         refetch();
-        toast.success(res.messages[0]);
+        toast.success(res.message);
       }
     } catch (error) {
-      toast.error(`An error occurred while deleting the ${navigate}.`);
+      toast.error(`An error occurred while deleting the ${apis}.`);
       console.error("Error default item:", error);
     } finally {
       setIsSettingDefaultLoading(false);
@@ -183,18 +185,18 @@ useEffect(() => {
   const handleRestore = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await restoreItem(token, apiBaseUrl, id, navigate);
+      const res = await restoreItem(token, apiBaseUrl, id, apis);
 
       if (
-        res?.responseStatus &&
-        Array.isArray(res.messages) &&
-        res.messages.length > 0
+        res?.success &&
+        Array.isArray(res.data.messages) &&
+        res.data.messages.length > 0
       ) {
         refetch();
-        toast.success(res.messages[0]);
+        toast.success(res.message);
       }
     } catch (error) {
-      toast.error("An error occurred while restoring the menu.");
+      toast.error(`An error occurred while restoring the ${apis}.`);
       console.error("Error default menu:", error);
     } finally {
       setIsSettingDefaultLoading(false);
@@ -207,19 +209,21 @@ useEffect(() => {
     try {
       setIsSettingDefaultLoading(true);
 
-      const res = await changeItemStatus(apiBaseUrl, token, id, "section");
-      if (res.messages?.[0]?.includes("is deleted")) {
+      const res = await changeItemStatus(apiBaseUrl, token, id, apis);
+      // console.log("res handlechangeStatus", res);
+
+      if (res?.message?.includes("is deleted")) {
         toast.error(res.messages[0]);
         return;
       }
 
       if (
-        res?.responseStatus &&
-        Array.isArray(res.messages) &&
-        res.messages.length > 0
+        res?.success &&
+        Array.isArray(res.data.messages) &&
+        res.data.messages.length > 0
       ) {
         refetch();
-        toast.success(res.messages[0]);
+        toast.success(res.message);
       }
     } catch (error) {
       toast.error("An error occurred while changing status the item.");
@@ -235,7 +239,7 @@ useEffect(() => {
     const arrangement = filteredSections.map((_, index) => index + 1);
     // console.log("ids from api", ids);
     // console.log("arrangement from api", arrangement);
-    
+
     const body = {
       ids: ids,
       arrangement: arrangement,
@@ -254,7 +258,7 @@ useEffect(() => {
     } catch (error) {
       toast.error("An error occurred while arrange the items.");
       console.error("error save arrangment", error);
-    }finally{
+    } finally {
 
       setIsSettingDefaultLoading(false);
     }
@@ -278,7 +282,7 @@ useEffect(() => {
           // searchPlaceholder={trans?.sectionsItems.searchSections}
           pageType={pageType}
           createTargetPath={navigate}
-        
+
           trans={trans}
           handleSaveArrange={handleSaveArrange}
           arrange={true}
@@ -311,7 +315,7 @@ useEffect(() => {
         filteredSections={filteredSections}
         setFilteredSections={setFilteredSections}
         navigate={navigate}
-        refetch ={refetch}
+        refetch={refetch}
       />
 
       <PaginationAllItems

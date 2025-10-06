@@ -18,9 +18,9 @@ export async function PATCH(req) {
       }
     );
     const data = await response.json();
-    console.log("BODY:", body);
+    // console.log("BODY:", body);
 
-    console.log("apiBaseUrl from server", apiBaseUrl);
+    // console.log("apiBaseUrl from server", apiBaseUrl);
     return new Response(JSON.stringify(data), {
       status: response.status,
       headers: {

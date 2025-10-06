@@ -1,7 +1,7 @@
 // components/StatCard.js
 "use client";
-import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import CountUp from "react-countup";
 export default function StatCard({
   icon: Icon,
@@ -11,11 +11,13 @@ export default function StatCard({
   color,
   borderColor,
   isLoadingorders,
-  selectedStatus,
+  selectedStatus, setSelectedStatus,
   errororders, statusKey
 }) {
+
   const [displayNumber, setDisplayNumber] = useState(0);
   const [isReal, setIsReal] = useState(false);
+
 
   useEffect(() => {
     if (number !== "—" && number !== undefined) {

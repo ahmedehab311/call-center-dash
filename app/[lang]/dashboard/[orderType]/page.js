@@ -705,8 +705,8 @@ setIsEditingSelectedItem(false)
         );
         // 🟢 البحث عن الأيتم المطابق من الكارت
         const firstCondimentId = selectedItem?.mainOptions?.[0]?.condiments?.[0]?.id || null;
-        console.log("firstCondimentId:", firstCondimentId);
-        console.log("matchingCartItemsssss", selectedItem?.mainOptions);
+        // console.log("firstCondimentId:", firstCondimentId);
+        // console.log("matchingCartItemsssss", selectedItem?.mainOptions);
 
 
         setSelectedItem({
@@ -948,8 +948,8 @@ useEffect(() => {
           selectedMainOptionId = fullCondiments?.[0]?.condiment_id || null;
         }
 
-        console.log("✅ selectedMainOptionId:", selectedMainOptionId);
-        console.log("matchCartItem", matchCartItem);
+        // console.log("✅ selectedMainOptionId:", selectedMainOptionId);
+        // console.log("matchCartItem", matchCartItem);
 
         // 🟢 حساب التوتال للمخزن
         const total =
@@ -1600,7 +1600,7 @@ useEffect(() => {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
-  console.log("cartItems", cartItems);
+  // console.log("cartItems", cartItems);
 
   const handleReorder = async (order) => {
     try {
@@ -2298,7 +2298,7 @@ useEffect(() => {
   };
 
   const onSubmithandleCreateOrder = async (data) => {
-    console.log(" بيانات الطلب:", data);
+    // console.log(" بيانات الطلب:", data);
     setLodaingCreateOrder(true);
 
     try {
@@ -2326,8 +2326,8 @@ useEffect(() => {
         orderCheck,
       });
       // console.log("cartItems createOrder",cartItems);
-      console.log("savedBranchafter ", savedBranch);
-      console.log("savedBranch?.value after ", savedBranch?.value);
+      // console.log("savedBranchafter ", savedBranch);
+      // console.log("savedBranch?.value after ", savedBranch?.value);
       // console.log("orderCheck", orderCheck);
 
       toast.success(`Order ${isEditMode ? "updated" : "created"} successfully`);

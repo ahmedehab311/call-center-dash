@@ -30,12 +30,6 @@ function PaginationAllItems({
   //     setWasOffline(false);
   //   }
   // }, [isOnline, wasOffline]);
-  console.log({
-    pageCount,
-    currentItemsLength: currentItems?.length,
-    isLoading,
-    isOnline
-  });
   const getVisiblePages = (currentPage, pageCount) => {
     const pages = [];
 

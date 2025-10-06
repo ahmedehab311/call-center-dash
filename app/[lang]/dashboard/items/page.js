@@ -33,6 +33,7 @@ const Items = ({ params: { lang } }) => {
       navigate="item"
       pageType="items"
       enter="sizes"
+      apis='items'
     />
   );
 };
