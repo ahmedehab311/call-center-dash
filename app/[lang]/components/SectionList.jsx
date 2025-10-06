@@ -203,9 +203,6 @@ function SectionList({
     }
   };
   const handlechangeStatus = async (id) => {
-    console.log("apiBaseUrl", apiBaseUrl);
-    console.log("token", token);
-    console.log("id", id);
     try {
       setIsSettingDefaultLoading(true);
 
