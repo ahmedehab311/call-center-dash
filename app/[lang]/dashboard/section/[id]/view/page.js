@@ -28,7 +28,7 @@ function ViewAndEditSection() {
   const { id: id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const token = localStorage.getItem("token");
-  const { updateBreadcrumbLabel, setBreadcrumbsList } = useBreadcrumbHistory();
+  const { setBreadcrumbsList } = useBreadcrumbHistory();
   const {
     data: AllSections,
     isLoadingAllSections,

@@ -45,7 +45,7 @@ function ViewAndEditMenu() {
   console.log("Restaurant", Restaurant);
 
   const { theme, color } = useThemeColor();
-  const { updateBreadcrumbLabel,setBreadcrumbsList } = useBreadcrumbHistory();
+  const {setBreadcrumbsList } = useBreadcrumbHistory();
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
   const [trans, setTrans] = useState(null);

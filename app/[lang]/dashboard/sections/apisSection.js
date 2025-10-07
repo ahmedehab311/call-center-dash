@@ -98,7 +98,7 @@ export const useOneSectionById = (token, apiBaseUrl, name, id) =>
   useQuery({
     queryKey: ["OneSectionList", name, id],
     queryFn: () => fetchOneSectionById(token, apiBaseUrl, name, id),
-    enabled: !!token && !!name,
+    enabled: !!token && !!name &&!!id,
     cacheTime: 0,
     staleTime: 0,
     refetchOnMount: true,

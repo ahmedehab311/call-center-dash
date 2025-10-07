@@ -57,13 +57,13 @@ const getLocalizedLinks = (language) => {
           isOpen: false,
           isHide: false,
         },
-        // {
-        //   title: "Gift Card",
-        //   icon: GiftCard,
-        //   href: `/${language}/dashboard/gift-cards`,
-        //   isOpen: false,
-        //   isHide: false,
-        // },
+        {
+          title: "Gift Cards",
+          icon: GiftCard,
+          href: `/${language}/dashboard/gift-cards`,
+          isOpen: false,
+          isHide: false,
+        },
         // {
         //   title: "Condiments",
         //   icon: Branch,

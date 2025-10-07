@@ -42,6 +42,13 @@ const ItemsForSection = ({ params: { lang } }) => {
       setWasOffline(false);
     }
   }, [isOnline, wasOffline]);
+  // useEffect(() => {
+  //   if (id && token && apiBaseUrl) {
+  //     ref();
+  //   }
+  // }, [id, token, apiBaseUrl]);
+
+  
   // for breadcrumb
   useEffect(() => {
     if (Section?.name_en) {

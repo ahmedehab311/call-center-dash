@@ -91,10 +91,9 @@ export const fetchViewItem = async (BranchId, itemId, token, apiBaseUrl) => {
 export const fetchTax = async (apiBaseUrl) => {
   try {
     const response = await axios.get(`${apiBaseUrl}/settings`);
-    // console.log("API Response fetchTax:", response);
-    // console.log("API Response fetchTax:", response.data.data.settings.tax);
-    // console.log("API Response fetchTax restaurantId:", restaurantId);
-    return response.data.data.settings.tax;
+
+    const taxValue = response.data?.data?.settings?.tax;
+    return parseFloat(taxValue);
   } catch (error) {
     console.error("Error fetching Tax:", error);
     throw error;

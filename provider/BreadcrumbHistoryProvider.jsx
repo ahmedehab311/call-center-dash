@@ -18,6 +18,7 @@ export const BreadcrumbHistoryProvider = ({ children }) => {
     "/en/dashboard/sections",
     "/en/dashboard/items",
     "/en/dashboard/restaurants",
+    "/en/dashboard/gift-cards",
   ];
 
   const formatLabel = (path) => {
@@ -45,7 +46,12 @@ export const BreadcrumbHistoryProvider = ({ children }) => {
 
   useEffect(() => {
     if (!pathname) return;
-    if (pathname.includes('view')) return;
+    const parts = pathname.split("/").filter(Boolean);
+
+    const lastPart = parts[parts.length - 1];
+
+    if (lastPart === "view") return;
+
 
     setBreadcrumbsList((prev) => {
 
@@ -101,7 +107,7 @@ export const BreadcrumbHistoryProvider = ({ children }) => {
         breadcrumbs,
         addCustomBreadcrumbs,
         clearCustomBreadcrumbs,
-        updateBreadcrumbLabel, trimBreadcrumbsAfter, setBreadcrumbsList
+        updateBreadcrumbLabel, trimBreadcrumbsAfter, setBreadcrumbsList, breadcrumbs
       }}
     >
       {children}

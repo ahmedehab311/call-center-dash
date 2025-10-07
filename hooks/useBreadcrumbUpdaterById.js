@@ -18,6 +18,6 @@ export const useBreadcrumbUpdaterById = (token, apiBaseUrl, name, id) => {
         if (itemData?.name_en) {
             updateBreadcrumbLabel(`/en/dashboard/${name}/${id}`, itemData.name_en);
         }
-    }, [itemData?.name_en, id, name,]);
+    }, [itemData?.name_en, id, name,breadcrumbs]);
     return { itemData, isLoading, error, refetch };
 };

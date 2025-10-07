@@ -385,7 +385,7 @@ function CreateOrder({ params }) {
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
 
-  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items"]; // اللي عندك فعلاً
+  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards"]; // اللي عندك فعلاً
   if (!validRoutes.includes(orderType)) {
     notFound(); // يفتح صفحة not-found.js
   }
@@ -630,7 +630,7 @@ function CreateOrder({ params }) {
       setShowUserWarningDialog(true);
       return;
     }
-setIsEditingSelectedItem(false)
+    setIsEditingSelectedItem(false)
     if (
       (deliveryMethod === "pickup" && !isBranchManuallySelected) ||
       savedBranch?.value === null
@@ -640,7 +640,7 @@ setIsEditingSelectedItem(false)
       return;
     }
 
-    
+
     setSelectedItem(item);
     setIsItemDialogOpen(true);
     // setIsOpen(!isOpen);
@@ -766,28 +766,28 @@ setIsEditingSelectedItem(false)
 
   };
 
-useEffect(() => {
-   if (isEditingSelectedItem) return; 
-  const hasMainOption =
-    selectedItem?.selectedMainOption?.[selectedItem?.mainOptions?.[0]?.arrangement];
+  useEffect(() => {
+    if (isEditingSelectedItem) return;
+    const hasMainOption =
+      selectedItem?.selectedMainOption?.[selectedItem?.mainOptions?.[0]?.arrangement];
 
-  if (
-    selectedItem?.mainOptions?.[0]?.condiments?.[0] &&
-    !hasMainOption // 👈 تأكد إن مفيش اختيار مسبق
-  ) {
-    const firstCondiment = selectedItem.mainOptions[0].condiments[0];
+    if (
+      selectedItem?.mainOptions?.[0]?.condiments?.[0] &&
+      !hasMainOption // 👈 تأكد إن مفيش اختيار مسبق
+    ) {
+      const firstCondiment = selectedItem.mainOptions[0].condiments[0];
 
-    setSelectedItem((prev) => ({
-      ...prev,
-      selectedMainOption: {
-        ...(prev.selectedMainOption || {}),
-        [selectedItem.mainOptions[0].arrangement]: [firstCondiment],
-      },
-    }));
-  }
-  // 👇 مفيش داعي تحط selectedItem بالكامل هنا
-  // نحط بس اللي بنعتمد عليه فعلاً
-}, [selectedItem?.mainOptions,isEditingSelectedItem]);
+      setSelectedItem((prev) => ({
+        ...prev,
+        selectedMainOption: {
+          ...(prev.selectedMainOption || {}),
+          [selectedItem.mainOptions[0].arrangement]: [firstCondiment],
+        },
+      }));
+    }
+    // 👇 مفيش داعي تحط selectedItem بالكامل هنا
+    // نحط بس اللي بنعتمد عليه فعلاً
+  }, [selectedItem?.mainOptions, isEditingSelectedItem]);
 
   const handleEditItem = async (item) => {
     setNote(item.note || "");
@@ -797,7 +797,7 @@ useEffect(() => {
 
     const cartItem = cartItems.find((c) => c.cartId === item.cartId);
     if (!cartItem) return;
- setIsEditingSelectedItem(true);
+    setIsEditingSelectedItem(true);
 
     try {
       const response = await fetchViewItem(
@@ -1371,9 +1371,42 @@ useEffect(() => {
     }
   };
 
+  // useEffect(() => {
+  //   if (!selectedUser) {
+  //     setSelectedAddressArray([]); // ⬅️ فضي العناوين
+  //     setSelectedAddress(null);
+  //     setSelectedBranch(null);
+  //     setBranchId(null);
+  //     return;
+  //   }
+
+  //   const addresses = selectedUser.address || [];
+  //   setSelectedAddressArray(addresses);
+
+  //   if (addresses.length > 0) {
+  //     if (!selectedAddress) {
+  //       setDeliveryMethod("delivery");
+  //       const firstAddress = addresses[0];
+  //       setSelectedAddress(firstAddress);
+  //       setSelectedBranch(firstAddress.branch?.[0]);
+  //     }
+  //   } else {
+  //     setDeliveryMethod("pickup");
+  //     setSelectedAddress(null);
+  //     setSelectedBranch(null);
+  //     setBranchId(null);
+
+  //     // ✅ تعيين فرع لو موجود فرع واحد فقط
+  //     if (branchOptions?.length === 1) {
+  //       const onlyBranch = branchOptions[0];
+  //       setSelectedBranchInSelected(onlyBranch);
+  //       setBranchId(onlyBranch.value);
+  //     }
+  //   }
+  // }, [selectedUser, branchOptions]);
   useEffect(() => {
     if (!selectedUser) {
-      setSelectedAddressArray([]); // ⬅️ فضي العناوين
+      setSelectedAddressArray([]);
       setSelectedAddress(null);
       setSelectedBranch(null);
       setBranchId(null);
@@ -1384,19 +1417,17 @@ useEffect(() => {
     setSelectedAddressArray(addresses);
 
     if (addresses.length > 0) {
-      if (!selectedAddress) {
-        setDeliveryMethod("Delivery");
-        const firstAddress = addresses[0];
-        setSelectedAddress(firstAddress);
-        setSelectedBranch(firstAddress.branch?.[0]);
-      }
+
+      const firstAddress = addresses[0];
+      setDeliveryMethod("delivery");
+      setSelectedAddress(firstAddress);
+      setSelectedBranch(firstAddress.branch?.[0]);
     } else {
       setDeliveryMethod("pickup");
       setSelectedAddress(null);
       setSelectedBranch(null);
       setBranchId(null);
 
-      // ✅ تعيين فرع لو موجود فرع واحد فقط
       if (branchOptions?.length === 1) {
         const onlyBranch = branchOptions[0];
         setSelectedBranchInSelected(onlyBranch);
@@ -1404,7 +1435,7 @@ useEffect(() => {
       }
     }
   }, [selectedUser, branchOptions]);
-
+  ""
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
       handleSearch();
@@ -1501,7 +1532,6 @@ useEffect(() => {
 
   const filteredCartItems = cartItems.filter(item => !(item.isOld && item.quantity === 0));
 
-  console.log("selectedItem", selectedItem);
   const handleAddToCart = () => {
     if (groupMin === 1 && selectedExtras.length === 0) {
       setExtrasError("Please select at least one from this group.");
@@ -2435,15 +2465,19 @@ useEffect(() => {
 
   const discount = 0;
 
+  // const Delivery =
+  //   selectedOrderType?.value === 2
+  //     ? 0
+  //     : parseFloat(savedBranch?.deliveryFees) || selectedUser?.address?.[0]?.branch?.[0]?.delivery_fees || 0;
   const Delivery =
     selectedOrderType?.value === 2
       ? 0
-      : parseFloat(savedBranch?.deliveryFees) || selectedUser?.address?.[0]?.branch?.[0]?.delivery_fees || 0;
+      : parseFloat(
+        savedBranch?.deliveryFees ??
+        selectedUser?.address?.[0]?.branch?.[0]?.delivery_fees ??
+        0
+      ) || 0;
   const taxCalc = Number(Tax) / 100
-
-  // console.log("taxCalc", taxCalc);
-  // console.log("savedBranch", savedBranch);
-  // console.log("savedBranch[0]", selectedUser?.address[0]?.branch[0]?.delivery_fees);
 
   const vatAmount = Tax > 0 ? (grandTotal - discount + Delivery) * taxCalc : 0;
   const totalAmount = (Number(grandTotal) || 0) - (Number(discount) || 0) + (Number(vatAmount) || 0) + (Number(Delivery) || 0);
@@ -2453,6 +2487,7 @@ useEffect(() => {
       selectedOrderType?.value === 2 ? totalAmount - Delivery : totalAmount;
     return total - discountValue;
   }, [totalAmount, selectedOrderType, Delivery, discountValue]);
+
 
   const handleDiscountValueChange = (e) => {
     let value = parseFloat(e.target.value);
