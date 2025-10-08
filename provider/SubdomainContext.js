@@ -16,34 +16,34 @@ export const SubdominProvider = ({ children }) => {
 
   //  ======  test version
 
-  useEffect(() => {
-    // get domin
-    setSubdomin("nst-new");
-  }, []);
-
-  useEffect(() => {
-    if (subdomain) {
-      let cleanedBaseUrl = "http://staging.myres.me";
-      setApiBaseUrl(`${cleanedBaseUrl}/api`);
-    }
-  }, [subdomain]);
-
-  //   ======   live version
-
   // useEffect(() => {
   //   // get domin
-  //   const detectedSubdomain = getSubdomain();
-  //   setSubdomin(detectedSubdomain);
+  //   setSubdomin("nst-new");
   // }, []);
-
 
   // useEffect(() => {
   //   if (subdomain) {
-  //     const baseUrl = BASE_URL();
-  //     let cleanedBaseUrl = baseUrl?.replace(/\/api\/?$/, "");
-  //     setApiBaseUrl(`${cleanedBaseUrl}/${subdomain}/api`);
+  //     let cleanedBaseUrl = "http://staging.myres.me";
+  //     setApiBaseUrl(`${cleanedBaseUrl}/api`);
   //   }
   // }, [subdomain]);
+
+  //   ======   live version
+
+  useEffect(() => {
+    // get domin
+    const detectedSubdomain = getSubdomain();
+    setSubdomin(detectedSubdomain);
+  }, []);
+
+
+  useEffect(() => {
+    if (subdomain) {
+      const baseUrl = BASE_URL();
+      let cleanedBaseUrl = baseUrl?.replace(/\/api\/?$/, "");
+      setApiBaseUrl(`${cleanedBaseUrl}/${subdomain}/api`);
+    }
+  }, [subdomain]);
 
 
   return (

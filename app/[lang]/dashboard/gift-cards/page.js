@@ -53,6 +53,7 @@ import { SiMicrosoftexcel } from "react-icons/si";
 import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import PaginationAllItems from "../../components/Pagination";
 const formSchema = z.object({
   cardsCount: z
     .number({ invalid_type_error: "Cards Count must be a number" })
@@ -131,6 +132,14 @@ function GiftCards() {
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-excel",
   ];
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 10;
+
+  // كل مرة تتغير Card.transactions
+  const currentItems = Card?.transactions?.slice(
+    currentPage * itemsPerPage,
+    (currentPage + 1) * itemsPerPage
+  ) || [];
 
   const [visibleColumns, setVisibleColumns] = useState({
     card_number: true,
@@ -215,119 +224,11 @@ function GiftCards() {
     <div className="">
 
       <div className="flex justify-between gap-4 my- items-center">
-        <div className="flex justify- gap-4 my- items-center">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button className="capitalize">add card</Button>
-            </DialogTrigger>
-            <DialogContent size="lg">
-              <DialogHeader>
-                <DialogTitle className="text-important">Add New Card</DialogTitle>
-              </DialogHeader>
-
-              <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
-                {/* Cards Count */}
-
-                {/* Cards Value */}
-                <div>
-                  <Label>Cards Value</Label>
-                  <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
-                  {errors.cardsValue && (
-                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
-                  )}
-                </div>
-
-                {/* Cards Group */}
-                <div>
-                  <Label>Cards Group</Label>
-                  <Input type="text" {...register("cardsGroup")} />
-                  {errors.cardsGroup && (
-                    <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
-                  )}
-                </div>
-
-                {/* Expired At */}
-                <div>
-                  <Label>Expired At</Label>
-                  <Input type="date" {...register("expiredAt")} />
-                  {errors.expiredAt && (
-                    <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
-                  )}
-                </div>
-
-                <DialogFooter>
-                  <Button type="submit" className='capitalize'>Add gift card</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-
-
-
-
-
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button className="capitalize ">Generate card</Button>
-            </DialogTrigger>
-            <DialogContent size="lg">
-              <DialogHeader>
-                <DialogTitle className="text-important">Generate Card</DialogTitle>
-              </DialogHeader>
-
-              <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
-                {/* Cards Count */}
-                <div>
-                  <Label>Cards Count</Label>
-                  <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
-                  {errors.cardsValue && (
-                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
-                  )}
-                </div>
-
-                {/* Cards Value */}
-                <div>
-                  <Label>Cards Spent</Label>
-                  <Input type="number" {...register("cardsspent", { valueAsNumber: true })} />
-                  {errors.cardsspent && (
-                    <p className="text-sm text-red-600">{errors.cardsspent.message}</p>
-                  )}
-                </div>
-
-                {/* Cards Group */}
-                <div>
-                  <Label>Cards Group</Label>
-                  <Input type="text" {...register("cardsGroup")} />
-                  {errors.cardsGroup && (
-                    <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
-                  )}
-                </div>
-
-                {/* Expired At */}
-                <div>
-                  <Label>Expired At</Label>
-                  <Input type="date" {...register("expiredAt")} />
-                  {errors.expiredAt && (
-                    <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
-                  )}
-                </div>
-
-                <DialogFooter>
-                  <Button type="submit" className='capitalize'>Add gift card</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
-
-        </div>
         <div className="flex gap-4 items-center">
 
 
           <Dialog>
             <DialogTrigger asChild>
-              {/* <Button >    <FaFileExcel className="text-green-600 w-6 h-6" /> import</Button> */}
-
-
               <Button className="flex gap-1 items-center capitalize border border-primary" variant="outline" color="orange" >
                 <img
                   src="https://img.icons8.com/color/48/microsoft-excel-2019--v1.png"
@@ -438,6 +339,112 @@ function GiftCards() {
             </DropdownMenu>
           </div>
         </div>
+        <div className="flex justify- gap-4 my- items-center">
+
+
+
+
+
+
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button className="capitalize ">Generate card</Button>
+            </DialogTrigger>
+            <DialogContent size="lg">
+              <DialogHeader>
+                <DialogTitle className="text-important">Generate Card</DialogTitle>
+              </DialogHeader>
+
+              <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
+                {/* Cards Count */}
+                <div>
+                  <Label>Cards Count</Label>
+                  <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
+                  {errors.cardsValue && (
+                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
+                  )}
+                </div>
+
+                {/* Cards Value */}
+                <div>
+                  <Label>Cards Spent</Label>
+                  <Input type="number" {...register("cardsspent", { valueAsNumber: true })} />
+                  {errors.cardsspent && (
+                    <p className="text-sm text-red-600">{errors.cardsspent.message}</p>
+                  )}
+                </div>
+
+                {/* Cards Group */}
+                <div>
+                  <Label>Cards Group</Label>
+                  <Input type="text" {...register("cardsGroup")} />
+                  {errors.cardsGroup && (
+                    <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
+                  )}
+                </div>
+
+                {/* Expired At */}
+                <div>
+                  <Label>Expired At</Label>
+                  <Input type="date" {...register("expiredAt")} />
+                  {errors.expiredAt && (
+                    <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
+                  )}
+                </div>
+
+                <DialogFooter>
+                  <Button type="submit" className='capitalize'>Add gift card</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button className="capitalize">add card</Button>
+            </DialogTrigger>
+            <DialogContent size="lg">
+              <DialogHeader>
+                <DialogTitle className="text-important">Add New Card</DialogTitle>
+              </DialogHeader>
+
+              <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
+                {/* Cards Count */}
+
+                {/* Cards Value */}
+                <div>
+                  <Label>Cards Value</Label>
+                  <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
+                  {errors.cardsValue && (
+                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
+                  )}
+                </div>
+
+                {/* Cards Group */}
+                <div>
+                  <Label>Cards Group</Label>
+                  <Input type="text" {...register("cardsGroup")} />
+                  {errors.cardsGroup && (
+                    <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
+                  )}
+                </div>
+
+                {/* Expired At */}
+                <div>
+                  <Label>Expired At</Label>
+                  <Input type="date" {...register("expiredAt")} />
+                  {errors.expiredAt && (
+                    <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
+                  )}
+                </div>
+
+                <DialogFooter>
+                  <Button type="submit" className='capitalize'>Add gift card</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
 
       </div>
       <div class="rounded-md bg-card text-card-foreground shadow-sm p-4">
@@ -563,11 +570,14 @@ function GiftCards() {
                           </StatusHandler>
                         </DialogContent>
                       </Dialog>
-                      <Dialog>
+                      {/* <Dialog>
                         <DialogTrigger asChild>
-                          {/* <button className="text-blue-600 hover:underline text-sm" onClick={() => setSelectedCardId(row.id)} > */}
-                          <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
-                          {/* </button> */}
+                          <button onClick={() => {
+                            setSelectedCardId(row.id);
+                            refCard();
+                          }}>
+                            <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
+                          </button>
                         </DialogTrigger>
                         <DialogContent size="4xl">
                           <DialogHeader>
@@ -614,6 +624,77 @@ function GiftCards() {
 
                             )}
 
+                          </StatusHandler>
+                        </DialogContent>
+                      </Dialog> */}
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <button
+                            onClick={() => {
+                              setSelectedCardId(row.id);
+                              refCard(); // fetch جديد
+                            }}
+                          >
+                            <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
+                          </button>
+                        </DialogTrigger>
+
+                        <DialogContent size="4xl">
+                          <DialogHeader>
+                            <DialogTitle className="text-important">Transactions Card</DialogTitle>
+                          </DialogHeader>
+
+                          <StatusHandler
+                            refetch={refCard}
+                            isOnline={isOnline}
+                            isLoading={lodaingFetchCard}
+                            error={errorFetchCard}
+                            isEmpty={Card?.transactions?.length === 0}
+                            emptyMessage={`No ${labelLoadingOneCardtransactions} found`}
+                            loadingMessage={`Loading ${labelLoadingOneCardtransactions}...`}
+                            errorMessage={`Error loading ${labelLoadingOneCardtransactions}`}
+                          >
+                            {Card?.transactions && Card.transactions.length > 0 && (
+                              <>
+                                {/* جدول يظهر فقط الصفوف الحالية */}
+                                <Table className="rounded-lg border border-default-200 shadow-sm">
+                                  <TableHeader className="bg-gray-200 dark:bg-gray-900">
+                                    <TableRow>
+                                      <TableHead>Ref</TableHead>
+                                      <TableHead>Amount</TableHead>
+                                      <TableHead>Check</TableHead>
+                                      <TableHead>Agent</TableHead>
+                                      <TableHead>Type</TableHead>
+                                      <TableHead>Created At</TableHead>
+                                      <TableHead>Updated At</TableHead>
+                                    </TableRow>
+                                  </TableHeader>
+
+                                  <TableBody>
+                                    {currentItems.map((txn, index) => (
+                                      <TableRow key={index}>
+                                        <TableCell>{txn.ref}</TableCell>
+                                        <TableCell>{txn.amount}</TableCell>
+                                        <TableCell>{txn.check}</TableCell>
+                                        <TableCell>{txn.agent}</TableCell>
+                                        <TableCell>{txn.type}</TableCell>
+                                        <TableCell>{txn.created_at}</TableCell>
+                                        <TableCell>{txn.updated_at}</TableCell>
+                                      </TableRow>
+                                    ))}
+                                  </TableBody>
+                                </Table>
+
+                                {/* Pagination */}
+                                <PaginationAllItems
+                                  currentItems={currentItems}
+                                  currentPage={currentPage}
+                                  setCurrentPage={setCurrentPage}
+                                  pageCount={Math.ceil(Card.transactions.length / itemsPerPage)}
+                                  isLoading={lodaingFetchCard}
+                                />
+                              </>
+                            )}
                           </StatusHandler>
                         </DialogContent>
                       </Dialog>

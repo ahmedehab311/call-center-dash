@@ -167,23 +167,14 @@ export const createOrder = async ({
         }))
       } else {
         condiments = [
-          ...(item.selectedoption || []).map((option) => ({
-            id: option.id,
-            price: parseFloat(option.price),
-            count: option.quantity || 1,
-          })),
-          ...(item.selectedExtras || []).map((extra) => ({
-            id: extra.id,
-            price: parseFloat(extra.price),
-            count: extra.quantity || 1,
-          })),
-          ...(item.selectedMainExtras || []).map((extra) => ({
-            id: extra.id,
-            price: parseFloat(extra.price),
-            count: extra.quantity || 1,
-          })),
-     
-          ...mainOptionForCart,
+          ...(Object.values(item.selectedCondiments || {})
+            .flat()
+            .map((cond) => ({
+              id: cond.id,
+              price: parseFloat(cond.price) || 0,
+              count: cond.quantity || 1,
+            }))),
+
         ];
       }
       return {
