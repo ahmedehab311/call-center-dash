@@ -7,10 +7,15 @@ import { useToken } from "@/provider/TokenContext";
 import { useOneSectionById, useSectionsById } from "../../sections/apisSection";
 import { useEffect } from "react";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
+import { useAuth } from "@/provider/TokenContext";
 export default function SizeForItem({ params: { lang } }) {
   const { id } = useParams();
   // const { token } = useToken();
-  const token = localStorage.getItem("token")
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { updateBreadcrumbLabel } = useBreadcrumbHistory();
   const { trans } = useTranslate(lang);

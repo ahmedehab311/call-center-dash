@@ -7,8 +7,13 @@ import { useSubdomin } from "@/provider/SubdomainContext";
 import { useToken } from "@/provider/TokenContext";
 import ItemsList from "@/app/[lang]/components/ItemsList";
 import { useState } from "react";
+import { useAuth } from "@/provider/TokenContext";
 const Restaurants = ({ params: { lang } }) => {
-  const token = localStorage.getItem("token")
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {
     data: restaurants,

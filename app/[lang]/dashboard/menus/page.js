@@ -28,7 +28,7 @@ import { useSubdomin } from "@/provider/SubdomainContext";
 import toast from "react-hot-toast";
 import CardGridRenderer from "../../components/CardGridRenderer";
 import TableRenderer from "../../components/TableRenderer";
-import { useToken } from "@/provider/TokenContext";
+import { useAuth, useToken } from "@/provider/TokenContext";
 import { fetchAllSections, useSections } from "../sections/apisSection";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
@@ -37,7 +37,8 @@ import { applyFiltersAndSort } from "@/lib/applyFiltersAndSort";
 const Menu = ({ params: { lang } }) => {
   const router = useRouter();
   // const { token } = useToken();
-  const token = localStorage.getItem("token");
+  // const token = localStorage.getItem("token");
+      const { token} = useAuth();
   const { apiBaseUrl, subdomain } = useSubdomin();
   
   const isOnline = useOnlineStatus();
@@ -54,7 +55,7 @@ const Menu = ({ params: { lang } }) => {
   if (process.env.NODE_ENV === "development") {
     console.log("apiBaseUrl", apiBaseUrl);
     // console.log("Menus", Menus);
-    // console.log("token", token);
+    console.log("token", token);
   }
 
   const { trans } = useTranslate(lang);

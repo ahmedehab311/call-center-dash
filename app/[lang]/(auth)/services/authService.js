@@ -3,10 +3,10 @@ import axios from "axios";
 import { BASE_URL } from "@/api/BaseUrl";
 import Cookies from "js-cookie";
 
-export const loginUser = async (credentials,apiBaseUrl,subdomain) => {
+export const loginUser = async (credentials, apiBaseUrl, subdomain) => {
   try {
     if (process.env.NODE_ENV === "development") {
-      console.log("apiBaseUrl from login ",apiBaseUrl)
+      console.log("apiBaseUrl from login ", apiBaseUrl)
     }
     const url = `${apiBaseUrl}/callcenter/login?email=${credentials.email}&password=${credentials.password}&login_field=email`;
     const response = await axios.post(url);
@@ -17,23 +17,29 @@ export const loginUser = async (credentials,apiBaseUrl,subdomain) => {
     const { messages } = response;
 
     if (response?.data?.data?.token) {
-      localStorage.setItem("token",response?.data?.data?.token)
-     
-      Cookies.set("token", response?.data?.data?.token);
-      // Cookies.set("token", response?.data?.data?.token, {
-      //   path: "/",
-      //   domain: "myres.me", // استخدم الدومين الرئيسي فقط
-      // });  
-      
- 
-      localStorage.setItem("user", JSON.stringify(response?.data?.data?.user));
-      
+      localStorage.removeItem("token")
+      localStorage.removeItem("hashValue")
+      localStorage.removeItem("user")
+      // Cookies.set("token", response?.data?.data?.token);
+
+      // localStorage.setItem("user", JSON.stringify(response?.data?.data?.user));
+      Cookies.set("token", response?.data?.data?.token, {
+        secure: false, //HTTP
+        sameSite: "Strict", // CSRF
+        expires: 365,
+      });
+      const user = response?.data?.data?.user
+      Cookies.set("user", JSON.stringify(user), {
+        secure: false, //HTTP
+        sameSite: "Strict", // CSRF
+        expires: 365,
+      });
       return {
         user: response?.data?.data?.user,
         token: response?.data.data.token,
         messages: messages || [],
       };
-    }else {
+    } else {
       return {
         error: true,
         messages: response.data.messages || "An unexpected error occurred",

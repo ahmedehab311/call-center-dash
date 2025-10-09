@@ -25,6 +25,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useOrder } from "@/hooks/OrderContext";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/provider/TokenContext";
 function OrdersType() {
   const pathname = usePathname();
   const { addCustomBreadcrumbs, clearCustomBreadcrumbs } = useBreadcrumbHistory();
@@ -32,7 +33,13 @@ function OrdersType() {
   const isOnline = useOnlineStatus();
   const { selectedStatus, setSelectedStatus } = useOrder();
   const [selectedDayNumber, setSelectedDayNumber] = useState(1);
-  const [token, setToken] = useState(null);
+  // const [token, setToken] = useState(null);
+
+    const { token } = useAuth();
+  
+    if (process.env.NODE_ENV === "development") {
+      console.log("token", token);
+    }
   const {
     data: orders,
     isLoading: isLoadingorders,
@@ -74,12 +81,12 @@ function OrdersType() {
     // cacheTime: 0,
     // staleTime: 0,
   });
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    if (storedToken) {
-      setToken(storedToken);
-    }
-  }, []);
+  // useEffect(() => {
+  //   const storedToken = localStorage.getItem("token");
+  //   if (storedToken) {
+  //     setToken(storedToken);
+  //   }
+  // }, []);
   const { handleInvalidToken } = useSession();
 
 

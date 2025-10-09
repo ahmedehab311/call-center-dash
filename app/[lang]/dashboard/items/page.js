@@ -6,9 +6,14 @@ import { useSections } from "@/app/[lang]/dashboard/sections/apisSection";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useToken } from "@/provider/TokenContext";
 import ItemsList from "@/app/[lang]/components/ItemsList";
+import { useAuth } from "@/provider/TokenContext";
 import { useState } from "react";
 const Items = ({ params: { lang } }) => {
-  const token = localStorage.getItem("token")
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {
     data: Sections,

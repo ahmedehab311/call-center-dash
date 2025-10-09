@@ -22,12 +22,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BASE_URL } from "/api/BaseUrl";
 import { useSections } from "../../../sections/apisSection";
 import { sectionSchema } from "../../../create-section/sectionSchema";
-import { useToken } from "/provider/TokenContext";
+import { useAuth } from "@/provider/TokenContext";
 function CondimentViewEdit() {
   const { id: id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
-  const token = localStorage.getItem("token");
+  const { token } = useAuth();
 
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const {
     data: AllSections,
     isLoadingAllSections,

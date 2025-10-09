@@ -88,8 +88,7 @@ const inter = Inter({ subsets: ["latin"] });
 const queryClient = new QueryClient();
 
 export default function RootLayout({ children, params: { lang } }) {
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
   return (
     <QueryClientProvider client={queryClient}>
       <TokenProvider>
@@ -120,23 +119,7 @@ function LayoutContentComponent({ lang, children }) {
         setIsLoading(false);
       }
     };
-
     loadDictionary();
-
-    const accessToken = Cookies.get("access_token");
-    const token = Cookies.get("token");
-
-    // if (!accessToken && router.pathname !== `/${savedLanguage}/login`) {
-    //   router.push(`/${savedLanguage}/login`);
-    // }
-
-    // if (
-    //   accessToken ||
-    //   (token && router.pathname === `/${savedLanguage}/login`)
-    // ) {
-    //   router.push(`/${savedLanguage}/dashboard`);
-    // }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang, dispatch]);
   useEffect(() => {
     // لو خرج من صفحة create-order
@@ -145,7 +128,6 @@ function LayoutContentComponent({ lang, children }) {
     }
   }, [pathname]);
 
-  // console.log("Current Language:", lang);
   return (
     <>
       <head>

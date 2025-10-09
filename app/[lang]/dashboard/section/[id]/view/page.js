@@ -24,10 +24,15 @@ import { useOneSectionById, useSections } from "../../../sections/apisSection";
 import { sectionSchema } from "../../../create-section/sectionSchema";
 import { useToken } from "/provider/TokenContext";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
+import { useAuth } from "@/provider/TokenContext";
 function ViewAndEditSection() {
   const { id: id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
-  const token = localStorage.getItem("token");
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const { setBreadcrumbsList } = useBreadcrumbHistory();
   const {
     data: AllSections,

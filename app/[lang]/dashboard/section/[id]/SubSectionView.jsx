@@ -5,10 +5,14 @@ import { useSubdomin } from "@/provider/SubdomainContext";
 import useTranslate from "@/hooks/useTranslate";
 import SectionList from "@/app/[lang]/components/SectionList";
 import { useSections } from "../../sections/apisSection";
-
+import { useAuth } from "@/provider/TokenContext";
 const SubSectionView = ({ lang, filteredSubSection }) => {
   const { id } = useParams();
-  const token = localStorage.getItem("token") 
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { trans } = useTranslate(lang);
   const {

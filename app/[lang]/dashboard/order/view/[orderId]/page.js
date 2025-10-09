@@ -17,15 +17,18 @@ import {
 } from "./ApisOrder";
 import { toast } from "react-hot-toast";
 import { useVoidOrder } from "@/hooks/useVoidOrder";
+import { useAuth } from "@/provider/TokenContext";
 export default function OrderViewPage({ params }) {
   const { orderId } = params;
   const { theme } = useTheme();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+  const { token } = useAuth();
 
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
 
   const [color, setColor] = useState("");
   const [order, setOrder] = useState([]);

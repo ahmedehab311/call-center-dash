@@ -2,12 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 export const fetchAllSections = async (token, apiBaseUrl, name) => {
   try {
-
-    // let url = id
-    //   ? `${apiBaseUrl}/v1.1.0/admin/${name}?restaurant_id=${id}&api_token=${token}`
-    //   : `${apiBaseUrl}/v1.1.0/admin/${name}?api_token=${token}`;
     let url = `${apiBaseUrl}/v1.1.0/admin/${name}?api_token=${token}`
-    // console.log("url", url);
     const response = await axios.get(url);
     const message = response?.data?.message;
     if (
@@ -16,8 +11,6 @@ export const fetchAllSections = async (token, apiBaseUrl, name) => {
     ) {
       throw new Error("Invalid token");
     }
-    // console.log("response", response);
-    // console.log("response.data.response.data", response.data.response.data);
     return response.data.response.data;
   } catch (error) {
     console.error("Error fetching menu:", error);

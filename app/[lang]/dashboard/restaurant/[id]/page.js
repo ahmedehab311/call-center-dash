@@ -8,9 +8,14 @@ import { useEffect, useState } from "react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import ItemsList from "@/app/[lang]/components/ItemsList";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
+import { useAuth } from "@/provider/TokenContext";
 export default function RestaurantsForMenu({ params: { lang } }) {
     const { id } = useParams();
-    const token = localStorage.getItem("token")
+      const { token } = useAuth();
+    
+      if (process.env.NODE_ENV === "development") {
+        console.log("token", token);
+      }
     const { apiBaseUrl, subdomain } = useSubdomin();
     const { updateBreadcrumbLabel } = useBreadcrumbHistory();
     const { trans } = useTranslate(lang);

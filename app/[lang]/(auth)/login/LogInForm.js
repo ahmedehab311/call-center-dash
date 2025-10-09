@@ -26,6 +26,7 @@ import img from "/public/logo.png";
 import Image from "next/image";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import LoginFormFields from "./LoginFormFields";
+import { useAuth } from "@/provider/TokenContext";
 
 const schema = z.object({
   email: z.string().email({ message: "Your email is invalid." }),
@@ -34,7 +35,9 @@ const schema = z.object({
 
 const LogInForm = ({ children }) => {
   const { apiBaseUrl, subdomain } = useSubdomin();
-
+  // console.log("apiBaseUrl",apiBaseUrl);
+  // console.log("subdomain",subdomain);
+const { setToken, setUser } = useAuth();
   const router = useRouter();
   const dispatch = useDispatch();
   const { currentLang } = useLanguage();
@@ -93,11 +96,13 @@ const LogInForm = ({ children }) => {
       if (loginUser.fulfilled.match(resultAction)) {
         const payload = resultAction.payload;
         if (payload?.token) {
+          setToken(payload.token);
+          setUser(payload.user);
           localStorage.setItem("language", "en");
           const language =
-            typeof window !== "undefined" ? localStorage.getItem("language") : null;
-            router.push(`/${language}/dashboard`);
-            // toast.success("Login successful");
+            typeof window !== "undefined" ? (localStorage.getItem("language") || "en") : null;
+          router.push(`/${language}/dashboard`);
+          // toast.success("Login successful");
         } else {
           const massegeError = payload?.messages || ["Login failed"];
           toast.error(massegeError);
@@ -129,22 +134,22 @@ const LogInForm = ({ children }) => {
         </Link>
         <Image src={img} width={100} height={100} alt="logo" />
         <div className="2xl:mt-5 mt-6 2xl:text-3xl text-2xl font-bold text-default-900">
-          Hey, Hello {subdomain ? subdomain : ""} 👋
+          Hey {subdomain?.replace(/-/g, " ") || ""} 👋
         </div>
         <div className="2xl:text-lg text-base text-default-600 mt-2 leading-6">
           Enter the information you entered while registering.
         </div>
         <LoginFormFields
-        onSubmit={handleSubmit(onSubmit)}
-        register={register}
-        errors={errors}
-        passwordType={passwordType}
-        togglePasswordType={togglePasswordType}
-        isLoadings={isLoadings}
-        isDesktop2xl={isDesktop2xl}
-        trans={trans}
-        language={language}
-      />
+          onSubmit={handleSubmit(onSubmit)}
+          register={register}
+          errors={errors}
+          passwordType={passwordType}
+          togglePasswordType={togglePasswordType}
+          isLoadings={isLoadings}
+          isDesktop2xl={isDesktop2xl}
+          trans={trans}
+          language={language}
+        />
       </div>
     </>
   );

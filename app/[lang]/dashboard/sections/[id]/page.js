@@ -10,10 +10,15 @@ import { useEffect, useState } from "react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import toast from "react-hot-toast";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
+import { useAuth } from "@/provider/TokenContext";
 export default function SectionsForMenu({ params: { lang } }) {
   const { id } = useParams();
   // const { token } = useToken();
-  const token = localStorage.getItem("token")
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { updateBreadcrumbLabel } = useBreadcrumbHistory();
   const { trans } = useTranslate(lang);

@@ -54,6 +54,7 @@ import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import PaginationAllItems from "../../components/Pagination";
+import { useAuth } from "@/provider/TokenContext";
 const formSchema = z.object({
   cardsCount: z
     .number({ invalid_type_error: "Cards Count must be a number" })
@@ -93,7 +94,11 @@ function GiftCards() {
       expiredAt: "",
     },
   });
-  const token = localStorage.getItem("token")
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const isOnline = useOnlineStatus();
   const { handleInvalidToken } = useSession();

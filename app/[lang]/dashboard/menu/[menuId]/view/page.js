@@ -22,13 +22,16 @@ import { useParams } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
 import { useOneSectionById, useSections } from "../../../sections/apisSection";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
+import { useAuth } from "@/provider/TokenContext";
 
 function ViewAndEditMenu() {
   const { menuId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
+  const { token } = useAuth();
 
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const {
     data: Menu,
     isLoading,

@@ -1,22 +1,35 @@
-import { createContext, useContext, useEffect, useState } from "react";
+"use client";
+import { createContext, useContext, useState, useEffect } from "react";
+import Cookies from "js-cookie";
 
-const TokenContext = createContext();
+const AuthContext = createContext();
 
 export const TokenProvider = ({ children }) => {
   const [token, setToken] = useState(null);
+  const [user, setUser] = useState(null);
+  const [loadingToken, setLoadingToken] = useState(true);
+
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedToken = localStorage.getItem("token") 
-      setToken(savedToken);
+    // اقرأ البيانات من الكوكيز أول ما يفتح الموقع
+    const storedToken = Cookies.get("token");
+    const storedUser = Cookies.get("user");
+    if (storedToken) setToken(storedToken);
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch (err) {
+        console.error("Invalid user cookie data:", err);
+      }
     }
+    setLoadingToken(false);
   }, []);
 
   return (
-    <TokenContext.Provider value={{ token, setToken }}>
+    <AuthContext.Provider value={{ token, user, setToken, setUser, loadingToken }}>
       {children}
-    </TokenContext.Provider>
+    </AuthContext.Provider>
   );
 };
 
-export const useToken = () => useContext(TokenContext);
+export const useAuth = () => useContext(AuthContext);

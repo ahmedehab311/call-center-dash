@@ -2,10 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import React from "react";
 import { fetchRestaurantsList } from "../ApisCallCenter";
 import { useSubdomin } from "@/provider/SubdomainContext";
-
+import { useAuth } from "@/provider/TokenContext";
 function useRestaurantFetch() {
   const { apiBaseUrl } = useSubdomin();
-  const token = localStorage.getItem("token") 
+   const { token } = useAuth();
+ 
+   if (process.env.NODE_ENV === "development") {
+     console.log("token", token);
+   }
   const {
     data: dataRestaurants,
     isLoading,

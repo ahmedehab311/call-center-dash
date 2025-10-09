@@ -95,6 +95,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import StatusHandler from "@/lib/StatusHandler";
 import { useVoidOrder } from "@/hooks/useVoidOrder";
 import LastOrdersDialog from "./components/LastOrdersDialog";
+import { useAuth } from "@/provider/TokenContext";
 const editUserDataSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters long"),
   phone: z.string().regex(/^\d{3,15}$/, "Invalid phone number"),
@@ -157,10 +158,6 @@ function CreateOrder({ params }) {
   const language = localStorage.getItem("language") || "en";
   // console.log("language order", language);
   const { apiBaseUrl, subdomain } = useSubdomin();
-  // if (process.env.NODE_ENV === "development"") {
-  //   console.log("apiBaseUrl from create order", apiBaseUrl);
-  //   console.log("subdomain from create order", subdomain);
-  // }"
   const router = useRouter();
   const searchParams = useSearchParams();
   const { theme, color, setColor } = useThemeColor();
@@ -176,7 +173,9 @@ function CreateOrder({ params }) {
     useState(null);
   const [SelectedBranchPriceist, setSelectedBranchPriceList] = useState(1);
   const [selectedAddress, setSelectedAddress] = useState(null);
-  const [token, setToken] = useState(null);
+  // const [token, setToken] = useState(null);
+  const { token } = useAuth();
+
 
   // api restaurants select
   const {
@@ -389,19 +388,22 @@ function CreateOrder({ params }) {
   if (!validRoutes.includes(orderType)) {
     notFound(); // يفتح صفحة not-found.js
   }
-  useEffect(() => {
-    const tokenStorage =
-      typeof window !== "undefined" ? localStorage.getItem("token") : null;
-    const newToken = tokenStorage || Cookies.get("token");
+  // const raw = Cookies.get("user");
 
-    if (newToken) {
-      setToken(newToken);
-      // console.log(" Token loaded:", newToken); // مراقبة وجود التوك
-    } else {
-      console.error("No token found, redirecting to login...");
-      router.push(`/${language}/login`);
-    }
-  }, []);
+
+  // useEffect(() => {
+  //   const tokenStorage =
+  //     typeof window !== "undefined" ? Cookies.get("token") : null;
+  //   const newToken = tokenStorage || Cookies.get("token");
+
+  //   if (newToken) {
+  //     setToken(newToken);
+  //     // console.log(" Token loaded:", newToken); // مراقبة وجود التوك
+  //   } else {
+  //     console.error("No token found, redirecting to login...");
+  //     router.push(`/${language}/login`);
+  //   }
+  // }, []);
 
   // useEffect(() => {
   //   const extrasTotal =
@@ -3362,147 +3364,7 @@ function CreateOrder({ params }) {
                     </div>
                   )}
 
-                  {selectedItem?.mainOptions?.map((group, gIndex) => {
 
-                    return (
-                      <div key={group.id} className="border rounded-lg overflow-hidden shadow-md mb-3">
-                        <div
-                          className="p-3 bg-gray- cursor-pointer flex gap-4 items-center"
-                          onClick={() => toggleMainOptions(group.id)}
-                        >
-                          <h3 className="font-bold text-[16px]">{group?.group_name}</h3>
-                          <h3 className="text-[16px]">(Choose {group?.max || 1} Item)</h3>
-                          <span className="text-gray-600">{openGroups[group.id] ? "▲" : "▼"}</span>
-                        </div>
-                        {/* {(selectedItem?.selectedMainOption?.[group.id] || []).length > 0 && (
-                          <div className="p-3 bg-gray- border-t">
-                            <span className="text-gray-500 font-medium">
-                              {selectedItem.selectedMainOption[group.id]
-                                .map((extra) => `${extra.name} x${extra.quantity || 1}`)
-                                .join(", ")}
-                            </span>
-                          </div>
-                        )} */}
-                        {Array.isArray(selectedItem?.selectedMainOption?.[group.id]) &&
-                          selectedItem.selectedMainOption[group.id].length > 0 && (
-                            <div className="p-3 bg-gray- border-t">
-                              <span className="text-gray-500 font-medium">
-                                {selectedItem.selectedMainOption[group.id]
-                                  .map((extra) => `${extra.name} x${extra.quantity || 1}`)
-                                  .join(", ")}
-                              </span>
-                            </div>
-                          )}
-
-                        <div
-                          className="transition-all duration-300 ease-in-out overflow-hidden"
-                          ref={(el) => (contentRefs.current[group.id] = el)}
-                          style={{ height: heights[group.id] || "0px", transition: "height 0.3s ease" }}
-                        >
-                          <div className="p-3 flex flex-wrap gap-2">
-                            {group?.condiments?.map((option, index) => (
-                              <label key={index} className="flex items-center space-x-2">
-                                <input
-                                  onClick={(e) => e.stopPropagation()}
-                                  type={group?.max > 1 ? "checkbox" : "radio"}
-                                  name={`group-${index}`}
-                                  value={option.id}
-                                  checked={
-                                    group.max > 1
-                                      ? (
-                                        selectedItem.selectedMainOptionsIds?.includes(option.id) ||
-                                        (index === 0 && !(selectedItem.selectedMainOptionsIds?.length > 0)) // أول واحد
-                                      )
-                                      : (
-                                        selectedItem.selectedMainOptionId === option.id ||
-                                        (index === 0 && !selectedItem.selectedMainOptionId) // أول واحد
-                                      )
-                                  }
-
-                                  onChange={() => {
-                                    setSelectedItem((prev) => {
-                                      if (group.max > 1) {
-                                        const already = prev.selectedMainOptionsIds || [];
-                                        const newIds = already.includes(option.id)
-                                          ? already.filter((id) => id !== option.id)
-                                          : [...already, option.id];
-                                        return {
-                                          ...prev,
-                                          selectedMainOptionsIds: newIds,
-                                          selectedMainOption: {
-                                            ...(prev.selectedMainOption || {}),
-                                            [group.id]: (prev.selectedMainOption?.[group.id] || []).some((x) => x.id === option.id)
-                                              ? prev.selectedMainOption[group.id].filter((x) => x.id !== option.id)
-                                              : [...(prev.selectedMainOption[group.id] || []), option],
-                                          },
-                                        };
-                                      } else {
-                                        return {
-                                          ...prev,
-                                          selectedMainOption: {
-                                            ...(prev.selectedMainOption || {}),
-                                            [group.id]: [option], // نخزن الاختيار الجديد جوه الجروب
-                                          },
-                                          selectedMainOptionId: option.id,
-                                        };
-                                      }
-                                    });
-
-                                    // 👇 هنا هنقفل التاب بعد الاختيار
-                                    setOpenGroups((prev) => ({
-                                      ...prev,
-                                      [group.id]: false,
-                                    }));
-                                  }}
-
-
-
-                                />
-                                <span className="text-important">{option.name}</span>
-                                {Number(option.price) > 0 && (
-                                  <span className="text-important">
-                                    ({Number(option.price).toFixed(2)} EGP)
-                                  </span>
-                                )}
-                              </label>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {/* {selectedItem?.itemGroups?.map((group) => (
-  <div key={group.id} className="border rounded-lg mb-3">
-    <div
-      onClick={() => newToggleGroup(group.id)}
-      className="flex justify-between items-center cursor-pointer p-3 bg-gray-100"
-    >
-      <div>
-        <h3 className="font-semibold">{group.group_name}</h3>
-        {group.max ? (
-          <p className="text-sm text-gray-500">
-            Choose up to {group.max}
-          </p>
-        ) : null}
-      </div>
-      <span>
-        {openGroups[group.id] ? "▲" : "▼"}
-      </span>
-    </div>
-
-
-    {openGroups[group.id] && (
-      <div className="p-3 space-y-2">
-        {group.condiments?.map((condiment) => (
-          <div key={condiment.id} className="flex justify-between items-center">
-            <label>{condiment.name_en}</label>
-            <span>{condiment.price} EGP</span>
-          </div>
-        ))}
-      </div>
-    )}
-  </div>
-))} */}
                   {selectedItem?.itemGroups?.map((group) => {
                     const groupMax = group?.max || 0;
                     const isOpen = newOpenGroups[group.id];
@@ -3530,7 +3392,7 @@ function CreateOrder({ params }) {
                           <span className="text-gray-600 ml-auto">{isOpen ? "▲" : "▼"}</span>
                         </div>
 
-                        {/* ====== عرض اللي المستخدم اختاره ====== */}
+
                         {(selectedItem?.selectedCondiments?.[group.id] || []).length > 0 && (
                           <div className="p-3 -gray-50 border-t">
                             <span className="text-important font-medium">
@@ -3541,7 +3403,7 @@ function CreateOrder({ params }) {
                           </div>
                         )}
 
-                        {/* ====== عرض الكونديمنتس (Expandable) ====== */}
+
                         <div
                           ref={(el) => (contentRefs.current[group.id] = el)}
                           style={{

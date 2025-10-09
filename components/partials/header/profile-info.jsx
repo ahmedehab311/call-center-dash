@@ -28,18 +28,17 @@ const ProfileInfo = () => {
 
 
   useEffect(() => {
-    const userData = JSON.parse(localStorage.getItem("user"));
-    setAdmin(userData);
-
-
-    if (userData) {
-      setAdmin(userData);
+    const cookieData = Cookies.get("user");
+    if (cookieData) {
+      try {
+        const parsedData = JSON.parse(cookieData);
+        setAdmin(parsedData);
+      } catch (error) {
+        console.error("❌ Error parsing cookie:", error);
+      }
     }
   }, []);
 
-  if (!admin) {
-    return null;
-  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild className=" cursor-pointer">
@@ -181,21 +180,11 @@ const ProfileInfo = () => {
         <DropdownMenuSeparator className="mb-0 dark:bg-background" />
         <DropdownMenuItem
           onSelect={() => {
-            // console.log("🚀 Logging out... Removing tokens!");
-
-            // Cookies.remove("access_token");
             Cookies.remove("token");
+            Cookies.remove("user");
             localStorage.removeItem("token");
-            // Cookies.remove("token", { domain: "myres.me", path: "/" });
-            // Cookies.remove("access_token", { domain: "myres.me", path: "/" });
-            // Cookies.remove("access_token", { domain: "ordrz.me", path: "/" });
-
             const currentLanguage =
               localStorage.getItem("language") || Cookies.get("language");
-
-            // console.log("🔍 Checking Cookies after removal:", Cookies.get("token"), Cookies.get("access_token"));
-            // console.log("🔍 Checking Local Storage after removal:", localStorage.getItem("token"));
-
             router.push(`/${currentLanguage}/login`);
           }}
           className="flex items-center gap-2 text-sm font-medium text-default-600 capitalize my-1 px-3 dark:hover:bg-background cursor-pointer"

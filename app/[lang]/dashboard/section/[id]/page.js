@@ -10,8 +10,13 @@ import ItemsList from "@/app/[lang]/components/ItemsList";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import toast from "react-hot-toast";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
+import { useAuth } from "@/provider/TokenContext";
 const ItemsForSection = ({ params: { lang } }) => {
-  const token = localStorage.getItem("token")
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const { updateBreadcrumbLabel } = useBreadcrumbHistory();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { id } = useParams();

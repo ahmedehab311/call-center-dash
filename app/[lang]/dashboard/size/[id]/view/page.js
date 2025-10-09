@@ -21,9 +21,14 @@ import { useSections,useOneSectionById } from "../../../sections/apisSection";
 import PriceField from "../../../../components/FormFields/PriceField";
 import { sizeShcema } from "../../sizeSchema";
 import ItemForSizeSelect from "../../../../components/FormFields/ItemForSizeSelect";
+import { useAuth } from "@/provider/TokenContext";
 export default function SiseForItem({ params: { lang } }) {
   const { id } = useParams();
-  const token = localStorage.getItem("token") 
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const { menuId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {

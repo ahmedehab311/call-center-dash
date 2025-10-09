@@ -27,12 +27,17 @@ import {
 import { itemSchema } from "../../../create-item/itemSchema";
 import toast from "react-hot-toast";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
+import { useAuth } from "@/provider/TokenContext";
 function ViewAndEditItem() {
   const { itemId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   // const { token } = useToken();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
-  const token = localStorage.getItem("token");
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
 
   const {
     data: AllSections,

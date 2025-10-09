@@ -23,6 +23,7 @@ import {
   ParentSectionSelect,
 } from "../../components/FormFields";
 import { useSections } from "../sections/apisSection";
+import { useAuth } from "@/provider/TokenContext";
 function CreateSection() {
   const animatedComponents = makeAnimated();
   const { apiBaseUrl } = useSubdomin();
@@ -32,7 +33,11 @@ function CreateSection() {
   const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [restaurantsSelect, setRestaurantsSelect] = useState(null);
-  const token = localStorage.getItem("token");
+  const { token } = useAuth();
+
+  if (process.env.NODE_ENV === "development") {
+    console.log("token", token);
+  }
   const {
     data: dataRestaurants,
     isLoading,
