@@ -9,9 +9,7 @@ export const TokenProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loadingToken, setLoadingToken] = useState(true);
 
-
   useEffect(() => {
-    // اقرأ البيانات من الكوكيز أول ما يفتح الموقع
     const storedToken = Cookies.get("token");
     const storedUser = Cookies.get("user");
     if (storedToken) setToken(storedToken);
