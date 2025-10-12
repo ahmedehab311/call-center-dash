@@ -25,10 +25,6 @@ import { useAuth } from "@/provider/TokenContext";
 export default function SiseForItem({ params: { lang } }) {
   const { id } = useParams();
   const { token } = useAuth();
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const { menuId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {

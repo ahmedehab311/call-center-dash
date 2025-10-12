@@ -18,8 +18,6 @@ import { setAsDefaultMenu } from "./apisMenu";
 import {
   changeItemStatus,
   deleteItem,
-  handleDeleteMenu,
-  deleteItemTest,
   restoreItem,
 } from "@/app/[lang]/dashboard/sections/apisSection";
 import useTranslate from "@/hooks/useTranslate";
@@ -38,9 +36,9 @@ const Menu = ({ params: { lang } }) => {
   const router = useRouter();
   // const { token } = useToken();
   // const token = localStorage.getItem("token");
-      const { token} = useAuth();
+  const { token } = useAuth();
   const { apiBaseUrl, subdomain } = useSubdomin();
-  
+
   const isOnline = useOnlineStatus();
   const [wasOffline, setWasOffline] = useState(false);
   const [filteredMenus, setFilteredMenus] = useState();
@@ -52,12 +50,6 @@ const Menu = ({ params: { lang } }) => {
     error,
     refetch,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "menus");
-  if (process.env.NODE_ENV === "development") {
-    console.log("apiBaseUrl", apiBaseUrl);
-    // console.log("Menus", Menus);
-    console.log("token", token);
-  }
-
   const { trans } = useTranslate(lang);
 
   const itemsPerPage =
@@ -87,20 +79,20 @@ const Menu = ({ params: { lang } }) => {
   //   currentPage
   // );
 
-useEffect(() => {
-  // reset الصفحة هنا
-  setCurrentPage(0);
+  useEffect(() => {
+    // reset الصفحة هنا
+    setCurrentPage(0);
 
-  const updatedSections = applyFiltersAndSort({
-    data: Menus,
-    searchTerm,
-    filters: filterOption,
-    sortOption,
-    pageSize,
-  });
+    const updatedSections = applyFiltersAndSort({
+      data: Menus,
+      searchTerm,
+      filters: filterOption,
+      sortOption,
+      pageSize,
+    });
 
-  setFilteredMenus(updatedSections);
-}, [Menus, searchTerm, filterOption, sortOption, pageSize]);
+    setFilteredMenus(updatedSections);
+  }, [Menus, searchTerm, filterOption, sortOption, pageSize]);
 
   useEffect(() => {
     if (!isOnline) {
@@ -190,7 +182,7 @@ useEffect(() => {
   const handleDefault = async (id) => {
     try {
       setIsSettingDefaultLoading(true);
-      const res = await setAsDefaultMenu(token, apiBaseUrl, id,"menus");
+      const res = await setAsDefaultMenu(token, apiBaseUrl, id, "menus");
 
       if (
         res?.responseStatus &&

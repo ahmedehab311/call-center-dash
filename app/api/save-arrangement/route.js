@@ -5,7 +5,7 @@ export async function PATCH(req) {
     const apiBaseUrl = searchParams.get("apiBaseUrl");
     const Itemid = searchParams.get("Itemid");
     const name = searchParams.get("name");
-
+    const systemName = searchParams.get("systemName")
     const body = await req.json();
     const response = await fetch(
       `${apiBaseUrl}/v1.1.0/admin/${name}/rearrange?api_token=${api_token}`,
@@ -13,6 +13,7 @@ export async function PATCH(req) {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
+          "System-Name": systemName,
         },
         body: JSON.stringify(body),
       }

@@ -2,7 +2,7 @@
 import "@/app/[lang]/dashboard/items/main.css";
 import useTranslate from "@/hooks/useTranslate";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import { useToken } from "@/provider/TokenContext";
+import { useAuth, useToken } from "@/provider/TokenContext";
 import { saveArrangement, useSections } from "./apisSection";
 import SectionList from "../../components/SectionList";
 import { useNetworkWatcher } from "@/hooks/useNetworkWatcher";
@@ -12,9 +12,6 @@ import toast from "react-hot-toast";
 const Sections = ({ params: { lang } }) => {
   const { token } = useAuth();
 
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { trans } = useTranslate(lang);
 

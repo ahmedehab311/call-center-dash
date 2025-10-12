@@ -1,28 +1,23 @@
-"use client";
 import axios from "axios";
-import { useSelector } from "react-redux";
-import { BASE_URL } from "./BaseUrl";
 import Cookies from "js-cookie";
-const apiInstance = axios.create({
-  baseURL: BASE_URL,
-});
-
-apiInstance.interceptors.request.use(
-  (config) => {
-    const token = Cookies.get("token");
-    // const token =  localStorage.getItem("token") || Cookies.get("token") 
-    //  const tokenStorge =
-    //     typeof window !== "undefined" ? localStorage.getItem("token") : null;
-    //     const token =   tokenStorge || Cookies.get("token")  
-
-    const language = Cookies.get("language");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-      config.headers.locale = language;
+export const getApiInstance = (token, apiBaseUrl) => {
+  const systemName = Cookies.get("system_name");
+  const VERSION = process.env.NEXT_PUBLIC_VERSION;
+  const env = process.env.NEXT_PUBLIC_ENV;
+  const instance = axios.create({
+    baseURL: `${apiBaseUrl}/${VERSION}`,
+    headers: {
+      "System-Name": env === "test" ? "demo" : systemName,
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+  });
+  instance.interceptors.response.use(
+    (response) => response,
+    (error) => {
+      console.error("Axios Error:", error);
+      return Promise.reject(error);
     }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+  );
 
-export default apiInstance;
+  return instance;
+};

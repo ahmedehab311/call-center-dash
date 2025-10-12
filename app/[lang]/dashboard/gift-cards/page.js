@@ -95,10 +95,6 @@ function GiftCards() {
     },
   });
   const { token } = useAuth();
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const isOnline = useOnlineStatus();
   const { handleInvalidToken } = useSession();

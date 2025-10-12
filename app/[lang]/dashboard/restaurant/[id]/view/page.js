@@ -29,10 +29,6 @@ export function ViewAndEditRestaurants() {
     const { apiBaseUrl, subdomain } = useSubdomin();
   const {setBreadcrumbsList } = useBreadcrumbHistory();
      const { token } = useAuth();
-   
-     if (process.env.NODE_ENV === "development") {
-       console.log("token", token);
-     }
     const {
         data: Restaurant,
         isLoading,

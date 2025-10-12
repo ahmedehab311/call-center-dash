@@ -34,11 +34,6 @@ function ViewAndEditItem() {
   // const { token } = useToken();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
   const { token } = useAuth();
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
-
   const {
     data: AllSections,
     isLoadingAllSections,

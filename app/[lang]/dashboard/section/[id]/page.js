@@ -13,10 +13,6 @@ import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
 const ItemsForSection = ({ params: { lang } }) => {
   const { token } = useAuth();
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const { updateBreadcrumbLabel } = useBreadcrumbHistory();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { id } = useParams();

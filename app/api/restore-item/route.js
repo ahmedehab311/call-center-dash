@@ -5,12 +5,13 @@ export async function PATCH(req) {
     const id = searchParams.get("id");
     const api_token = searchParams.get("api_token");
     const apiBaseUrl = searchParams.get("apiBaseUrl");
-
+    const systemName = searchParams.get("systemName") ;
     const response = await fetch(
 
       `${apiBaseUrl}/v1.1.0/admin/${name}/${id}/restore?api_token=${api_token}`,
       {
         method: "PATCH",
+        "System-Name": systemName,
       }
     );
 

@@ -25,11 +25,6 @@ export default function OrderViewPage({ params }) {
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
   const { token } = useAuth();
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
-
   const [color, setColor] = useState("");
   const [order, setOrder] = useState([]);
   const [OrderDetails, setOrderDetails] = useState([]);

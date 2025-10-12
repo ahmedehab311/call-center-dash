@@ -5,8 +5,7 @@ export async function PATCH(req) {
     const id = searchParams.get("id");
     const api_token = searchParams.get("api_token");
     const apiBaseUrl = searchParams.get("apiBaseUrl");
-  
-
+    const systemName = searchParams.get("systemName")
     const url = `${apiBaseUrl}/v1.1.0/admin/${name}/${id}/status`;
     console.log("url:", url);
 
@@ -15,9 +14,10 @@ export async function PATCH(req) {
       headers: {
         "Content-Type": "application/json",
         "Accept": "application/json",
-        "Authorization": `Bearer ${api_token}`
+        "Authorization": `Bearer ${api_token}`,
+        "System-Name": systemName,
       },
-      body: JSON.stringify({}) 
+      body: JSON.stringify({})
     });
 
     let data;

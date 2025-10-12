@@ -83,7 +83,7 @@ const PopoverSidebar = ({ trans, lang }) => {
           style={{ backgroundImage: `url(${sidebarBg})` }}
         ></div>
       )}
-      <SidebarLogo collapsed={collapsed} />
+      <SidebarLogo collapsed={collapsed} sidebar = {true} />
       <Separator />
       <ScrollArea
         className={cn("sidebar-menu  h-[calc(100%-80px)] ", {

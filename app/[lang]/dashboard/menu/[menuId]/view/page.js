@@ -29,9 +29,6 @@ function ViewAndEditMenu() {
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { token } = useAuth();
 
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const {
     data: Menu,
     isLoading,

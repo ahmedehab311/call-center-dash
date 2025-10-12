@@ -5,11 +5,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React from "react";
 
-const SidebarLogo = ({ hovered }) => {
+const SidebarLogo = ({ hovered, sidebar }) => {
   const { sidebarType, setCollapsed, collapsed } = useSidebar();
   const router = useRouter();
   return (
-    <div className="px-4 py-4 ">
+    <div className={`${sidebar ? "px-4 py-4 " : ""}`} >
       <div className=" flex items-center">
         <div className="flex flex-1 items-center gap-x-3  felx justify">
           <Image src={img} width={collapsed ? 40 : 60} height={collapsed ? 40 : 60} alt="logo" className="transition-all duration-300 cursor-pointer" onClick={() => router.push(`/en/dashboard`)} />

@@ -11,9 +11,6 @@ import { useState } from "react";
 const Items = ({ params: { lang } }) => {
   const { token } = useAuth();
 
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {
     data: Sections,

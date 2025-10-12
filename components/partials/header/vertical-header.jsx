@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import { SiteLogo } from "@/components/svg";
 import Link from "next/link";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import SidebarLogo from "../sidebar/logo";
 
 const MenuBar = ({ collapsed, setCollapsed }) => {
   return (
@@ -65,22 +66,9 @@ const VerticalHeader = ({ handleOpenSearch }) => {
 
   const MainLogo = (
     <Link href="/en/dashboard" className=" text-primary ">
-      <SiteLogo className="h-7 w-7" />
+      <SidebarLogo className="h-7 w-7" sidebar={false} />
     </Link>
   );
-  // const SearchButton = (
-  //   <div>
-  //     <button
-  //       className=" inline-flex  gap-2 items-center text-default-600 text-sm"
-  //       onClick={handleOpenSearch}
-  //     >
-  //       <span>
-  //         <Search className=" h-4 w-4" />
-  //       </span>
-  //       <span className=" md:block hidden"> Search...</span>
-  //     </button>
-  //   </div>
-  // );
   if (layout === "semibox" && !isDesktop) {
     LogoContent = MainLogo;
   }
@@ -106,12 +94,6 @@ const VerticalHeader = ({ handleOpenSearch }) => {
   if (subMenu && isDesktop) {
     menuBarContent = null;
   }
-  // if (sidebarType === "module" && isMobile) {
-  //   searchButtonContent = SearchButton;
-  // }
-  // if (sidebarType === "classic" || sidebarType === "popover") {
-  //   searchButtonContent = SearchButton;
-  // }
   return (
     <>
       <div className="flex items-center md:gap-6 gap-3">

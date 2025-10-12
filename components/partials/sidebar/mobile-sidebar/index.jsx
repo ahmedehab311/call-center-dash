@@ -80,7 +80,7 @@ const MobileSidebar = ({ trans,collapsed, className }) => {
             style={{ backgroundImage: `url(${sidebarBg})` }}
           ></div>
         )}
-        <SidebarLogo collapsed={collapsed} />
+        <SidebarLogo collapsed={collapsed} sidebar = {true}/>
         <ScrollArea
           className={cn("sidebar-menu  h-[calc(100%-80px)] ", {
             "px-4": !collapsed,

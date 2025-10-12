@@ -35,9 +35,6 @@ function CreateSection() {
   const [restaurantsSelect, setRestaurantsSelect] = useState(null);
   const { token } = useAuth();
 
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const {
     data: dataRestaurants,
     isLoading,

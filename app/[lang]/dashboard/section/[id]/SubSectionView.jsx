@@ -9,10 +9,6 @@ import { useAuth } from "@/provider/TokenContext";
 const SubSectionView = ({ lang, filteredSubSection }) => {
   const { id } = useParams();
   const { token } = useAuth();
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { trans } = useTranslate(lang);
   const {

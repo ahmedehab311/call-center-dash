@@ -29,10 +29,6 @@ function ViewAndEditSection() {
   const { id: id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { token } = useAuth();
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const { setBreadcrumbsList } = useBreadcrumbHistory();
   const {
     data: AllSections,

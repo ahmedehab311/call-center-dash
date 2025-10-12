@@ -11,11 +11,7 @@ import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
 export default function RestaurantsForMenu({ params: { lang } }) {
     const { id } = useParams();
-      const { token } = useAuth();
-    
-      if (process.env.NODE_ENV === "development") {
-        console.log("token", token);
-      }
+    const { token } = useAuth();
     const { apiBaseUrl, subdomain } = useSubdomin();
     const { updateBreadcrumbLabel } = useBreadcrumbHistory();
     const { trans } = useTranslate(lang);

@@ -1,22 +1,58 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import Cookies from "js-cookie"
+
+const env = process.env.NEXT_PUBLIC_ENV || "live";
+const system_name_storge = Cookies.get("system_name");
+const systemName = env === "test" ? "demo" : system_name_storge;
+
+console.log("systemName client", systemName);
+
+// export const fetchAllSections = async (token, apiBaseUrl, name) => {
+//   try {
+//     let url = `${apiBaseUrl}/v1.1.0/admin/${name}?api_token=${token}`
+//     const response = await axios.get(url, {
+//       headers: {
+//         "System-Name": "demo",
+//       },
+//     });
+//     const message = response?.data?.message;
+//     if (
+//       typeof message === "string" &&
+//       message.toLowerCase().includes("invalid token")
+//     ) {
+//       throw new Error("Invalid token");
+//     }
+//     return response.data.response.data;
+//   } catch (error) {
+//     console.error("Error fetching menu:", error);
+//     throw error;
+//   }
+// };
 export const fetchAllSections = async (token, apiBaseUrl, name) => {
   try {
-    let url = `${apiBaseUrl}/v1.1.0/admin/${name}?api_token=${token}`
-    const response = await axios.get(url);
-    const message = response?.data?.message;
+
+    const response = await fetch(
+      `/api/sections?apiBaseUrl=${apiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`
+    );
+
+    const data = await response.json();
+
+    const message = data?.message;
     if (
       typeof message === "string" &&
       message.toLowerCase().includes("invalid token")
     ) {
       throw new Error("Invalid token");
     }
-    return response.data.response.data;
+
+    return data.response?.data;
   } catch (error) {
     console.error("Error fetching menu:", error);
     throw error;
   }
 };
+
 
 export const useSections = (token, apiBaseUrl, name) =>
   useQuery({
@@ -28,25 +64,46 @@ export const useSections = (token, apiBaseUrl, name) =>
     refetchOnMount: true,
     refetchOnWindowFocus: false,
   });
+// export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
+//   try {
+//     // const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
+//     let url = `${apiBaseUrl}/v1.1.0/admin/${name}?${idName}=${id}&api_token=${token}`
+
+//     // console.log("url id", url);
+
+//     const response = await axios.get(url);
+//     const message = response?.data?.message;
+//     if (
+//       typeof message === "string" &&
+//       message.toLowerCase().includes("invalid token")
+//     ) {
+//       throw new Error("Invalid token");
+//     }
+//     // console.log("response id", response?.data?.response.data);
+//     return response.data.response.data;
+//   } catch (error) {
+//     console.error("Error fetching menu:", error);
+//     throw error;
+//   }
+// };
+
+
 export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
   try {
-    // const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
-    let url = `${apiBaseUrl}/v1.1.0/admin/${name}?${idName}=${id}&api_token=${token}`
 
-    // console.log("url id", url);
+    const res = await fetch(
+      `/api/sectionsById?apiBaseUrl=${apiBaseUrl}&token=${token}&name=${name}&idName=${idName}&id=${id}&systemName=${systemName}`
+    );
 
-    const response = await axios.get(url);
-    const message = response?.data?.message;
-    if (
-      typeof message === "string" &&
-      message.toLowerCase().includes("invalid token")
-    ) {
+    const data = await res.json();
+
+    if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
       throw new Error("Invalid token");
     }
-    // console.log("response id", response?.data?.response.data);
-    return response.data.response.data;
+
+    return data.response?.data;
   } catch (error) {
-    console.error("Error fetching menu:", error);
+    console.error("Error fetching section by id:", error);
     throw error;
   }
 };
@@ -64,25 +121,45 @@ export const useSectionsById = (token, apiBaseUrl, name, idName, id) =>
 
 
 
+// export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
+//   try {
+//     // const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
+//     let url = `${apiBaseUrl}/v1.1.0/admin/${name}/${id}?api_token=${token}`
+
+//     // console.log("url one section id", url);
+
+//     const response = await axios.get(url);
+//     const message = response?.data?.message;
+//     if (
+//       typeof message === "string" &&
+//       message.toLowerCase().includes("invalid token")
+//     ) {
+//       throw new Error("Invalid token");
+//     }
+//     // console.log("response  one id", response?.data?.response.data);
+//     return response.data.response.data;
+//   } catch (error) {
+//     console.error("Error fetching menu:", error);
+//     throw error;
+//   }
+// };
+
+
 export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
   try {
-    // const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
-    let url = `${apiBaseUrl}/v1.1.0/admin/${name}/${id}?api_token=${token}`
+    const res = await fetch(
+      `/api/oneSectionById?apiBaseUrl=${apiBaseUrl}&token=${token}&name=${name}&id=${id}&systemName=${systemName}`
+    );
 
-    // console.log("url one section id", url);
+    const data = await res.json();
 
-    const response = await axios.get(url);
-    const message = response?.data?.message;
-    if (
-      typeof message === "string" &&
-      message.toLowerCase().includes("invalid token")
-    ) {
+    if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
       throw new Error("Invalid token");
     }
-    // console.log("response  one id", response?.data?.response.data);
-    return response.data.response.data;
+
+    return data.response?.data;
   } catch (error) {
-    console.error("Error fetching menu:", error);
+    console.error("Error fetching one section by id:", error);
     throw error;
   }
 };
@@ -91,7 +168,7 @@ export const useOneSectionById = (token, apiBaseUrl, name, id) =>
   useQuery({
     queryKey: ["OneSectionList", name, id],
     queryFn: () => fetchOneSectionById(token, apiBaseUrl, name, id),
-    enabled: !!token && !!name &&!!id,
+    enabled: !!token && !!name && !!id,
     cacheTime: 0,
     staleTime: 0,
     refetchOnMount: true,
@@ -101,7 +178,7 @@ export const useOneSectionById = (token, apiBaseUrl, name, id) =>
 export const AssignItemToSection = async (token, apiBaseUrl, Itemid, body) => {
   try {
     const res = await axios.patch(
-      `/api/assign-item-to-section?api_token=${token}&apiBaseUrl=${apiBaseUrl}&Itemid=${Itemid}`,
+      `/api/assign-item-to-section?api_token=${token}&apiBaseUrl=${apiBaseUrl}&Itemid=${Itemid}&systemName=${systemName}`,
       body
     );
 
@@ -114,7 +191,7 @@ export const AssignItemToSection = async (token, apiBaseUrl, Itemid, body) => {
 export const saveArrangement = async (token, apiBaseUrl, name, body) => {
   try {
     const response = await axios.patch(
-      `/api/save-arrangement?name=${name}&api_token=${token}&apiBaseUrl=${apiBaseUrl}`,
+      `/api/save-arrangement?name=${name}&api_token=${token}&apiBaseUrl=${apiBaseUrl}&systemName=${systemName}`,
       body
     );
 
@@ -127,7 +204,7 @@ export const saveArrangement = async (token, apiBaseUrl, name, body) => {
 export const changeItemStatus = async (apiBaseUrl, token, id, name) => {
   try {
     const res = await fetch(
-      `/api/status-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}`,
+      `/api/status-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}&systemName=${systemName}`,
       {
         method: "PATCH",
       }
@@ -149,7 +226,7 @@ export const changeItemStatus = async (apiBaseUrl, token, id, name) => {
 export const restoreItem = async (token, apiBaseUrl, id, name) => {
   try {
     const res = await fetch(
-      `/api/restore-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}`,
+      `/api/restore-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}&systemName=${systemName}`,
       {
         method: "PATCH",
       }
@@ -170,7 +247,7 @@ export const restoreItem = async (token, apiBaseUrl, id, name) => {
 export const deleteItem = async (apiBaseUrl, token, id, name) => {
   try {
     const res = await fetch(
-      `/api/delete-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}`,
+      `/api/delete-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}&systemName=${systemName}`,
       {
         method: "DELETE",
       }
@@ -188,15 +265,4 @@ export const deleteItem = async (apiBaseUrl, token, id, name) => {
     throw err;
   }
 };
-export const deleteItemTest = async (apiBaseUrl, token, id, name) => {
-  try {
-    const url = `${apiBaseUrl}/v1.1.0/call-center/${name}/${id}?api_token=${token}`;
 
-    const res = await axios.delete(url);
-
-    return res.data;
-  } catch (err) {
-    console.error("Error deleting item:", err);
-    throw err;
-  }
-};

@@ -10,10 +10,6 @@ import { useState } from "react";
 import { useAuth } from "@/provider/TokenContext";
 const Restaurants = ({ params: { lang } }) => {
   const { token } = useAuth();
-
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {
     data: restaurants,
