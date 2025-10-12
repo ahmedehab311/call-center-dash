@@ -13,20 +13,23 @@ import {
   StatusFields,
   ImageUploadField,
   SubmitButton,
-  EditAndViewButton,MenuItemId
+  EditAndViewButton, MenuItemId
 } from "../../../../components/FormFields";
 import { useParams } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
-import { useSections,useOneSectionById } from "../../../sections/apisSection";
+import { useSections, useOneSectionById } from "../../../sections/apisSection";
 import PriceField from "../../../../components/FormFields/PriceField";
 import { sizeShcema } from "../../sizeSchema";
 import ItemForSizeSelect from "../../../../components/FormFields/ItemForSizeSelect";
 import { useAuth } from "@/provider/TokenContext";
+import StatusHandler from "@/lib/StatusHandler";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 export default function SiseForItem({ params: { lang } }) {
   const { id } = useParams();
   const { token } = useAuth();
   const { menuId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
+  const isOnline = useOnlineStatus();
   const {
     data: PriceLists,
     isLoadingPriceLists,
@@ -63,16 +66,16 @@ export default function SiseForItem({ params: { lang } }) {
   const restaurantOptions =
     Array.isArray(Restaurant) && Restaurant.length > 0
       ? Restaurant.map((res) => ({
-          value: res.id,
-          label: res.name_en,
-        }))
+        value: res.id,
+        label: res.name_en,
+      }))
       : [];
   const AllItemOptions =
     Array.isArray(AllItem) && AllItem.length > 0
       ? AllItem.map((item) => ({
-          value: item.id,
-          label: item.name_en,
-        }))
+        value: item.id,
+        label: item.name_en,
+      }))
       : [];
   const {
     register,
@@ -131,49 +134,60 @@ export default function SiseForItem({ params: { lang } }) {
         isEditing={isEditing}
         onEditChange={onEditChange}
       />
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <NameFields
-          register={register}
-          errors={errors}
-          labelEn="Name En"
-          labelAr="Name AR"
-          maxLength={20}
-          isEditing={isEditing}
-        />
 
-        <ItemForSizeSelect
-          control={control}
-          AllItemOptions={AllItemOptions}
-          selectStyles={selectStyles(theme, color)}
-          isEditing={isEditing}
-          register={register}
-          errors={errors}
-        />
-        <div className="mb-3">
-          <PriceField PriceLists={PriceLists} prices={Size?.prices}    isEditing={isEditing}/>
-        </div>
-        <MenuItemId register={register} errors={errors} isEditing={isEditing} />
-
-        <div className="flex items-center gap-2">
-          <StatusFields
-            control={control}
+      <StatusHandler
+        isOnline={isOnline}
+        isLoading={isLoading}
+        error={error}
+        isEmpty={!Size || (typeof Size === "object" && Object.keys(Size).length === 0)}
+        emptyMessage={`No size details found`}
+        loadingMessage={`Loading size details...`}
+        errorMessage={`Error loading size details`}
+      >
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <NameFields
             register={register}
-            name="status"
+            errors={errors}
+            labelEn="Name En"
+            labelAr="Name AR"
+            maxLength={20}
             isEditing={isEditing}
           />
-        </div>
-        <ImageUploadField
-          errors={errors}
-          control={control}
-          fileInputRef={fileInputRef}
-          handleRemoveImage={handleRemoveImage}
-          imagePreview={imagePreview}
-          setImagePreview={setImagePreview}
-          isEditing={isEditing}
-        />
 
-        <SubmitButton label="Edit menu" isEditing={isEditing} />
-      </form>
+          <ItemForSizeSelect
+            control={control}
+            AllItemOptions={AllItemOptions}
+            selectStyles={selectStyles(theme, color)}
+            isEditing={isEditing}
+            register={register}
+            errors={errors}
+          />
+          <div className="mb-3">
+            <PriceField PriceLists={PriceLists} prices={Size?.prices} isEditing={isEditing} />
+          </div>
+          <MenuItemId register={register} errors={errors} isEditing={isEditing} />
+
+          <div className="flex items-center gap-2">
+            <StatusFields
+              control={control}
+              register={register}
+              name="status"
+              isEditing={isEditing}
+            />
+          </div>
+          <ImageUploadField
+            errors={errors}
+            control={control}
+            fileInputRef={fileInputRef}
+            handleRemoveImage={handleRemoveImage}
+            imagePreview={imagePreview}
+            setImagePreview={setImagePreview}
+            isEditing={isEditing}
+          />
+
+          <SubmitButton label="Edit menu" isEditing={isEditing} />
+        </form>
+      </StatusHandler>
     </Card>
   );
 }

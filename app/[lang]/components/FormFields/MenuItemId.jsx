@@ -8,13 +8,13 @@ export default function MenuItemId({
   isEditing,
 }) {
   return (
-    <div className="col-span-2 flex flex-col lg:flex-row lg:items-start -2 mb-2">
+    <div className="col-span-2 flex flex-col lg:flex-row lg:items-  items-center -2 mb-2">
       <Label className="lg:min-w-[160px] capitalize">menu item id:</Label>
-      <div className="flex flex-col w-full">
+      <div className="flex flex-col w-full items-center">
         <Input
           {...register("menuItemId")}
           className="w-[%]"
-          disabled
+          disabled={isEditing}
         />
         {errors.menuItemId && (
           <span className="text-red-500 text-sm mt-1">
