@@ -28,11 +28,13 @@ import { itemSchema } from "../../../create-item/itemSchema";
 import toast from "react-hot-toast";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
+import StatusHandler from "@/lib/StatusHandler";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 function ViewAndEditItem() {
   const { itemId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
-  // const { token } = useToken();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
+  const isOnline = useOnlineStatus();
   const { token } = useAuth();
   const {
     data: AllSections,
@@ -200,77 +202,89 @@ function ViewAndEditItem() {
   };
   return (
     <>
+
       <Card className="gap-6 p-4 mt-3  w-[50]">
+
         <form onSubmit={handleSubmit(onSubmit)}>
           <EditAndViewButton
             label="edit"
             isEditing={isEditing}
             onEditChange={onEditChange}
           />
-          <div className="flex items-center gap-2 w-full">
-            <NameFields
+          <StatusHandler
+            isOnline={isOnline}
+            isLoading={isLoading}
+            error={error}
+            isEmpty={!Item || (typeof Item === "object" && Object.keys(Item).length === 0)}
+            emptyMessage={`No item details found`}
+            loadingMessage={`Loading item details...`}
+            errorMessage={`Error loading item details`}
+          >
+            <div className="flex items-center gap-2 w-full">
+              <NameFields
+                register={register}
+                errors={errors}
+                labelEn="Name En"
+                labelAr="Name AR"
+                maxLength={20}
+                isEditing={isEditing}
+              />
+            </div>
+            <DescriptionFields
               register={register}
               errors={errors}
-              labelEn="Name En"
-              labelAr="Name AR"
-              maxLength={20}
+              labelEn="description En"
+              labelAr="description AR"
+              // maxLength={20} 
               isEditing={isEditing}
             />
-          </div>
-          <DescriptionFields
-            register={register}
-            errors={errors}
-            labelEn="description En"
-            labelAr="description AR"
-            // maxLength={20} 
-            isEditing={isEditing}
-          />
 
-          <MenuField
-            menuOptions={menuOptions}
-            selectStyles={selectStyles(theme, color)}
-            control={control}
-            errors={errors}
-            selectedMenu={selectedMenu}
-            isEditing={isEditing}
-          />
-
-          <ParentSectionSelect
-            sectionsOptions={sectionsOptions}
-            selectStyles={selectStyles(theme, color)}
-            control={control}
-            errors={errors}
-            onChangeSection={handleSectionChange}
-            isEditing={isEditing}
-          />
-
-          <div className="flex items-center gap-2">
-            <StatusFields
+            <MenuField
+              menuOptions={menuOptions}
+              selectStyles={selectStyles(theme, color)}
               control={control}
-              register={register}
+              errors={errors}
+              selectedMenu={selectedMenu}
               isEditing={isEditing}
-              name="status"
             />
-            <StatusFields
-              control={control}
-              register={register}
-              isEditing={isEditing}
-              name="offer"
-            />
-          </div>
 
-          <ImageUploadField
-            errors={errors}
-            control={control}
-            fileInputRef={fileInputRef}
-            handleRemoveImage={handleRemoveImage}
-            imagePreview={imagePreview}
-            setImagePreview={setImagePreview}
-            isEditing={isEditing}
-          />
-          {!isEditing && (
-            <SubmitButton label="Add section" isEditing={isEditing} />
-          )}
+            <ParentSectionSelect
+              sectionsOptions={sectionsOptions}
+              selectStyles={selectStyles(theme, color)}
+              control={control}
+              errors={errors}
+              onChangeSection={handleSectionChange}
+              isEditing={isEditing}
+            />
+
+            <div className="flex items-center gap-2">
+              <StatusFields
+                control={control}
+                register={register}
+                isEditing={isEditing}
+                name="status"
+              />
+              <StatusFields
+                control={control}
+                register={register}
+                isEditing={isEditing}
+                name="offer"
+              />
+            </div>
+
+            <ImageUploadField
+              errors={errors}
+              control={control}
+              fileInputRef={fileInputRef}
+              handleRemoveImage={handleRemoveImage}
+              imagePreview={imagePreview}
+              setImagePreview={setImagePreview}
+              isEditing={isEditing}
+            />
+            {!isEditing && (
+              <SubmitButton label="s" isEditing={isEditing} />
+            )}
+          </StatusHandler>
         </form>
       </Card>
     </>

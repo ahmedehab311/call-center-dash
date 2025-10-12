@@ -3,8 +3,9 @@ import React from "react";
 
 function SubmitButton({ label, isEditing }) {
   return (
-    <Button type="submit" disabled={isEditing}>
-      {label}
+    <Button type="submit" className='capitalize ' disabled={isEditing}>
+      {/* {label} */}
+      save changes
     </Button>
   );
 }

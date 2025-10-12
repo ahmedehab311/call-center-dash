@@ -267,38 +267,12 @@ const Menu = ({ params: { lang } }) => {
           ]}
           // handleSaveArrange={handleSaveArrange}
           trans={trans}
-          // arrange={true}
+          arrange={true}
           isLoading={isLoading}
           itemsCount={itemsCount}
           isSettingLoading={isSettingLoading}
         />
-        {/* <div className="flex justify-end gap-2 mb-4">
-  <button
-    onClick={() => setViewMode("card")}
-    className={`px-3 py-1 rounded ${
-      viewMode === "card" ? "bg-blue-500 text-white" : "bg-gray-200"
-    }`}
-  >
-    Cards
-  </button>
-  <button
-    onClick={() => setViewMode("table")}
-    className={`px-3 py-1 rounded ${
-      viewMode === "table" ? "bg-blue-500 text-white" : "bg-gray-200"
-    }`}
-  >
-    Table
-  </button>
-</div> */}
-        {/* <StatusHandler
-          isOnline={isOnline}
-          isLoading={isLoading}
-          error={error}
-          isEmpty={filteredMenus?.length === 0}
-          emptyMessage="No menus found"
-          loadingMessage="Loading menus..."
-          errorMessage="Error loading menus"
-        ></StatusHandler> */}
+
       </div>
       <CardGridRenderer
         labelLoading="menus"
@@ -324,48 +298,6 @@ const Menu = ({ params: { lang } }) => {
         setFilteredSections={setFilteredMenus}
         refetch={refetch}
       />
-      {/* {viewMode === "card" ? (
-  <CardGridRenderer
-    labelLoading="menus"
-    currentItems={currentItems}
-    isLoading={isLoading}
-    error={error}
-    localStatuses={localStatuses}
-    setLocalStatuses={setLocalStatuses}
-    trans={trans}
-    isDefaultForMenu={true}
-    isLoadingStatus={isLoadingStatus}
-    handleDefault={handleDefault}
-    handleRestore={handleRestore}
-    handleEnter={handleEnter}
-    handleViewEdit={handleViewEdit}
-    handleDelete={handleDelete}
-    handlechangeStatus={handlechangeStatus}
-    isSettingLoading={isSettingLoading}
-    subdomain={subdomain}
-    offset={offset}
-    setDraggedIndex={setDraggedIndex}
-    filteredSections={filteredMenus}
-    setFilteredSections={setFilteredMenus}
-  />
-) : (
-  // <TableRenderer
-  //   labelLoading="menus"
-  //   currentItems={currentItems}
-  //   isLoading={isLoading}
-  //   error={error}
-  //   trans={trans}
-  //   handleDefault={handleDefault}
-  //   handleRestore={handleRestore}
-  //   handleEnter={handleEnter}
-  //   handleViewEdit={handleViewEdit}
-  //   // handleDelete={handleDelete}
-  //   // handlechangeStatus={handlechangeStatus}
-  //   // isLoadingStatus={isLoadingStatus}
-  //   // isSettingLoading={isSettingLoading}
-  // />
-)} */}
-
       {pageCount > 1 && currentItems && !isLoading && (
         <Pagination>
           <PaginationContent>

@@ -23,12 +23,14 @@ import { BASE_URL } from "@/api/BaseUrl";
 import { useOneSectionById, useSections } from "../../../sections/apisSection";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
+import StatusHandler from "@/lib/StatusHandler";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
 function ViewAndEditMenu() {
   const { menuId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { token } = useAuth();
-
+  const isOnline = useOnlineStatus();
   const {
     data: Menu,
     isLoading,
@@ -45,7 +47,7 @@ function ViewAndEditMenu() {
   console.log("Restaurant", Restaurant);
 
   const { theme, color } = useThemeColor();
-  const {setBreadcrumbsList } = useBreadcrumbHistory();
+  const { setBreadcrumbsList } = useBreadcrumbHistory();
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
   const [trans, setTrans] = useState(null);
@@ -95,30 +97,30 @@ function ViewAndEditMenu() {
     }
   }, [setValue, Menu, subdomain]);
 
-useEffect(() => {
-  if (Menu?.name_en) {
-    setBreadcrumbsList((prev) => {
-      const updated = [...prev];
-      const index = updated.findIndex(
-        (item) => item.path === `/en/dashboard/sizes/${menuId}/view`
-      );
+  useEffect(() => {
+    if (Menu?.name_en) {
+      setBreadcrumbsList((prev) => {
+        const updated = [...prev];
+        const index = updated.findIndex(
+          (item) => item.path === `/en/dashboard/sizes/${menuId}/view`
+        );
 
-      // نضيف كلمة "View" مع الاسم في نفس اللابل
-      const combinedLabel = `${Menu.name_en} View`;
+        // نضيف كلمة "View" مع الاسم في نفس اللابل
+        const combinedLabel = `${Menu.name_en} View`;
 
-      if (index !== -1) {
-        updated[index] = { ...updated[index], label: combinedLabel };
-      } else {
-        updated.push({
-          label: combinedLabel,
-          path: `/en/dashboard/sizes/${menuId}/view`,
-        });
-      }
+        if (index !== -1) {
+          updated[index] = { ...updated[index], label: combinedLabel };
+        } else {
+          updated.push({
+            label: combinedLabel,
+            path: `/en/dashboard/sizes/${menuId}/view`,
+          });
+        }
 
-      return updated;
-    });
-  }
-}, [Menu?.name_en, menuId]);
+        return updated;
+      });
+    }
+  }, [Menu?.name_en, menuId]);
 
 
 
@@ -143,58 +145,68 @@ useEffect(() => {
         isEditing={isEditing}
         onEditChange={onEditChange}
       />
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <NameFields
-          register={register}
-          errors={errors}
-          labelEn="Name En"
-          labelAr="Name AR"
-          maxLength={20}
-          isEditing={isEditing}
-        />
-        <DescriptionFields
-          register={register}
-          errors={errors}
-          labelEn="description En"
-          labelAr="description AR"
-          // maxLength={20}
-          isEditing={isEditing}
-        />
-        <RestaurantField
-          restaurantOptions={restaurantOptions}
-          selectStyles={selectStyles(theme, color)}
-          control={control}
-          register={register}
-          errors={errors}
-          isEditing={isEditing}
-        />
-
-        <div className="flex items-center gap-2">
-          <StatusFields
-            control={control}
+      <StatusHandler
+        isOnline={isOnline}
+        isLoading={isLoading}
+        error={error}
+        isEmpty={!Menu || (typeof Menu === "object" && Object.keys(Menu).length === 0)}
+        emptyMessage={`No menu details found`}
+        loadingMessage={`Loading menu details...`}
+        errorMessage={`Error loading menu details`}
+      >
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <NameFields
             register={register}
-            name="status"
+            errors={errors}
+            labelEn="Name En"
+            labelAr="Name AR"
+            maxLength={20}
             isEditing={isEditing}
           />
-          <DefaultStatusFields
-            control={control}
+          <DescriptionFields
             register={register}
-            name="default"
+            errors={errors}
+            labelEn="description En"
+            labelAr="description AR"
+            // maxLength={20}
             isEditing={isEditing}
           />
-        </div>
-        <ImageUploadField
-          errors={errors}
-          control={control}
-          fileInputRef={fileInputRef}
-          handleRemoveImage={handleRemoveImage}
-          imagePreview={imagePreview}
-          setImagePreview={setImagePreview}
-          isEditing={isEditing}
-        />
+          <RestaurantField
+            restaurantOptions={restaurantOptions}
+            selectStyles={selectStyles(theme, color)}
+            control={control}
+            register={register}
+            errors={errors}
+            isEditing={isEditing}
+          />
 
-        <SubmitButton label="Edit menu" isEditing={isEditing} />
-      </form>
+          <div className="flex items-center gap-2">
+            <StatusFields
+              control={control}
+              register={register}
+              name="status"
+              isEditing={isEditing}
+            />
+            <DefaultStatusFields
+              control={control}
+              register={register}
+              name="default"
+              isEditing={isEditing}
+            />
+          </div>
+          <ImageUploadField
+            errors={errors}
+            control={control}
+            fileInputRef={fileInputRef}
+            handleRemoveImage={handleRemoveImage}
+            imagePreview={imagePreview}
+            setImagePreview={setImagePreview}
+            isEditing={isEditing}
+          />
+
+          <SubmitButton label="Edit menu" isEditing={isEditing} />
+        </form>
+      </StatusHandler>
     </Card>
   );
 }

@@ -63,81 +63,6 @@ function SectionList({
     setFilteredSections(updatedSections);
   }, [sections, searchTerm, filterOption, sortOption, pageSize]);
 
-  //   const applyFiltersAndSort = () => {
-  //     if (!Array.isArray(sections)) return;
-  //     let updatedSections = [...sections];
-
-  //     // search
-  //     if (searchTerm) {
-  //       updatedSections = updatedSections.filter(
-  //         (section) =>
-  //           section.name_en?.toLowerCase()?.includes(searchTerm.toLowerCase()) ||
-  //           section?.description_en
-  //             ?.toLowerCase()
-  //             ?.includes(searchTerm.toLowerCase())
-  //       );
-  //     }
-
-  //     // filter
-  //     // if (filterOption === "active") {
-  //     //   updatedSections = updatedSections.filter(
-  //     //     (section) => section?.status === true
-  //     //   );
-  //     // } else if (filterOption === "inactive") {
-  //     //   updatedSections = updatedSections.filter(
-  //     //     (section) => section?.status === false
-  //     //   );
-  //     // } else if (filterOption === "deleted") {
-  //     //   updatedSections = updatedSections.filter(
-  //     //     (section) => section?.deleted_at !== ""
-  //     //   );
-  //     // } else if (filterOption === "have_image") {
-  //     //   updatedSections = updatedSections.filter((section) => section.image);
-  //     // }
-  //     // filter
-  // if (Array.isArray(filterOption) && filterOption.length > 0) {
-  //   if (filterOption.includes("all")) {
-  //     // سيبها زي ماهي (يعني كل العناصر)
-  //   } else {
-  //     if (filterOption.includes("active")) {
-  //       updatedSections = updatedSections.filter(
-  //         (section) => section?.status === true
-  //       );
-  //     }
-  //     if (filterOption.includes("inactive")) {
-  //       updatedSections = updatedSections.filter(
-  //         (section) => section?.status === false
-  //       );
-  //     }
-  //     if (filterOption.includes("deleted")) {
-  //       updatedSections = updatedSections.filter(
-  //         (section) => section?.deleted_at !== ""
-  //       );
-  //     }
-  //     if (filterOption.includes("have_image")) {
-  //       updatedSections = updatedSections.filter((section) => section.image);
-  //     }
-  //   }
-  // }
-
-
-  //     // arang
-  //     if (sortOption === "alphabetical") {
-  //       updatedSections.sort((a, b) => a.name_en.localeCompare(b.name_en));
-  //     } else if (sortOption === "recent") {
-  //       updatedSections.sort((a, b) => b.id - a.id);
-  //     } else if (sortOption === "old") {
-  //       updatedSections.sort((a, b) => a.id - b.id);
-  //     }
-  //     // pagenation
-  //     // if (pageSize !== "all") {
-  //     //   const size = parseInt(pageSize, 10);
-  //     //   updatedSections = updatedSections.slice(0, size);
-  //     // }
-
-  //     setFilteredSections(updatedSections);
-  //   };
-
   useEffect(() => {
     if (searchTerm && !wasSearching.current) {
       previousPageRef.current = currentPage;
@@ -145,8 +70,8 @@ function SectionList({
       setCurrentPage(0);
     }
     if (!searchTerm && wasSearching.current) {
-      setCurrentPage(previousPageRef.current); // رجع للصفحة اللي كنا فيها
-      wasSearching.current = false; // خرجنا من حالة البحث
+      setCurrentPage(previousPageRef.current);
+      wasSearching.current = false;
     }
 
     applyFiltersAndSort();
@@ -234,8 +159,8 @@ function SectionList({
     setIsSettingDefaultLoading(true);
     const ids = filteredSections.map((sections) => sections.id);
     const arrangement = filteredSections.map((_, index) => index + 1);
-    // console.log("ids from api", ids);
-    // console.log("arrangement from api", arrangement);
+    console.log("ids from api", ids);
+    console.log("arrangement from api", arrangement);
 
     const body = {
       ids: ids,

@@ -6,9 +6,13 @@ export async function PATCH(req) {
     const Itemid = searchParams.get("Itemid");
     const name = searchParams.get("name");
     const systemName = searchParams.get("systemName")
+    const VERSION = process.env.NEXT_PUBLIC_VERSION;
+    const AGENT = process.env.NEXT_PUBLIC_AGENT;
+
     const body = await req.json();
+    
     const response = await fetch(
-      `${apiBaseUrl}/v1.1.0/admin/${name}/rearrange?api_token=${api_token}`,
+      `${apiBaseUrl}/${VERSION}/${AGENT}/${name}/rearrange?api_token=${api_token}`,
       {
         method: "PATCH",
         headers: {

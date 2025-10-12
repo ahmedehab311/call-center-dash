@@ -10,7 +10,6 @@ import { useAuth } from "@/provider/TokenContext";
 import { useState } from "react";
 const Items = ({ params: { lang } }) => {
   const { token } = useAuth();
-
   const { apiBaseUrl, subdomain } = useSubdomin();
   const {
     data: Sections,
@@ -36,6 +35,7 @@ const Items = ({ params: { lang } }) => {
       pageType="items"
       enter="sizes"
       apis='items'
+      edit='item'
     />
   );
 };

@@ -9,16 +9,6 @@ import TaskHeader from "@/app/[lang]/dashboard/menus/task-header.jsx";
 import { getDictionary } from "@/app/dictionaries.js";
 import "@/app/[lang]/dashboard/items/main.css";
 // import { saveArrangement } from "./apiSections.jsx";
-import ReactPaginate from "react-paginate";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationPrevious,
-  PaginationNext,
-  PaginationEllipsis,
-} from "@/components/ui/pagination";
 import CardGridRenderer from "@/app/[lang]/components/CardGridRenderer";
 import useTranslate from "@/hooks/useTranslate";
 // import { deleteItem, restoreItem } from "@//menus/apisMenu";
@@ -88,56 +78,6 @@ export default function ItemsList({
 
     setFilteredItem(updatedSections);
   }, [Sections, searchTerm, filterOption, sortOption, pageSize]);
-  // const applyFiltersAndSort = () => {
-  //   // let updatedSections = [...Menus];
-  //   if (!Array.isArray(Sections)) return;
-  //   setCurrentPage(0);
-  //   let updatedSections = [...Sections];
-
-  //   // search
-  //   if (searchTerm) {
-  //     updatedSections = updatedSections.filter(
-  //       (section) =>
-  //         section.name_en?.toLowerCase()?.includes(searchTerm.toLowerCase()) ||
-  //         section?.description_en
-  //           ?.toLowerCase()
-  //           ?.includes(searchTerm.toLowerCase())
-  //     );
-  //   }
-
-  //   // filter
-  //   if (filterOption === "active") {
-  //     updatedSections = updatedSections.filter(
-  //       (section) => section?.status === true
-  //     );
-  //   } else if (filterOption === "inactive") {
-  //     updatedSections = updatedSections.filter(
-  //       (section) => section?.status === false
-  //     );
-  //   } else if (filterOption === "deleted") {
-  //     updatedSections = updatedSections.filter(
-  //       (section) => section?.deleted_at !== ""
-  //     );
-  //   } else if (filterOption === "have_image") {
-  //     updatedSections = updatedSections.filter((section) => section.image);
-  //   }
-
-  //   // arang
-  //   if (sortOption === "alphabetical") {
-  //     updatedSections.sort((a, b) => a.name_en.localeCompare(b.name_en));
-  //   } else if (sortOption === "recent") {
-  //     updatedSections.sort((a, b) => b.id - a.id);
-  //   } else if (sortOption === "old") {
-  //     updatedSections.sort((a, b) => a.id - b.id);
-  //   }
-  //   // pagenation
-  //   // if (pageSize !== "all") {
-  //   //   const size = parseInt(pageSize, 10);
-  //   //   updatedSections = updatedSections.slice(0, size);
-  //   // }
-
-  //   setFilteredItem(updatedSections);
-  // };
   useEffect(() => {
     if (token && apiBaseUrl && id) {
       refetch();

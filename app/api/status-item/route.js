@@ -6,7 +6,10 @@ export async function PATCH(req) {
     const api_token = searchParams.get("api_token");
     const apiBaseUrl = searchParams.get("apiBaseUrl");
     const systemName = searchParams.get("systemName")
-    const url = `${apiBaseUrl}/v1.1.0/admin/${name}/${id}/status`;
+    const VERSION = process.env.NEXT_PUBLIC_VERSION;
+    const AGENT = process.env.NEXT_PUBLIC_AGENT;
+
+    const url = `${apiBaseUrl}/${VERSION}/${AGENT}/${name}/${id}/status`;
     console.log("url:", url);
 
     const response = await fetch(url, {
