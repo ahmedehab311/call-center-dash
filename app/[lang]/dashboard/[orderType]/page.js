@@ -384,9 +384,9 @@ function CreateOrder({ params }) {
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
 
-  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards"]; // اللي عندك فعلاً
+  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards"]; 
   if (!validRoutes.includes(orderType)) {
-    notFound(); // يفتح صفحة not-found.js
+    notFound(); 
   }
   // const raw = Cookies.get("user");
 

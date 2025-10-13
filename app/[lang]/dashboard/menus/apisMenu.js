@@ -1,8 +1,9 @@
 
 export const setAsDefaultMenu = async (token, apiBaseUrl, id, name) => {
   try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/demo/g, "");
     const res = await fetch(
-      `/api/set-Defalut?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}`,
+      `/api/set-Defalut?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}`,
       {
         method: "PATCH",
       }

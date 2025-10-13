@@ -80,9 +80,9 @@ export const loginUser = async (credentials, apiBaseUrl, subdomain) => {
     const env = process.env.NEXT_PUBLIC_ENV;
     const systemName = env === 'test' ? "demo" : subdomain;
     const VERSION = process.env.NEXT_PUBLIC_VERSION;
-
+   const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/login?apiBaseUrl=${apiBaseUrl}&systemName=${systemName}&VERSION=${VERSION}`,
+      `/api/login?apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}&VERSION=${VERSION}`,
       {
         method: "POST",
         headers: {

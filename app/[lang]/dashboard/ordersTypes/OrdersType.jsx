@@ -37,9 +37,9 @@ function OrdersType() {
 
     const { token } = useAuth();
   
-    if (process.env.NODE_ENV === "development") {
-      console.log("token", token);
-    }
+    // if (process.env.NODE_ENV === "development") {
+    //   console.log("token", token);
+    // }
   const {
     data: orders,
     isLoading: isLoadingorders,

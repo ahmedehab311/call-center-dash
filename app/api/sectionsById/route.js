@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
@@ -7,7 +8,7 @@ export async function GET(req) {
     const idName = searchParams.get("idName");
     const id = searchParams.get("id");
     const systemName = searchParams.get("systemName") || "demo";
- const AGENT = process.env.NEXT_PUBLIC_AGENT;
+    const AGENT = process.env.NEXT_PUBLIC_AGENT;
     const VERSION = process.env.NEXT_PUBLIC_VERSION;
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/${name}?${idName}=${id}&api_token=${token}`;
 

@@ -27,7 +27,7 @@ export async function POST(req) {
         const response = await fetch(url, {
             method: "POST",
             headers: {
-                "System-Name":"demo",
+                "System-Name": systemName,
             },
             body: formData,
         });

@@ -13,9 +13,9 @@ export default function SizeForItem({ params: { lang } }) {
   // const { token } = useToken();
   const { token } = useAuth();
 
-  if (process.env.NODE_ENV === "development") {
-    console.log("token", token);
-  }
+  // if (process.env.NODE_ENV === "development") {
+  //   console.log("token", token);
+  // }
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { updateBreadcrumbLabel } = useBreadcrumbHistory();
   const { trans } = useTranslate(lang);

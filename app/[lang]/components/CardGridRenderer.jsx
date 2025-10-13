@@ -290,10 +290,10 @@ function CardGridRenderer({
               const updated = [...filteredSections];
               updated.splice(offset, currentItems.length, ...newList);
               setFilteredSections(updated);
-              console.log(
-                "new",
-                newList.map((item) => item.id)
-              );
+              // console.log(
+              //   "new",
+              //   newList.map((item) => item.id)
+              // );
             }}
             group="groupName"
             animation={500}

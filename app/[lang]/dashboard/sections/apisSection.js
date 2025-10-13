@@ -31,9 +31,9 @@ console.log("systemName client", systemName);
 // };
 export const fetchAllSections = async (token, apiBaseUrl, name) => {
   try {
-
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const response = await fetch(
-      `/api/sections?apiBaseUrl=${apiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`
+      `/api/sections?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`
     );
 
     const data = await response.json();
@@ -90,9 +90,9 @@ export const useSections = (token, apiBaseUrl, name) =>
 
 export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
   try {
-
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/sectionsById?apiBaseUrl=${apiBaseUrl}&token=${token}&name=${name}&idName=${idName}&id=${id}&systemName=${systemName}`
+      `/api/sectionsById?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&idName=${idName}&id=${id}&systemName=${systemName}`
     );
 
     const data = await res.json();
@@ -147,8 +147,9 @@ export const useSectionsById = (token, apiBaseUrl, name, idName, id) =>
 
 export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
   try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/oneSectionById?apiBaseUrl=${apiBaseUrl}&token=${token}&name=${name}&id=${id}&systemName=${systemName}`
+      `/api/oneSectionById?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&id=${id}&systemName=${systemName}`
     );
 
     const data = await res.json();
@@ -169,16 +170,17 @@ export const useOneSectionById = (token, apiBaseUrl, name, id) =>
     queryKey: ["OneSectionList", name, id],
     queryFn: () => fetchOneSectionById(token, apiBaseUrl, name, id),
     enabled: !!token && !!name && !!id,
-    cacheTime: 0,
-    staleTime: 0,
-    refetchOnMount: true,
+    // cacheTime: 0,
+    // staleTime: 0,
+    refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
 
 export const AssignItemToSection = async (token, apiBaseUrl, Itemid, body) => {
   try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await axios.patch(
-      `/api/assign-item-to-section?api_token=${token}&apiBaseUrl=${apiBaseUrl}&Itemid=${Itemid}&systemName=${systemName}`,
+      `/api/assign-item-to-section?api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&Itemid=${Itemid}&systemName=${systemName}`,
       body
     );
 
@@ -190,8 +192,9 @@ export const AssignItemToSection = async (token, apiBaseUrl, Itemid, body) => {
 };
 export const saveArrangement = async (token, apiBaseUrl, name, body) => {
   try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const response = await axios.patch(
-      `/api/save-arrangement?name=${name}&api_token=${token}&apiBaseUrl=${apiBaseUrl}&systemName=${systemName}`,
+      `/api/save-arrangement?name=${name}&api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`,
       body
     );
 
@@ -203,8 +206,9 @@ export const saveArrangement = async (token, apiBaseUrl, name, body) => {
 };
 export const changeItemStatus = async (apiBaseUrl, token, id, name) => {
   try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/status-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}&systemName=${systemName}`,
+      `/api/status-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`,
       {
         method: "PATCH",
       }
@@ -225,8 +229,9 @@ export const changeItemStatus = async (apiBaseUrl, token, id, name) => {
 
 export const restoreItem = async (token, apiBaseUrl, id, name) => {
   try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/restore-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}&systemName=${systemName}`,
+      `/api/restore-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`,
       {
         method: "PATCH",
       }
@@ -246,8 +251,9 @@ export const restoreItem = async (token, apiBaseUrl, id, name) => {
 };
 export const deleteItem = async (apiBaseUrl, token, id, name) => {
   try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/delete-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${apiBaseUrl}&systemName=${systemName}`,
+      `/api/delete-item?name=${name}&id=${id}&api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`,
       {
         method: "DELETE",
       }

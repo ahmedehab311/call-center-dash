@@ -11,6 +11,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import toast from "react-hot-toast";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
+import { useQueryClient } from "@tanstack/react-query";
 export default function SectionsForMenu({ params: { lang } }) {
   const { id } = useParams();
   // const { token } = useToken();
@@ -24,7 +25,7 @@ export default function SectionsForMenu({ params: { lang } }) {
     error,
     refetch,
   } = useSectionsById(token, apiBaseUrl, "sections", "menu_id", id);
-// for breadcrumb
+  // for breadcrumb
   const {
     data: Menu,
     isLoading: load,
@@ -44,8 +45,14 @@ export default function SectionsForMenu({ params: { lang } }) {
       setWasOffline(false);
     }
   }, [isOnline, wasOffline]);
-
-// for breadcrumb
+  const queryClient = useQueryClient();
+  const cached = queryClient.getQueryData(["OneSectionList", "menus", id]);
+  useEffect(() => {
+    if (cached?.name_en) {
+      updateBreadcrumbLabel(`/en/dashboard/restaurant/${id}`, cached.name_en);
+    }
+  }, [cached, id]);
+  // for breadcrumb
   useEffect(() => {
     if (Menu?.name_en) {
       updateBreadcrumbLabel(`/en/dashboard/sections/${id}`, Menu.name_en);

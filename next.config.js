@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
+const prod = process.env.NEXT_PUBLIC_API_BASE_PRODUCTION;
+const dev = process.env.NEXT_PUBLIC_API_BASE_DEVELOPMENT;
+
+const extractHostname = (url) => new URL(url).hostname;
 const nextConfig = {
+
   reactStrictMode: true,
   swcMinify: true,
   webpack(config) {
@@ -29,8 +34,22 @@ const nextConfig = {
 
     return config;
   },
+  // images: {
+  //    domains: ['myres.me'],
+  // },
   images: {
-     domains: ['myres.me'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: extractHostname(prod),
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: extractHostname(dev),
+        pathname: '/**',
+      },
+    ],
   },
 };
 

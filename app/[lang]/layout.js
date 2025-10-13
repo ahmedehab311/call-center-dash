@@ -84,6 +84,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setLanguage } from "@/store/slices/languageSlice";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import { usePathname } from "next/navigation";
+import { useSidebar } from "@/store";
 const inter = Inter({ subsets: ["latin"] });
 const queryClient = new QueryClient();
 
@@ -105,7 +106,7 @@ function LayoutContentComponent({ lang, children }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isLoading, setIsLoading] = useState(true);
-
+  const setCollapsed = useSidebar((state) => state.setCollapsed);
   useEffect(() => {
     const savedLanguage = lang || localStorage.getItem("language");
     const loadDictionary = async () => {
@@ -125,6 +126,11 @@ function LayoutContentComponent({ lang, children }) {
     // لو خرج من صفحة create-order
     if (pathname !== `/${lang}/dashboard/create-order`) {
       localStorage.removeItem("order");
+    }
+  }, [pathname]);
+  useEffect(() => {
+    if (pathname !== `/${lang}/dashboard/create-order`) {
+      setCollapsed(false);
     }
   }, [pathname]);
 

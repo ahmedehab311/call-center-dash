@@ -9,6 +9,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import ItemsList from "@/app/[lang]/components/ItemsList";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
+import { useQueryClient } from "@tanstack/react-query";
 export default function RestaurantsForMenu({ params: { lang } }) {
     const { id } = useParams();
     const { token } = useAuth();
@@ -43,11 +44,27 @@ export default function RestaurantsForMenu({ params: { lang } }) {
         }
     }, [isOnline, wasOffline]);
     // for breadcrumb
+    // useEffect(() => {
+
+    //     if (Restaurant?.name_en) {
+    //         updateBreadcrumbLabel(`/en/dashboard/restaurant/${id}`, Restaurant.name_en);
+    //     }
+    // }, [Restaurant?.name_en, id]);
+
     useEffect(() => {
         if (Restaurant?.name_en) {
             updateBreadcrumbLabel(`/en/dashboard/restaurant/${id}`, Restaurant.name_en);
+            // Cache the label for future visits
+            localStorage.setItem(`breadcrumb_label_${id}`, Restaurant.name_en);
         }
     }, [Restaurant?.name_en, id]);
+
+    useEffect(() => {
+        const cachedLabel = localStorage.getItem(`breadcrumb_label_${id}`);
+        if (cachedLabel) {
+            updateBreadcrumbLabel(`/en/dashboard/restaurant/${id}`, cachedLabel);
+        }
+    }, [id]);
 
     return (
         <ItemsList
