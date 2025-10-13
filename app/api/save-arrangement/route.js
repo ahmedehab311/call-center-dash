@@ -10,7 +10,7 @@ export async function PATCH(req) {
     const AGENT = process.env.NEXT_PUBLIC_AGENT;
 
     const body = await req.json();
-    
+
     const response = await fetch(
       `${apiBaseUrl}/${VERSION}/${AGENT}/${name}/rearrange?api_token=${api_token}`,
       {
@@ -23,9 +23,10 @@ export async function PATCH(req) {
       }
     );
     const data = await response.json();
-    // console.log("BODY:", body);
+    console.log("BODY:", body);
+    console.log("data:", data);
 
-    // console.log("apiBaseUrl from server", apiBaseUrl);
+    console.log("apiBaseUrl from server", apiBaseUrl);
     return new Response(JSON.stringify(data), {
       status: response.status,
       headers: {

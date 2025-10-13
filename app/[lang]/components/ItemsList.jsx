@@ -175,7 +175,7 @@ export default function ItemsList({
     try {
       setIsSettingDefaultLoading(true);
       const res = await saveArrangement(token, apiBaseUrl, apis, body);
-      // console.log("respone data :", result);
+      console.log("respone data :", result);
       if (
         res?.responseStatus &&
         Array.isArray(res.messages) &&

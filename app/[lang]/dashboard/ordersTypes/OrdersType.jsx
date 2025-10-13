@@ -75,7 +75,7 @@ function OrdersType() {
     isError: errorUserSearchUser,
     refetch: refetchSearchUser,
   } = useQuery({
-    queryKey: ["userSearch"],
+    queryKey: ["userSearch", orderIdOrPhone],
     queryFn: () => fetchUserByPhoneAndId(orderIdOrPhone, token, apiBaseUrl),
     enabled: false,
     // cacheTime: 0,

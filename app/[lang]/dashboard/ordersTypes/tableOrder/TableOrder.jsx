@@ -318,7 +318,7 @@ export function BasicDataTable({
   const handleClearSearch = () => {
     setOrderIdOrPhone("");
     setHasSearched(false);
-
+    refetchSearchUser()
   };
 
   const handleEditOrderClick = (orderId) => {
@@ -335,12 +335,7 @@ export function BasicDataTable({
             value={orderIdOrPhone}
             onChange={handleInputChange}
             className="h-10 pr-3 text-important"
-            // onKeyDown={(e) => {
-            //   if (e.key === "Enter") {
-            //     refetchSearchUser({ force: true });
-            //       setHasSearched(true);
-            //   }
-            // }}
+
             disabled={!isOnline}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
