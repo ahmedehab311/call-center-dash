@@ -3,8 +3,8 @@ import axios from "axios";
 import Cookies from "js-cookie"
 
 const env = process.env.NEXT_PUBLIC_ENV || "live";
-const system_name_storge = Cookies.get("system_name");
-const systemName = env === "test" ? "demo" : system_name_storge;
+const systemName = Cookies.get("system_name");
+// const systemName = env === "test" ? "demo" : system_name_storge;
 
 console.log("systemName client", systemName);
 
