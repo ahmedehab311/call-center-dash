@@ -2,7 +2,7 @@
 
 import "@/app/[lang]/dashboard/menus/index.css";
 import "@/app/[lang]/dashboard/items/main.css";
-import { useSections } from "@/app/[lang]/dashboard/sections/apisSection";
+import { fetchAllSections, useSections } from "@/app/[lang]/dashboard/sections/apisSection";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useToken } from "@/provider/TokenContext";
 import ItemsList from "@/app/[lang]/components/ItemsList";
@@ -18,6 +18,37 @@ const Items = ({ params: { lang } }) => {
     refetch,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "items");
   const [isInternalLoading, setIsInternalLoading] = useState(false);
+  // const [Menus, setMenus] = useState([]);
+  // const [isLoading, setIsLoading] = useState(false);
+  // const [error, setError] = useState(null);
+  // console.log("Menus", Menus);
+
+  // useEffect(() => {
+  //   if (!token || !apiBaseUrl) return;
+
+  //   const getMenus = async () => {
+  //     setIsLoading(true);
+  //     setError(null);
+
+  //     try {
+  //       const data = await fetchAllSections(token, apiBaseUrl, "items");
+  //       setMenus(data);
+  //     } catch (err) {
+  //       setError(err.message || "Error fetching items");
+  //     } finally {
+  //       setIsLoading(false);
+  //     }
+  //   };
+
+  //   getMenus();
+  // }, [token, apiBaseUrl]);
+  // const refetch = () => {
+  //   if (token && apiBaseUrl) {
+  //     fetchAllSections(token, apiBaseUrl, "items")
+  //       .then(setMenus)
+  //       .catch((err) => setError(err.message));
+  //   }
+  // };
   return (
     <ItemsList
       lang={lang}

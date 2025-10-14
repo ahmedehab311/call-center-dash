@@ -7,24 +7,26 @@ export async function GET(req) {
     const token = searchParams.get("token");
     const name = searchParams.get("name");
     const id = searchParams.get("id");
-    const systemName = searchParams.get("systemName") || "demo";
+    const systemName = searchParams.get("systemName")
 
     const VERSION = process.env.NEXT_PUBLIC_VERSION;
     const AGENT = process.env.NEXT_PUBLIC_AGENT;
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/${name}/${id}?api_token=${token}`;
 
     console.log("➡️ Fetching:", url);
-    console.log("systemName", systemName);
+    // console.log("systemName", systemName);
 
     const response = await fetch(url, {
       method: "GET",
       headers: {
         "System-Name": systemName,
-      },
+      }, cache: "no-store"
     });
 
     const data = await response.json();
 
+    // console.log("data", data);
+    // console.log("transactions", data?.transactions);
     return new Response(JSON.stringify(data), {
       status: response.status,
       headers: {

@@ -9,5 +9,5 @@
 //   }
 // }
 export default function HomePage() {
-  return null; // مش Loading..., مفيش flicker
+  return null; 
 }

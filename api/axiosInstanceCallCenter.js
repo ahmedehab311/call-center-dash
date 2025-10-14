@@ -7,7 +7,7 @@ export const getApiInstance = (token, apiBaseUrl) => {
   const instance = axios.create({
     baseURL: `${apiBaseUrl}/${VERSION}`,
     headers: {
-      "System-Name": env === "test" ? "demo" : systemName,
+      "System-Name": systemName,
       ...(token && { Authorization: `Bearer ${token}` }),
     },
   });

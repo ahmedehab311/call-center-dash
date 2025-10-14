@@ -77,10 +77,9 @@ import { getApiInstance } from "@/api/axiosInstanceCallCenter";
 
 export const loginUser = async (credentials, apiBaseUrl, subdomain) => {
   try {
-    const env = process.env.NEXT_PUBLIC_ENV;
-    const systemName = env === 'test' ? "demo" : subdomain;
+    const systemName = Cookies.get("system_name");
     const VERSION = process.env.NEXT_PUBLIC_VERSION;
-   const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
       `/api/login?apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}&VERSION=${VERSION}`,
       {
@@ -101,11 +100,13 @@ export const loginUser = async (credentials, apiBaseUrl, subdomain) => {
       Cookies.set("token", data.data.token, {
         secure: false,
         sameSite: "Strict",
+        // domain: ".myres.me",
         expires: 365,
       });
       Cookies.set("user", JSON.stringify(data.data.user), {
         secure: false,
         sameSite: "Strict",
+        // domain: ".myres.me",
         expires: 365,
       });
 

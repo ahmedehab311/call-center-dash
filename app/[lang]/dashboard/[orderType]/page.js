@@ -284,6 +284,7 @@ function CreateOrder({ params }) {
   const {
     data: selectedUser,
     isLoading: isLoadingUserDataForSerach,
+    isFetching: isFetchingUserDataForSerach,
     error: errorUserDataForSearch,
     refetch,
   } = useQuery({
@@ -291,27 +292,16 @@ function CreateOrder({ params }) {
     queryFn: () => fetchUserByPhone(search.trim(), token, apiBaseUrl),
     enabled: false,
     onSuccess: (data) => {
-      // if (data) {
       setAllUserData(data);
-      // if (data?.address?.length > 0) {
-      //   setDeliveryMethod("Delivery");
-      //   if (!selectedAddress) {
-      //     setSelectedAddress(data.address[0]);
-      //   }
-      // }
-      // } else {
-      //   setAllUserData(null);
-      //   setDeliveryMethod("pickup");
-      //   setSelectedAddress(null);
-      // }
-      // console.log("data:",data);
-
     },
     onError: (error) => {
       setErrorSearchUser("Error fetching user data");
       console.error("Error fetching user:", error);
     },
   });
+  // console.log("isLoadingUserDataForSerach", isLoadingUserDataForSerach);
+  console.log("isFetchingUserDataForSerach", isFetchingUserDataForSerach);
+
   // api branches
 
   // if (process.env.NODE_ENV === "development") {
@@ -384,9 +374,9 @@ function CreateOrder({ params }) {
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
 
-  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards"]; 
+  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards"];
   if (!validRoutes.includes(orderType)) {
-    notFound(); 
+    notFound();
   }
   // const raw = Cookies.get("user");
 
@@ -1389,7 +1379,19 @@ function CreateOrder({ params }) {
       setErrorSearchUser("Please enter a valid search.");
     }
   };
+  const [isAutoSearching, setIsAutoSearching] = useState(false);
 
+  useEffect(() => {
+    if (isAutoSearching && search === "1012") {
+      handleSearch();
+      setIsAutoSearching(false);
+    }
+  }, [search, isAutoSearching]);
+
+  const handleAutoSearch = () => {
+    setSearch("1012");
+    setIsAutoSearching(true);
+  };
   useEffect(() => {
     if (!selectedUser) {
       setSelectedAddressArray([]);
@@ -1853,11 +1855,6 @@ function CreateOrder({ params }) {
       } else if (!isEditMode && formattedRestaurants.length > 0) {
         setSelectedRestaurantId(formattedRestaurants[0].value);
       }
-      // if (isEditMode && initialRestaurantIdFromOrder) {
-      //   setSelectedRestaurantId(Number(initialRestaurantIdFromOrder));
-      // } else if (!isEditMode && formattedRestaurants.length > 0) {
-      //   setSelectedRestaurantId(formattedRestaurants[0].value);
-      // }
     }
   }, [dataRestaurants, isEditMode, initialRestaurantIdFromOrder]);
 
@@ -3738,7 +3735,7 @@ function CreateOrder({ params }) {
         </div>
 
         <div className="flex flex-col gap-4 order-1 lg:order-2  ">
-          {restaurantsSelect?.length > 1 && !isEditMode && (
+          {/* {restaurantsSelect?.length > 1 && !isEditMode &&  (
             <Select
               placeholder="Select Restaurant"
               className="react-select  mb-0"
@@ -3750,7 +3747,46 @@ function CreateOrder({ params }) {
               onChange={handleRestaurantChange}
               styles={selectStyles(theme, color)}
             />
+          )} */}
+          {restaurantsSelect?.length > 1 && !isEditMode && (
+            <>
+              {restaurantsSelect.length === 2 ? (
+                <div className="flex justify-center w-full">
+                  <div className="flex gap-3 w-full max-w-md">
+                    {restaurantsSelect.map((restaurant) => (
+                      <Button
+                        key={restaurant.value}
+                        onClick={() => handleRestaurantChange(restaurant)}
+                        className={`flex-1 mb-0 border-[1.5px] text-center transition-colors 
+    ${selectedRestaurantId === restaurant.value
+                            ? "border-primary text-primary bg-transparent hover:text-primary hover:bg-transparent "
+                            : ` border-black text-black hover:border-primary hover:text-black dark:text-gray-300  dark:border-white dark:hover:border-primary`
+                          }`}
+                        variant="outline" color="orange"
+                        size="md"
+                      >
+                        {restaurant.label}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+
+              ) : (
+                <Select
+                  placeholder="Select Restaurant"
+                  className="react-select  mb-0"
+                  classNamePrefix="select"
+                  options={restaurantsSelect}
+                  value={restaurantsSelect.find(
+                    (option) => option.value === selectedRestaurantId
+                  )}
+                  onChange={handleRestaurantChange}
+                  styles={selectStyles(theme, color)}
+                />
+              )}
+            </>
           )}
+
           <Card className="p-3 shadow-m rounded-lg w-full">
             <div className="flex gap-1 items-center justify-between mb-3">
               <div className="relative flex-grow">
@@ -3784,30 +3820,6 @@ function CreateOrder({ params }) {
               </div>
 
               <div className="flex gap-2">
-                {/* <Button
-                  onClick={handleSearch}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    padding: "8px",
-                    borderRadius: "4px",
-                    border: "none",
-                    backgroundColor: "#007bff",
-                    color: "#fff",
-                    cursor: "pointer",
-                    transition: "background-color 0.3s",
-                  }}
-                  onMouseOver={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#0056b3")
-                  }
-                  onMouseOut={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#007bff")
-                  }
-                  disabled={isEditMode || !isOnline}
-                >
-                  <FiSearch className="w-4 h-4" />
-                </Button> */}
                 <Button
                   onClick={handleNewUserClick}
                   style={{
@@ -3832,6 +3844,24 @@ function CreateOrder({ params }) {
                 >
                   {/* <Admin /> <FaPlus className="m text-xs" /> */}
                   <UserPlus className="w-5 h-5" />
+                </Button>
+                <Button
+                  //  className="bg-transparent"
+                  onClick={handleAutoSearch}
+                  disabled={isEditMode || !isOnline || isAutoSearching || isFetchingUserDataForSerach || (search === "1012" && selectedUser)}
+                  onMouseOver={(e) =>
+                    (e.currentTarget.style.backgroundColor = "#1e7e34")
+                  }
+                  onMouseOut={(e) =>
+                    (e.currentTarget.style.backgroundColor = "#28a745")
+                  }
+                >
+                  {/* {isAutoSearching ? "Talabat" : <img
+                    src="/talbat-logo.svg"
+                    alt="Talabat"
+                    className="w-6 h-6 mr-2"
+                  />} */}
+                  {isAutoSearching ? "Talabat" : "Talabat"}
                 </Button>
               </div>
             </div>

@@ -110,7 +110,7 @@ function GiftCards() {
 
   const {
     data: Card,
-    isLoading: lodaingFetchCard,
+    isLoading: lodaingFetchCard, isFetching: isFetchingCard,
     error: errorFetchCard,
     refetch: refCard,
   } = useOneSectionById(token, apiBaseUrl, "gift-cards", selectedCardId);
@@ -126,8 +126,6 @@ function GiftCards() {
   }
   const inputRef = useRef(null);
   const [file, setFile] = useState(null)
-  console.log("file", file);
-
   const [error, setError] = useState('')
   const validTypes = [
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -152,7 +150,11 @@ function GiftCards() {
     updated_at: true,
     expired_at: true,
   });
-
+  // useEffect(() => {
+  //   if (selectedCardId) {
+  // refCard();
+  //   }
+  // }, [selectedCardId]);
   useEffect(() => {
     if (!isOnline) {
       setWasOffline(true);
@@ -575,7 +577,7 @@ function GiftCards() {
                         <DialogTrigger asChild>
                           <button onClick={() => {
                             setSelectedCardId(row.id);
-                            refCard();
+                            // refCard();
                           }}>
                             <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
                           </button>
@@ -633,7 +635,7 @@ function GiftCards() {
                           <button
                             onClick={() => {
                               setSelectedCardId(row.id);
-                              refCard(); // fetch جديد
+                              refCard();
                             }}
                           >
                             <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
@@ -648,7 +650,7 @@ function GiftCards() {
                           <StatusHandler
                             refetch={refCard}
                             isOnline={isOnline}
-                            isLoading={lodaingFetchCard}
+                            isLoading={lodaingFetchCard || isFetchingCard}
                             error={errorFetchCard}
                             isEmpty={Card?.transactions?.length === 0}
                             emptyMessage={`No ${labelLoadingOneCardtransactions} found`}

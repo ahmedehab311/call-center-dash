@@ -2,18 +2,17 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import Cookies from "js-cookie"
 
-const env = process.env.NEXT_PUBLIC_ENV || "live";
-const systemName = Cookies.get("system_name");
-// const systemName = env === "test" ? "demo" : system_name_storge;
+const systemName = Cookies.get("system_name") || ""
 
-console.log("systemName client", systemName);
+
+// console.log("systemName client", systemName);
 
 // export const fetchAllSections = async (token, apiBaseUrl, name) => {
 //   try {
 //     let url = `${apiBaseUrl}/v1.1.0/admin/${name}?api_token=${token}`
 //     const response = await axios.get(url, {
 //       headers: {
-//         "System-Name": "demo",
+//         "System-Name": systemName,
 //       },
 //     });
 //     const message = response?.data?.message;
@@ -56,7 +55,7 @@ export const fetchAllSections = async (token, apiBaseUrl, name) => {
 
 export const useSections = (token, apiBaseUrl, name) =>
   useQuery({
-    queryKey: ["SectionList", name],
+    queryKey: ["SectionList", name, apiBaseUrl],
     queryFn: () => fetchAllSections(token, apiBaseUrl, name),
     enabled: !!token && !!name,
     cacheTime: 0,
@@ -89,6 +88,7 @@ export const useSections = (token, apiBaseUrl, name) =>
 
 
 export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
+  const systemName = Cookies.get("system_name");
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
@@ -146,6 +146,7 @@ export const useSectionsById = (token, apiBaseUrl, name, idName, id) =>
 
 
 export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
+  // const systemName = Cookies.get("system_name");
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
@@ -170,9 +171,9 @@ export const useOneSectionById = (token, apiBaseUrl, name, id) =>
     queryKey: ["OneSectionList", name, id],
     queryFn: () => fetchOneSectionById(token, apiBaseUrl, name, id),
     enabled: !!token && !!name && !!id,
-    // cacheTime: 0,
-    // staleTime: 0,
-    refetchOnMount: false,
+    cacheTime: 0,
+    staleTime: 0,
+    refetchOnMount: true,
     refetchOnWindowFocus: false,
   });
 

@@ -1,16 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-// const allowedSubdomains = ["carlos-delivery", "nst-new", "happyjoes_test", "thm"];
 export function middleware(req) {
-  // const host = req.headers.get("host") || "";
-  // const url = req.nextUrl.clone();
-  // if (!host.includes("localhost")) {
-  //   const subdomain = host.split(".")[0];
-  //   if (!allowedSubdomains.includes(subdomain)) {
-  //     url.pathname = "/not-found"; // صفحة not-found اللي عندك
-  //     return NextResponse.rewrite(url);
-  //   }
-  // }
   const languageCookie =
     cookies().get("language")
   const language = languageCookie ? languageCookie.value : null;
@@ -47,5 +37,5 @@ export function middleware(req) {
 //   matcher: ["/:lang/dashboard/:path*"],
 // };
 export const config = {
-  matcher: ["/"], // يشتغل بس على الصفحة الرئيسية
+  matcher: ["/", "/:lang/dashboard/:path*"], // يشتغل بس على الصفحة الرئيسية
 };

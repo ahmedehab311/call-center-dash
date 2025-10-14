@@ -182,7 +182,6 @@ const ProfileInfo = () => {
           onSelect={() => {
             Cookies.remove("token");
             Cookies.remove("user");
-            Cookies.remove("system_name");
             localStorage.removeItem("token");
             const currentLanguage =
               localStorage.getItem("language") || Cookies.get("language");

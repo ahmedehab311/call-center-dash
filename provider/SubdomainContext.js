@@ -83,7 +83,7 @@ export const useSubdomin = () => useContext(subdomainContext);
 export const SubdominProvider = ({ children }) => {
   const [subdomain, setSubdomin] = useState(null);
   const [apiBaseUrl, setApiBaseUrl] = useState("");
-  console.log("subdomain", subdomain);
+  // console.log("subdomain", subdomain);
 
 
   useEffect(() => {
