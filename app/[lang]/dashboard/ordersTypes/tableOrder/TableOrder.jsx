@@ -169,12 +169,23 @@ export function BasicDataTable({
       },
       {
         accessorKey: "Date",
-        header: "Date-time / type",
+        header: "Date-time",
+        cell: (info) => {
+          const row = info.row.original;
+          return (
+            <div className="flex flex-col text-important ">
+              <span>{row["Date"]}</span>
+            </div>
+          );
+        },
+      },
+      {
+        // accessorKey: "Date",
+        header: "type",
         cell: (info) => {
           const row = info.row.original;
           return (
             <div className="flex flex-col text-important">
-              <span>{row["Date"]}</span>
               <span className="text-sm text-important">
                 {row["source"]}
               </span>
@@ -401,13 +412,13 @@ export function BasicDataTable({
       </div>
 
       <div>
-        <Table className="mt-2 rounded-lg border border-default-200 shadow-sm" >
-          <TableHeader className="bg-gray-200 dark:bg-gray-900 ">
+       <Table className="min-w-[800px] mt-2 rounded-lg border border-default-200 shadow-sm">
+          <TableHeader className="bg-gray-200 dark:bg-gray-900 md:text-[13px] lg:text-[12px] ">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead key={header.id} className="text-sm  md:text-[px]">
                       {header.isPlaceholder
                         ? null
                         : flexRender(

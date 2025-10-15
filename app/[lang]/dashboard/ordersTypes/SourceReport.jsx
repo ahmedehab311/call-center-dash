@@ -13,7 +13,7 @@ const UserDeviceReport = ({
   isLoadingorders,
   errororders,
 }) => {
-  
+
   const { theme: config, setTheme: setConfig, isRtl } = useThemeStore();
   const { theme: mode } = useTheme();
   const theme = themes.find((theme) => theme.name === config);
@@ -24,9 +24,9 @@ const UserDeviceReport = ({
     : [];
 
   const series = sourceCounts;
- 
+
   const options = {
-    chart: { 
+    chart: {
       toolbar: { show: false },
       height: height - 40, // تقليل ارتفاع الشارت نفسه
     },
@@ -54,18 +54,16 @@ const UserDeviceReport = ({
               show: true,
               fontSize: "14px", // تقليل حجم الخط
               fontWeight: 500,
-              color: `hsl(${
-                theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
-              })`,
+              color: `hsl(${theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
+                })`,
               offsetY: -8, // تقليل الإزاحة
             },
             value: {
               show: true,
               fontSize: "14px", // تقليل حجم الخط
               fontWeight: 600,
-              color: `hsl(${
-                theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
-              })`,
+              color: `hsl(${theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
+                })`,
               offsetY: 0, // تعديل الإزاحة
             },
             total: {
@@ -73,9 +71,8 @@ const UserDeviceReport = ({
               label: "Total",
               fontSize: "12px", // تقليل حجم الخط
               fontWeight: 600,
-              color: `hsl(${
-                theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
-              })`,
+              color: `hsl(${theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
+                })`,
               offsetY: -5, // تقليل الإزاحة
             },
           },
@@ -84,12 +81,11 @@ const UserDeviceReport = ({
     },
     legend: {
       position: "right",
-       offsetY: 30, 
+      offsetY: 30,
       horizontalAlign: "center",
       labels: {
-        colors: `hsl(${
-          theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
-        })`,
+        colors: `hsl(${theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
+          })`,
         useSeriesColors: false,
       },
       itemMargin: { horizontal: 8, vertical: 4 }, // تقليل المسافة بين العناصر
@@ -99,20 +95,69 @@ const UserDeviceReport = ({
         radius: 8,
         offsetX: isRtl ? 4 : -4,
       },
-     fontSize: "12px", 
-     formatter: function(seriesName, opts) {
-    const value = opts.w.globals.series[opts.seriesIndex];
-    const total = opts.w.globals.series.reduce((a, b) => a + b, 0);
-    const percentage = ((value / total) * 100).toFixed(2);
-    return `${seriesName}: (${percentage}%)`;
-  }
+      fontSize: "12px",
+      formatter: function (seriesName, opts) {
+        const value = opts.w.globals.series[opts.seriesIndex];
+        const total = opts.w.globals.series.reduce((a, b) => a + b, 0);
+        const percentage = ((value / total) * 100).toFixed(2);
+        return `${seriesName}: (${percentage}%)`;
+      }
     },
+    responsive: [
+      {
+        breakpoint: 1500, // لو العرض أقل من 1500px
+        options: {
+          legend: {
+            position: "bottom",
+            offsetY: 0,
+          },
+          plotOptions: {
+            pie: { donut: { size: "70%" } },
+          },
+        },
+      },
+      {
+        breakpoint: 1280, // أقل من 1280px
+        options: {
+          legend: {
+            position: "bottom",
+            offsetY: 0,
+          },
+          plotOptions: {
+            pie: { donut: { size: "70%" } },
+          },
+        },
+      },
+      {
+        breakpoint: 992, // لابتوب صغير
+        options: {
+          chart: { height: 180 },
+          legend: {
+            position: "bottom",
+            fontSize: "11px",
+          },
+          plotOptions: {
+            pie: { donut: { size: "75%" } },
+          },
+        },
+      },
+      {
+        breakpoint: 768, // تابلت
+        options: {
+          legend: {
+            position: "bottom",
+            fontSize: "10px",
+          },
+          chart: { height: 160 },
+        },
+      },
+    ],
   };
   const hasNoResult =
     !orders ||
     !orders.sources ||
     series.reduce((a, b) => a + b, 0) === 0;
-if (isLoadingorders) {
+  if (isLoadingorders) {
     return (
       <div className="flex justify-center items-center h-[250px] animate-pulse text-[#fff] text-lg">
         Loading...

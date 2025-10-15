@@ -112,6 +112,55 @@ const UserDeviceReport = ({
     return `${seriesName}: (${percentage}%)`;
   }
     },
+    responsive: [
+  {
+    breakpoint: 1500, // لو العرض أقل من 1500px
+    options: {
+      legend: {
+        position: "bottom",
+        offsetY: 0,
+      },
+      plotOptions: {
+        pie: { donut: { size: "70%" } },
+      },
+    },
+  },
+  {
+    breakpoint: 1280, // أقل من 1280px
+    options: {
+      legend: {
+        position: "bottom",
+        offsetY: 0,
+      },
+      plotOptions: {
+        pie: { donut: { size: "70%" } },
+      },
+    },
+  },
+  {
+    breakpoint: 992, // لابتوب صغير
+    options: {
+      chart: { height: 180 },
+      legend: {
+        position: "bottom",
+        fontSize: "11px",
+      },
+      plotOptions: {
+        pie: { donut: { size: "75%" } },
+      },
+    },
+  },
+  {
+    breakpoint: 768, // تابلت
+    options: {
+      legend: {
+        position: "bottom",
+        fontSize: "10px",
+      },
+      chart: { height: 160 },
+    },
+  },
+],
   };
     const hasNoResult =
     !orders ||

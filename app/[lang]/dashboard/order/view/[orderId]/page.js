@@ -4,6 +4,7 @@ import { fetchViewOrder } from "../../../ordersTypes/apisOrders";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import BasicTable from "./components/BasicTable";
+import TransactionsForOrder from "./components/TransactionsForOrder";
 import Select from "react-select";
 import { useTheme } from "next-themes";
 import { selectStyles } from "@/lib/utils";
@@ -279,11 +280,8 @@ export default function OrderViewPage({ params }) {
               OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders}
             />
           </Card>
-          {/* <Card title="Order Info" className="p-4 shadow-sm rounded-2xl">
-            <BasicTable
-              OrderDetailsItem={OrderDetailsItem}
-              OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders}
-            />
+          {/* <Card title="Order Info" className="p-2 shadow-sm rounded-2xl">
+            <TransactionsForOrder />
           </Card> */}
         </div>
 

@@ -32,7 +32,7 @@ const BranchesReport = ({
   const branchSeries = Object.values(branchOrdersCount);
 
 
- const options = {
+  const options = {
     chart: {
       toolbar: { show: false },
       height: height - 40, // تقليل ارتفاع الشارت نفسه
@@ -88,7 +88,7 @@ const BranchesReport = ({
     },
     legend: {
       position: "right",
-        offsetY: 30, // تقليل الإزاحة
+      offsetY: 30, // تقليل الإزاحة
       horizontalAlign: "center",
       labels: {
         colors: `hsl(${theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
@@ -102,16 +102,66 @@ const BranchesReport = ({
         radius: 8,
         offsetX: isRtl ? 4 : -4,
       },
-      fontSize: "12px", 
-     formatter: function(seriesName, opts) {
-    const value = opts.w.globals.series[opts.seriesIndex];
-    const total = opts.w.globals.series.reduce((a, b) => a + b, 0);
-    const percentage = ((value / total) * 100).toFixed(2);
-    return `${seriesName}: (${percentage}%)`;
-  }
+      fontSize: "12px",
+      formatter: function (seriesName, opts) {
+        const value = opts.w.globals.series[opts.seriesIndex];
+        const total = opts.w.globals.series.reduce((a, b) => a + b, 0);
+        const percentage = ((value / total) * 100).toFixed(2);
+        return `${seriesName}: (${percentage}%)`;
+      }
     },
+    responsive: [
+      {
+        breakpoint: 1500, 
+        options: {
+          legend: {
+            position: "bottom",
+            offsetY: 0,
+          },
+          plotOptions: {
+            pie: { donut: { size: "70%" } },
+          },
+        },
+      },
+      {
+        breakpoint: 1280, 
+        options: {
+          legend: {
+            position: "bottom",
+            offsetY: 0,
+          },
+          plotOptions: {
+            pie: { donut: { size: "70%" } },
+          },
+        },
+      },
+      {
+        breakpoint: 992, 
+        options: {
+          chart: { height: 180 },
+          legend: {
+            position: "bottom",
+            fontSize: "11px",
+          },
+          plotOptions: {
+            pie: { donut: { size: "75%" } },
+          },
+        },
+      },
+      {
+        breakpoint: 768, 
+        options: {
+          legend: {
+            position: "bottom",
+            fontSize: "10px",
+          },
+          chart: { height: 160 },
+        },
+      },
+    ],
   };
-    const hasNoResult =
+
+  const hasNoResult =
     !orders ||
     !orders.sources ||
     branchLabels.length === 0 ||
