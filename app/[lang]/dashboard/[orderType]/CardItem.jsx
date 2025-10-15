@@ -14,7 +14,7 @@ export const CardItem = ({ item, language, handleItemClick, placeholderImg, item
       className="p-0 shadow-md rounded-lg overflow-hidden mt-2 text-white cursor-pointer  border border-gray-200 hover:border-gray-400 transition-colors"
     >
       <div className="w-full h-40 relative">
-        {/* Placeholder */}
+
         <Image
           src={placeholderImg}
           alt="placeholder"
@@ -24,7 +24,7 @@ export const CardItem = ({ item, language, handleItemClick, placeholderImg, item
             }`}
         />
 
-        {/* الصورة الأصلية */}
+   
         <Image
           src={item?.image}
           alt={item?.name_en}
@@ -35,7 +35,6 @@ export const CardItem = ({ item, language, handleItemClick, placeholderImg, item
           onLoadingComplete={() => setLoaded(true)}
         />
       </div>
-{/* object-fill */}
       <div className="flex justify-between items-center gap-3 p-3">
         <h3 className="text-sm text-muted-foreground mt-2">
           {language === "en" ? item.name_en : item.name_ar}

@@ -43,7 +43,7 @@ const SingleMenuItem = ({ item, collapsed, trans, lang }) => {
                 <Tooltip.Trigger asChild>
                   <span
                     className={cn(
-                      "h-12 w-12 mx-auto rounded-md transition-all duration-300 inline-flex flex-col items-center justify-center relative",
+                      "h-12 w-12 mx-auto rounded-md transition-all duration-300 inline-flex flex-col  hover:bg-primary items-center justify-center relative",
                       {
                         "bg-primary text-primary-foreground": isActive,
                         "text-default-600": !isActive,

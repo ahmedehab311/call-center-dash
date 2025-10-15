@@ -272,13 +272,19 @@ export default function OrderViewPage({ params }) {
 
       <div className="flex gap-4  flex-col md:flex-row mt-3 mb-5 ">
         {/* الجدول على الشمال */}
-        <div className="md:w-1/2 w-full" >
+        <div className="md:w-1/2 w-full flex flex-col gap-2" >
           <Card title="Order Info" className="p-4 shadow-sm rounded-2xl">
             <BasicTable
               OrderDetailsItem={OrderDetailsItem}
               OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders}
             />
           </Card>
+          {/* <Card title="Order Info" className="p-4 shadow-sm rounded-2xl">
+            <BasicTable
+              OrderDetailsItem={OrderDetailsItem}
+              OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders}
+            />
+          </Card> */}
         </div>
 
         {/* الكروت على اليمين تحت بعض */}

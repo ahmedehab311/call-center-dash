@@ -65,6 +65,7 @@ const DialogPortal = DialogPrimitive.Portal;
       <DialogPortal>
         <DialogOverlay className={overlayClass} />
         <DialogPrimitive.Content
+        
           ref={ref}
           className={cn(
             dialogVariants({ size }),

@@ -114,7 +114,6 @@ const editUserDataSchema = z.object({
     }),
 });
 
-
 const createOrderSchema = z.object({
   ordertype: z.number({ required_error: "Order type is required" }),
   ordersource: z.string().optional(),
@@ -299,15 +298,6 @@ function CreateOrder({ params }) {
       console.error("Error fetching user:", error);
     },
   });
-  // console.log("isLoadingUserDataForSerach", isLoadingUserDataForSerach);
-  console.log("isFetchingUserDataForSerach", isFetchingUserDataForSerach);
-
-  // api branches
-
-  // if (process.env.NODE_ENV === "development") {
-  //   // console.log("branches", branches);
-  //   console.log("selectedUser", selectedUser);
-  // }
 
   const [activeSection, setActiveSection] = useState("all");
   const [counter, setCounter] = useState(1);
@@ -1850,9 +1840,16 @@ function CreateOrder({ params }) {
 
       setRestaurantsSelect(formattedRestaurants);
 
+      // if (isEditMode && initialRestaurantIdFromOrder) {
+      //   setSelectedRestaurantId(Number(initialRestaurantIdFromOrder));
+      // } else if (!isEditMode && formattedRestaurants.length > 0) {
+      //   setSelectedRestaurantId(formattedRestaurants[0].value);
+      // }
       if (isEditMode && initialRestaurantIdFromOrder) {
         setSelectedRestaurantId(Number(initialRestaurantIdFromOrder));
-      } else if (!isEditMode && formattedRestaurants.length > 0) {
+      }
+
+      else if (!isEditMode && !selectedRestaurantId && formattedRestaurants.length > 0) {
         setSelectedRestaurantId(formattedRestaurants[0].value);
       }
     }
@@ -2211,7 +2208,13 @@ function CreateOrder({ params }) {
       setValueCreateOrder("orderstatus", orderStatusOptions[0].value);
     }
   }, [setValueCreateOrder]);
+  const couponInputRef = React.useRef(null);
 
+  useEffect(() => {
+    if (setCreateOrderDialogOpen && couponInputRef.current) {
+      couponInputRef.current.focus();
+    }
+  }, [setCreateOrderDialogOpen]);
   // console.log("selectedOrderStatus", selectedOrderStatus);
   // areas
   const [areaIdSelect, setAreaIdSelect] = useState(null);
@@ -2368,11 +2371,12 @@ function CreateOrder({ params }) {
         setSearch("");
         setPhone("");
         setAllUserData(null);
+        setActiveSection("all");
         setSelectedAddress(null);
         setSelectedAddressArray([]);
         setCartItems([]);
         setIsOpenUserData(true);
-        setSelectedBranchPriceList(1);
+        // setSelectedBranchPriceList(1);
         queryClient.removeQueries(["userSearch"], { exact: false });
       }
     } catch (error) {
@@ -3759,8 +3763,8 @@ function CreateOrder({ params }) {
                         onClick={() => handleRestaurantChange(restaurant)}
                         className={`flex-1 mb-0 border-[1.5px] text-center transition-colors 
     ${selectedRestaurantId === restaurant.value
-                            ? "border-primary text-primary bg-transparent hover:text-primary hover:bg-transparent "
-                            : ` border-black text-black hover:border-primary hover:text-black dark:text-gray-300  dark:border-white dark:hover:border-primary`
+                            ? "border-primary text-white bg-primary bg hover:text-  "
+                            : ` border-black text-black  hover:border-primary hover:text-black dark:text-gray-300  dark:border-white dark:hover:border-primary`
                           }`}
                         variant="outline" color="orange"
                         size="md"
@@ -3819,7 +3823,7 @@ function CreateOrder({ params }) {
                 />
               </div>
 
-              <div className="flex gap-2">
+              <div className="flex gap-1">
                 <Button
                   onClick={handleNewUserClick}
                   style={{
@@ -3856,12 +3860,9 @@ function CreateOrder({ params }) {
                     (e.currentTarget.style.backgroundColor = "#28a745")
                   }
                 >
-                  {/* {isAutoSearching ? "Talabat" : <img
-                    src="/talbat-logo.svg"
-                    alt="Talabat"
-                    className="w-6 h-6 mr-2"
-                  />} */}
+
                   {isAutoSearching ? "Talabat" : "Talabat"}
+
                 </Button>
               </div>
             </div>
@@ -4438,7 +4439,18 @@ function CreateOrder({ params }) {
                         open={createOrderDialogOpen}
                         onOpenChange={setCreateOrderDialogOpen}
                       >
-                        <DialogContent size="3xl">
+                        <DialogContent size="3xl"
+                          // onOpenAutoFocus={(e) => {
+                          //   e.preventDefault();
+                          //   couponInputRef.current?.focus();
+                          // }}
+                          onOpenAutoFocus={(e) => {
+                            e.preventDefault();
+                            if (couponInputRef.current) {
+                              couponInputRef.current.focus();
+                            }
+                          }}
+                        >
                           <DialogHeader>
                             <DialogTitle className="text-base font-medium text-default-700">
                               Payment Process
@@ -4782,6 +4794,7 @@ function CreateOrder({ params }) {
                                       type="text"
                                       placeholder="Order notes"
                                       // onChange={handleTextareaChange}
+                                      ref={couponInputRef}
                                       onChange={(e) => {
                                         handleTextareaChange(e);
                                         setOrderNote(e.target.value);

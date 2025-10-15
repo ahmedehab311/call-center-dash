@@ -8,14 +8,14 @@ import {
     TableHeader,
 } from "@/components/ui/table";
 // import { TableHeadOrder } from "./TableHeadOrder"
-export default function TableBasic({ OrderDetailsItem,loadingOrders }) {
+export default function TableBasic({ OrderDetailsItem, loadingOrders }) {
 
     return (
-        <div className="max-h-[400px] overflow-auto rounded-md border">
-            <Table>
-                {/* <TableHeadOrder /> */}
-                <TableHeader>
-                    <TableRow className="bg-gray-100 dark:bg-gray-900">
+        <div className="relative max-h-[400px] overflow-auto rounded-md border">
+            <Table wrapperClass="overflow-visible">
+                <TableHeader className="bg-gray-100 dark:bg-gray-900">
+
+                    <TableRow className="bg-gray-100 dark:bg-gray-900 sticky top-0 z-20">
                         <TableHead className="w-1/4">Item</TableHead>
                         <TableHead className="w-2/5">Notes</TableHead>
                         <TableHead className="w-1/6 tt">Price</TableHead>
@@ -54,7 +54,7 @@ export default function TableBasic({ OrderDetailsItem,loadingOrders }) {
                                         <TableCell className="pl-6 text-sm text-gray-600 dark:text-gray-300">
                                             {count} × {condiment.condiment_info?.name_en}
                                         </TableCell>
-                                        
+
                                         <TableCell />
                                         <TableCell className="text-sm  text-gray-600 dark:text-gray-300">
                                             {price.toFixed(2)}

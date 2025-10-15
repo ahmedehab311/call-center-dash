@@ -7,15 +7,15 @@ import languageReducer from "./slices/languageSlice";
 import authReducer from "./slices/authSlice";
 import sectionsReducer from "./slices/sectionsSlice";
 // import itemsReducer from "./slices/itemsSlice";
-import settingsReducer from "./slices/systemSlice";
+// import settingsReducer from "./slices/systemSlice";
 import allLanguageReducer from "./slices/allLanguageSlice";
 import statusReducer from "./slices/statusSlice";
 import pushUpdateReducer from "./slices/pushUpdateSlice";
 import deviceReducer from "./slices/devicesStatus";
-
+import systemRoleReducer from "./slices/systemRoleSlice";
 const store = configureStore({
   reducer: {
-    settings: settingsReducer,
+    // settings: settingsReducer,
     theme: themeReducer,
     // sidebar: sidebarReducer,
     language: languageReducer,
@@ -26,7 +26,7 @@ const store = configureStore({
     statuses: statusReducer,
     statuses: statusReducer,
     PushUpdatestatuses: pushUpdateReducer,
-    DevicesStatuses: deviceReducer,
+    DevicesStatuses: deviceReducer,  systemRole: systemRoleReducer,
   },
 });
 

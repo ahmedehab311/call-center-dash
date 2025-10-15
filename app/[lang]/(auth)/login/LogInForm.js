@@ -33,11 +33,8 @@ const schema = z.object({
   password: z.string().min(6),
 });
 
-const LogInForm = ({ children }) => {
-  const { apiBaseUrl, subdomain } = useSubdomin();
-  // console.log("apiBaseUrl",apiBaseUrl);
-  // console.log("subdomain",subdomain);
-const { setToken, setUser } = useAuth();
+const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain }) => {
+
   const router = useRouter();
   const dispatch = useDispatch();
   const { currentLang } = useLanguage();

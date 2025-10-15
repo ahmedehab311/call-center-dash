@@ -109,10 +109,7 @@ const PopoverSidebar = ({ trans, lang }) => {
                 </Link>
               )}
 
-              {/* {item.isHeader && !item.child && !collapsed && (
-                <MenuLabel item={item} trans={trans} lang={currentLang} />
-              )} */}
-
+     
               {item.child && (
                 <>
                   <SubMenuHandler

@@ -11,7 +11,6 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 function DeleteItemFromCartAlert({ handleRemoveItem, item }) {
-    console.log("item", item.isOld);
 
     return (
         <AlertDialog>
