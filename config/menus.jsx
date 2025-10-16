@@ -20,6 +20,7 @@ const getLocalizedLinks = (language) => {
           icon: DashBoard,
           href: `/${language}/dashboard`,
           isOpen: true,
+          label: "callcenter",
         },
 
         {
@@ -27,7 +28,8 @@ const getLocalizedLinks = (language) => {
           icon: CreateOrder,
           href: `/${language}/dashboard/create-order`,
           isOpen: false,
-          isHide: false,
+          isHide: false, 
+          label: "callcenter",
         },
         {
           title: "Restaurants",
@@ -35,6 +37,7 @@ const getLocalizedLinks = (language) => {
           href: `/${language}/dashboard/restaurants`,
           isOpen: false,
           isHide: false,
+          label: "restaurantManagement",
         },
         {
           title: "Menus",
@@ -42,6 +45,7 @@ const getLocalizedLinks = (language) => {
           href: `/${language}/dashboard/menus`,
           isOpen: false,
           isHide: false,
+          label: "menuManagement",
         },
         {
           title: "Sections",
@@ -49,6 +53,7 @@ const getLocalizedLinks = (language) => {
           href: `/${language}/dashboard/sections`,
           isOpen: false,
           isHide: false,
+          label: "menuManagement",
         },
         {
           title: "Items",
@@ -56,6 +61,7 @@ const getLocalizedLinks = (language) => {
           href: `/${language}/dashboard/items`,
           isOpen: false,
           isHide: false,
+          label: "menuManagement",
         },
         {
           title: "Gift Cards",
@@ -63,6 +69,7 @@ const getLocalizedLinks = (language) => {
           href: `/${language}/dashboard/gift-cards`,
           isOpen: false,
           isHide: false,
+          label: "giftcards",
         },
         // {
         //   title: "Condiments",

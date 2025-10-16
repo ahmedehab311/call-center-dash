@@ -33,12 +33,11 @@ const schema = z.object({
   password: z.string().min(6),
 });
 
-const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain }) => {
+const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain, isPageReady, roleData, loadingSystemRole }) => {
 
   const router = useRouter();
   const dispatch = useDispatch();
   const { currentLang } = useLanguage();
-  // const [trans, setTrans] = useState(null);
   const [trans, setTrans] = useState({ SignIn: "Sign In" });
   const [isPending, startTransition] = React.useTransition();
   const [passwordType, setPasswordType] = React.useState("password");
@@ -77,7 +76,12 @@ const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain }) => {
 
   const onSubmit = async (data) => {
     setIsLoadings(true);
-
+    if (roleData?.error === "Tenant not found") {
+      setIsLoadings(true);
+      toast.error("The system name you entered was not found.");
+      setIsLoadings(false);
+      return;
+    }
     const requestData = {
       email: data.email,
       password: data.password,
@@ -117,9 +121,10 @@ const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain }) => {
     } catch (error) {
       console.error(" Unexpected error:", error);
       toast.error("An unexpected error occurred");
+    } finally {
+      setIsLoadings(false);
     }
 
-    setIsLoadings(false);
     reset();
   };
 
@@ -146,6 +151,9 @@ const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain }) => {
           isDesktop2xl={isDesktop2xl}
           trans={trans}
           language={language}
+          loadingSystemRole={loadingSystemRole}
+          isPageReady={isPageReady}
+
         />
       </div>
     </>

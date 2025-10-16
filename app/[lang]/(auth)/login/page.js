@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import LogInForm from "./LogInForm";
 import { Icon } from "@iconify/react";
 import "swiper/css";
@@ -16,6 +17,7 @@ import { fetchSystemRole } from "@/store/slices/systemRoleSlice";
 import { useDispatch } from "react-redux";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
+import { useSelector } from "react-redux";
 const LoginPage = () => {
   const { theme: config, setTheme: setConfig, isRtl } = useThemeStore();
   const { theme: mode } = useTheme();
@@ -23,14 +25,25 @@ const LoginPage = () => {
   const { apiBaseUrl, subdomain } = useSubdomin();
   // console.log("apiBaseUrl",apiBaseUrl);
   // console.log("subdomain",subdomain);
-  const {setToken, setUser } = useAuth();
-  // const dispatch = useDispatch();
+  const { setToken, setUser, token } = useAuth();
+  const dispatch = useDispatch();
+  const [isPageReady, setIsPageReady] = useState(false);
+  const { roleData, loading: loadingSystemRole, error: errorSystemRole } = useSelector((state) => state.systemRole);
 
-  // useEffect(() => {
-  //   if (apiBaseUrl) {
-  //     dispatch(fetchSystemRole(apiBaseUrl));
-  //   }
-  // }, [dispatch, apiBaseUrl]);
+  console.log("roleData", roleData);
+
+  useEffect(() => {
+    if (apiBaseUrl) {
+      dispatch(fetchSystemRole(apiBaseUrl));
+    }
+  }, [dispatch, apiBaseUrl]);
+
+
+  useEffect(() => {
+    if (!loadingSystemRole && roleData) {
+      setIsPageReady(true);
+    }
+  }, [loadingSystemRole, roleData])
   return (
     <div className="loginwrapper  bg-primary  flex  justify-center items-center">
       <div
@@ -41,7 +54,7 @@ const LoginPage = () => {
           <div className="flex flex-col xl:flex-row items-center w-full gap-y-12">
             <div className="basis-full xl:basis-1/2 w-full">
               <div className="w-full  xl:w-[480px]  relative z-20">
-                <LogInForm subdomain={subdomain} apiBaseUrl={apiBaseUrl} setToken={setToken} setUser={setUser} />
+                <LogInForm subdomain={subdomain} apiBaseUrl={apiBaseUrl} setToken={setToken} setUser={setUser} isPageReady={isPageReady} roleData={roleData} loadingSystemRole={loadingSystemRole} />
               </div>
             </div>
             <div className="basis-full xl:basis-1/2 hidden xl:flex justify-end items-center relative">

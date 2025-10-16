@@ -12,12 +12,23 @@ import SingleMenuItem from "./single-menu-item";
 import SubMenuHandler from "./sub-menu-handler";
 import NestedSubMenu from "../common/nested-menus";
 import { useSelector } from "react-redux";
-const MobileSidebar = ({ trans,collapsed, className }) => {
+const MobileSidebar = ({ trans, collapsed, className }) => {
   const { sidebarBg, mobileMenu, setMobileMenu } = useSidebar();
   const [activeSubmenu, setActiveSubmenu] = useState(null);
   const [activeMultiMenu, setMultiMenu] = useState(null);
   const currentLang = useSelector((state) => state.language.language);
-  const menus = useMemo(() => menusConfig(currentLang).sidebarNav.classic || [], [currentLang]);
+  // const menus = useMemo(() => menusConfig(currentLang).sidebarNav.classic || [], [currentLang]);
+  const { roleData, loading, error } = useSelector((state) => state.systemRole);
+  
+  console.log("roleData", roleData);
+  const allowedModules = roleData?.response?.data || [];
+
+  const menus = useMemo(() => {
+    const allMenus = menusConfig(currentLang).sidebarNav.classic || [];
+    return allMenus.filter(
+      (item) => !item.label || allowedModules.includes(item.label)
+    );
+  }, [currentLang, allowedModules]);
 
   const toggleSubmenu = (i) => {
     if (activeSubmenu === i) {
@@ -80,7 +91,7 @@ const MobileSidebar = ({ trans,collapsed, className }) => {
             style={{ backgroundImage: `url(${sidebarBg})` }}
           ></div>
         )}
-        <SidebarLogo collapsed={collapsed} sidebar = {true}/>
+        <SidebarLogo collapsed={collapsed} sidebar={true} />
         <ScrollArea
           className={cn("sidebar-menu  h-[calc(100%-80px)] ", {
             "px-4": !collapsed,

@@ -8,14 +8,20 @@ export const fetchSystemRole = createAsyncThunk(
   async (apiBaseUrl, { rejectWithValue }) => {
     try {
       const systemName = Cookies.get("system_name");
-      if (!systemName) return rejectWithValue("No system name found");
 
-      // استخدم الـapiBaseUrl اللي جاي من المكون
-      const response = await axios.get(
-        `${apiBaseUrl}/v1.1.0/system-role?system_name=${systemName}`
+      const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+      const res = await fetch(
+        `/api/check-modules-access?apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`
       );
 
-      return response.data;
+      const data = await res.json();
+
+      if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
+        throw new Error("Invalid token");
+      }
+
+      console.log("data", data);
+      return data;
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }

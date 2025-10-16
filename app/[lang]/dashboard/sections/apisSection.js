@@ -92,7 +92,7 @@ export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => 
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/sectionsById?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&idName=${idName}&id=${id}&systemName=${systemName}`
+      `/api/sections-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&idName=${idName}&id=${id}&systemName=${systemName}`
     );
 
     const data = await res.json();
@@ -150,7 +150,7 @@ export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/oneSectionById?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&id=${id}&systemName=${systemName}`
+      `/api/one-Section-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&id=${id}&systemName=${systemName}`
     );
 
     const data = await res.json();

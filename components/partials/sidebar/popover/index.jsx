@@ -20,10 +20,20 @@ const PopoverSidebar = ({ trans, lang }) => {
   const { collapsed, sidebarBg } = useSidebar();
   const { layout, isRtl } = useThemeStore();
   const currentLang = useSelector((state) => state.language.language);
-  const menus = useMemo(
-    () => menusConfig(currentLang).sidebarNav.classic || [],
-    [currentLang]
-  );
+
+  const { roleData, loading, error } = useSelector((state) => state.systemRole);
+  console.log("roleData", roleData);
+  const allowedModules = roleData?.response?.data || [];
+  const menus = useMemo(() => {
+    const allMenus = menusConfig(currentLang).sidebarNav.classic || [];
+    return allMenus.filter(
+      (item) => !item.label || allowedModules.includes(item.label)
+    );
+  }, [currentLang, allowedModules]);
+  // const menus = useMemo(
+  //   () => menusConfig(currentLang).sidebarNav.classic || [],
+  //   [currentLang]
+  // );
   const [activeMultiMenu, setMultiMenu] = useState(null);
   const [activeSubmenu, setActiveSubmenu] = useState(null);
   // console.log("Trans object:", trans);
@@ -83,7 +93,7 @@ const PopoverSidebar = ({ trans, lang }) => {
           style={{ backgroundImage: `url(${sidebarBg})` }}
         ></div>
       )}
-      <SidebarLogo collapsed={collapsed} sidebar = {true} />
+      <SidebarLogo collapsed={collapsed} sidebar={true} />
       <Separator />
       <ScrollArea
         className={cn("sidebar-menu  h-[calc(100%-80px)] ", {
@@ -109,7 +119,7 @@ const PopoverSidebar = ({ trans, lang }) => {
                 </Link>
               )}
 
-     
+
               {item.child && (
                 <>
                   <SubMenuHandler

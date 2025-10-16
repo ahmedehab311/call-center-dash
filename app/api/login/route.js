@@ -16,12 +16,6 @@ export async function POST(req) {
         const env = process.env.NEXT_PUBLIC_ENV;
 
         const url = `${apiBaseUrl}/${VERSION}/auth/login`;
-        console.log("url:", url);
-        console.log("VERSION:", VERSION);
-        console.log("env:", env);
-        console.log("systemName:", systemName);
-        console.log("apiBaseUrl:", apiBaseUrl);
-        console.log("formData:", formData);
 
 
         const response = await fetch(url, {

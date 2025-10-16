@@ -18,6 +18,7 @@ export default function LoginFormFields({
     isDesktop2xl,
     trans,
     language,
+    loadingSystemRole,isPageReady
 }) {
     return (
         <form onSubmit={onSubmit} className="mt-4 xl:mt-7">
@@ -121,7 +122,7 @@ export default function LoginFormFields({
             </div>
             <Button
                 className="w-full"
-                disabled={isLoadings}
+                disabled={isLoadings || !isPageReady}
                 size={!isDesktop2xl ? "lg" : "md"}
             >
                 {isLoadings ? (
