@@ -74,10 +74,10 @@ const SubMenuHandler = ({
                 }
               )}
             >
-              {/* <Icon
+              <Icon
                 icon="heroicons:chevron-right-20-solid"
                 className="h-5 w-5"
-              /> */}
+              />
             </div>
           </div>
         </div>

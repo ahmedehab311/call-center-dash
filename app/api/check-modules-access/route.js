@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req) {
     try {
         const { searchParams } = new URL(req.url);
-        
+
         const apiBaseUrl = searchParams.get("apiBaseUrl");
         const systemName = searchParams.get("systemName")
 
@@ -16,11 +16,12 @@ export async function GET(req) {
             method: "GET",
             headers: {
                 "System-Name": systemName,
-            }
+            }, cache: "no-store"
         });
 
         const data = await response.json();
-   
+
+        console.log("dataroute", data);
 
         return new Response(JSON.stringify(data), {
             status: response.status,

@@ -7,6 +7,7 @@ import { FaSpinner } from "react-icons/fa";
 import { Icon } from "@iconify/react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { getSubdomain } from "@/api/BaseUrl";
 
 export default function LoginFormFields({
     onSubmit,
@@ -18,7 +19,7 @@ export default function LoginFormFields({
     isDesktop2xl,
     trans,
     language,
-    loadingSystemRole,isPageReady
+    loadingSystemRole, isPageReady, subdomain
 }) {
     return (
         <form onSubmit={onSubmit} className="mt-4 xl:mt-7">
@@ -122,7 +123,7 @@ export default function LoginFormFields({
             </div>
             <Button
                 className="w-full"
-                disabled={isLoadings || !isPageReady}
+                disabled={ isLoadings || loadingSystemRole}
                 size={!isDesktop2xl ? "lg" : "md"}
             >
                 {isLoadings ? (

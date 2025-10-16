@@ -8,9 +8,10 @@ export const getSubdomain = () => {
   const host = window.location.hostname;
   const parts = host.split(".");
 
-  if (host === "localhost") return "demo";
+  if (host === "localhost") return "demodd";
   return parts.length > 2 ? parts[0] : "";
 };
+
 // carlos-delivery
 // jwmarriott
 // demo

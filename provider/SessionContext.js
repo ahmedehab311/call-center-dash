@@ -26,7 +26,7 @@ export const SessionProvider = ({ children }) => {
       {showSessionDialog && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg- bg-opacity50"
-          onClick={() => setShowSessionDialog(false)} //  المفترض يقفل هنا
+          onClick={() => setShowSessionDialog(false)} 
           role="dialog"
           aria-modal="true"
         >

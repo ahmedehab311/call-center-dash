@@ -14,7 +14,8 @@ import { Icon } from "@iconify/react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import crypto from "crypto";
 import { useDispatch, useSelector } from "react-redux";
-import { loginUser } from "@/store/slices/authSlice";
+import { loginUser } from "../services/authService";
+// import { loginUser } from "@/store/slices/authSlice";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
@@ -33,7 +34,7 @@ const schema = z.object({
   password: z.string().min(6),
 });
 
-const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain, isPageReady, roleData, loadingSystemRole }) => {
+const LogInForm = ({ children, firstPath, allowedPaths, setUser, setToken, apiBaseUrl, subdomain, isPageReady, roleData, loadingSystemRole }) => {
 
   const router = useRouter();
   const dispatch = useDispatch();
@@ -47,6 +48,7 @@ const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain, isPageR
 
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
+
   const {
     register,
     handleSubmit,
@@ -74,58 +76,91 @@ const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain, isPageR
   };
 
 
+  // const onSubmit = async (data) => {
+  //   setIsLoadings(true);
+  //   if (roleData?.error === "Tenant not found") {
+  //     setIsLoadings(true);
+  //     toast.error("The system name you entered was not found.");
+  //     setIsLoadings(false);
+  //     return;
+  //   }
+  //   const requestData = {
+  //     email: data.email,
+  //     password: data.password,
+  //   };
+
+  //   // console.log("🔹 Submitting login form with:", requestData);
+
+  //   try {
+  //     const resultAction = await dispatch(
+  //       loginUser({ credentials: requestData, apiBaseUrl, subdomain })
+  //     );
+
+  //     if (loginUser.fulfilled.match(resultAction)) {
+  //       const payload = resultAction.payload;
+  //       if (payload?.token) {
+  //         setToken(payload.token);
+  //         setUser(payload.user);
+  //         localStorage.setItem("language", "en");
+  //         const language =
+  //           typeof window !== "undefined" ? (localStorage.getItem("language") || "en") : null;
+  //         router.push(`/${language}/dashboard`);
+  //         // toast.success("Login successful");
+  //       } else {
+  //         const massegeError = payload?.messages || ["Login failed"];
+  //         toast.error(massegeError);
+  //       }
+
+  //       const messages = resultAction.payload?.messages || [];
+  //       // messages.forEach((message) => toast.success(message));
+  //     } else {
+  //       console.error("Login failed:", resultAction);
+
+  //       const messages = resultAction.payload?.messages ||
+  //         resultAction.error?.messages || ["An unexpected error occurred"];
+  //       // .forEach((message) => toast.error(message));
+  //     }
+  //   } catch (error) {
+  //     console.error(" Unexpected error:", error);
+  //     toast.error("An unexpected error occurred");
+  //   } finally {
+  //     setIsLoadings(false);
+  //   }
+
+  //   reset();
+  // };
+
+  console.log("roleDataشششش", roleData);
+
   const onSubmit = async (data) => {
     setIsLoadings(true);
+
     if (roleData?.error === "Tenant not found") {
-      setIsLoadings(true);
-      toast.error("The system name you entered was not found.");
+      toast.error(`${subdomain} does not exist`);
       setIsLoadings(false);
       return;
     }
-    const requestData = {
-      email: data.email,
-      password: data.password,
-    };
 
-    // console.log("🔹 Submitting login form with:", requestData);
+    const { email, password } = data;
 
     try {
-      const resultAction = await dispatch(
-        loginUser({ credentials: requestData, apiBaseUrl, subdomain })
-      );
+      const result = await loginUser({ email, password, apiBaseUrl, subdomain });
 
-      if (loginUser.fulfilled.match(resultAction)) {
-        const payload = resultAction.payload;
-        if (payload?.token) {
-          setToken(payload.token);
-          setUser(payload.user);
-          localStorage.setItem("language", "en");
-          const language =
-            typeof window !== "undefined" ? (localStorage.getItem("language") || "en") : null;
-          router.push(`/${language}/dashboard`);
-          // toast.success("Login successful");
-        } else {
-          const massegeError = payload?.messages || ["Login failed"];
-          toast.error(massegeError);
-        }
-
-        const messages = resultAction.payload?.messages || [];
-        // messages.forEach((message) => toast.success(message));
+      if (result.success) {
+        setToken(result.token);
+        setUser(result.user);
+        router.push(`${firstPath}`);
+        // toast.success("Login successful!");
       } else {
-        console.error("Login failed:", resultAction);
-
-        const messages = resultAction.payload?.messages ||
-          resultAction.error?.messages || ["An unexpected error occurred"];
-        // .forEach((message) => toast.error(message));
+        toast.error("Login faild!");
       }
     } catch (error) {
-      console.error(" Unexpected error:", error);
+      console.error("Unexpected error:", error);
       toast.error("An unexpected error occurred");
     } finally {
       setIsLoadings(false);
+      reset();
     }
-
-    reset();
   };
 
   return (
@@ -153,6 +188,7 @@ const LogInForm = ({ children, setUser, setToken, apiBaseUrl, subdomain, isPageR
           language={language}
           loadingSystemRole={loadingSystemRole}
           isPageReady={isPageReady}
+          subdomain={subdomain}
 
         />
       </div>

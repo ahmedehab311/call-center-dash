@@ -75,55 +75,85 @@ import { getApiInstance } from "@/api/axiosInstanceCallCenter";
 //   }
 // };
 
-export const loginUser = async (credentials, apiBaseUrl, subdomain) => {
+// export const loginUser = async (credentials, apiBaseUrl, subdomain) => {
+//   try {
+//     const systemName = Cookies.get("system_name");
+//     const VERSION = process.env.NEXT_PUBLIC_VERSION;
+//     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+//     const res = await fetch(
+//       `/api/login?apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}&VERSION=${VERSION}`,
+//       {
+//         method: "POST",
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//         body: JSON.stringify({
+//           email: credentials.email,
+//           password: credentials.password,
+//         }),
+//       }
+//     );
+
+//     const data = await res.json();
+
+//     if (res.ok && data?.data?.token) {
+//       Cookies.set("token", data.data.token, {
+//         secure: false,
+//         sameSite: "Strict",
+//         // domain: ".myres.me",
+//         expires: 365,
+//       });
+//       Cookies.set("user", JSON.stringify(data.data.user), {
+//         secure: false,
+//         sameSite: "Strict",
+//         // domain: ".myres.me",
+//         expires: 365,
+//       });
+
+//       return {
+//         user: data.data.user,
+//         token: data.data.token,
+//         messages: data.messages || [],
+//       };
+//     } else {
+//       return {
+//         error: true,
+//         messages: data.messages || ["Login failed"],
+//       };
+//     }
+//   } catch (error) {
+//     console.error("Error in loginUser:", error);
+//     throw error;
+//   }
+// };
+export const loginUser = async ({ email, password, apiBaseUrl, subdomain }) => {
   try {
     const systemName = Cookies.get("system_name");
     const VERSION = process.env.NEXT_PUBLIC_VERSION;
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+
     const res = await fetch(
       `/api/login?apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}&VERSION=${VERSION}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: credentials.email,
-          password: credentials.password,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       }
     );
 
     const data = await res.json();
 
     if (res.ok && data?.data?.token) {
-      Cookies.set("token", data.data.token, {
-        secure: false,
-        sameSite: "Strict",
-        // domain: ".myres.me",
-        expires: 365,
-      });
-      Cookies.set("user", JSON.stringify(data.data.user), {
-        secure: false,
-        sameSite: "Strict",
-        // domain: ".myres.me",
-        expires: 365,
-      });
+      Cookies.set("token", data?.data.token, { secure: false, sameSite: "Strict", expires: 365 });
+      localStorage.setItem("user", JSON.stringify(data?.data.user));
 
-      return {
-        user: data.data.user,
-        token: data.data.token,
-        messages: data.messages || [],
-      };
+      return { success: true, user: data.data.user, token: data.data.token, messages: data.messages || [] };
     } else {
-      return {
-        error: true,
-        messages: data.messages || ["Login failed"],
-      };
+      return { success: false, messages: data.messages || ["Login failed"] };
     }
   } catch (error) {
     console.error("Error in loginUser:", error);
-    throw error;
+    return { success: false, messages: ["Unexpected error occurred"] };
   }
 };
 

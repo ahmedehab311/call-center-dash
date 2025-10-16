@@ -1,4 +1,5 @@
 // src/redux/slices/systemRoleSlice.js
+import { menusConfig } from "@/config/menus";
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import Cookies from "js-cookie";
@@ -15,12 +16,11 @@ export const fetchSystemRole = createAsyncThunk(
       );
 
       const data = await res.json();
-
+      console.log("data login",data);
+      
       if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
         throw new Error("Invalid token");
       }
-
-      console.log("data", data);
       return data;
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);

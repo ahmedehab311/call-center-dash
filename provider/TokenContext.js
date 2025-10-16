@@ -11,11 +11,11 @@ export const TokenProvider = ({ children }) => {
 
   useEffect(() => {
     const storedToken = Cookies.get("token");
-    const storedUser = Cookies.get("user");
+    const storedUser = localStorage.getItem("user");
     if (storedToken) setToken(storedToken);
     if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
+      try {   
+        setUser(storedUser);
       } catch (err) {
         console.error("Invalid user cookie data:", err);
       }

@@ -2,7 +2,6 @@
 let storage;
 
 if (typeof window !== "undefined") {
-  // نستخدم localStorage فقط في الـ client
   const localStorage = window.localStorage;
   storage = {
     getItem: (key) => Promise.resolve(localStorage.getItem(key)),

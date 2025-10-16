@@ -18,32 +18,35 @@ import { useDispatch } from "react-redux";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
 import { useSelector } from "react-redux";
+import { menusConfig } from "@/config/menus";
+import Cookies from "js-cookie";
 const LoginPage = () => {
   const { theme: config, setTheme: setConfig, isRtl } = useThemeStore();
-  const { theme: mode } = useTheme();
   const theme = themes.find((theme) => theme.name === config);
   const { apiBaseUrl, subdomain } = useSubdomin();
-  // console.log("apiBaseUrl",apiBaseUrl);
-  // console.log("subdomain",subdomain);
   const { setToken, setUser, token } = useAuth();
   const dispatch = useDispatch();
   const [isPageReady, setIsPageReady] = useState(false);
-  const { roleData, loading: loadingSystemRole, error: errorSystemRole } = useSelector((state) => state.systemRole);
-
-  console.log("roleData", roleData);
-
+  const { roleData, loading: loadingSystemRole } = useSelector((state) => state.systemRole);
+  console.log('roleData', roleData);
+  
+  const allowedModules = roleData?.response?.data || [];
+  console.log('allowedModules', allowedModules);
+  const { allowedPaths } = menusConfig("en", allowedModules);
+  console.log('allowedPaths', allowedPaths);
   useEffect(() => {
-    if (apiBaseUrl) {
-      dispatch(fetchSystemRole(apiBaseUrl));
+    if (!allowedModules) return;
+    if (allowedModules.length > 0) {
+      // const { allowedPaths } = menusConfig("en", allowedModules);
+      Cookies.set("allowed_paths", JSON.stringify(allowedPaths), {
+        secure: false,
+        sameSite: "Strict",
+        expires: 365,
+      });
     }
-  }, [dispatch, apiBaseUrl]);
+  }, [allowedModules]);
+  const firstPath = allowedPaths[0];
 
-
-  useEffect(() => {
-    if (!loadingSystemRole && roleData) {
-      setIsPageReady(true);
-    }
-  }, [loadingSystemRole, roleData])
   return (
     <div className="loginwrapper  bg-primary  flex  justify-center items-center">
       <div
@@ -54,7 +57,7 @@ const LoginPage = () => {
           <div className="flex flex-col xl:flex-row items-center w-full gap-y-12">
             <div className="basis-full xl:basis-1/2 w-full">
               <div className="w-full  xl:w-[480px]  relative z-20">
-                <LogInForm subdomain={subdomain} apiBaseUrl={apiBaseUrl} setToken={setToken} setUser={setUser} isPageReady={isPageReady} roleData={roleData} loadingSystemRole={loadingSystemRole} />
+                <LogInForm subdomain={subdomain} firstPath={firstPath} apiBaseUrl={apiBaseUrl} setToken={setToken} setUser={setUser} roleData={roleData} loadingSystemRole={loadingSystemRole} allowedPaths={allowedPaths} />
               </div>
             </div>
             <div className="basis-full xl:basis-1/2 hidden xl:flex justify-end items-center relative">

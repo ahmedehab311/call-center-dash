@@ -28,7 +28,7 @@ const ProfileInfo = () => {
 
 
   useEffect(() => {
-    const cookieData = Cookies.get("user");
+    const cookieData = localStorage.getItem("user");
     if (cookieData) {
       try {
         const parsedData = JSON.parse(cookieData);

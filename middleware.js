@@ -5,6 +5,7 @@ export function middleware(req) {
     cookies().get("language")
   const language = languageCookie ? languageCookie.value : null;
   const accessToken = cookies().get("token");
+  const allowedPathsCookie = cookies().get("allowed_paths");
   const currentPath = req.nextUrl.pathname;
   const url = req.nextUrl.clone();
 
@@ -30,12 +31,36 @@ export function middleware(req) {
       return NextResponse.redirect(new URL(newUrl, req.url));
     }
   }
+  if (allowedPathsCookie) {
+    try {
+      const allowedPaths = JSON.parse(allowedPathsCookie.value);
+
+      const cleanedCurrentPath = currentPath.endsWith("/")
+        ? currentPath.slice(0, -1)
+        : currentPath;
+
+      const isAllowed = allowedPaths.some((path) => {
+        if (path.includes("/:")) {
+          const regex = new RegExp("^" + path.replace("/:id", "/[^/]+") + "$");
+          return regex.test(cleanedCurrentPath);
+        }
+        return path === cleanedCurrentPath;
+      });
+
+      if (!isAllowed && cleanedCurrentPath.includes("/dashboard")) {
+        const lang = currentPath.split("/")[1] || "en"; 
+        return NextResponse.rewrite(new URL(`/${lang}/not-found`, req.url));
+      }
+    } catch (err) {
+      console.error("Error parsing allowed_paths cookie:", err);
+    }
+  }
+
+
+
+
   return NextResponse.next();
 }
-
-// export const config = {
-//   matcher: ["/:lang/dashboard/:path*"],
-// };
 export const config = {
-  matcher: ["/", "/:lang/dashboard/:path*"], // يشتغل بس على الصفحة الرئيسية
+  matcher: ["/", "/:lang/dashboard/:path*"],
 };

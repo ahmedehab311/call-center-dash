@@ -15,6 +15,7 @@ import { usePathname } from "next/navigation";
 import { useSelector } from "react-redux";
 import Link from "next/link";
 import LayoutLoader from "/components/layout-loader.jsx";
+import Cookies from "js-cookie";
 
 const PopoverSidebar = ({ trans, lang }) => {
   const { collapsed, sidebarBg } = useSidebar();
@@ -22,18 +23,11 @@ const PopoverSidebar = ({ trans, lang }) => {
   const currentLang = useSelector((state) => state.language.language);
 
   const { roleData, loading, error } = useSelector((state) => state.systemRole);
-  console.log("roleData", roleData);
   const allowedModules = roleData?.response?.data || [];
-  const menus = useMemo(() => {
-    const allMenus = menusConfig(currentLang).sidebarNav.classic || [];
-    return allMenus.filter(
-      (item) => !item.label || allowedModules.includes(item.label)
-    );
-  }, [currentLang, allowedModules]);
-  // const menus = useMemo(
-  //   () => menusConfig(currentLang).sidebarNav.classic || [],
-  //   [currentLang]
-  // );
+  const { sidebarNav } = menusConfig(currentLang, allowedModules);
+  const menus = sidebarNav.classic
+
+
   const [activeMultiMenu, setMultiMenu] = useState(null);
   const [activeSubmenu, setActiveSubmenu] = useState(null);
   // console.log("Trans object:", trans);

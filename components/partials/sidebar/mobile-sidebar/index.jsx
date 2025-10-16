@@ -12,23 +12,16 @@ import SingleMenuItem from "./single-menu-item";
 import SubMenuHandler from "./sub-menu-handler";
 import NestedSubMenu from "../common/nested-menus";
 import { useSelector } from "react-redux";
+import Cookies from "js-cookie";
 const MobileSidebar = ({ trans, collapsed, className }) => {
   const { sidebarBg, mobileMenu, setMobileMenu } = useSidebar();
   const [activeSubmenu, setActiveSubmenu] = useState(null);
   const [activeMultiMenu, setMultiMenu] = useState(null);
   const currentLang = useSelector((state) => state.language.language);
-  // const menus = useMemo(() => menusConfig(currentLang).sidebarNav.classic || [], [currentLang]);
-  const { roleData, loading, error } = useSelector((state) => state.systemRole);
-  
-  console.log("roleData", roleData);
+  const { roleData } = useSelector((state) => state.systemRole);
   const allowedModules = roleData?.response?.data || [];
-
-  const menus = useMemo(() => {
-    const allMenus = menusConfig(currentLang).sidebarNav.classic || [];
-    return allMenus.filter(
-      (item) => !item.label || allowedModules.includes(item.label)
-    );
-  }, [currentLang, allowedModules]);
+  const { sidebarNav } = menusConfig(currentLang, allowedModules);
+  const menus = sidebarNav.classic
 
   const toggleSubmenu = (i) => {
     if (activeSubmenu === i) {

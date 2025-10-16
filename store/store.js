@@ -36,7 +36,6 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
   import { persistReducer, persistStore } from "redux-persist";
   import storage from "./storage";
-
   import themeReducer from "./slices/themeSlice";
   // import sidebarReducer from "./slices/sidebarSlice";
   import languageReducer from "./slices/languageSlice";
@@ -52,7 +51,7 @@ import { configureStore, combineReducers } from "@reduxjs/toolkit";
   const persistConfig = {
     key: "systemRole",
     storage,
-    whitelist: ["roleData"], 
+    whitelist: ["systemRole"], 
   };
 
 
@@ -71,9 +70,17 @@ import { configureStore, combineReducers } from "@reduxjs/toolkit";
 
   const persistedReducer = persistReducer(persistConfig, rootReducer);
 
-  export const store = configureStore({
-    reducer: persistedReducer,
-  });
+export const store = configureStore({
+  reducer: persistedReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({
+      serializableCheck: {
+        // تجاهل actions اللي عندها هذه القيم غير serializable
+        ignoredActions: ['persist/PERSIST', 'persist/REHYDRATE'],
+      },
+    }),
+});
+
 
   export const persistor = persistStore(store);
 
