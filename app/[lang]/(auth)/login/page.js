@@ -23,13 +23,14 @@ import Cookies from "js-cookie";
 const LoginPage = () => {
   const { theme: config, setTheme: setConfig, isRtl } = useThemeStore();
   const theme = themes.find((theme) => theme.name === config);
+
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { setToken, setUser, token } = useAuth();
   const dispatch = useDispatch();
-  const [isPageReady, setIsPageReady] = useState(false);
-  const systemName = Cookies.get("system_name");
-  const env = Cookies.get("system_name");
-  const { roleData, loading: loadingSystemRole, error: errorSystemRole } = useSelector((state) => state.systemRole);
+
+
+  const { roleData, loading: loadingSystemRole } = useSelector((state) => state.systemRole);
+
   const allowedModules = roleData?.response?.data || [];
 
   const { allowedPaths } = menusConfig("en", allowedModules);
@@ -45,28 +46,14 @@ const LoginPage = () => {
       });
     }
   }, [allowedModules]);
+
   const firstPath = allowedPaths[0];
 
-
-  // console.log("subdomain", subdomain);
-  // console.log("systemName", systemName);
-  // console.log("allowedModules", allowedModules);
-  // console.log("firstPath", firstPath);
-
-
   useEffect(() => {
-    // if (subdomain === systemName) return;
-
     dispatch(fetchSystemRole(apiBaseUrl));
-
   }, [apiBaseUrl, dispatch]);
 
 
-  // useEffect(() => {
-  //   if (!loadingSystemRole && roleData) {
-  //     setIsPageReady(true);
-  //   }
-  // }, [loadingSystemRole, roleData])
   return (
     <div className="loginwrapper  bg-primary  flex  justify-center items-center">
       <div
@@ -77,7 +64,7 @@ const LoginPage = () => {
           <div className="flex flex-col xl:flex-row items-center w-full gap-y-12">
             <div className="basis-full xl:basis-1/2 w-full">
               <div className="w-full  xl:w-[480px]  relative z-20">
-                <LogInForm subdomain={subdomain} firstPath={firstPath} apiBaseUrl={apiBaseUrl} setToken={setToken} setUser={setUser} isPageReady={isPageReady} roleData={roleData} loadingSystemRole={loadingSystemRole} allowedPaths={allowedPaths} />
+                <LogInForm subdomain={subdomain} firstPath={firstPath} apiBaseUrl={apiBaseUrl} setToken={setToken} setUser={setUser} roleData={roleData} loadingSystemRole={loadingSystemRole} allowedPaths={allowedPaths} />
               </div>
             </div>
             <div className="basis-full xl:basis-1/2 hidden xl:flex justify-end items-center relative">
