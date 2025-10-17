@@ -28,6 +28,7 @@ const LoginPage = () => {
   const dispatch = useDispatch();
   const [isPageReady, setIsPageReady] = useState(false);
   const systemName = Cookies.get("system_name");
+  const env = Cookies.get("system_name");
   const { roleData, loading: loadingSystemRole, error: errorSystemRole } = useSelector((state) => state.systemRole);
   const allowedModules = roleData?.response?.data || [];
 
@@ -51,13 +52,14 @@ const LoginPage = () => {
   // console.log("systemName", systemName);
   // console.log("allowedModules", allowedModules);
   // console.log("firstPath", firstPath);
-  // console.log("apiBaseUrl ", apiBaseUrl  );
 
 
   useEffect(() => {
+    // if (subdomain === systemName) return;
+
     dispatch(fetchSystemRole(apiBaseUrl));
 
-  }, [apiBaseUrl, subdomain, dispatch]);
+  }, [apiBaseUrl, dispatch]);
 
 
   // useEffect(() => {
