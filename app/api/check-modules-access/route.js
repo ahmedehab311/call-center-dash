@@ -21,7 +21,6 @@ export async function GET(req) {
 
         const data = await response.json();
 
-        console.log("dataroute", data);
 
         return new Response(JSON.stringify(data), {
             status: response.status,

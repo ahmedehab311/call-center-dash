@@ -34,7 +34,7 @@ const schema = z.object({
   password: z.string().min(6),
 });
 
-const LogInForm = ({ children, firstPath, allowedPaths, setUser, setToken, apiBaseUrl, subdomain, isPageReady, roleData, loadingSystemRole }) => {
+const LogInForm = ({ children, firstPath, setUser, setToken, apiBaseUrl, subdomain, roleData, loadingSystemRole }) => {
 
   const router = useRouter();
   const dispatch = useDispatch();
@@ -186,7 +186,6 @@ const LogInForm = ({ children, firstPath, allowedPaths, setUser, setToken, apiBa
           trans={trans}
           language={language}
           loadingSystemRole={loadingSystemRole}
-          isPageReady={isPageReady}
           subdomain={subdomain}
 
         />

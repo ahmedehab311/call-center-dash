@@ -1,5 +1,4 @@
-// src/redux/slices/systemRoleSlice.js
-import { menusConfig } from "@/config/menus";
+
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import Cookies from "js-cookie";
@@ -11,16 +10,18 @@ export const fetchSystemRole = createAsyncThunk(
       const systemName = Cookies.get("system_name");
 
       const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
-      const res = await fetch(
-        `/api/check-modules-access?apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`
-      );
-
-      const data = await res.json();
-      
-      if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
-        throw new Error("Invalid token");
+      if (apiBaseUrl) {
+        const res = await fetch(
+          `/api/check-modules-access?apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`
+        );
+        const data = await res.json();
+        if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
+          throw new Error("Invalid token");
+        }
+        return data;
       }
-      return data;
+
+
     } catch (error) {
       return rejectWithValue(error.response?.data || error.message);
     }

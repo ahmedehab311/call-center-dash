@@ -17,7 +17,6 @@ export async function POST(req) {
 
         const url = `${apiBaseUrl}/${VERSION}/auth/login`;
 
-
         const response = await fetch(url, {
             method: "POST",
             headers: {

@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 export function middleware(req) {
   const languageCookie =
     cookies().get("language")
-  const language = languageCookie ? languageCookie.value : null;
+  const language = languageCookie || "en";
   const accessToken = cookies().get("token");
   const allowedPathsCookie = cookies().get("allowed_paths");
   const currentPath = req.nextUrl.pathname;
@@ -11,6 +11,10 @@ export function middleware(req) {
 
   if (currentPath.includes("/dashboard") && !accessToken) {
     return NextResponse.redirect(new URL(`/en/login`, req.url));
+  }
+
+  if (currentPath.includes("en/login") && accessToken) {
+    return NextResponse.redirect(new URL(`/en/dashboard`, req.url));
   }
   if (url.pathname === "/") {
     if (accessToken) {
@@ -48,7 +52,7 @@ export function middleware(req) {
       });
 
       if (!isAllowed && cleanedCurrentPath.includes("/dashboard")) {
-        const lang = currentPath.split("/")[1] || "en"; 
+        const lang = currentPath.split("/")[1] || "en";
         return NextResponse.rewrite(new URL(`/${lang}/not-found`, req.url));
       }
     } catch (err) {

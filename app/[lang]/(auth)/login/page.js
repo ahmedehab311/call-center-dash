@@ -20,20 +20,24 @@ import { useAuth } from "@/provider/TokenContext";
 import { useSelector } from "react-redux";
 import { menusConfig } from "@/config/menus";
 import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
 const LoginPage = () => {
   const { theme: config, setTheme: setConfig, isRtl } = useThemeStore();
   const theme = themes.find((theme) => theme.name === config);
 
+  const router = useRouter();
+  const dispatch = useDispatch();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { setToken, setUser, token } = useAuth();
-  const dispatch = useDispatch();
-
 
   const { roleData, loading: loadingSystemRole } = useSelector((state) => state.systemRole);
 
   const allowedModules = roleData?.response?.data || [];
 
   const { allowedPaths } = menusConfig("en", allowedModules);
+
+
+
 
   useEffect(() => {
     if (allowedModules.length > 0) {
@@ -50,7 +54,9 @@ const LoginPage = () => {
   const firstPath = allowedPaths[0];
 
   useEffect(() => {
-    dispatch(fetchSystemRole(apiBaseUrl));
+    if (apiBaseUrl) {
+      dispatch(fetchSystemRole(apiBaseUrl));
+    }
   }, [apiBaseUrl, dispatch]);
 
 
