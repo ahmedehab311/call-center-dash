@@ -130,7 +130,6 @@ const LogInForm = ({ children, firstPath, allowedPaths, setUser, setToken, apiBa
   //   reset();
   // };
 
-  console.log("roleDataشششش", roleData);
 
   const onSubmit = async (data) => {
     setIsLoadings(true);

@@ -16,7 +16,6 @@ export const fetchSystemRole = createAsyncThunk(
       );
 
       const data = await res.json();
-      console.log("data login",data);
       
       if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
         throw new Error("Invalid token");
