@@ -35,15 +35,20 @@ const LoginPage = () => {
   const allowedModules = roleData?.response?.data || [];
 
   const { allowedPaths } = menusConfig("en", allowedModules);
+  const [firstPath, setFirstPath] = useState('')
 
-
-
-
+  // console.log("firstPath", firstPath);
   useEffect(() => {
     if (allowedModules.length > 0) {
       const { allowedPaths } = menusConfig("en", allowedModules);
-
+      const firstPath = allowedPaths[0];
+      setFirstPath(firstPath)
       Cookies.set("allowed_paths", JSON.stringify(allowedPaths), {
+        secure: false,
+        sameSite: "Strict",
+        expires: 365,
+      });
+      Cookies.set("first_p", JSON.stringify(firstPath), {
         secure: false,
         sameSite: "Strict",
         expires: 365,
@@ -51,7 +56,10 @@ const LoginPage = () => {
     }
   }, [allowedModules]);
 
-  const firstPath = allowedPaths[0];
+
+  // const firstPath = allowedPaths[0];
+
+
 
   useEffect(() => {
     if (apiBaseUrl) {

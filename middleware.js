@@ -6,6 +6,8 @@ export function middleware(req) {
   const language = languageCookie || "en";
   const accessToken = cookies().get("token");
   const allowedPathsCookie = cookies().get("allowed_paths");
+  const firstPathCookie = cookies().get("first_p");
+  const firstPath = firstPathCookie ? JSON.parse(firstPathCookie.value) : "/en";
   const currentPath = req.nextUrl.pathname;
   const url = req.nextUrl.clone();
 
@@ -13,18 +15,17 @@ export function middleware(req) {
     return NextResponse.redirect(new URL(`/en/login`, req.url));
   }
 
-  if (currentPath.includes("en/login") && accessToken) {
-    return NextResponse.redirect(new URL(`/en/dashboard`, req.url));
+  if (currentPath.includes("/en/login") && accessToken) {
+    return NextResponse.redirect(new URL(`${firstPath}`, req.url));
   }
   if (url.pathname === "/") {
     if (accessToken) {
-      url.pathname = "/en/dashboard";
+      url.pathname = `${firstPath}`;
     } else {
       url.pathname = "/en/login";
     }
     return NextResponse.redirect(url);
   }
-
 
   if (language) {
     const currentUrl = req.nextUrl.pathname;

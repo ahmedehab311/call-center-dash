@@ -118,12 +118,12 @@ function GiftCards() {
   const labelLoadingCards = 'gift Cards'
   const labelLoadingOneCard = 'Card Details'
   const labelLoadingOneCardtransactions = 'Card transactions '
-  if (process.env.NODE_ENV === "development") {
-    // console.log("apiBaseUrl", apiBaseUrl);
-    console.log("cards  ", Cards);
-    console.log("card one", Card);
-    console.log("selectedCardId", selectedCardId);
-  }
+  // if (process.env.NODE_ENV === "development") {
+  //   // console.log("apiBaseUrl", apiBaseUrl);
+  //   console.log("cards  ", Cards);
+  //   console.log("card one", Card);
+  //   console.log("selectedCardId", selectedCardId);
+  // }
   const inputRef = useRef(null);
   const [file, setFile] = useState(null)
   const [error, setError] = useState('')
