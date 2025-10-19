@@ -53,12 +53,20 @@ export function middleware(req) {
       });
 
       if (!isAllowed && cleanedCurrentPath.includes("/dashboard")) {
-        const lang = currentPath.split("/")[1] || "en";
-        return NextResponse.rewrite(new URL(`/${lang}/not-found`, req.url));
+         return NextResponse.rewrite(new URL(`/en/not-found`, req.url));
+      }
+
+      if (
+        !cleanedCurrentPath.startsWith("/en/dashboard") &&
+        cleanedCurrentPath !== "/en/login"
+      ) {
+        return NextResponse.redirect(new URL(`/en/not-found`, req.url));
       }
     } catch (err) {
       console.error("Error parsing allowed_paths cookie:", err);
     }
+
+
   }
 
 
