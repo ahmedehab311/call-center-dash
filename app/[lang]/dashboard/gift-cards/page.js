@@ -22,6 +22,7 @@ import {
 import { ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
   Dialog,
   DialogTrigger,
@@ -642,9 +643,14 @@ function GiftCards() {
                           </button>
                         </DialogTrigger>
 
-                        <DialogContent size="4xl">
-                          <DialogHeader>
+                        <DialogContent hiddenCloseIcon={true} size="4xl">
+                          <DialogHeader className='flex items-center justify-between mb-3'>
                             <DialogTitle className="text-important">Transactions Card</DialogTitle>
+                            <DialogPrimitive.Close className=" rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                              <X className="h-4 w-4" />
+                              <span className="sr-only">Close</span>
+                            </DialogPrimitive.Close>
+
                           </DialogHeader>
 
                           <StatusHandler
@@ -689,13 +695,16 @@ function GiftCards() {
                                 </Table>
 
                                 {/* Pagination */}
-                                <PaginationAllItems
-                                  currentItems={currentItems}
-                                  currentPage={currentPage}
-                                  setCurrentPage={setCurrentPage}
-                                  pageCount={Math.ceil(Card.transactions.length / itemsPerPage)}
-                                  isLoading={lodaingFetchCard}
-                                />
+                                <div className="space-y-1.5 mt-3 mb-1">
+
+                                  <PaginationAllItems
+                                    currentItems={currentItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={Math.ceil(Card.transactions.length / itemsPerPage)}
+                                    isLoading={lodaingFetchCard}
+                                  />
+                                </div>
                               </>
                             )}
                           </StatusHandler>

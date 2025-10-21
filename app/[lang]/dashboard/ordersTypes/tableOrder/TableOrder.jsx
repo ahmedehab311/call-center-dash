@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/table";
 import { Icon } from "@iconify/react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useThemeColor } from "@/hooks/useThemeColor";
 export function BasicDataTable({
   orders,
   searchUser,
@@ -53,8 +54,7 @@ export function BasicDataTable({
   const isOnline = useOnlineStatus();
 
   const router = useRouter();
-  const { theme } = useTheme();
-  const [color, setColor] = useState("");
+  const { theme, color } = useThemeColor();
   const [sorting, setSorting] = useState([]);
   const [columnFilters, setColumnFilters] = useState([]);
   const [columnVisibility, setColumnVisibility] = useState({});
@@ -301,14 +301,6 @@ export function BasicDataTable({
     (_, i) => startPage + i
   );
 
-  useEffect(() => {
-    if (theme === "dark") {
-      setColor("#fff");
-    } else {
-      setColor("#000");
-    }
-  }, [theme]);
-
   // day number selected
 
   const handledaysNumberChange = (selectedOption) => {
@@ -412,7 +404,7 @@ export function BasicDataTable({
       </div>
 
       <div>
-       <Table className="min-w-[800px] mt-2 rounded-lg border border-default-200 shadow-sm">
+        <Table className="min-w-[800px] mt-2 rounded-lg border border-default-200 shadow-sm">
           <TableHeader className="bg-gray-200 dark:bg-gray-900 md:text-[13px] lg:text-[12px] ">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

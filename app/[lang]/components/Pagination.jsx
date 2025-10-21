@@ -66,7 +66,7 @@ function PaginationAllItems({
 
   const visiblePages = getVisiblePages(currentPage, pageCount);
   return (
-    <div>
+    <>
       {pageCount > 1 && currentItems?.length > 0 && !isLoading && isOnline && (
         <Pagination>
           <PaginationContent>
@@ -111,7 +111,7 @@ function PaginationAllItems({
           </PaginationContent>
         </Pagination>
       )}
-    </div>
+    </>
   );
 }
 

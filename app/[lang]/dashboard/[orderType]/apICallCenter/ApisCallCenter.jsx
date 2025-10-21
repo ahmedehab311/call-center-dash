@@ -51,18 +51,24 @@ export const fetchMenu = async (restaurantId, priceList, token, apiBaseUrl) => {
       }
     );
 
-    const message = response?.data?.message;
+    const invalidTokenMessage = response?.data?.message;
 
+    const data = response.data;
+
+    const messageRes = data?.messages?.message;
+    if (messageRes === "No menus found") {
+
+      return { empty: true, messageRes };
+    }
 
     if (
-      typeof message === "string" &&
-      message.toLowerCase().includes("invalid token")
+      typeof invalidTokenMessage === "string" &&
+      invalidTokenMessage.toLowerCase().includes("invalid token")
     ) {
-      // نرمي error عشان نوصله في onError
+
       throw new Error("Invalid token");
     }
 
-    // console.log("priceList fetchMenu", priceList);
     return response.data.data.menus[0];
   } catch (error) {
     console.error("Error fetching menu:", error);

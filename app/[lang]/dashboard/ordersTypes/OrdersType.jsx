@@ -1,16 +1,6 @@
 import { useEffect, useState } from "react";
 import StatCard from "./StatCard";
-import {
-  Package,
-  PlusSquare,
-  Hourglass,
-  Settings,
-  Truck,
-  CheckCheck,
-  Ban,
-  XCircle,
-  ThumbsDown,
-} from "lucide-react";
+
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +16,7 @@ import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useOrder } from "@/hooks/OrderContext";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/provider/TokenContext";
+import { getStats } from "@/lib/utils";
 function OrdersType() {
   const pathname = usePathname();
   const { addCustomBreadcrumbs, clearCustomBreadcrumbs } = useBreadcrumbHistory();
@@ -35,11 +26,11 @@ function OrdersType() {
   const [selectedDayNumber, setSelectedDayNumber] = useState(1);
   // const [token, setToken] = useState(null);
 
-    const { token } = useAuth();
-  
-    // if (process.env.NODE_ENV === "development") {
-    //   console.log("token", token);
-    // }
+  const { token } = useAuth();
+
+  // if (process.env.NODE_ENV === "development") {
+  //   console.log("token", token);
+  // }
   const {
     data: orders,
     isLoading: isLoadingorders,
@@ -69,6 +60,8 @@ function OrdersType() {
   });
   const [orderIdOrPhone, setOrderIdOrPhone] = useState("");
   const [searchTrigger, setSearchTrigger] = useState(false);
+
+
   const {
     data: searchUser,
     isLoading: isLoadingSearchUser,
@@ -93,78 +86,10 @@ function OrdersType() {
   if (error?.message === "Invalid token") {
     handleInvalidToken();
   }
-
+  const stats = getStats(orders);
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
 
-  const stats = [
-    {
-      icon: Package,
-      // number: `${orders?.total?.count}`,
-      number: orders?.total?.count ?? "—",
-      label: "Total Orders",
-      statusKey: "Total",
-      color: "text-[#231f20]",
-      borderColor: "border-[#231f20]",
-    },
-    {
-      icon: PlusSquare,
-      number: orders?.countByStatus?.new?.count ?? "—",
-      label: "New",
-      statusKey: "New",
-      color: "text-[#f39c12]",
-      borderColor: "border-[#f39c12]",
-    },
-    {
-      icon: Hourglass,
-      number: orders?.countByStatus?.pending?.count ?? "—",
-      label: "Pending",
-      statusKey: "Pending",
-      borderColor: "border-[#8e44ad]",
-      color: "text-[#8e44ad]",
-    },
-    {
-      icon: Settings,
-      number: orders?.countByStatus?.processing?.count ?? "—",
-      label: "Processing",
-      statusKey: "Processing",
-      color: "text-[#2980b9]",
-      borderColor: "border-[#2980b9]",
-    },
-    {
-      icon: Truck,
-      number: orders?.countByStatus?.inWay?.count ?? "—",
-      label: "In way",
-      statusKey: "In-way",
-      borderColor: "border-[#B53471]",
-      color: "text-[#B53471]",
-    },
-    {
-      icon: CheckCheck,
-      number: orders?.countByStatus?.delivered?.count ?? "—",
-      label: "Delivered",
-      statusKey: "Delivered",
-      borderColor: "border-[#2ecc71]",
-      color: "text-[#2ecc71]",
-    },
-    {
-      icon: XCircle,
-      number: orders?.countByStatus?.canceled?.count ?? "—",
-      label: "Cancelled",
-      statusKey: "canceled",
-      borderColor: "border-[#df1f27]",
-      color: "text-[#df1f27]",
-    },
-    {
-      icon: ThumbsDown,
-      number: orders?.countByStatus?.rejected?.count ?? "—",
-      label: "Rejected",
-      statusKey: "rejected",
-      color: "text-[#df1f27]",
-      borderColor: "border-[#df1f27]",
-    },
-
-  ];
   useEffect(() => {
     // لو رجعت للداشبورد نفسها، رجّعها على Total
     if (pathname === "/en/dashboard") {
@@ -177,7 +102,7 @@ function OrdersType() {
       {selectedStatus === "Total" && isOnline && orders?.total?.count > 0 && (
         <>
           {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full mt-3 mb-5 "> */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 w-full mt-3 mb-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 w-full mt-3 mb-5">
             <Card >
               <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Order Source</CardHeader>
               <CardContent className="p-2 pt-0">

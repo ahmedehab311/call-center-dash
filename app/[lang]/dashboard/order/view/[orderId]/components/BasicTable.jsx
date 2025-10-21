@@ -11,7 +11,7 @@ const BasicTable = ({ OrderDetails, OrderDetailsItem, order, language, handleVoi
     localStorage.setItem("order", JSON.stringify(order));
     router.push(`/${language}/dashboard/edit-order`);
   };
-  console.log("OrderDetailsItem", OrderDetailsItem);
+  // console.log("OrderDetailsItem", OrderDetailsItem);
 
 
   if (!OrderDetailsItem) return null;
@@ -25,11 +25,9 @@ const BasicTable = ({ OrderDetails, OrderDetailsItem, order, language, handleVoi
   return (
     <>
       <div className="container">
-        {/* الهيدر فوق الجدول */}
         <HeaderTable
           handleEditOrder={handleEditOrder}
           OrderDetails={OrderDetails} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders} />
-        {/* الجدول */}
         <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
 
       </div>

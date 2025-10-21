@@ -19,18 +19,22 @@ import {
 import { toast } from "react-hot-toast";
 import { useVoidOrder } from "@/hooks/useVoidOrder";
 import { useAuth } from "@/provider/TokenContext";
+import { Button } from "@/components/ui/button";
+import ComplaneOrder from "./components/ComplainOrder";
+import { useThemeColor } from "@/hooks/useThemeColor";
 export default function OrderViewPage({ params }) {
   const { orderId } = params;
-  const { theme } = useTheme();
   const { apiBaseUrl, subdomain } = useSubdomin();
+  const { token } = useAuth();
+  const { theme, color } = useThemeColor();
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
-  const { token } = useAuth();
-  const [color, setColor] = useState("");
   const [order, setOrder] = useState([]);
   const [OrderDetails, setOrderDetails] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState([]);
   const [OrderDetailsItem, setOrderDetailsItem] = useState([]);
+  const [orderorderId, setOrderorderId] = useState(null);
+  // console.log("orderorderId", orderorderId);
 
   const {
     data: branches,
@@ -86,9 +90,12 @@ export default function OrderViewPage({ params }) {
       setLoadingOrders(true)
       const response = await fetchViewOrder(token, apiBaseUrl, orderId);
       if (response) {
+
+
         setOrder(response);
         setOrderDetails(response.details);
         setOrderDetailsItem(response.items);
+        setOrderorderId(response.details.order_id)
       }
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -117,7 +124,7 @@ export default function OrderViewPage({ params }) {
     orderCheck: OrderDetails?.check_id,
     OrderDetailsItem, refetch: fetchdata,
   });
-  // console.log("cartItems", cartItems);
+  // console.log("OrderDetails", OrderDetails);
 
   useEffect(() => {
     if (branches?.length > 0) {
@@ -147,13 +154,7 @@ export default function OrderViewPage({ params }) {
       setSelectedStatus(foundStatus || null);
     }
   }, [statusOptions, OrderDetails?.status]);
-  useEffect(() => {
-    if (theme === "dark") {
-      setColor("#fff");
-    } else {
-      setColor("#000");
-    }
-  }, [theme]);
+
   useEffect(() => {
     if (Deliveries?.length > 0) {
       setDeliveryOptions(
@@ -274,7 +275,7 @@ export default function OrderViewPage({ params }) {
       <div className="flex gap-4  flex-col md:flex-row mt-3 mb-5 ">
         {/* الجدول على الشمال */}
         <div className="md:w-1/2 w-full flex flex-col gap-2" >
-          <Card title="Order Info" className="p-4 shadow-sm rounded-2xl">
+          <Card title="Order Info" className="px-4 shadow-sm rounded-2xl">
             <BasicTable
               OrderDetailsItem={OrderDetailsItem}
               OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders}
@@ -285,20 +286,23 @@ export default function OrderViewPage({ params }) {
           </Card> */}
         </div>
 
-        {/* الكروت على اليمين تحت بعض */}
         <div className="md:w-1/2 w-full flex flex-col gap-4">
-          {/* الكرت الأول */}
-          <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
-            <div className="flex justify-between my-2">
-              <p>Name: {OrderDetails?.user_data?.user_name}</p>
-              <p>Phone: {OrderDetails?.user_data?.phone}</p>
-            </div>
+
+          <Card title="Order Details" className="px-4 shadow-sm rounded-2xl py-4">
             <div className="flex justify-between">
-              <p>Order date: {OrderDetails?.created_at}</p>
-              <p>Order id: {OrderDetails?.order_id}</p>
+              <div className="flex flex-col mb-3">
+                <p>Name: {OrderDetails?.user_data?.user_name}</p>
+                <p className="my-2">Phone: {OrderDetails?.user_data?.phone}</p>
+                <p>Order date: {OrderDetails?.created_at}</p>
+              </div>
+              <div className="flex  flex-col">
+                <p>Order id: {OrderDetails?.order_id}</p>
+                <ComplaneOrder orderorderId={orderorderId} />
+
+              </div>
             </div>
 
-            <div className="flex gap-2 justify-between my-4">
+            <div className="flex gap-2 justify-between ">
               <div className="w-[48%]">
                 <p className="mb-1 text-sm">Change branch:</p>
                 <Select
@@ -309,6 +313,11 @@ export default function OrderViewPage({ params }) {
                   styles={selectStyles(theme, color)}
                   value={selectedBranch}
                   onChange={handleChangeBranch}
+                  isDisabled={
+                    OrderDetails?.status === "Delivered" ||
+                    OrderDetails?.status === "Canceled" ||
+                    OrderDetails?.status === "Rejected"
+                  }
                 />
               </div>
               <div className="w-[48%]">
@@ -321,6 +330,11 @@ export default function OrderViewPage({ params }) {
                   options={statusOptions}
                   value={selectedStatus}
                   onChange={handleChangeStatus}
+                  isDisabled={
+                    OrderDetails?.status === "Delivered" ||
+                    OrderDetails?.status === "Canceled" ||
+                    OrderDetails?.status === "Rejected"
+                  }
                 />
               </div>
             </div>
@@ -328,7 +342,7 @@ export default function OrderViewPage({ params }) {
 
           </Card>
 
-          {/* الكرت الثاني */}
+
           <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
             {/* Address في أول الكارت */}
             <p className="mb-4">
@@ -367,7 +381,7 @@ export default function OrderViewPage({ params }) {
           </Card>
 
 
-          {/* الكرت الثالث */}
+
           <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
             <h2 className="text-md font-semibold mb-2">Delivery details</h2>
             <div className="flex justify-between my-2 flex-wrap gap-4">
@@ -396,6 +410,11 @@ export default function OrderViewPage({ params }) {
                   options={DeliveryOptions}
                   value={selectedDelivery}
                   onChange={handleChangeDelivery}
+                  isDisabled={
+                    OrderDetails?.status === "Delivered" ||
+                    OrderDetails?.status === "Canceled" ||
+                    OrderDetails?.status === "Rejected"
+                  }
                 />
               </div>
             </div>

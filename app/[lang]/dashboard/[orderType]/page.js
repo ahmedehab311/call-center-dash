@@ -234,8 +234,6 @@ function CreateOrder({ params }) {
     queryKey: ["TaxList"],
     queryFn: () => fetchTax(apiBaseUrl),
   });
-  // console.log("Tax in basic", Tax);
-  // console.log("orderType in basic", orderType);
 
   const {
     data: menu,
@@ -258,7 +256,7 @@ function CreateOrder({ params }) {
     keepPreviousData: true,
   });
 
-  const sections = menu?.sections.length > 0
+  const sections = menu?.sections?.length > 0
     ? [{ id: "all", name_en: "All", name_ar: "الكل" }, ...menu.sections]
     : [];
 
@@ -2335,11 +2333,6 @@ function CreateOrder({ params }) {
         orderId,
         orderCheck,
       });
-      // console.log("cartItems createOrder",cartItems);
-      // console.log("savedBranchafter ", savedBranch);
-      // console.log("savedBranch?.value after ", savedBranch?.value);
-      // console.log("orderCheck", orderCheck);
-
       toast.success(`Order ${isEditMode ? "updated" : "created"} successfully`);
       setCreateOrderDialogOpen(false);
       setStaticMassageError("")
@@ -2795,8 +2788,8 @@ function CreateOrder({ params }) {
                   isOnline={isOnline}
                   isLoading={isLoadingMenu}
                   error={errorMenu}
-                  isEmpty={filteredSections.length === 0}
-                  emptyMessage="No menu found"
+                  isEmpty={menu?.empty === true}
+                  emptyMessage={menu?.messageRes || "No menu found"}
                   loadingMessage="Loading menu..."
                   errorMessage="Error loading menu "
                 >

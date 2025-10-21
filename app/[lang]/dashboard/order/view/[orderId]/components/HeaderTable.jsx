@@ -10,17 +10,26 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid,loadingOrders }) {
+import { getStats } from "@/lib/utils";
+export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid, loadingOrders }) {
+
+    const stats = getStats();
+    const statusStyle = stats.find(
+        (s) => s.statusKey.toLowerCase() === OrderDetails?.status?.toLowerCase()
+    );
+    // console.log("statusStyle", statusStyle)
 
     return (
 
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-2 gap-2">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:gap-6 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2  my-5">
+
+            <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 text-sm font-medium text-gray-700 dark:text-gray-300 ">
                 {OrderDetails?.check_id && (
-                    <span>Check: {OrderDetails?.check_id}</span>
+                    <span className="border-[1px] border-primary  px-2 py-1 rounded-[10px]"># {OrderDetails?.check_id}</span>
                 )}
-                <span>Source: {OrderDetails?.source}</span>
-                <span>Status: {OrderDetails?.status}</span>
+                <span className="border-[1px] border-[#1abc9c]  px-2 py-1 rounded-[10px]">{OrderDetails?.source}</span>
+
+                <span className={`border-[1px] ${statusStyle?.borderColor || "border-gray-300"}  px-2 py-1 rounded-[10px]`}>{OrderDetails?.status}</span>
             </div>
 
             <div className="flex gap-3">

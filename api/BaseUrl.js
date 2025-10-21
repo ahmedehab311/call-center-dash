@@ -14,4 +14,4 @@ export const getSubdomain = () => {
 
 // carlos-delivery   
 // jwmarriott        ['giftCards']
-// demo              ['callcenter','giftCards']
+// demo              ['callcenter','giftCards'] 

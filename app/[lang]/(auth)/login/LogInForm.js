@@ -134,11 +134,11 @@ const LogInForm = ({ children, firstPath, setUser, setToken, apiBaseUrl, subdoma
   const onSubmit = async (data) => {
     setIsLoadings(true);
 
-    if (roleData?.error === "Tenant not found") {
-      toast.error(`${subdomain} does not exist`);
-      setIsLoadings(false);
-      return;
-    }
+    // if (roleData?.error === "Tenant not found") {
+    //   toast.error(`${subdomain} does not exist`);
+    //   setIsLoadings(false);
+    //   return;
+    // }
 
     const { email, password } = data;
 

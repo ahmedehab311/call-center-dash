@@ -24,12 +24,12 @@ import {
 } from "../../components/FormFields";
 import { useSections } from "../sections/apisSection";
 import { useAuth } from "@/provider/TokenContext";
+import { useThemeColor } from "@/hooks/useThemeColor";
 function CreateSection() {
   const animatedComponents = makeAnimated();
   const { apiBaseUrl } = useSubdomin();
-  const { theme } = useTheme();
   const fileInputRef = useRef(null);
-  const [color, setColor] = useState("");
+  const { theme, color } = useThemeColor();
   const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [restaurantsSelect, setRestaurantsSelect] = useState(null);
@@ -93,13 +93,6 @@ function CreateSection() {
     }
   }, [restaurantOptions, setValue]);
 
-  useEffect(() => {
-    if (theme === "dark") {
-      setColor("#fff");
-    } else {
-      setColor("#000");
-    }
-  }, [theme]);
 
   const handleRemoveImage = () => {
     setImagePreview(null);

@@ -3,8 +3,9 @@ import React from 'react'
 export default function DataOrderPrice({ OrderDetails, loadingOrders }) {
    
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 my-4 mx-2 text-sm p-2 justify-items-center">
-            {/* العمود الأول */}
+        // <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-6 my-4 mx-2 text-sm p-2 justify-items-center">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-6 my-4 mx-2 text-sm p-2 justify-items-center">
+
             <div className="flex flex-col gap-4 mr-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
                     <span className="font-semibold w-28">Payment type:</span>
@@ -16,7 +17,7 @@ export default function DataOrderPrice({ OrderDetails, loadingOrders }) {
                 </div>
             </div>
 
-            {/* العمود الثاني */}
+
             <div className="flex flex-col gap-4 mr-">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
                     <span className="font-semibold w-28">Delivery fees:</span>
@@ -32,8 +33,8 @@ export default function DataOrderPrice({ OrderDetails, loadingOrders }) {
                 </div>
             </div>
 
-            {/* العمود الثالث */}
-            <div className="flex flex-col gap-4 ml-4">
+   
+            <div className="flex flex-col gap-4 2xl:ml-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
                     <span className="font-semibold w-28">Tax fees:</span>
                     <span>{OrderDetails?.tax_fees}</span>
