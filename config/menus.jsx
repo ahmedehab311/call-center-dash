@@ -99,6 +99,7 @@ const extraAllowedPaths = {
   callcenter: [
     "/en/dashboard/order/view/:id",
     "/en/dashboard/edit-order",
+    "/en/dashboard/complaints",
   ],
   restaurantManagement: [
     "/en/dashboard/restaurants",
@@ -190,6 +191,14 @@ const getLocalizedLinks = (language, userRoles = []) => {
           isOpen: false,
           isHide: false,
           label: "giftcards",
+        },
+        {
+          title: "Complaints",
+          icon: GiftCard,
+          href: `/${language}/dashboard/complaints`,
+          isOpen: false,
+          isHide: false,
+          label: "callcenter",
         },
       ],
     },

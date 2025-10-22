@@ -18,6 +18,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import { complaintSchema } from "./Schema";
 import FormComplain from "./formComplain";
+import IsDataComplaint from "./isDataComplaint";
 function ComplaneOrder({ orderorderId }) {
     const {
         register,
@@ -34,8 +35,8 @@ function ComplaneOrder({ orderorderId }) {
     });
     const { theme, color } = useThemeColor();
     const [open, setOpen] = useState(false);
-    // const [isDataComplaint, setIsDataComplaint] = useState(true);
-    const [isDataComplaint, setIsDataComplaint] = useState(false);
+    const [isDataComplaint, setIsDataComplaint] = useState(true);
+    // const [isDataComplaint, setIsDataComplaint] = useState(false);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
     const [otherText, setOtherText] = useState("");
 
@@ -65,7 +66,7 @@ function ComplaneOrder({ orderorderId }) {
 
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button className={`mt-2 capitalize ${isDataComplaint ? "bg-red-600 hover:bg-red-500" : ""}`} >{isDataComplaint ? "read Complain" : "Complain"}</Button>
+                <Button className={`mt-2 capitalize ${isDataComplaint ? "bg-red-600 hover:bg-red-500" : ""}`} >{isDataComplaint ? "view Complain" : "Complain"}</Button>
             </DialogTrigger>
 
             <DialogContent hiddenCloseIcon={true} size="spical" className="p-6 rounded-2xl flex flex-col gap-4" onOpenAutoFocus={(e) => { e.preventDefault() }}>
@@ -80,7 +81,7 @@ function ComplaneOrder({ orderorderId }) {
 
 
                 <StatusHandler>
-                    {isDataComplaint ? <div>isDataComplaint</div> :
+                    {isDataComplaint ? <IsDataComplaint /> :
                         <FormComplain
                             onSubmit={handleSubmit(onSubmit)}
                             selectedComplaint={selectedComplaint}

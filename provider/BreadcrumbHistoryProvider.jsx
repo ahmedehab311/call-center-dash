@@ -19,6 +19,7 @@ export const BreadcrumbHistoryProvider = ({ children }) => {
     "/en/dashboard/items",
     "/en/dashboard/restaurants",
     "/en/dashboard/gift-cards",
+    "/en/dashboard/complaints",
   ];
 
   const formatLabel = (path) => {

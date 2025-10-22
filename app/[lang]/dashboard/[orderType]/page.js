@@ -362,7 +362,7 @@ function CreateOrder({ params }) {
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
 
-  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards"];
+  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards","complaints"];
   if (!validRoutes.includes(orderType)) {
     notFound();
   }

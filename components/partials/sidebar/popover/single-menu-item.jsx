@@ -24,6 +24,7 @@ const SingleMenuItem = ({ item, collapsed, trans, lang }) => {
       orders: "orders",
       menu: "menu",
       giftCards: "gift-cards",
+      complaints: "complaints",
     };
 
     if (pathname === `/${lang}/dashboard` || pathname === "/dashboard") {

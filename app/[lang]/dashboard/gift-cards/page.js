@@ -225,8 +225,7 @@ function GiftCards() {
 
   }
   return (
-    <div className="">
-
+    <>
       <div className="flex justify-between gap-4 my- items-center">
         <div className="flex gap-4 items-center">
 
@@ -721,7 +720,7 @@ function GiftCards() {
 
         </StatusHandler>
       </div>
-    </div >
+    </ >
   )
 }
 
