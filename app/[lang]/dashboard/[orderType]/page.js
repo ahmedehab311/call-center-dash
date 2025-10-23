@@ -296,6 +296,7 @@ function CreateOrder({ params }) {
       console.error("Error fetching user:", error);
     },
   });
+console.log("selectedUser",selectedUser);
 
   const [activeSection, setActiveSection] = useState("all");
   const [counter, setCounter] = useState(1);
@@ -2297,9 +2298,9 @@ function CreateOrder({ params }) {
   const [isOpenUserData, setIsOpenUserData] = useState(true);
   // console.log("apiBaseUrl create order", apiBaseUrl);
   const [visibleItems, setVisibleItems] = useState(20);
-  const lastOrder = selectedUser?.orders?.reduce((latest, order) => {
+  const lastOrder = selectedUser?.latest_orders?.reduce((latest, order) => {
     return new Date(order.created_at) > new Date(latest.created_at) ? order : latest;
-  }, selectedUser?.orders[0]);
+  }, selectedUser?.latest_orders[0]);
 
   const fetchMoreData = () => {
     setVisibleItems((prev) => prev + 12); // كل مرة يزود 12
@@ -2315,7 +2316,7 @@ function CreateOrder({ params }) {
         address: selectedAddress?.id,
         area: selectedAddress?.area,
         notes: data.notes || "",
-        source: data.ordersource,
+        source: data.latest_ordersource,
         status: data.orderstatus === 1 ? "pending" : "New",
         insertcoupon: data.insertcoupon,
         insertpoints: data.insertpoints,

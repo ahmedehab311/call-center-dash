@@ -24,7 +24,7 @@ export default function LastOrdersDialog({
     selectedUser,
     handleReorder, error, isLoading, isOnline
 }) {
-    const orders = [...(selectedUser?.orders || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
+    const orders = [...(selectedUser?.latest_orders || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
 
     return (
         <Dialog open={iSLastOrderDialogOpen} onOpenChange={setLastOrderDialogOpen}>

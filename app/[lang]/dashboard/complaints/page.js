@@ -9,6 +9,15 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import StatusHandler from "@/lib/StatusHandler";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 function Complaints() {
   const complaintsData = [
     {
@@ -32,7 +41,6 @@ function Complaints() {
   ];
   return (
     <StatusHandler>
-
       <Table className="rounded-md bg-card text-card-foreground shadow-sm p-4">
         <TableHeader>
           <TableRow>
@@ -52,12 +60,28 @@ function Complaints() {
               <TableCell>{complaint.createdBy}</TableCell>
               <TableCell>{complaint.solvedBy}</TableCell>
               <TableCell>
-                <Button
-                  variant="outline"
-                  size="sm"
-                >
-                  View
-                </Button>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                    >
+                      View
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent size="lg">
+                    <DialogHeader>
+                      <DialogTitle className="text-important">complaint Details</DialogTitle>
+                    </DialogHeader>
+                    <StatusHandler
+                    >
+                      <div>
+                        data
+                      </div>
+
+                    </StatusHandler>
+                  </DialogContent>
+                </Dialog>
               </TableCell>
             </TableRow>
           ))}

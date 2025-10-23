@@ -8,7 +8,7 @@ export const fetchUserByPhone = async (phone, token, apiBaseUrl) => {
     const response = await axios.get(
       `${apiBaseUrl}/callcenter/user/search?api_token=${token}&phone=${phone}`
     );
-    const userData = response?.data?.users;
+    const userData = response?.data?.user;
 
     // console.log(" response serach user ", response);
     // console.log("serach user ", userData);
