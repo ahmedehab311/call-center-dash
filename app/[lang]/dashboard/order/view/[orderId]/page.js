@@ -34,7 +34,9 @@ export default function OrderViewPage({ params }) {
   const [loadingOrders, setLoadingOrders] = useState([]);
   const [OrderDetailsItem, setOrderDetailsItem] = useState([]);
   const [orderorderId, setOrderorderId] = useState(null);
-  // console.log("orderorderId", orderorderId);
+  const [complaintData, setComplaintData] = useState(null);
+  const [userId, setUserId] = useState(null);
+
 
   const {
     data: branches,
@@ -63,14 +65,15 @@ export default function OrderViewPage({ params }) {
 
   const {
     data: Deliveries,
-    isLoadingDeliveries,
-    errorDeliveries,
+    isLoading: isLoadingDeliveries,
+    error: errorDeliveries,
     refetch: refetchDeliveries,
   } = useQuery({
     queryKey: ["DeliveriesList"],
     queryFn: () => getDeliveries(apiBaseUrl, token),
     enabled: !!token,
   });
+
   const [branchOptions, setBranchOptions] = useState([]);
   const [DeliveryOptions, setDeliveryOptions] = useState([]);
   const [statusOptions, setstatusOptions] = useState([
@@ -84,31 +87,30 @@ export default function OrderViewPage({ params }) {
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [selectedDelivery, setSelectedDelivery] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState(null);
-  const fetchdata = async () => {
 
-    try {
-      setLoadingOrders(true)
-      const response = await fetchViewOrder(token, apiBaseUrl, orderId);
-      if (response) {
+  const {
+    data: ViewOrder,
+    isLoading: isLoadingViewOrder,
+    error: errorViewOrder,
+    refetch: refetchViewOrder,
+    isFetched: isFetchedViewOrder,
+  } = useQuery({
+    queryKey: ["ViewOrderList", orderId],
+    queryFn: () => fetchViewOrder(token, apiBaseUrl, orderId),
+    enabled: !!token && !!orderId,
+  });
 
-
-        setOrder(response);
-        setOrderDetails(response.details);
-        setOrderDetailsItem(response.items);
-        setOrderorderId(response.details.order_id)
-      }
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      toast.error("Failed to fetch order data. Please try again.");
-    } finally {
-      setLoadingOrders(false)
-    }
-    // console.log("response", response);
-
-  };
   useEffect(() => {
-    fetchdata();
-  }, [apiBaseUrl, orderId, token]);
+    if (ViewOrder) {
+      setOrder(ViewOrder);
+      setOrderDetails(ViewOrder.details);
+      setOrderDetailsItem(ViewOrder.items);
+
+      setOrderorderId(ViewOrder.details.id)
+      setComplaintData(ViewOrder.details.complaint)
+      setUserId(ViewOrder.details.user_id)
+    }
+  }, [apiBaseUrl, orderId, token, ViewOrder]);
   const { handleVoidItems, cartItems, setCartItems, loadingVoid } = useVoidOrder({
     // selectedUser,
     userId: OrderDetails?.user?.lookup_id,
@@ -122,7 +124,8 @@ export default function OrderViewPage({ params }) {
     isEditMode: true,
     orderId,
     orderCheck: OrderDetails?.check_id,
-    OrderDetailsItem, refetch: fetchdata,
+    OrderDetailsItem,
+    refetch: refetchViewOrder,
   });
   // console.log("OrderDetails", OrderDetails);
 
@@ -194,7 +197,7 @@ export default function OrderViewPage({ params }) {
 
       if (response) {
         toast.success(response.data.data.message);
-        fetchdata();
+        refetchViewOrder();
         // console.log("selectedStatus.value",selectedStatus.value);
 
       } else {
@@ -222,8 +225,8 @@ export default function OrderViewPage({ params }) {
 
 
       if (response) {
-
         toast.success(response.data.data.message);
+        refetchViewOrder();
 
       } else {
         toast.error("Something went wrong");
@@ -255,6 +258,7 @@ export default function OrderViewPage({ params }) {
 
       if (response) {
         toast.success(response.data.data.message);
+        refetchViewOrder();
       } else {
         toast.error("Something went wrong");
       }
@@ -277,7 +281,7 @@ export default function OrderViewPage({ params }) {
           <Card title="Order Info" className="px-4 shadow-sm rounded-2xl">
             <BasicTable
               OrderDetailsItem={OrderDetailsItem}
-              OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders}
+              OrderDetails={OrderDetails} order={order} language={language} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={isLoadingViewOrder}
             />
           </Card>
           {/* <Card title="Order Info" className="p-2 shadow-sm rounded-2xl">
@@ -296,7 +300,7 @@ export default function OrderViewPage({ params }) {
               </div>
               <div className="flex  flex-col">
                 <p>Order id: {OrderDetails?.order_id}</p>
-                <ComplaneOrder orderorderId={orderorderId} />
+                <ComplaneOrder orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder}  errorViewOrder  = {errorViewOrder} />
 
               </div>
             </div>

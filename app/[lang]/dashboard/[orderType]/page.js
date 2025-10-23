@@ -296,7 +296,7 @@ function CreateOrder({ params }) {
       console.error("Error fetching user:", error);
     },
   });
-console.log("selectedUser",selectedUser);
+  console.log("selectedUser", selectedUser);
 
   const [activeSection, setActiveSection] = useState("all");
   const [counter, setCounter] = useState(1);
@@ -363,7 +363,7 @@ console.log("selectedUser",selectedUser);
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
 
-  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards","complaints"];
+  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards", "complaints"];
   if (!validRoutes.includes(orderType)) {
     notFound();
   }
@@ -2307,8 +2307,9 @@ console.log("selectedUser",selectedUser);
   };
 
   const onSubmithandleCreateOrder = async (data) => {
-    // console.log(" بيانات الطلب:", data);
+    console.log(" بيانات الطلب:", data);
     setLodaingCreateOrder(true);
+    console.log("data.latest_ordersource", data.latest_ordersource);
 
     try {
       await createOrder({
@@ -2316,7 +2317,7 @@ console.log("selectedUser",selectedUser);
         address: selectedAddress?.id,
         area: selectedAddress?.area,
         notes: data.notes || "",
-        source: data.latest_ordersource,
+        source: data.ordersource,
         status: data.orderstatus === 1 ? "pending" : "New",
         insertcoupon: data.insertcoupon,
         insertpoints: data.insertpoints,
@@ -4434,16 +4435,13 @@ console.log("selectedUser",selectedUser);
                         onOpenChange={setCreateOrderDialogOpen}
                       >
                         <DialogContent size="3xl"
+                   
                           // onOpenAutoFocus={(e) => {
                           //   e.preventDefault();
-                          //   couponInputRef.current?.focus();
+                          //   if (couponInputRef.current) {
+                          //     couponInputRef.current.focus();
+                          //   }
                           // }}
-                          onOpenAutoFocus={(e) => {
-                            e.preventDefault();
-                            if (couponInputRef.current) {
-                              couponInputRef.current.focus();
-                            }
-                          }}
                         >
                           <DialogHeader>
                             <DialogTitle className="text-base font-medium text-default-700">
@@ -4488,6 +4486,12 @@ console.log("selectedUser",selectedUser);
                                           );
                                         }}
                                         styles={selectStyles(theme, color)}
+                                           autoFocus={false}
+                    blurInputOnSelect={true} 
+                    controlShouldRenderValue={true} 
+                    onMenuOpen={() => {
+                        document.activeElement?.blur();
+                    }}
                                       />
                                     )}
                                   />

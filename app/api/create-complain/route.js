@@ -1,0 +1,54 @@
+export async function POST(req) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const api_token = searchParams.get("api_token");
+    const apiBaseUrl = searchParams.get("apiBaseUrl");
+    const systemName = searchParams.get("systemName");
+    const VERSION = process.env.NEXT_PUBLIC_VERSION;
+    const AGENT = process.env.NEXT_PUBLIC_AGENT;
+    const body = await req.json();
+
+    const formData = new FormData();
+    formData.append("description", body.description);
+    formData.append("orderId", body.orderId);
+    formData.append("userId", body.userId);
+
+    const url = `${apiBaseUrl}/${VERSION}/${AGENT}/orders/complain?api_token=${api_token}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "System-Name": systemName,
+      },
+      body: formData,
+    });
+
+    const responseText = await response.text();
+
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (parseError) {
+      console.error("JSON parse error:", parseError);
+      data = { rawResponse: responseText };
+    }
+
+    console.log("Response status:", response.status);
+    console.log("Response data:", data);
+
+    return new Response(JSON.stringify(data), {
+      status: response.status,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  } catch (err) {
+    console.error("Server error:", err);
+    return new Response(JSON.stringify({ error: err.message }), {
+      status: 500,
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  }
+}

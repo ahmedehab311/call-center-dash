@@ -190,6 +190,7 @@ export const createOrder = async ({
     console.log("apiBaseUrl", apiBaseUrl);
     console.log("items تغعديلب:", items);
     console.log("formattedItems:", formattedItems);
+    console.log("source:", source);
     console.log(
       "📦 items being sent:",
       JSON.stringify(formattedItems, null, 2)
@@ -205,7 +206,6 @@ export const createOrder = async ({
 
   try {
     // console.log("orderId:", orderId);
-    // console.log("branch:", branch);
     const response = await axios.post(
       `${apiBaseUrl}/callcenter/order/${isEditMode ? "update" : "create"
       }?api_token=${token}`,

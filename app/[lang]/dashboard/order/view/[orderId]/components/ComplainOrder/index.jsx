@@ -19,7 +19,12 @@ import toast from "react-hot-toast";
 import { complaintSchema } from "./Schema";
 import FormComplain from "./formComplain";
 import IsDataComplaint from "./isDataComplaint";
-function ComplaneOrder({ orderorderId }) {
+import { createComplain } from "./apis/index";
+import { useSubdomin } from "@/provider/SubdomainContext";
+import { useAuth } from "@/provider/TokenContext";
+function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder }) {
+    console.log("isLoadingViewOrder", isLoadingViewOrder)
+
     const {
         register,
         handleSubmit,
@@ -33,10 +38,10 @@ function ComplaneOrder({ orderorderId }) {
             otherText: "",
         },
     });
-    const { theme, color } = useThemeColor();
+    const { token } = useAuth();
+
+    const { apiBaseUrl } = useSubdomin();
     const [open, setOpen] = useState(false);
-    const [isDataComplaint, setIsDataComplaint] = useState(true);
-    // const [isDataComplaint, setIsDataComplaint] = useState(false);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
     const [otherText, setOtherText] = useState("");
 
@@ -46,30 +51,45 @@ function ComplaneOrder({ orderorderId }) {
         setValue("complaint", selected);
     };
 
-    const onSubmit = (data) => {
-        const complaintText = data.complaint.label === 'Other' ? data.otherText : data.complaint.label
 
-        const payload = {
-            orderId: orderorderId,
-            complaint: complaintText
+    const onSubmit = async (data) => {
+        try {
+            const complaintText = data.complaint.label === 'Other' ? data.otherText : data.complaint.label;
+
+            const payload = {
+                userId,
+                orderId,
+                description: complaintText
+            };
+
+            const response = await createComplain(token, apiBaseUrl, payload);
+
+            if (response.status === 200) {
+                setOpen(false);
+                toast.success("Complaint Submitted Successfully");
+                refetchViewOrder()
+                setOtherText("");
+                setSelectedComplaint(null);
+                reset();
+            } else {
+                toast.error("Failed to submit complaint");
+            }
+        } catch (error) {
+            console.error("Submission error:", error);
+            toast.error(`Error: ${error.message}`);
         }
-
-        console.log("Final Payload:", payload);
-        setOpen(false);
-        toast.success("Complaint Submitted")
-        setOtherText("");
-        setSelectedComplaint(null);
-        reset();
     };
 
     return (
 
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={setOpen} >
             <DialogTrigger asChild>
-                <Button className={`mt-2 capitalize ${isDataComplaint ? "bg-red-600 hover:bg-red-500" : ""}`} >{isDataComplaint ? "view Complain" : "Complain"}</Button>
+                {!isLoadingViewOrder && (
+                    <Button className={`mt-2 capitalize ${complaintData ? "bg-red-600 hover:bg-red-500" : ""}`} >{complaintData ? "view Complain" : "Complain"}</Button>
+                )}
             </DialogTrigger>
-
-            <DialogContent hiddenCloseIcon={true} size="spical" className="p-6 rounded-2xl flex flex-col gap-4" onOpenAutoFocus={(e) => { e.preventDefault() }}>
+{/* size={complaintData ? "2xl" : "spical"}  */}
+            <DialogContent hiddenCloseIcon={true}  size={complaintData ? "2xl" : "spical"} className="p- ounded-2xl flex flex-col gap-4">
                 <DialogHeader className='flex items-center justify-between '>
                     <DialogTitle className="text-important">Complaint</DialogTitle>
                     <DialogPrimitive.Close className=" rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
@@ -80,8 +100,12 @@ function ComplaneOrder({ orderorderId }) {
                 </DialogHeader>
 
 
-                <StatusHandler>
-                    {isDataComplaint ? <IsDataComplaint /> :
+                <StatusHandler
+                    isLoading={isLoadingViewOrder}
+                    error={errorViewOrder}
+                    loadingMessage="Loading complaint ..."
+                    errorMessage="Error loading complaint ">
+                    {complaintData ? <IsDataComplaint complaintData={complaintData} /> :
                         <FormComplain
                             onSubmit={handleSubmit(onSubmit)}
                             selectedComplaint={selectedComplaint}

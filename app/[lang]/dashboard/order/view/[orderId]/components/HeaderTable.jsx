@@ -14,7 +14,6 @@ import { getStats } from "@/lib/utils";
 export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid, loadingOrders }) {
 
     const stats = getStats();
-    console.log("stats",stats);
     
     const statusStyle = stats.find(
         (s) => s.statusKey.toLowerCase() === OrderDetails?.status?.toLowerCase()

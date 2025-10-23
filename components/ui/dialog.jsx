@@ -21,6 +21,8 @@ const dialogVariants = cva(
         "5xl": "md:max-w-[996px] w-[90%] ",
         "spical": "w-[90%] md:max-w-[850px] min-h-[300px]",
         full: "h-screen max-w-full",
+        "auto": "w-[90%] max-w-fit", // ⭐ حجم أوتوماتيكي
+        "complain": "w-[90%] md:max-w-[500px]",
       },
     },
     defaultVariants: {
@@ -58,7 +60,8 @@ const DialogContent = React.forwardRef(
       overlayClass,
       overlayScroll = false,
       hiddenCloseIcon = false,
-
+      disableAutoFocus = true,
+      autoSize = false,
       ...props
     },
     ref
@@ -68,12 +71,20 @@ const DialogContent = React.forwardRef(
       <DialogPrimitive.Content
 
         ref={ref}
+        // className={cn(
+        //   dialogVariants({ size }),
+        //   "max-h-[85vh] overflow-y-auto ",
+        //   className
+        // )}
         className={cn(
           dialogVariants({ size }),
-          "max-h-[85vh] overflow-y-auto ",
+          "max-h-[85vh] overflow-y-auto", // ⭐ الـ max-h يفضل ثابت
+          autoSize && "h-auto max-h-none", // ⭐ إزالة الـ max-height لو عايز auto size
           className
         )}
         {...props}
+        onOpenAutoFocus={disableAutoFocus ? (e) => e.preventDefault() : undefined}
+        onCloseAutoFocus={disableAutoFocus ? (e) => e.preventDefault() : undefined}
       >
         {children}
         {!hiddenCloseIcon && (

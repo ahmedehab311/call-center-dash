@@ -165,7 +165,7 @@ function OrdersType() {
 //   },
 
 // ];
-    console.log("stats",stats);
+    // console.log("stats",stats);
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
 
