@@ -8,7 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import Select from "react-select";
 import { selectStyles } from "@/lib/utils";
-function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, register, errors }) {
+import { FaSpinner } from "react-icons/fa";
+function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, register, errors, loading }) {
     const { theme, color } = useThemeColor();
     return (
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -70,8 +71,13 @@ function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, regi
             )}
 
             <DialogFooter>
-                <Button type="submit" className="capitalize self-end">
-                    Submit
+
+                <Button type="submit" className="capitalize self-end min-w-[140px]">
+                    {
+                        loading ?
+                            <FaSpinner className="animate-spin" /> : "Submit"
+
+                    }
                 </Button>
             </DialogFooter>
         </form>

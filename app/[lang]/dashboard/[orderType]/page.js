@@ -4515,7 +4515,7 @@ function CreateOrder({ params }) {
                                         className="react-select"
                                         classNamePrefix="select"
                                         value={
-                                          orderSourceOptions.find(
+                                          orderSourceOptions?.find(
                                             (option) =>
                                               option.label === field.value
                                           ) || null

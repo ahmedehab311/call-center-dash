@@ -23,7 +23,7 @@ import { createComplain } from "./apis/index";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
 function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder }) {
-    console.log("isLoadingViewOrder", isLoadingViewOrder)
+
 
     const {
         register,
@@ -44,6 +44,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
     const [open, setOpen] = useState(false);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
     const [otherText, setOtherText] = useState("");
+    const [loading, setLoading] = useState(false)
 
     const handleComplaintChange = (option) => {
         const selected = { id: option.value, label: option.label };
@@ -53,6 +54,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
 
 
     const onSubmit = async (data) => {
+        setLoading(true)
         try {
             const complaintText = data.complaint.label === 'Other' ? data.otherText : data.complaint.label;
 
@@ -77,6 +79,9 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
         } catch (error) {
             console.error("Submission error:", error);
             toast.error(`Error: ${error.message}`);
+        }
+        finally{
+            setLoading(false)
         }
     };
 
@@ -113,6 +118,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                             register={register}
                             errors={errors}
                             otherText={otherText}
+                            loading={loading}
                         />
                     }
                 </StatusHandler>
