@@ -91,6 +91,9 @@ function NewAddressDialog({
 
       await QueryClient.invalidateQueries(["userSearch"]);
       await refetch();
+      if (typeof window !== "undefined") {
+        localStorage.setItem("newAddressAdded", "true");
+      }
       setIsNewAddressDialogOpen(false);
       toast.success("Address added successfully");
       resetAddNewAddress();

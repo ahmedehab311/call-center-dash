@@ -18,7 +18,7 @@ function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, regi
                     placeholder="Select Complaint"
                     className="w-full"
                     classNamePrefix="select"
-                    // styles={selectStyles(theme, color)}
+                    styles={selectStyles(theme, color)}
                     options={complaintOptions.map((item) => ({
                         value: item.id,
                         label: item.label,
@@ -40,12 +40,11 @@ function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, regi
                     onMenuOpen={() => {
                         document.activeElement?.blur();
                     }}
-                    // menuPortalTarget={document.body} // ⭐ علشان الـ menu يظهر فوق الـ Dialog
-                    // menuPosition="fixed" // ⭐ علشان يثبت الـ menu
-                    styles={{
-                        ...selectStyles(theme, color),
-                        menuPortal: base => ({ ...base, zIndex: 9999 }) // ⭐ أعلى z-index
-                    }}
+               
+                    // styles={{
+                    //     ...selectStyles(theme, color),
+                    //     menuPortal: base => ({ ...base, zIndex: 9999 }) 
+                    // }}
                 />
                 {errors.complaint && (
                     <p className="text-red-500 text-sm mt-1">

@@ -118,6 +118,9 @@ function EditAddressDiaolg({
         toast.success("Address updated successfully");
         await queryClient.invalidateQueries(["userSearch"]);
         refetch();
+        if (selectedEditAddress?.id) {
+          localStorage.setItem("editedAddressId", selectedEditAddress.id);
+        }
       } else {
         toast.error("Something went wrong");
       }

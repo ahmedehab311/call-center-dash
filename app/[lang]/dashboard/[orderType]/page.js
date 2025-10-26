@@ -1394,7 +1394,25 @@ function CreateOrder({ params }) {
     setSelectedAddressArray(addresses);
 
     if (addresses.length > 0) {
-
+      const isNewAddressAdded = localStorage.getItem("newAddressAdded") === "true";
+      const editedAddressId = localStorage.getItem("editedAddressId");
+      if (isNewAddressAdded) {
+        const lastAddress = addresses[addresses.length - 1]
+        setSelectedAddress(lastAddress);
+        setAddressWasManuallySelected(true);
+        localStorage.removeItem("newAddressAdded")
+        setDeliveryMethod("delivery");
+        return;
+      }
+      if (editedAddressId) {
+        const editedAddress = addresses.find(addr => addr.id === Number(editedAddressId));
+        if (editedAddress) {
+          setSelectedAddress(editedAddress);
+          setDeliveryMethod("delivery");
+          localStorage.removeItem("editedAddressId")
+        }
+        return;
+      }
       if (!addressWasManuallySelected) {
         const firstAddress = addresses[0];
         setDeliveryMethod("delivery");
@@ -4435,13 +4453,13 @@ function CreateOrder({ params }) {
                         onOpenChange={setCreateOrderDialogOpen}
                       >
                         <DialogContent size="3xl"
-                   
-                          // onOpenAutoFocus={(e) => {
-                          //   e.preventDefault();
-                          //   if (couponInputRef.current) {
-                          //     couponInputRef.current.focus();
-                          //   }
-                          // }}
+
+                        // onOpenAutoFocus={(e) => {
+                        //   e.preventDefault();
+                        //   if (couponInputRef.current) {
+                        //     couponInputRef.current.focus();
+                        //   }
+                        // }}
                         >
                           <DialogHeader>
                             <DialogTitle className="text-base font-medium text-default-700">
@@ -4486,12 +4504,12 @@ function CreateOrder({ params }) {
                                           );
                                         }}
                                         styles={selectStyles(theme, color)}
-                                           autoFocus={false}
-                    blurInputOnSelect={true} 
-                    controlShouldRenderValue={true} 
-                    onMenuOpen={() => {
-                        document.activeElement?.blur();
-                    }}
+                                        autoFocus={false}
+                                        blurInputOnSelect={true}
+                                        controlShouldRenderValue={true}
+                                        onMenuOpen={() => {
+                                          document.activeElement?.blur();
+                                        }}
                                       />
                                     )}
                                   />
