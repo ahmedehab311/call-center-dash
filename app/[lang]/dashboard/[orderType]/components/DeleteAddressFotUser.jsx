@@ -24,7 +24,7 @@ function DeleteAddressFotUser({
   setSelectedAddressArray,
   selectedAddress,
   setSelectedAddress,
-  phone,
+  phone,refetch
 }) {
   const handleEditAddress = (address) => {
     setSelectedEditAddress(address);
@@ -37,6 +37,7 @@ function DeleteAddressFotUser({
 
       toast.success("Address deleted successfully");
       queryClient.invalidateQueries(["userSearch", phone]);
+        refetch();
       // console.log("Response onSubmit delete:", response);
     } catch (error) {
       console.error("Error updating user address:", error);
@@ -51,6 +52,17 @@ function DeleteAddressFotUser({
       setSelectedAddress(
         updatedAddresses.length > 0 ? updatedAddresses[0] : null
       );
+    } else {
+      const stillExists = updatedAddresses.some(
+        (addr) => addr.id === selectedAddress?.id
+      );
+      if (stillExists) {
+        setSelectedAddress(selectedAddress);
+      } else {
+        setSelectedAddress(
+          updatedAddresses.length > 0 ? updatedAddresses[0] : null
+        );
+      }
     }
   };
   return (

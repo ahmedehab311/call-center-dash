@@ -1413,6 +1413,18 @@ function CreateOrder({ params }) {
         }
         return;
       }
+      const keepSelectedAddressId = localStorage.getItem("keepSelectedAddressId");
+      if (keepSelectedAddressId) {
+        const foundAddress = addresses.find(
+          (a) => a.id === Number(keepSelectedAddressId)
+        );
+        if (foundAddress) {
+          setSelectedAddress(foundAddress);
+          setDeliveryMethod("delivery");
+          localStorage.removeItem("keepSelectedAddressId");
+          return;
+        }
+      }
       if (!addressWasManuallySelected) {
         const firstAddress = addresses[0];
         setDeliveryMethod("delivery");
@@ -2539,6 +2551,9 @@ function CreateOrder({ params }) {
     // console.log("id remove", id);
     setLodaingDeletedAddress(true);
     try {
+      if (selectedAddress?.id && selectedAddress.id !== id) {
+        localStorage.setItem("keepSelectedAddressId", selectedAddress.id);
+      }
       const response = await deleteAddress(id, token, apiBaseUrl);
 
       toast.success("Address deleted successfully");
@@ -2560,6 +2575,17 @@ function CreateOrder({ params }) {
       setSelectedAddress(
         updatedAddresses.length > 0 ? updatedAddresses[0] : null
       );
+    } else {
+      const stillExists = updatedAddresses.some(
+        (addr) => addr.id === selectedAddress?.id
+      );
+      if (stillExists) {
+        setSelectedAddress(selectedAddress);
+      } else {
+        setSelectedAddress(
+          updatedAddresses.length > 0 ? updatedAddresses[0] : null
+        );
+      }
     }
 
 
