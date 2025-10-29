@@ -183,6 +183,10 @@
     inset-inline-start: 0;
     -webkit-mask: linear-gradient(black, black 18%, transparent 100%);
     mask: linear-gradient(black, black 18%, transparent 100%);
+    
+    
+ will-change: transform, opacity;
+  backface-visibility: hidden;
   }
 }
 
@@ -341,8 +345,9 @@
 
 @media (min-width: 1280px) {
   .semibox-content-wrapper {
-    margin-left: 56px;
-    margin-right: 56px;
+    margin-left: 80px;
+    margin-left: 65px;
+    // margin-right: 10px;
   }
 }
 

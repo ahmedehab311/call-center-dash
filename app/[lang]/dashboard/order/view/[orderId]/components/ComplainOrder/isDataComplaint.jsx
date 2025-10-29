@@ -3,16 +3,29 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import React, { useState } from 'react'
 
-function IsDataComplaint({ complaintData }) {
+function IsDataComplaint({ complaintData,setOpen }) {
+
     const [inputValue, setInputValue] = useState("");
-    const [subject, setSubject] = useState("Network Issue");
+    const [error, setError] = useState("");
 
     const handleSend = () => {
-        if (inputValue.trim() === "") return;
         console.log("تم الإرسال:", inputValue);
-
         setInputValue("");
+        setError("");
     };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (inputValue.trim() === "") {
+            setError("Reply field is required");
+            return;
+        }
+        setOpen(false)
+        setError("");
+        handleSend();
+    };
+
+
     return (
         <div className="flex flex-col gap-4 ">
             <div className="border p-3 rounded-lg ">
@@ -31,9 +44,7 @@ function IsDataComplaint({ complaintData }) {
                             <p>{complaintData?.created_at || ""}</p>
                         </div>
                     </div>
-                 <div className="w-[1px] bg-[hsl(var(--border)_/_var(--tw-border-opacity,1))] mx-6" style={{ alignSelf: "stretch" }}></div>
-
-
+                    <div className="w-[1px] bg-[hsl(var(--border)_/_var(--tw-border-opacity,1))] mx-6" style={{ alignSelf: "stretch" }}></div>
 
 
                     <div>
@@ -53,19 +64,34 @@ function IsDataComplaint({ complaintData }) {
                 </div>
             </div>
 
-            <div className="flex items-center gap-2">
-                <Input
-                    type="text"
-                    value={inputValue}
-                    onChange={(e) => setInputValue(e.target.value)}
-                    placeholder="Type your reply here..."
-                />
-                <Button
-                    onClick={handleSend}
-                >
-                    SOLVED
-                </Button>
-            </div>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                    <Input
+                        name="reply"
+                        type="text"
+                        value={inputValue}
+                        onChange={(e) => {
+                            setInputValue(e.target.value);
+                            if (error) setError("");
+                        }}
+                        placeholder="Type your reply here..."
+                        required
+                        aria-invalid={!!error}
+                        aria-describedby={error ? "reply-error" : undefined}
+                    />
+                    <Button type="submit">
+                        SOLVED
+                    </Button>
+                </div>
+
+                {error && (
+                    <p id="reply-error" className="text-red-500 text-sm mt-1">
+                        {error}
+                    </p>
+                )}
+            </form>
+
         </div>
     )
 }

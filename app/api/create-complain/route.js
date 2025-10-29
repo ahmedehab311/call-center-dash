@@ -13,7 +13,7 @@ export async function POST(req) {
     formData.append("orderId", body.orderId);
     formData.append("userId", body.userId);
 
-    const url = `${apiBaseUrl}/${VERSION}/${AGENT}/orders/complain?api_token=${api_token}`;
+    const url = `${apiBaseUrl}/${VERSION}/${AGENT}/complaints?api_token=${api_token}`;
 
     const response = await fetch(url, {
       method: "POST",

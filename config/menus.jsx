@@ -158,7 +158,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
           href: `/${language}/dashboard/restaurants`,
           isOpen: false,
           isHide: false,
-          label: "restaurantManagement",
+          label: "callcenter",
         },
         {
           title: "Menus",
@@ -166,7 +166,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
           href: `/${language}/dashboard/menus`,
           isOpen: false,
           isHide: false,
-          label: "menuManagement",
+          label: "callcenter",
         },
         {
           title: "Sections",
@@ -174,7 +174,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
           href: `/${language}/dashboard/sections`,
           isOpen: false,
           isHide: false,
-          label: "menuManagement",
+          label: "callcenter",
         },
         {
           title: "Items",
@@ -182,7 +182,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
           href: `/${language}/dashboard/items`,
           isOpen: false,
           isHide: false,
-          label: "menuManagement",
+          label: "callcenter",
         },
         {
           title: "Gift Cards",

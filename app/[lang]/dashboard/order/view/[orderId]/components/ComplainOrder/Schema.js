@@ -10,6 +10,9 @@ export const complaintSchema = z.object({
             message: "Please select a complaint type",
         }),
     otherText: z.string().optional(),
+    titleText: z
+      .string()
+      .min(1, { message: "Please describe your complaint" }),
 }).refine(
     (data) => {
 
@@ -19,7 +22,34 @@ export const complaintSchema = z.object({
         return true;
     },
     {
-        message: "Please describe your complaint",
+        message: "Please describe your title complaint",
+        path: ["otherText"],
+    }
+);
+export const complaintDoneSchema = z.object({
+    complaint: z
+        .object({
+            id: z.number(),
+            label: z.string(),
+        })
+        .nullable()
+        .refine((val) => val !== null, {
+            message: "Please select a complaint type",
+        }),
+    otherText: z.string().optional(),
+    titleText: z
+      .string()
+      .min(1, { message: "Please describe your complaint" }),
+}).refine(
+    (data) => {
+
+        if (data.complaint?.label === "Other") {
+            return data.otherText && data.otherText.trim().length > 0;
+        }
+        return true;
+    },
+    {
+        message: "Please describe your title complaint",
         path: ["otherText"],
     }
 );

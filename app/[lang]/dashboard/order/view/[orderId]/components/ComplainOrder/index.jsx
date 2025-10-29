@@ -36,6 +36,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
         defaultValues: {
             complaint: null,
             otherText: "",
+            titleText: "",
         },
     });
     const { token } = useAuth();
@@ -44,6 +45,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
     const [open, setOpen] = useState(false);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
     const [otherText, setOtherText] = useState("");
+    const [titleText, setTitleText] = useState("");
     const [loading, setLoading] = useState(false)
 
     const handleComplaintChange = (option) => {
@@ -56,6 +58,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
     const onSubmit = async (data) => {
         setLoading(true)
         try {
+            const complaintTitleText = data.complaint.label === 'Other' ? data.otherText : data.complaint.label;
             const complaintText = data.complaint.label === 'Other' ? data.otherText : data.complaint.label;
 
             const payload = {
@@ -71,6 +74,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                 toast.success("Complaint Submitted Successfully");
                 refetchViewOrder()
                 setOtherText("");
+                setTitleText("");
                 setSelectedComplaint(null);
                 reset();
             } else {
@@ -110,7 +114,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                     error={errorViewOrder}
                     loadingMessage="Loading complaint ..."
                     errorMessage="Error loading complaint ">
-                    {complaintData ? <IsDataComplaint complaintData={complaintData} /> :
+                    {complaintData ? <IsDataComplaint complaintData={complaintData}  setOpen={setOpen}/> :
                         <FormComplain
                             onSubmit={handleSubmit(onSubmit)}
                             selectedComplaint={selectedComplaint}
@@ -118,6 +122,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                             register={register}
                             errors={errors}
                             otherText={otherText}
+                            titleText={titleText}
                             loading={loading}
                         />
                     }

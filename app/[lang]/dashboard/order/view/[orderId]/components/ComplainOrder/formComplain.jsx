@@ -9,6 +9,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import Select from "react-select";
 import { selectStyles } from "@/lib/utils";
 import { FaSpinner } from "react-icons/fa";
+import { Input } from "@/components/ui/input";
 function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, register, errors, loading }) {
     const { theme, color } = useThemeColor();
     return (
@@ -40,11 +41,7 @@ function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, regi
                     onMenuOpen={() => {
                         document.activeElement?.blur();
                     }}
-               
-                    // styles={{
-                    //     ...selectStyles(theme, color),
-                    //     menuPortal: base => ({ ...base, zIndex: 9999 }) 
-                    // }}
+
                 />
                 {errors.complaint && (
                     <p className="text-red-500 text-sm mt-1">
@@ -52,14 +49,13 @@ function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, regi
                     </p>
                 )}
             </div>
-
             {selectedComplaint?.label === "Other" && (
                 <div>
-                    <Textarea
+                    <Input
                         {...register("otherText")}
                         className=""
                         rows={4}
-                        placeholder="Please describe your complaint..."
+                        placeholder="Please describe your title complaint..."
                     />
                     {errors.otherText && (
                         <p className="text-red-500 text-sm mt-1">
@@ -68,6 +64,20 @@ function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, regi
                     )}
                 </div>
             )}
+            <div>
+                <Textarea
+                    {...register("titleText")}
+                    className=""
+                    rows={4}
+                    placeholder="Please describe your complaint..."
+                />
+                {errors.titleText && (
+                    <p className="text-red-500 text-sm mt-1">
+                        {errors.titleText.message}
+                    </p>
+                )}
+            </div>
+
 
             <DialogFooter>
 

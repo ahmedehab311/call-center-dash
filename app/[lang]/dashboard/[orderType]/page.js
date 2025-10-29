@@ -2795,7 +2795,7 @@ function CreateOrder({ params }) {
         setShowRestaurantChangeAlert={setShowRestaurantChangeAlert}
         confirmRestaurantChange={confirmRestaurantChange}
       />
-      <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] gap-4 mt-2">
+      <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] gap-4 ">
         <div className=" order-2 lg:order-1 lg:col-span lg:-4 shadow- rounded-lg m  ">
           {/*  مربع البحث */}
           <Card className="p-4 shadow-md rounded-lg  -ml-[]  ">

@@ -376,7 +376,7 @@ const DynamicBreadcrumbs = () => {
             <BreadcrumbItem
               key={i}
               isCurrent={isLast && customBreadcrumbs.length === 0}
-              className={isActive ? "text-primary font-semibold capitalize" : ""}
+              className={`my-4 ${isActive ? "text-primary font-semibold capitalize" : ""}`}
             >
               {isDashboardLink ? (
                 // Dashboard link - بيتصرف بشكل مختلف حسب الحالة

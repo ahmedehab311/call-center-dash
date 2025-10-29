@@ -46,20 +46,21 @@ const Header = ({ handleOpenSearch, trans }) => {
     }
   }, [isDesktop]);
 
- 
-  
+
+
   if (layout === "semibox" && navbarType !== "hidden") {
     return (
       <ClassicHeader
         className={cn("has-sticky-header rounded-md   ", {
-          "ltr:xl:ml-[72px] rtl:xl:mr-[72px] ": collapsed,
-          "ltr:xl:ml-[272px] rtl:xl:mr-[272px] ": !collapsed,
+          "ltr:xl:ml-[35px] rtl:xl:mr-[35px] ": collapsed,
+          "ltr:xl:ml-[200px] rtl:xl:mr-[200px] ": !collapsed,
 
           "sticky top-6": navbarType === "sticky",
         })}
       >
-        <div className="xl:mx-20 mx-4">
-          <div className="w-full bg-card/90 backdrop-blur-lg md:px-6 px-[15px] py-3 rounded-md my-6 shadow-md border-b">
+        {/* <div className="xl:mx-20 mx-4"> */}
+        <div className="xl:ml-[86px]  xl:mr-[25px] xl:px-0 px-4 ">
+          <div className="w-full bg-card/90 backdrop-blur-lg md:px-6 px-[15px] py-3 rounded-md my-5 mb-[0px] shadow-md border-b">
             <div className="flex justify-between items-center h-full">
               <VerticalHeader
                 sidebarType={sidebarType}

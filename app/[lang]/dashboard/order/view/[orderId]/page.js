@@ -276,7 +276,7 @@ export default function OrderViewPage({ params }) {
     <>
 
 
-      <div className="flex gap-4  flex-col md:flex-row mt-3 mb-5 ">
+      <div className="flex gap-4  flex-col md:flex-row  mb-5 ">
         <div className="md:w-1/2 w-full flex flex-col gap-2" >
           <Card title="Order Info" className="px-4 shadow-sm rounded-2xl">
             <BasicTable
