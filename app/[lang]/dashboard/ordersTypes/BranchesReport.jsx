@@ -166,13 +166,13 @@ const BranchesReport = ({
     !orders.sources ||
     branchLabels.length === 0 ||
     branchSeries.reduce((a, b) => a + b, 0) === 0;
-  if (isLoadingorders) {
-    return (
-      <div className="flex justify-center items-center h-[250px] animate-pulse text-[#fff] text-lg">
-        Loading...
-      </div>
-    );
-  }
+  // if (isLoadingorders) {
+  //   return (
+  //     <div className="flex justify-center items-center h-[250px] animate-pulse text-[#fff] text-lg">
+  //       Loading...
+  //     </div>
+  //   );
+  // }
 
   if (errororders) {
     return (
@@ -181,7 +181,7 @@ const BranchesReport = ({
       </div>
     );
   }
-  if (hasNoResult) {
+  if (!isLoadingorders && hasNoResult) {
     return (
       <div className="flex justify-center items-center h-[180px] text-important text-lg">
         No results.

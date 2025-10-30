@@ -54,8 +54,6 @@ function OrdersType() {
         window.location.href = "/login";
         return;
       }
-
-
       setAllOrders(orders.data.data);
       setDisplayOrders(orders.data.data);
     },
@@ -76,12 +74,7 @@ function OrdersType() {
     // cacheTime: 0,
     // staleTime: 0,
   });
-  // useEffect(() => {
-  //   const storedToken = localStorage.getItem("token");
-  //   if (storedToken) {
-  //     setToken(storedToken);
-  //   }
-  // }, []);
+
   const { handleInvalidToken } = useSession();
 
 
@@ -89,75 +82,7 @@ function OrdersType() {
     handleInvalidToken();
   }
   const stats = getStats(orders);
-  // const stats = [
-  //   {
-  //     icon: Package,
-  //     // number: `${orders?.total?.count}`,
-  //     number: orders?.total?.count ?? "—",
-  //     label: "Total Orders",
-  //     statusKey: "Total",
-  //     color: "text-[#231f20]",
-  //     borderColor: "border-[#231f20]",
-  //   },
-  //   {
-  //     icon: PlusSquare,
-  //     number: orders?.countByStatus?.new?.count ?? "—",
-  //     label: "New",
-  //     statusKey: "New",
-  //     color: "text-[#f39c12]",
-  //     borderColor: "border-[#f39c12]",
-  //   },
-  //   {
-  //     icon: Hourglass,
-  //     number: orders?.countByStatus?.pending?.count ?? "—",
-  //     label: "Pending",
-  //     statusKey: "Pending",
-  //     borderColor: "border-[#8e44ad]",
-  //     color: "text-[#8e44ad]",
-  //   },
-  //   {
-  //     icon: Settings,
-  //     number: orders?.countByStatus?.processing?.count ?? "—",
-  //     label: "Processing",
-  //     statusKey: "Processing",
-  //     color: "text-[#2980b9]",
-  //     borderColor: "border-[#2980b9]",
-  //   },
-  //   {
-  //     icon: Truck,
-  //     number: orders?.countByStatus?.inWay?.count ?? "—",
-  //     label: "In way",
-  //     statusKey: "In-way",
-  //     borderColor: "border-[#B53471]",
-  //     color: "text-[#B53471]",
-  //   },
-  //   {
-  //     icon: CheckCheck,
-  //     number: orders?.countByStatus?.delivered?.count ?? "—",
-  //     label: "Delivered",
-  //     statusKey: "Delivered",
-  //     borderColor: "border-[#2ecc71]",
-  //     color: "text-[#2ecc71]",
-  //   },
-  //   {
-  //     icon: XCircle,
-  //     number: orders?.countByStatus?.canceled?.count ?? "—",
-  //     label: "Cancelled",
-  //     statusKey: "canceled",
-  //     borderColor: "border-[#df1f27]",
-  //     color: "text-[#df1f27]",
-  //   },
-  //   {
-  //     icon: ThumbsDown,
-  //     number: orders?.countByStatus?.rejected?.count ?? "—",
-  //     label: "Rejected",
-  //     statusKey: "rejected",
-  //     color: "text-[#df1f27]",
-  //     borderColor: "border-[#df1f27]",
-  //   },
 
-  // ];
-  // console.log("stats",stats);
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
 
@@ -167,10 +92,11 @@ function OrdersType() {
       setSelectedStatus("Total");
     }
   }, [pathname]);
+  // selectedStatus === "Total" && 
   return (
     <>
 
-      {selectedStatus === "Total" && isOnline && orders?.total?.count > 0 && (
+      {isOnline && (
         <>
           <ChartsSection
             orders={orders}
@@ -183,38 +109,95 @@ function OrdersType() {
       )}
 
       {isOnline ? (
-        <div className="w-full  mb-5">
-          <div className={selectedStatus === "Total" ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" : "flex flex-wrap gap-4"}>
-            {stats.map((stat, index) => (
-              <StatCard
-                key={index}
-                icon={stat.icon}
-                number={stat.number}
-                label={stat.label}
-                onClick={() => {
-                  if (stat.statusKey === "Total") {
-                    setSelectedStatus("Total");
-                    clearCustomBreadcrumbs();
-                  } else {
-                    setSelectedStatus(stat.statusKey);
-                    clearCustomBreadcrumbs();
-                    // addCustomBreadcrumbs(`${stat.label} Orders`);
-                    addCustomBreadcrumbs(`${stat.label}`);
-                  }
-                }}
-                color={stat.color}
-                borderColor={stat.borderColor}
-                language={language}
-                errororders={errororders}
-                isLoadingorders={isLoadingorders}
-                selectedStatus={selectedStatus}
-                setSelectedStatus={setSelectedStatus}
-                statusKey={stat.statusKey}
-              />
-            ))}
-          </div>
+        // <div className="w-full  mb-5">
+        //   <div className={selectedStatus === "Total" ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" : "flex flex-wrap gap-4"}>
+        //     {stats.map((stat, index) => (
+        //       <StatCard
+        //         key={index}
+        //         icon={stat.icon}
+        //         number={stat.number}
+        //         label={stat.label}
+        //         onClick={() => {
+        //           if (stat.statusKey === "Total") {
+        //             setSelectedStatus("Total");
+        //             clearCustomBreadcrumbs();
+        //           } else {
+        //             setSelectedStatus(stat.statusKey);
+        //             clearCustomBreadcrumbs();
+        //             // addCustomBreadcrumbs(`${stat.label} Orders`);
+        //             addCustomBreadcrumbs(`${stat.label}`);
+        //           }
+        //         }}
+        //         color={stat.color}
+        //         borderColor={stat.borderColor}
+        //         language={language}
+        //         errororders={errororders}
+        //         isLoadingorders={isLoadingorders}
+        //         selectedStatus={selectedStatus}
+        //         setSelectedStatus={setSelectedStatus}
+        //         statusKey={stat.statusKey}
+        //       />
+        //     ))}
+        //   </div>
 
+        // </div>
+
+        <div className="w-full mb-5">
+          <div
+            className={
+              selectedStatus === "Total"
+                ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+                : "flex flex-wrap gap-4"
+            }
+          >
+            {isLoadingorders
+              ? Array.from({ length: stats.length }).map((_, i) => (
+                <div
+                  className={`flex items-center justify-between flex-1 ${selectedStatus === "Total" ? "p-6" : "p-3"
+                    } rounded-xl bg-gray-200 dark:bg-gray-800 animate-pulse shadow-sm`}
+                >
+                  <div className="flex flex-col text-left w-full">
+                    <div
+                      className={`${selectedStatus === "Total" ? "h-6 w-16" : "h-4 w-10"
+                        } bg-gray-300 dark:bg-gray-700 rounded mb-2`}
+                    />
+                    <div className="h-3 w-20 bg-gray-300 dark:bg-gray-700 rounded" />
+                  </div>
+                  <div
+                    className={`${selectedStatus === "Total" ? "w-8 h-8" : "w-4 h-4"
+                      } bg-gray-300 dark:bg-gray-700 rounded-full`}
+                  />
+                </div>
+              ))
+              : stats.map((stat, index) => (
+                <StatCard
+                  key={index}
+                  icon={stat.icon}
+                  number={stat.number}
+                  label={stat.label}
+                  onClick={() => {
+                    if (stat.statusKey === "Total") {
+                      setSelectedStatus("Total");
+                      clearCustomBreadcrumbs();
+                    } else {
+                      setSelectedStatus(stat.statusKey);
+                      clearCustomBreadcrumbs();
+                      addCustomBreadcrumbs(`${stat.label}`);
+                    }
+                  }}
+                  color={stat.color}
+                  borderColor={stat.borderColor}
+                  language={language}
+                  errororders={errororders}
+                  isLoadingorders={isLoadingorders}
+                  selectedStatus={selectedStatus}
+                  setSelectedStatus={setSelectedStatus}
+                  statusKey={stat.statusKey}
+                />
+              ))}
+          </div>
         </div>
+
       ) : (
         <div className="flex justify-center items-center h-40 w-full text-lg  text-red-500 ">
           🚨 Internet disconnected

@@ -34,7 +34,7 @@ const UserDeviceReport = ({
   const sourceLabels = ["Delivery", "Pickup"];
   const series = [deliveryCount, pickupCount];
 
- const options = {
+  const options = {
     chart: {
       toolbar: { show: false },
       height: height - 40, // تقليل ارتفاع الشارت نفسه
@@ -90,7 +90,7 @@ const UserDeviceReport = ({
     },
     legend: {
       position: "right",
-        offsetY: 30, // تقليل الإزاحة
+      offsetY: 30, // تقليل الإزاحة
       horizontalAlign: "center",
       labels: {
         colors: `hsl(${theme?.cssVars[mode === "dark" ? "dark" : "light"].chartLabel
@@ -104,76 +104,71 @@ const UserDeviceReport = ({
         radius: 8,
         offsetX: isRtl ? 4 : -4,
       },
-      fontSize: "12px", 
-     formatter: function(seriesName, opts) {
-    const value = opts.w.globals.series[opts.seriesIndex];
-    const total = opts.w.globals.series.reduce((a, b) => a + b, 0);
-    const percentage = ((value / total) * 100).toFixed(2);
-    return `${seriesName}: (${percentage}%)`;
-  }
+      fontSize: "12px",
+      formatter: function (seriesName, opts) {
+        const value = opts.w.globals.series[opts.seriesIndex];
+        const total = opts.w.globals.series.reduce((a, b) => a + b, 0);
+        const percentage = ((value / total) * 100).toFixed(2);
+        return `${seriesName}: (${percentage}%)`;
+      }
     },
     responsive: [
-  {
-    breakpoint: 1500, // لو العرض أقل من 1500px
-    options: {
-      legend: {
-        position: "bottom",
-        offsetY: 0,
+      {
+        breakpoint: 1500, // لو العرض أقل من 1500px
+        options: {
+          legend: {
+            position: "bottom",
+            offsetY: 0,
+          },
+          plotOptions: {
+            pie: { donut: { size: "70%" } },
+          },
+        },
       },
-      plotOptions: {
-        pie: { donut: { size: "70%" } },
+      {
+        breakpoint: 1280, // أقل من 1280px
+        options: {
+          legend: {
+            position: "bottom",
+            offsetY: 0,
+          },
+          plotOptions: {
+            pie: { donut: { size: "70%" } },
+          },
+        },
       },
-    },
-  },
-  {
-    breakpoint: 1280, // أقل من 1280px
-    options: {
-      legend: {
-        position: "bottom",
-        offsetY: 0,
+      {
+        breakpoint: 992, // لابتوب صغير
+        options: {
+          chart: { height: 180 },
+          legend: {
+            position: "bottom",
+            fontSize: "11px",
+          },
+          plotOptions: {
+            pie: { donut: { size: "75%" } },
+          },
+        },
       },
-      plotOptions: {
-        pie: { donut: { size: "70%" } },
+      {
+        breakpoint: 768, // تابلت
+        options: {
+          legend: {
+            position: "bottom",
+            fontSize: "10px",
+          },
+          chart: { height: 160 },
+        },
       },
-    },
-  },
-  {
-    breakpoint: 992, // لابتوب صغير
-    options: {
-      chart: { height: 180 },
-      legend: {
-        position: "bottom",
-        fontSize: "11px",
-      },
-      plotOptions: {
-        pie: { donut: { size: "75%" } },
-      },
-    },
-  },
-  {
-    breakpoint: 768, // تابلت
-    options: {
-      legend: {
-        position: "bottom",
-        fontSize: "10px",
-      },
-      chart: { height: 160 },
-    },
-  },
-],
+    ],
   };
-    const hasNoResult =
+  const hasNoResult =
     !orders ||
     !orders.sources ||
     sourceLabels.length === 0 ||
     series.reduce((a, b) => a + b, 0) === 0;
-  if (isLoadingorders) {
-    return (
-      <div className="flex justify-center items-center h-[250px] animate-pulse text-[#fff] text-lg">
-        Loading...
-      </div>
-    );
-  }
+
+
 
   if (errororders) {
     return (
@@ -182,7 +177,7 @@ const UserDeviceReport = ({
       </div>
     );
   }
-  if (hasNoResult) {
+  if ( !isLoadingorders && hasNoResult) {
     return (
       <div className="flex justify-center items-center h-[180px] text-important text-lg">
         No results.
@@ -191,11 +186,11 @@ const UserDeviceReport = ({
   }
 
   return (
-      <div className="custom-chart flex flex-col justify-between items-between h-full">
+    <div className="custom-chart flex flex-col justify-between items-between h-full">
       <Chart
-         options={{
+        options={{
           ...options,
-           labels: sourceLabels,
+          labels: sourceLabels,
           chart: {
             ...options.chart,
             width: "100%",

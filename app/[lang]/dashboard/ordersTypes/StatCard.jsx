@@ -50,13 +50,22 @@ export default function StatCard({
   return (
     <div
       onClick={onClick}
-      className={`flex items-center justify-between  flex-1  ${selectedStatus === "Total" ? "p-6" : "p-3"}  rounded-xl shadow hover:opacity-90 transition  bg-card cursor-pointer    "rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent"
+      className={`flex items-center justify-between  flex-1  ${selectedStatus === "Total" ? "p-6" : "p-3"}  rounded-xl  hover:opacity-90  cursor-pointer    "rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent"
   ${selectedStatus === "Total" ? "w-full" : ""}  
     ${selectedStatus === statusKey ? `border-2  ${borderColor}` : ""}  `}
 
     >
       <div className="flex flex-col text-left">
         <span
+          className={` ${selectedStatus === "Total" ? "text-xl" : "text-[13px]"
+            }  ${selectedStatus === "Total" ? "font-bold" : "font-medium"
+            }  text-[#000] flex items-center gap-2`}
+        >
+          {/* <CountUp end={number} duration={1.5} className="text-black dark:text-white" /> */}
+          <span className="text-black dark:text-white">{number}</span>
+
+        </span>
+        {/* <span
           className={` ${selectedStatus === "Total" ? "text-xl" : "text-[13px]"
             }  ${selectedStatus === "Total" ? "font-bold" : "font-medium"
             }  text-[#000] flex items-center gap-2`}
@@ -86,7 +95,7 @@ export default function StatCard({
           ) : (
             <CountUp end={number} duration={1.5} className="text-black dark:text-white" />
           )}
-        </span>
+        </span> */}
 
         <span className="text-xs text-[#000] dark:text-white mt-1" >{label}</span>
       </div>
