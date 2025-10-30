@@ -43,8 +43,8 @@ function Complaints() {
           <TableRow>
             <TableHead>ID</TableHead>
             <TableHead>Subject</TableHead>
-            <TableHead>Created By</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead>Created By</TableHead>
             <TableHead>Solved By</TableHead>
             <TableHead>Action</TableHead>
           </TableRow>

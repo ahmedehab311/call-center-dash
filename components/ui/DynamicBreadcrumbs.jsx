@@ -20,8 +20,9 @@ const DynamicBreadcrumbs = () => {
 
   };
 
+ 
   const isDashboardPage = pathname === "/en/dashboard" || pathname.endsWith("/dashboard");
-
+ 
   const normalBreadcrumbs = breadcrumbs.filter(b => b.path !== null);
 
   const customBreadcrumbs = breadcrumbs.filter(b => b.path === null);

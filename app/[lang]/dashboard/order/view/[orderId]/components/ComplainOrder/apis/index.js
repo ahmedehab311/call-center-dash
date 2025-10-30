@@ -18,3 +18,19 @@ export const createComplain = async (token, apiBaseUrl, body) => {
     }
 };
 
+export const updateComplain = async (token, apiBaseUrl, complainId, orderId) => {
+    try {
+        console.log("apiBaseUrl:", apiBaseUrl);
+        
+        const cleanApiBaseUrl = apiBaseUrl?.replace(/\/[^/]+(?=\/api)/, "");
+        const res = await axios.patch(
+            `/api/update-complain?api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}&complainId=${complainId}&orderId=${orderId}`
+        );
+
+        return res;
+    } catch (error) {
+        console.error("Error fetching menu:", error);
+        throw error;
+    }
+};
+

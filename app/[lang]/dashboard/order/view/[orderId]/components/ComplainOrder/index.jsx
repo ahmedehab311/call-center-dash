@@ -24,28 +24,29 @@ import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
 function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder }) {
 
-
     const {
         register,
         handleSubmit,
         setValue,
         watch,
-        formState: { errors }, reset
+        formState: { errors },
+        reset
     } = useForm({
         resolver: zodResolver(complaintSchema),
         defaultValues: {
             complaint: null,
-            otherText: "",
-            titleText: "",
+            descText: "",
+            titleOtherText: "",
         },
     });
+
     const { token } = useAuth();
 
     const { apiBaseUrl } = useSubdomin();
     const [open, setOpen] = useState(false);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
-    const [otherText, setOtherText] = useState("");
-    const [titleText, setTitleText] = useState("");
+    const [descText, setDescText] = useState("");
+    const [titleOtherText, setTitleOtherText] = useState("");
     const [loading, setLoading] = useState(false)
 
     const handleComplaintChange = (option) => {
@@ -56,16 +57,24 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
 
 
     const onSubmit = async (data) => {
+        console.log('data:', data);
+        const { complaint, descText, titleOtherText } = data;
+
+        const payload = {
+            userId,
+            orderId,
+            description: descText,
+            reason: complaint.label,
+        };
+
+        // ✅ أضف otherReason فقط لو فعلاً "Other" وفيه قيمة
+        if (complaint.label === "Other" && titleOtherText?.trim()) {
+            payload.otherReason = titleOtherText.trim();
+        }
+
+        console.log('payload:', payload);
         setLoading(true)
         try {
-            const complaintTitleText = data.complaint.label === 'Other' ? data.otherText : data.complaint.label;
-            const complaintText = data.complaint.label === 'Other' ? data.otherText : data.complaint.label;
-
-            const payload = {
-                userId,
-                orderId,
-                description: complaintText
-            };
 
             const response = await createComplain(token, apiBaseUrl, payload);
 
@@ -73,8 +82,6 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                 setOpen(false);
                 toast.success("Complaint Submitted Successfully");
                 refetchViewOrder()
-                setOtherText("");
-                setTitleText("");
                 setSelectedComplaint(null);
                 reset();
             } else {
@@ -84,11 +91,12 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
             console.error("Submission error:", error);
             toast.error(`Error: ${error.message}`);
         }
-        finally{
+        finally {
             setLoading(false)
         }
     };
 
+    console.log('complaintData:', complaintData);
     return (
 
         <Dialog open={open} onOpenChange={setOpen} >
@@ -97,10 +105,10 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                     <Button className={`mt-2 capitalize ${complaintData ? "bg-red-600 hover:bg-red-500" : ""}`} >{complaintData ? "view Complain" : "Complain"}</Button>
                 )}
             </DialogTrigger>
-{/* size={complaintData ? "2xl" : "spical"}  */}
-            <DialogContent hiddenCloseIcon={true}  size={complaintData ? "2xl" : "spical"} className="p- ounded-2xl flex flex-col gap-4">
+            {/* size={complaintData ? "2xl" : "spical"}  */}
+            <DialogContent hiddenCloseIcon={true} size={complaintData ? "2xl" : "spical"} className="p- ounded-2xl flex flex-col gap-4">
                 <DialogHeader className='flex items-center justify-between '>
-                    <DialogTitle className="text-important">Complaint</DialogTitle>
+                    <DialogTitle className="text-important">{complaintData ? `Case ID ${complaintData?.id}` : "Complain"} </DialogTitle>
                     <DialogPrimitive.Close className=" rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
                         <X className="h-4 w-4" />
                         <span className="sr-only">Close</span>
@@ -114,16 +122,19 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                     error={errorViewOrder}
                     loadingMessage="Loading complaint ..."
                     errorMessage="Error loading complaint ">
-                    {complaintData ? <IsDataComplaint complaintData={complaintData}  setOpen={setOpen}/> :
+                    {complaintData ?
+                        <IsDataComplaint complaintData={complaintData} setOpen={setOpen} orderId={orderId} apiBaseUrl={apiBaseUrl} token={token} />
+                        :
                         <FormComplain
                             onSubmit={handleSubmit(onSubmit)}
                             selectedComplaint={selectedComplaint}
                             handleComplaintChange={handleComplaintChange}
                             register={register}
                             errors={errors}
-                            otherText={otherText}
-                            titleText={titleText}
+                            titleOtherText={titleOtherText}
+                            descText={descText}
                             loading={loading}
+
                         />
                     }
                 </StatusHandler>

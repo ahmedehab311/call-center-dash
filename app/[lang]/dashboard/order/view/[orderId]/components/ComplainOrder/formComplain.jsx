@@ -36,11 +36,11 @@ function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, regi
                         handleComplaintChange(option)
                     }}
                     autoFocus={false}
-                    blurInputOnSelect={true}
-                    controlShouldRenderValue={true}
-                    onMenuOpen={() => {
-                        document.activeElement?.blur();
-                    }}
+                    // blurInputOnSelect={true}
+                    // controlShouldRenderValue={true}
+                    // onMenuOpen={() => {
+                    //     document.activeElement?.blur();
+                    // }}
 
                 />
                 {errors.complaint && (
@@ -52,28 +52,30 @@ function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, regi
             {selectedComplaint?.label === "Other" && (
                 <div>
                     <Input
-                        {...register("otherText")}
+                        {...register("titleOtherText")}
                         className=""
                         rows={4}
+                         maxLength={64}
                         placeholder="Please describe your title complaint..."
                     />
-                    {errors.otherText && (
+                    {errors.titleOtherText && (
                         <p className="text-red-500 text-sm mt-1">
-                            {errors.otherText.message}
+                            {errors.titleOtherText.message}
                         </p>
                     )}
                 </div>
             )}
             <div>
                 <Textarea
-                    {...register("titleText")}
+                    {...register("descText")}
                     className=""
                     rows={4}
+                    maxLength={64}
                     placeholder="Please describe your complaint..."
                 />
-                {errors.titleText && (
+                {errors.descText && (
                     <p className="text-red-500 text-sm mt-1">
-                        {errors.titleText.message}
+                        {errors.descText.message}
                     </p>
                 )}
             </div>

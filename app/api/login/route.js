@@ -13,9 +13,9 @@ export async function POST(req) {
         formData.append("password", body.password);
 
         const VERSION = process.env.NEXT_PUBLIC_VERSION;
-        const env = process.env.NEXT_PUBLIC_ENV;
+        const AGENT = process.env.NEXT_PUBLIC_AGENT;
 
-        const url = `${apiBaseUrl}/${VERSION}/auth/login`;
+        const url = `${apiBaseUrl}/${VERSION}/${AGENT}/login`;
 
         const response = await fetch(url, {
             method: "POST",

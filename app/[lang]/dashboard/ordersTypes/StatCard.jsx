@@ -50,7 +50,7 @@ export default function StatCard({
   return (
     <div
       onClick={onClick}
-      className={`flex items-center justify-between  flex-1  ${selectedStatus === "Total" ? "p-6" : "p-3"}  rounded-xl shadow hover:opacity-90 transition  bg-card cursor-pointer
+      className={`flex items-center justify-between  flex-1  ${selectedStatus === "Total" ? "p-6" : "p-3"}  rounded-xl shadow hover:opacity-90 transition  bg-card cursor-pointer    "rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent"
   ${selectedStatus === "Total" ? "w-full" : ""}  
     ${selectedStatus === statusKey ? `border-2  ${borderColor}` : ""}  `}
 

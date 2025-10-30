@@ -97,75 +97,75 @@ function OrdersType() {
     handleInvalidToken();
   }
   const stats = getStats(orders);
-// const stats = [
-//   {
-//     icon: Package,
-//     // number: `${orders?.total?.count}`,
-//     number: orders?.total?.count ?? "—",
-//     label: "Total Orders",
-//     statusKey: "Total",
-//     color: "text-[#231f20]",
-//     borderColor: "border-[#231f20]",
-//   },
-//   {
-//     icon: PlusSquare,
-//     number: orders?.countByStatus?.new?.count ?? "—",
-//     label: "New",
-//     statusKey: "New",
-//     color: "text-[#f39c12]",
-//     borderColor: "border-[#f39c12]",
-//   },
-//   {
-//     icon: Hourglass,
-//     number: orders?.countByStatus?.pending?.count ?? "—",
-//     label: "Pending",
-//     statusKey: "Pending",
-//     borderColor: "border-[#8e44ad]",
-//     color: "text-[#8e44ad]",
-//   },
-//   {
-//     icon: Settings,
-//     number: orders?.countByStatus?.processing?.count ?? "—",
-//     label: "Processing",
-//     statusKey: "Processing",
-//     color: "text-[#2980b9]",
-//     borderColor: "border-[#2980b9]",
-//   },
-//   {
-//     icon: Truck,
-//     number: orders?.countByStatus?.inWay?.count ?? "—",
-//     label: "In way",
-//     statusKey: "In-way",
-//     borderColor: "border-[#B53471]",
-//     color: "text-[#B53471]",
-//   },
-//   {
-//     icon: CheckCheck,
-//     number: orders?.countByStatus?.delivered?.count ?? "—",
-//     label: "Delivered",
-//     statusKey: "Delivered",
-//     borderColor: "border-[#2ecc71]",
-//     color: "text-[#2ecc71]",
-//   },
-//   {
-//     icon: XCircle,
-//     number: orders?.countByStatus?.canceled?.count ?? "—",
-//     label: "Cancelled",
-//     statusKey: "canceled",
-//     borderColor: "border-[#df1f27]",
-//     color: "text-[#df1f27]",
-//   },
-//   {
-//     icon: ThumbsDown,
-//     number: orders?.countByStatus?.rejected?.count ?? "—",
-//     label: "Rejected",
-//     statusKey: "rejected",
-//     color: "text-[#df1f27]",
-//     borderColor: "border-[#df1f27]",
-//   },
+  // const stats = [
+  //   {
+  //     icon: Package,
+  //     // number: `${orders?.total?.count}`,
+  //     number: orders?.total?.count ?? "—",
+  //     label: "Total Orders",
+  //     statusKey: "Total",
+  //     color: "text-[#231f20]",
+  //     borderColor: "border-[#231f20]",
+  //   },
+  //   {
+  //     icon: PlusSquare,
+  //     number: orders?.countByStatus?.new?.count ?? "—",
+  //     label: "New",
+  //     statusKey: "New",
+  //     color: "text-[#f39c12]",
+  //     borderColor: "border-[#f39c12]",
+  //   },
+  //   {
+  //     icon: Hourglass,
+  //     number: orders?.countByStatus?.pending?.count ?? "—",
+  //     label: "Pending",
+  //     statusKey: "Pending",
+  //     borderColor: "border-[#8e44ad]",
+  //     color: "text-[#8e44ad]",
+  //   },
+  //   {
+  //     icon: Settings,
+  //     number: orders?.countByStatus?.processing?.count ?? "—",
+  //     label: "Processing",
+  //     statusKey: "Processing",
+  //     color: "text-[#2980b9]",
+  //     borderColor: "border-[#2980b9]",
+  //   },
+  //   {
+  //     icon: Truck,
+  //     number: orders?.countByStatus?.inWay?.count ?? "—",
+  //     label: "In way",
+  //     statusKey: "In-way",
+  //     borderColor: "border-[#B53471]",
+  //     color: "text-[#B53471]",
+  //   },
+  //   {
+  //     icon: CheckCheck,
+  //     number: orders?.countByStatus?.delivered?.count ?? "—",
+  //     label: "Delivered",
+  //     statusKey: "Delivered",
+  //     borderColor: "border-[#2ecc71]",
+  //     color: "text-[#2ecc71]",
+  //   },
+  //   {
+  //     icon: XCircle,
+  //     number: orders?.countByStatus?.canceled?.count ?? "—",
+  //     label: "Cancelled",
+  //     statusKey: "canceled",
+  //     borderColor: "border-[#df1f27]",
+  //     color: "text-[#df1f27]",
+  //   },
+  //   {
+  //     icon: ThumbsDown,
+  //     number: orders?.countByStatus?.rejected?.count ?? "—",
+  //     label: "Rejected",
+  //     statusKey: "rejected",
+  //     color: "text-[#df1f27]",
+  //     borderColor: "border-[#df1f27]",
+  //   },
 
-// ];
-    // console.log("stats",stats);
+  // ];
+  // console.log("stats",stats);
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
 
@@ -181,8 +181,27 @@ function OrdersType() {
       {selectedStatus === "Total" && isOnline && orders?.total?.count > 0 && (
         <>
           {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full mt-3 mb-5 "> */}
+            {/* <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.1 }}
+              >
+                <Card className="  active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
+                  <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Order Source</CardHeader>
+                  <CardContent className="p-2 pt-0">
+                    <div className="dashtail-legend ">
+                      <UserDeviceReport
+                        orders={orders}
+                        errororders={errororders}
+                        isLoadingorders={isLoadingorders}
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div> */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 w-full  mb-5">
-            <Card >
+
+            <Card className="  active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
               <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Order Source</CardHeader>
               <CardContent className="p-2 pt-0">
                 <div className="dashtail-legend ">
@@ -195,7 +214,7 @@ function OrdersType() {
               </CardContent>
             </Card>
 
-            <Card >
+            <Card className="rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
               <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Delivery Types</CardHeader>
               <CardContent className="p-2 pt-0">
                 <div className="dashtail-legend">
@@ -210,7 +229,7 @@ function OrdersType() {
               </CardContent>
             </Card>
 
-            <Card >
+            <Card className="rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
               <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Branches</CardHeader>
               <CardContent className="p-2 pt-0">
                 <div className="dashtail-legend">
@@ -239,7 +258,7 @@ function OrdersType() {
                 onClick={() => {
                   if (stat.statusKey === "Total") {
                     setSelectedStatus("Total");
-                    clearCustomBreadcrumbs(); 
+                    clearCustomBreadcrumbs();
                   } else {
                     setSelectedStatus(stat.statusKey);
                     clearCustomBreadcrumbs();
@@ -267,7 +286,6 @@ function OrdersType() {
       )
       }
 
-      {/* الجدول */}
       <div>
         <Card className="h-full p-3">
           <TableOrder
