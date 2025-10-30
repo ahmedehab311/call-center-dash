@@ -4,10 +4,8 @@ import React from "react";
 const ChartSkeleton = () => {
   return (
     <div className="flex flex-col items-center justify-center h-[230px]">
-      {/* دايرة مكان الشارت */}
       <div className="relative w-[180px] h-[180px] rounded-full bg-gray-300 dark:bg-gray-700 animate-pulse mb-3" />
 
-      {/* الليجند (العناوين تحت الدائرة) */}
       <div className="flex flex-wrap justify-center gap-3">
         {[1, 2, 3].map((i) => (
           <div key={i} className="flex items-center gap-2">

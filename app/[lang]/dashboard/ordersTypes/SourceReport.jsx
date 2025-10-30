@@ -29,7 +29,7 @@ const UserDeviceReport = ({
   const options = {
     chart: {
       toolbar: { show: false },
-      height: height - 40, // تقليل ارتفاع الشارت نفسه
+      height: height - 40,
     },
     labels: sourceLabels,
     dataLabels: { enabled: false },
@@ -159,13 +159,7 @@ const UserDeviceReport = ({
     !orders.sources ||
     series.reduce((a, b) => a + b, 0) === 0;
 
-  // if (isLoadingorders) {
-  //   return (
-  //     <div className="flex justify-center items-center h-[250px] animate-pulse text-[#fff] text-lg">
-  //       Loading...
-  //     </div>
-  //   );
-  // }
+
 
   if (errororders) {
     return (

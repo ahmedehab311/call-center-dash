@@ -61,41 +61,10 @@ export default function StatCard({
             }  ${selectedStatus === "Total" ? "font-bold" : "font-medium"
             }  text-[#000] flex items-center gap-2`}
         >
-          {/* <CountUp end={number} duration={1.5} className="text-black dark:text-white" /> */}
           <span className="text-black dark:text-white">{number}</span>
 
         </span>
-        {/* <span
-          className={` ${selectedStatus === "Total" ? "text-xl" : "text-[13px]"
-            }  ${selectedStatus === "Total" ? "font-bold" : "font-medium"
-            }  text-[#000] flex items-center gap-2`}
-        >
-          {isLoadingorders ? (
-            <>
-              <svg
-                className="w-5 h-5 animate-spin text-gray-400"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                ></circle>
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8v8z"
-                ></path>
-              </svg>
-            </>
-          ) : (
-            <CountUp end={number} duration={1.5} className="text-black dark:text-white" />
-          )}
-        </span> */}
+   
 
         <span className="text-xs text-[#000] dark:text-white mt-1" >{label}</span>
       </div>

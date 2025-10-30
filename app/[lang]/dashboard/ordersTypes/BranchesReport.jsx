@@ -32,7 +32,7 @@ const BranchesReport = ({
   const branchSeries = Object.values(branchOrdersCount);
 
 
-  const options = {
+  const options = { 
     chart: {
       toolbar: { show: false },
       height: height - 40, // تقليل ارتفاع الشارت نفسه
