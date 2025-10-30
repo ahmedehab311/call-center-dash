@@ -1,13 +1,12 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import StatCard from "./StatCard";
-
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { fetchOrders, fetchUserByPhoneAndId } from "./apisOrders";
-import UserDeviceReport from "./SourceReport";
-import PickupReport from "./pickupReport";
-import BranchesReport from "./BranchesReport";
+// import UserDeviceReport from "./SourceReport";
+// import PickupReport from "./pickupReport";
+// import BranchesReport from "./BranchesReport";
 import TableOrder from "./tableOrder/TableOrder";
 import "./index.css";
 import { useSession } from "@/provider/SessionContext";
@@ -17,16 +16,9 @@ import { useOrder } from "@/hooks/OrderContext";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/provider/TokenContext";
 import { getStats } from "@/lib/utils";
-import {
-  Package,
-  PlusSquare,
-  Hourglass,
-  Settings,
-  Truck,
-  CheckCheck,
-  XCircle,
-  ThumbsDown,
-} from "lucide-react";
+import ChartsSection from "./components/ChartsSection";
+
+
 function OrdersType() {
   const pathname = usePathname();
   const { addCustomBreadcrumbs, clearCustomBreadcrumbs } = useBreadcrumbHistory();
@@ -180,69 +172,13 @@ function OrdersType() {
 
       {selectedStatus === "Total" && isOnline && orders?.total?.count > 0 && (
         <>
-          {/* <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full mt-3 mb-5 "> */}
-            {/* <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 }}
-              >
-                <Card className="  active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
-                  <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Order Source</CardHeader>
-                  <CardContent className="p-2 pt-0">
-                    <div className="dashtail-legend ">
-                      <UserDeviceReport
-                        orders={orders}
-                        errororders={errororders}
-                        isLoadingorders={isLoadingorders}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div> */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 w-full  mb-5">
+          <ChartsSection
+            orders={orders}
+            isLoadingorders={isLoadingorders}
+            errororders={errororders}
+            selectedStatus={selectedStatus}
+          />
 
-            <Card className="  active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
-              <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Order Source</CardHeader>
-              <CardContent className="p-2 pt-0">
-                <div className="dashtail-legend ">
-                  <UserDeviceReport
-                    orders={orders}
-                    errororders={errororders}
-                    isLoadingorders={isLoadingorders}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
-              <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Delivery Types</CardHeader>
-              <CardContent className="p-2 pt-0">
-                <div className="dashtail-legend">
-                  <PickupReport
-                    orders={orders}
-                    selectedStatus={selectedStatus}
-                    errororders={errororders}
-                    isLoadingorders={isLoadingorders}
-                    error={error}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
-              <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Branches</CardHeader>
-              <CardContent className="p-2 pt-0">
-                <div className="dashtail-legend">
-                  <BranchesReport
-                    orders={orders}
-                    selectedStatus={selectedStatus}
-                    errororders={errororders}
-                    isLoadingorders={isLoadingorders}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
         </>
       )}
 
