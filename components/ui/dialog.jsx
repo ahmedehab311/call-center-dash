@@ -21,7 +21,7 @@ const dialogVariants = cva(
         "5xl": "md:max-w-[996px] w-[90%] ",
         "spical": "w-[90%] md:max-w-[850px] min-h-[300px]",
         full: "h-screen max-w-full",
-        "auto": "w-[90%] max-w-fit", // ⭐ حجم أوتوماتيكي
+        "auto": "w-[90%] max-w-fit", 
         "complain": "w-[90%] md:max-w-[500px]",
       },
     },
@@ -78,8 +78,8 @@ const DialogContent = React.forwardRef(
         // )}
         className={cn(
           dialogVariants({ size }),
-          "max-h-[85vh] overflow-y-auto", // ⭐ الـ max-h يفضل ثابت
-          autoSize && "h-auto max-h-none", // ⭐ إزالة الـ max-height لو عايز auto size
+          "max-h-[85vh] overflow-y-auto", 
+          autoSize && "h-auto max-h-none", 
           className
         )}
         {...props}

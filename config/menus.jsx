@@ -100,6 +100,28 @@ const extraAllowedPaths = {
     "/en/dashboard/order/view/:id",
     "/en/dashboard/edit-order",
     "/en/dashboard/complaints",
+     "/en/dashboard/menus",
+    "/en/dashboard/create-menu",
+    "/en/dashboard/menu/:id/view",
+    "/en/dashboard/menus/:id",
+    "/en/dashboard/menu/:id",
+
+    "/en/dashboard/sections",
+    "/en/dashboard/create-section",
+    "/en/dashboard/section/:id/view",
+    // "/en/dashboard/section/:id",
+    "/en/dashboard/sections/:id",
+
+    "/en/dashboard/items",
+    "/en/dashboard/create-item",
+    "/en/dashboard/item/:id/view",
+    "/en/dashboard/section/:id",
+    "/en/dashboard/sizes/:id",
+    "/en/dashboard/size/:id/view",
+     "/en/dashboard/restaurants",
+    "/en/dashboard/create-restaurant",
+    "/en/dashboard/restaurant/:id/view",
+    "/en/dashboard/restaurant/:id",
   ],
   restaurantManagement: [
     "/en/dashboard/restaurants",
@@ -128,6 +150,39 @@ const extraAllowedPaths = {
     "/en/dashboard/size/:id/view",
   ],
 };
+// const extraAllowedPaths = {
+//   callcenter: [
+//     "/en/dashboard/order/view/:id",
+//     "/en/dashboard/edit-order",
+//     "/en/dashboard/complaints",
+//   ],
+//   restaurantManagement: [
+//     "/en/dashboard/restaurants",
+//     "/en/dashboard/create-restaurant",
+//     "/en/dashboard/restaurant/:id/view",
+//     "/en/dashboard/restaurant/:id",
+//   ],
+//   menuManagement: [
+//     "/en/dashboard/menus",
+//     "/en/dashboard/create-menu",
+//     "/en/dashboard/menu/:id/view",
+//     "/en/dashboard/menus/:id",
+//     "/en/dashboard/menu/:id",
+
+//     "/en/dashboard/sections",
+//     "/en/dashboard/create-section",
+//     "/en/dashboard/section/:id/view",
+//     // "/en/dashboard/section/:id",
+//     "/en/dashboard/sections/:id",
+
+//     "/en/dashboard/items",
+//     "/en/dashboard/create-item",
+//     "/en/dashboard/item/:id/view",
+//     "/en/dashboard/section/:id",
+//     "/en/dashboard/sizes/:id",
+//     "/en/dashboard/size/:id/view",
+//   ],
+// };
 
 const getLocalizedLinks = (language, userRoles = []) => {
   const config = {

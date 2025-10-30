@@ -1,3 +1,4 @@
+'use client';
 import React from "react";
 import {
   Table,
@@ -18,27 +19,23 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useSubdomin } from "@/provider/SubdomainContext";
+import { useAuth } from "@/provider/TokenContext";
+import { useSections } from "../sections/apisSection";
 function Complaints() {
-  const complaintsData = [
-    {
-      id: 1,
-      subject: "Login issue",
-      createdBy: "Ahmed",
-      solvedBy: "Omar",
-    },
-    {
-      id: 2,
-      subject: "Payment not processed",
-      createdBy: "Sara",
-      solvedBy: "Laila",
-    },
-    {
-      id: 3,
-      subject: "App crashing on order page",
-      createdBy: "Hassan",
-      solvedBy: "Nada",
-    },
-  ];
+  const { token } = useAuth();
+  const { apiBaseUrl } = useSubdomin();
+  const isOnline = useOnlineStatus();
+
+  const {
+    data: complaintsData,
+    isLoading,
+    error,
+    refetch,
+  } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "complaints");
+
+
   return (
     <StatusHandler>
       <Table className="rounded-md bg-card text-card-foreground shadow-sm p-4">
@@ -47,17 +44,19 @@ function Complaints() {
             <TableHead>ID</TableHead>
             <TableHead>Subject</TableHead>
             <TableHead>Created By</TableHead>
+            <TableHead>Status</TableHead>
             <TableHead>Solved By</TableHead>
             <TableHead>Action</TableHead>
           </TableRow>
         </TableHeader>
 
         <TableBody>
-          {complaintsData.map((complaint) => (
+          {complaintsData?.map((complaint) => (
             <TableRow key={complaint.id}>
               <TableCell>{complaint.id}</TableCell>
               <TableCell>{complaint.subject}</TableCell>
-              <TableCell>{complaint.createdBy}</TableCell>
+              <TableCell>{complaint.created_at}</TableCell>
+              <TableCell>{complaint.status}</TableCell>
               <TableCell>{complaint.solvedBy}</TableCell>
               <TableCell>
                 <Dialog>
