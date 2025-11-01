@@ -36,6 +36,7 @@ export const fetchAllSections = async (token, apiBaseUrl, name) => {
     );
 
     const data = await response.json();
+    // console.log("sections", sections);
 
     const message = data?.message;
     if (

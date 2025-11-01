@@ -11,6 +11,11 @@ export async function GET(req) {
         const AGENT = process.env.NEXT_PUBLIC_AGENT;
         const url = `${apiBaseUrl}/${VERSION}/${AGENT}/${name}?api_token=${token}`;
         console.log("systemName", systemName);
+        console.log("VERSION", VERSION);
+        console.log("AGENT", AGENT);
+        console.log("token", token);
+        console.log("name", name);
+        console.log("apiBaseUrl", apiBaseUrl);
 
         const response = await fetch(url, {
             method: "GET",

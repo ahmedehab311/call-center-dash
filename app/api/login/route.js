@@ -13,7 +13,7 @@ export async function POST(req) {
         formData.append("password", body.password);
 
         const VERSION = process.env.NEXT_PUBLIC_VERSION;
-        const AGENT = process.env.NEXT_PUBLIC_AGENT;
+        const AGENT = process.env.NEXT_PUBLIC_LOGIN;
 
         const url = `${apiBaseUrl}/${VERSION}/${AGENT}/login`;
 

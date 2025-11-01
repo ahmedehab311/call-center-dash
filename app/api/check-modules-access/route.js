@@ -8,7 +8,7 @@ export async function GET(req) {
         const systemName = searchParams.get("systemName")
 
         const VERSION = process.env.NEXT_PUBLIC_VERSION;
-        const AGENT = process.env.NEXT_PUBLIC_AGENT;
+        const AGENT = process.env.NEXT_PUBLIC_LOGIN;
         
         const url = `${apiBaseUrl}/${VERSION}/${AGENT}/check-modules-access`;
 
