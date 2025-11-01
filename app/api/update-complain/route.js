@@ -5,14 +5,17 @@ export async function PATCH(req) {
     const apiBaseUrl = searchParams.get("apiBaseUrl");
     const systemName = searchParams.get("systemName");
     const complainId = searchParams.get("complainId");
+    const reply = searchParams.get("reply");
     const orderId = searchParams.get("orderId");
     const VERSION = process.env.NEXT_PUBLIC_VERSION;
     const AGENT = process.env.NEXT_PUBLIC_AGENT;
     const body = await req.json();
 
-    const formData = new FormData();
-    formData.append("orderId", orderId);
+    // const formData = new FormData();
+    // formData.append("orderId", orderId);
 
+    const payload = { reply };
+// console.log("reply",reply);
 
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/complaints/${complainId}?api_token=${api_token}`;
 
@@ -21,7 +24,7 @@ export async function PATCH(req) {
       headers: {
         "System-Name": systemName,
       },
-      body: formData,
+      body: payload,
     });
 
     const responseText = await response.text();

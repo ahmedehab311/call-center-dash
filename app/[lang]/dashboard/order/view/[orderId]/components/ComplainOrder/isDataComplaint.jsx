@@ -14,6 +14,8 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, orderId })
     useEffect(() => {
         setComplaintId(complaintData?.id || null);
     }, [complaintData])
+    console.log("inputValue", inputValue);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (inputValue.trim() === "") {
@@ -23,7 +25,7 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, orderId })
 
         try {
 
-            const response = await updateComplain(token, apiBaseUrl, complaintId, orderId);
+            const response = await updateComplain(token, apiBaseUrl, complaintId, orderId,inputValue);
 
             if (response.status === 200) {
                 setOpen(false);

@@ -18,13 +18,13 @@ export const createComplain = async (token, apiBaseUrl, body) => {
     }
 };
 
-export const updateComplain = async (token, apiBaseUrl, complainId, orderId) => {
+export const updateComplain = async (token, apiBaseUrl, complainId, orderId, reply) => {
     try {
         console.log("apiBaseUrl:", apiBaseUrl);
-        
+
         const cleanApiBaseUrl = apiBaseUrl?.replace(/\/[^/]+(?=\/api)/, "");
         const res = await axios.patch(
-            `/api/update-complain?api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}&complainId=${complainId}&orderId=${orderId}`
+            `/api/update-complain?api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}&complainId=${complainId}&orderId=${orderId}&reply=${reply}`,
         );
 
         return res;
