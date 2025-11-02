@@ -134,8 +134,8 @@ function SectionList({
       const res = await changeItemStatus(apiBaseUrl, token, id, apis);
       // console.log("res handlechangeStatus", res);
 
-      if (res?.message?.includes("is deleted")) {
-        toast.error(res.messages[0]);
+      if (res?.message?.toLowerCase()?.includes("This Item is deleted")) {
+        toast.error(res.message);
         return;
       }
 

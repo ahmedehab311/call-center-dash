@@ -14,7 +14,9 @@ export async function PATCH(req) {
       `${apiBaseUrl}/${VERSION}/${AGENT}/${name}/${id}/restore?api_token=${api_token}`,
       {
         method: "PATCH",
-        "System-Name": systemName,
+        headers: {
+          "System-Name": systemName,
+        }
       }
     );
 

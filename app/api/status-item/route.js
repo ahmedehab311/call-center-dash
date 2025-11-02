@@ -9,15 +9,13 @@ export async function PATCH(req) {
     const VERSION = process.env.NEXT_PUBLIC_VERSION;
     const AGENT = process.env.NEXT_PUBLIC_AGENT;
 
-    const url = `${apiBaseUrl}/${VERSION}/${AGENT}/${name}/${id}/status`;
+    const url = `${apiBaseUrl}/${VERSION}/${AGENT}/${name}/${id}/status?api_token=${api_token}`;
     console.log("url:", url);
 
     const response = await fetch(url, {
       method: "PATCH",
       headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        "Authorization": `Bearer ${api_token}`,
+
         "System-Name": systemName,
       },
       body: JSON.stringify({})
