@@ -31,7 +31,7 @@ function OrdersType() {
 
   const { token } = useAuth();
 
-  // if (process.env.NODE_ENV === "development") {
+  // if (process.env.NODEaENV === "development") {
   //   console.log("token", token);
   // }
   const {
@@ -153,8 +153,9 @@ function OrdersType() {
             }
           >
             {isLoadingorders
-              ? Array.from({ length: stats.length }).map((_, i) => (
+              ? Array.from({ length: stats.length }).map((a, i) => (
                 <div
+                  key={i}
                   className={`flex items-center justify-between flex-1 ${selectedStatus === "Total" ? "p-6" : "p-3"
                     } rounded-xl bg-gray-200 dark:bg-gray-800 animate-pulse shadow-sm`}
                 >

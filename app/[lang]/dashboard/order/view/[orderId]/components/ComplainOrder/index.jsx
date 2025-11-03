@@ -123,11 +123,12 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                 <DialogHeader className='flex items-center justify-between '>
                     <DialogTitle className="text-important">{complaintData ? `# ${complaintData?.complaint_code}` : "Complain"} </DialogTitle>
                     <div className="flex items-center justify-center gap-5">
-                        <span
+                        {complaintData ? <span
                             className={`text-sm font-medium ${statusColor}`}
                         >
                             {complaintData?.status || "-"}
-                        </span>
+                        </span> : ''}
+
 
                         <DialogPrimitive.Close className=" rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
                             <X className="h-4 w-4" />
