@@ -154,10 +154,10 @@ const Language = () => {
   const router = useRouter();
   const pathname = usePathname();
   const dispatch = useDispatch();
-    const { setRtl } = useThemeStore();
+  const { setRtl } = useThemeStore();
   const languages = [
     { code: "en", name: "English", dir: "ltr", flag: flag1 },
-    { code: "ar", name: "العربية", dir: "rtl", flag: flag3},
+    { code: "ar", name: "العربية", dir: "rtl", flag: flag3 },
   ];
 
   const [selectedLanguage, setSelectedLanguage] = useState(null);
@@ -166,7 +166,7 @@ const Language = () => {
     const storedLanguage =
       Cookies.get("language") ||
       localStorage.getItem("language") ||
-      "en"; 
+      "en";
 
     const langObj = languages.find((l) => l.code === storedLanguage);
     if (langObj) {
@@ -176,18 +176,34 @@ const Language = () => {
     }
   }, [dispatch]);
 
+  // const handleSelected = (langCode) => {
+  //   const langObj = languages.find((l) => l.code === langCode);
+  //   if (langObj) {
+
+  //     setSelectedLanguage(langObj);
+  //     dispatch(setLanguage(langObj.code));
+  //     localStorage.setItem("language", langObj.code || "en");
+  //     Cookies.set("language", langObj.code || "en");
+  //     setRtl(langObj.dir === "rtl")
+
+
+  //     const newPathname = `/${langObj.code}${pathname.substring(3)}`;
+  //     router.push(newPathname);
+  //   }
+  // };
   const handleSelected = (langCode) => {
     const langObj = languages.find((l) => l.code === langCode);
     if (langObj) {
-
       setSelectedLanguage(langObj);
       dispatch(setLanguage(langObj.code));
-      localStorage.setItem("language", langObj.code || "en");
-      Cookies.set("language", langObj.code || "en");
-      setRtl(langObj.dir === "rtl")
+      localStorage.setItem("language", langObj.code);
+      Cookies.set("language", langObj.code);
+      setRtl(langObj.dir === "rtl");
 
- 
-      const newPathname = `/${langObj.code}${pathname.substring(3)}`;
+      const currentPath = pathname || "/";
+      const newPath = currentPath.replace(/^\/(en|ar)/, "");
+      const newPathname = `/${langObj.code}${newPath}`;
+
       router.push(newPathname);
     }
   };

@@ -36,7 +36,7 @@ export default function NotFound() {
       >
        <Button asChild>
          <Link
-          href="/"
+  href="/en/dashboard"
           className="px-6 py-3  rounded-lg shadow-md hover:bg-blue- text-important"
         >
           Go back home

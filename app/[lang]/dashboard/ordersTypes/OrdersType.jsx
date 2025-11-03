@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+"use client";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import StatCard from "./StatCard";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +16,7 @@ import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useOrder } from "@/hooks/OrderContext";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/provider/TokenContext";
-import { getStats } from "@/lib/utils";
+import { getStats } from "./getStats";
 import ChartsSection from "./components/ChartsSection";
 
 
@@ -81,7 +82,8 @@ function OrdersType() {
   if (error?.message === "Invalid token") {
     handleInvalidToken();
   }
-  const stats = getStats(orders);
+  // const stats = getStats(orders);
+  const stats = useMemo(() => getStats(orders), [orders])
 
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;

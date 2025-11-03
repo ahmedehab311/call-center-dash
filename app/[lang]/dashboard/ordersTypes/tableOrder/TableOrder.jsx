@@ -404,7 +404,7 @@ export function BasicDataTable({
       </div>
 
       <div>
-        <Table className="min-w-[800px] mt-2 rounded-lg border border-default-200 shadow-sm">
+        <Table className="min-w-[800px] mt-2  rounded-xl rounded- border border-default-200 shadow-sm">
           <TableHeader className="bg-gray-200 dark:bg-gray-900 md:text-[13px] lg:text-[12px] ">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

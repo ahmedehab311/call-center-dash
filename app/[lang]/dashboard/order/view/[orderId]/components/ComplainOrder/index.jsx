@@ -22,7 +22,19 @@ import IsDataComplaint from "./isDataComplaint";
 import { createComplain } from "./apis/index";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
+export function getStatusColor(status) {
+    const colors = {
+        resolved: "border-[1px] border-green-400 px-2 py-1 rounded-[10px]",
+        open: "border-[1px] border-primary px-2 py-1 rounded-[10px]",
+        closed: "border-[1px] border-red-600 px-2 py-1 rounded-[10px]",
+
+    };
+
+    return colors[status?.toLowerCase()] || "border border-gray-300 text-gray-700 bg-gray-50";
+}
 function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder }) {
+    const statusColor = getStatusColor(complaintData?.status);
+    // console.log("statusColor", statusColor);
 
     const {
         register,
@@ -96,7 +108,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
         }
     };
 
-    console.log('complaintData:', complaintData);
+    // console.log('complaintData:', complaintData);
     return (
 
         <Dialog open={open} onOpenChange={setOpen} >
@@ -104,15 +116,24 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                 {!isLoadingViewOrder && (
                     <Button className={`mt-2 capitalize ${complaintData ? "bg-red-600 hover:bg-red-500" : ""}`} >{complaintData ? "view Complain" : "Complain"}</Button>
                 )}
+
             </DialogTrigger>
             {/* size={complaintData ? "2xl" : "spical"}  */}
             <DialogContent hiddenCloseIcon={true} size={complaintData ? "2xl" : "spical"} className="p- ounded-2xl flex flex-col gap-4">
                 <DialogHeader className='flex items-center justify-between '>
-                    <DialogTitle className="text-important">{complaintData ? `Case ID ${complaintData?.id}` : "Complain"} </DialogTitle>
-                    <DialogPrimitive.Close className=" rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                        <X className="h-4 w-4" />
-                        <span className="sr-only">Close</span>
-                    </DialogPrimitive.Close>
+                    <DialogTitle className="text-important">{complaintData ? `# ${complaintData?.complaint_code}` : "Complain"} </DialogTitle>
+                    <div className="flex items-center justify-center gap-5">
+                        <span
+                            className={`text-sm font-medium ${statusColor}`}
+                        >
+                            {complaintData?.status || "-"}
+                        </span>
+
+                        <DialogPrimitive.Close className=" rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                            <X className="h-4 w-4" />
+                            <span className="sr-only">Close</span>
+                        </DialogPrimitive.Close>
+                    </div>
 
                 </DialogHeader>
 
@@ -123,7 +144,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                     loadingMessage="Loading complaint ..."
                     errorMessage="Error loading complaint ">
                     {complaintData ?
-                        <IsDataComplaint complaintData={complaintData} setOpen={setOpen} orderId={orderId} apiBaseUrl={apiBaseUrl} token={token} />
+                        <IsDataComplaint complaintData={complaintData} setOpen={setOpen} orderId={orderId} apiBaseUrl={apiBaseUrl} token={token} refetchViewOrder={refetchViewOrder} />
                         :
                         <FormComplain
                             onSubmit={handleSubmit(onSubmit)}

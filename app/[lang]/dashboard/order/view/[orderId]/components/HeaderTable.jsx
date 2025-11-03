@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import {
     AlertDialog,
@@ -10,11 +12,11 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { getStats } from "@/lib/utils";
+import { getStats } from "@/app/[lang]/dashboard/ordersTypes/getStats";
 export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid, loadingOrders }) {
 
     const stats = getStats();
-    
+
     const statusStyle = stats.find(
         (s) => s.statusKey.toLowerCase() === OrderDetails?.status?.toLowerCase()
     );
