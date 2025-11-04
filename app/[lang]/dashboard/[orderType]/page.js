@@ -163,7 +163,6 @@ function CreateOrder({ params }) {
   const { handleInvalidToken } = useSession();
   const isOnline = useOnlineStatus();
   const [wasOffline, setWasOffline] = useState(false);
-  const setCollapsed = useSidebar((state) => state.setCollapsed);
   const queryClient = useQueryClient();
   const [phone, setPhone] = useState("");
   const [selectedRestaurantId, setSelectedRestaurantId] = useState(1);
@@ -386,10 +385,6 @@ function CreateOrder({ params }) {
     setTotalMainExtrasPrices(mainExtrasTotal);
   }, [selectedItem]);
 
-
-  useEffect(() => {
-    setCollapsed(true);
-  }, []);
 
   useEffect(() => {
     if (!selectedItem || initialized) return;
@@ -1067,7 +1062,7 @@ function CreateOrder({ params }) {
     setIsAutoSearching(true);
   };
   useEffect(() => {
-   
+
     if (!selectedUser) {
       setSelectedAddressArray([]);
       setSelectedAddress(null);

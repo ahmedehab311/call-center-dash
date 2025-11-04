@@ -70,7 +70,7 @@ import "flatpickr/dist/themes/light.css";
 import Cookies from "js-cookie";
 import { Inter } from "next/font/google";
 import { metadata } from "./metadata";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
 import Providers from "@/provider/providers";
@@ -105,8 +105,11 @@ function LayoutContentComponent({ lang, children }) {
   const dispatch = useDispatch();
   const router = useRouter();
   const pathname = usePathname();
+  const prevPath = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
-  const setCollapsed = useSidebar((state) => state.setCollapsed);
+  const closedBySystem = useRef(false);
+  const alreadyCollapsedOnce = useRef(false);
+  const { collapsed, setCollapsed } = useSidebar();
   useEffect(() => {
     const savedLanguage = lang || localStorage.getItem("language");
     const loadDictionary = async () => {
@@ -122,17 +125,67 @@ function LayoutContentComponent({ lang, children }) {
     };
     loadDictionary();
   }, [lang, dispatch]);
+
+
   useEffect(() => {
     // لو خرج من صفحة create-order
     if (pathname !== `/${lang}/dashboard/edit-order`) {
       localStorage.removeItem("order");
     }
   }, [pathname]);
+
+  const [hydrated, setHydrated] = useState(false);
+
   useEffect(() => {
-    if (pathname !== `/${lang}/dashboard/create-order`) {
-      setCollapsed(false);
+    setHydrated(true);
+  }, []);
+  useEffect(() => {
+    const createOrderPath = `/${lang}/dashboard/create-order`;
+    const editOrderPath = `/${lang}/dashboard/edit-order`;
+
+    const isCreateOrEditPage =
+      pathname === createOrderPath || pathname === editOrderPath;
+    const wasCreateOrEditPage =
+      prevPath.current === createOrderPath ||
+      prevPath.current === editOrderPath;
+
+    if (isCreateOrEditPage && !alreadyCollapsedOnce.current) {
+      if (!collapsed) {
+        setCollapsed(true);
+        closedBySystem.current = true;
+      }
     }
-  }, [pathname]);
+
+    else if (wasCreateOrEditPage && closedBySystem.current) {
+      setCollapsed(false);
+      closedBySystem.current = false;
+    }
+
+    prevPath.current = pathname;
+  }, [pathname, lang, collapsed, setCollapsed]);
+  useEffect(() => {
+    if (!hydrated) return;
+
+    const createOrderPath = `/${lang}/dashboard/create-order`;
+    const editOrderPath = `/${lang}/dashboard/edit-order`;
+
+    const isCreateOrEditPage =
+      pathname === createOrderPath || pathname === editOrderPath;
+    const wasCreateOrEditPage =
+      prevPath.current === createOrderPath || prevPath.current === editOrderPath;
+
+    if (isCreateOrEditPage && !alreadyCollapsedOnce.current) {
+      if (!collapsed) {
+        setCollapsed(true);
+        closedBySystem.current = true;
+      }
+    } else if (wasCreateOrEditPage && closedBySystem.current) {
+      setCollapsed(false);
+      closedBySystem.current = false;
+    }
+
+    prevPath.current = pathname;
+  }, [pathname, lang, hydrated, collapsed, setCollapsed]);
 
   return (
     <>

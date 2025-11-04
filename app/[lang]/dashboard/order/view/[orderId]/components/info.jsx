@@ -1,7 +1,7 @@
 export function Info({ label, value, align = "left" }) {
     const isRight = align === "right";
 
-    if (label.toLowerCase() === "status") {
+    if (label?.toLowerCase() === "status") {
       
         return (
             <div className={`space-y-1 ${isRight ? "text-right" : "text-left"}`}>
