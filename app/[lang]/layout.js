@@ -107,9 +107,7 @@ function LayoutContentComponent({ lang, children }) {
   const pathname = usePathname();
   const prevPath = useRef(null);
   const [isLoading, setIsLoading] = useState(true);
-  const closedBySystem = useRef(false);
-  const alreadyCollapsedOnce = useRef(false);
-  const { collapsed, setCollapsed } = useSidebar();
+  const setCollapsed = useSidebar((state) => state.setCollapsed);
   useEffect(() => {
     const savedLanguage = lang || localStorage.getItem("language");
     const loadDictionary = async () => {
@@ -133,59 +131,11 @@ function LayoutContentComponent({ lang, children }) {
       localStorage.removeItem("order");
     }
   }, [pathname]);
-
-  const [hydrated, setHydrated] = useState(false);
-
   useEffect(() => {
-    setHydrated(true);
-  }, []);
-  useEffect(() => {
-    const createOrderPath = `/${lang}/dashboard/create-order`;
-    const editOrderPath = `/${lang}/dashboard/edit-order`;
-
-    const isCreateOrEditPage =
-      pathname === createOrderPath || pathname === editOrderPath;
-    const wasCreateOrEditPage =
-      prevPath.current === createOrderPath ||
-      prevPath.current === editOrderPath;
-
-    if (isCreateOrEditPage && !alreadyCollapsedOnce.current) {
-      if (!collapsed) {
-        setCollapsed(true);
-        closedBySystem.current = true;
-      }
-    }
-
-    else if (wasCreateOrEditPage && closedBySystem.current) {
+    if (pathname !== `/${lang}/dashboard/create-order`) {
       setCollapsed(false);
-      closedBySystem.current = false;
     }
-
-    prevPath.current = pathname;
-  }, [pathname, lang, collapsed, setCollapsed]);
-  useEffect(() => {
-    if (!hydrated) return;
-
-    const createOrderPath = `/${lang}/dashboard/create-order`;
-    const editOrderPath = `/${lang}/dashboard/edit-order`;
-
-    const isCreateOrEditPage =
-      pathname === createOrderPath || pathname === editOrderPath;
-    const wasCreateOrEditPage =
-      prevPath.current === createOrderPath || prevPath.current === editOrderPath;
-
-    if (isCreateOrEditPage && !alreadyCollapsedOnce.current) {
-      if (!collapsed) {
-        setCollapsed(true);
-        closedBySystem.current = true;
-      }
-    } else if (wasCreateOrEditPage && closedBySystem.current) {
-      setCollapsed(false);
-      closedBySystem.current = false;
-    }
-
-    prevPath.current = pathname;
-  }, [pathname, lang, hydrated, collapsed, setCollapsed]);
+  }, [pathname]);
 
   return (
     <>
