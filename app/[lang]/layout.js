@@ -124,7 +124,7 @@ function LayoutContentComponent({ lang, children }) {
   }, [lang, dispatch]);
   useEffect(() => {
     // لو خرج من صفحة create-order
-    if (pathname !== `/${lang}/dashboard/create-order`) {
+    if (pathname !== `/${lang}/dashboard/edit-order`) {
       localStorage.removeItem("order");
     }
   }, [pathname]);

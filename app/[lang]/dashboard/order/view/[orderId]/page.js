@@ -22,6 +22,7 @@ import { useAuth } from "@/provider/TokenContext";
 import { Button } from "@/components/ui/button";
 import ComplaneOrder from "./components/ComplainOrder";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useSession } from "@/provider/SessionContext";
 export default function OrderViewPage({ params }) {
   const { orderId } = params;
   const { apiBaseUrl, subdomain } = useSubdomin();
@@ -99,7 +100,12 @@ export default function OrderViewPage({ params }) {
     queryFn: () => fetchViewOrder(token, apiBaseUrl, orderId),
     enabled: !!token && !!orderId,
   });
+  const { handleInvalidToken } = useSession();
 
+
+  if (errorViewOrder?.message === "Invalid token") {
+    handleInvalidToken();
+  }
   useEffect(() => {
     if (ViewOrder) {
       setOrder(ViewOrder);
@@ -300,7 +306,7 @@ export default function OrderViewPage({ params }) {
               </div>
               <div className="flex  flex-col">
                 <p>Order id: {OrderDetails?.order_id}</p>
-                <ComplaneOrder orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder}  errorViewOrder  = {errorViewOrder} />
+                <ComplaneOrder orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} />
 
               </div>
             </div>

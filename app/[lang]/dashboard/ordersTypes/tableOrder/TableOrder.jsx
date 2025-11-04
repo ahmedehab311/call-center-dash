@@ -90,9 +90,16 @@ export function BasicDataTable({
     const sortedOrders = filteredOrders.sort((a, b) => {
       return new Date(b.created_at) - new Date(a.created_at);
     });
-    // console.log("filteredOrders", filteredOrders);
 
+    // console.log("filteredOrders", filteredOrders);
+    
     return sortedOrders.map((order) => {
+      const allItemsZero = Array.isArray(order.items)
+      ? order.items.every(
+        (item) =>
+          parseFloat(item.price || item.total_price || 0) === 0
+      )
+      : false;
       return {
         "Invoice Id": order?.order_id,
         status: order?.status,
@@ -118,7 +125,7 @@ export function BasicDataTable({
         )
           ? 0
           : parseFloat(order?.total.toString().replace(/,/g, "")).toFixed(2),
-        paymentMethod: order?.payment_method,
+        paymentMethod: order?.payment_method, allItemsZero
       };
     });
   }, [orders, searchUser, selectedStatus, hasSearched]);
@@ -128,6 +135,7 @@ export function BasicDataTable({
     acc[item.statusKey.toLowerCase()] = item.color;
     return acc;
   }, {});
+  // console.log("row.allItemsZero ", info.row.allItemsZero);
 
   const columns = useMemo(
     () => [
@@ -146,7 +154,7 @@ export function BasicDataTable({
                   check: {row["check_id"]}
                 </span>
               )}
-              <span className="text-important">{row["Invoice Id"]}</span>
+              <span className={` ${row.allItemsZero ? "text-red-800" : "text-important"}`}>{row["Invoice Id"]}</span>
               <span className={`text-sm ${colorClass} font-se`}>
                 {row["status"]}
               </span>
@@ -338,7 +346,6 @@ export function BasicDataTable({
             value={orderIdOrPhone}
             onChange={handleInputChange}
             className="h-10 pr-3 text-important"
-
             disabled={!isOnline}
             onKeyDown={(e) => {
               if (e.key === "Enter") {

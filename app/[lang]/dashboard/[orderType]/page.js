@@ -296,7 +296,7 @@ function CreateOrder({ params }) {
       console.error("Error fetching user:", error);
     },
   });
-  console.log("selectedUser", selectedUser);
+  // console.log("selectedUser", selectedUser);
 
   const [activeSection, setActiveSection] = useState("all");
   const [counter, setCounter] = useState(1);
@@ -798,26 +798,38 @@ function CreateOrder({ params }) {
   }, [searchQuery, displayedItems]);
 
 
-  useEffect(() => {
-    const orderData = localStorage.getItem("order");
+  // useEffect(() => {
+  //   const orderData = localStorage.getItem("order");
 
+  //   if (orderType === "edit-order") {
+  //     setIsEditMode(true);
+  //   } else if (orderType === "create-order") {
+  //     setIsEditMode(false);
+  //   }
+
+  //   // حماية إضافية: لو في order في localStorage وبالرغم من كدة الباث create => عدله
+  //   if (orderData && orderType === "create-order") {
+  //     router.replace("/edit-order");
+  //   }
+  // }, [orderType]);
+
+  useEffect(() => {
     if (orderType === "edit-order") {
       setIsEditMode(true);
     } else if (orderType === "create-order") {
+      localStorage.removeItem("order");
       setIsEditMode(false);
+      setSearch("")
     }
+    const previousPath = sessionStorage.getItem("previousPath");
 
-    // حماية إضافية: لو في order في localStorage وبالرغم من كدة الباث create => عدله
-    if (orderData && orderType === "create-order") {
-      router.replace("/edit-order");
-    }
+    sessionStorage.setItem("previousPath", window.location.pathname);
   }, [orderType]);
-
 
   const [orderData, setOrderData] = useState(null);
   useEffect(() => {
     const orderData = localStorage.getItem("order");
-    // setOrderData(orderData)
+    setOrderData(orderData)
     //  console.log("Order Data userdata:", orderData);
     if (orderData) {
       setIsEditMode(true);
@@ -842,6 +854,7 @@ function CreateOrder({ params }) {
   }, []);
 
   useEffect(() => {
+    if (isLoadingUserDataForSerach) return;
     if (isEditMode && orderData) {
       // Set the parsed data into state
       setIsEditMode(true);
@@ -854,6 +867,7 @@ function CreateOrder({ params }) {
       const AdderssOrder = orderData?.details?.address_info;
       setDeliveryTypeFromOrder(deliveryType);
       setAddressId(addressId);
+
 
       if (restaurantidCheck) {
         setIsEditMode(true);
@@ -995,6 +1009,7 @@ function CreateOrder({ params }) {
 
 
   useEffect(() => {
+
     const handleBeforeUnload = (event) => {
       if (search) {
         const message =
@@ -1052,6 +1067,7 @@ function CreateOrder({ params }) {
     setIsAutoSearching(true);
   };
   useEffect(() => {
+   
     if (!selectedUser) {
       setSelectedAddressArray([]);
       setSelectedAddress(null);
@@ -1062,6 +1078,7 @@ function CreateOrder({ params }) {
     setAddressWasManuallySelected(false);
     const addresses = selectedUser.address || [];
     setSelectedAddressArray(addresses);
+    if (isEditMode) return;
 
     if (addresses.length > 0) {
       const isNewAddressAdded = localStorage.getItem("newAddressAdded") === "true";
@@ -2130,7 +2147,7 @@ function CreateOrder({ params }) {
       router.events?.off("routeChangeStart", handleRouteChange);
     };
   }, [queryClient]);
-  
+
 
   const handleSelectCondiment = (group, condiment) => {
     setSelectedItem(prev => {

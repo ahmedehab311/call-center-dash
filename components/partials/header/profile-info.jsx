@@ -184,8 +184,9 @@ const ProfileInfo = () => {
             Cookies.remove("user");
             localStorage.removeItem("token");
             const currentLanguage =
-              localStorage.getItem("language") || Cookies.get("language") ;
-            router.push(`/en/login`);
+              localStorage.getItem("language") || Cookies.get("language");
+            // router.push(`/en/login`);
+            window.location.replace(`/${currentLanguage}/login`);
           }}
           className="flex items-center gap-2 text-sm font-medium text-default-600 capitalize my-1 px-3 dark:hover:bg-background cursor-pointer"
         >

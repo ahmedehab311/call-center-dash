@@ -116,6 +116,31 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                 {!isLoadingViewOrder && (
                     <Button className={`mt-2 capitalize ${complaintData ? "bg-red-600 hover:bg-red-500" : ""}`} >{complaintData ? "view Complain" : "Complain"}</Button>
                 )}
+                {/* {!isLoadingViewOrder && (
+                    complaintData ? (
+                        <div className="flex items-center gap-2 mt-2">
+                            <span
+                                className="text-red-600 cursor-pointer hover:underline font-medium"
+                            >
+                                View Complaint
+                            </span>
+                            {complaintData.status && (
+                                <span
+                                    className={`text-sm px-2 py-[2px] rounded-md border ${complaintData.status === "resolved"
+                                            ? "border-green-400 text-green-600"
+                                            : complaintData.status === "opened"
+                                                ? "border-primary text-primary"
+                                                : "border-red-400 text-red-600"
+                                        }`}
+                                >
+                                    {complaintData.status}
+                                </span>
+                            )}
+                        </div>
+                    ) : (
+                        <Button className="mt-2 capitalize">Complain</Button>
+                    )
+                )} */}
 
             </DialogTrigger>
             {/* size={complaintData ? "2xl" : "spical"}  */}

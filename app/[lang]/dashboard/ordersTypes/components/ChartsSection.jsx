@@ -17,14 +17,12 @@ function ChartsSection({ orders, isLoadingorders, errororders, selectedStatus, e
                 <CardContent className=" min-h-[250px]  items-center justify-center">
                     {isLoadingorders ? (
                         <ChartSkeleton />
-                    ) : orders ? (
+                    ) : orders && (
                         <UserDeviceReport
                             orders={orders}
                             errororders={errororders}
                             isLoadingorders={isLoadingorders}
                         />
-                    ) : (
-                        <div className="text-sm text-gray-400">No data available</div>
                     )}
                 </CardContent>
 
@@ -37,7 +35,7 @@ function ChartsSection({ orders, isLoadingorders, errororders, selectedStatus, e
                 <CardContent className="p-2 pt-0 min-h-[250px]  items-center justify-center">
                     {isLoadingorders ? (
                         <ChartSkeleton />
-                    ) : orders ? (
+                    ) : orders && (
                         <PickupReport
                             orders={orders}
                             selectedStatus={selectedStatus}
@@ -45,8 +43,6 @@ function ChartsSection({ orders, isLoadingorders, errororders, selectedStatus, e
                             isLoadingorders={isLoadingorders}
                         // error={error}
                         />
-                    ) : (
-                        <div className="text-sm text-gray-400">No data available</div>
                     )}
                 </CardContent>
 
@@ -58,15 +54,13 @@ function ChartsSection({ orders, isLoadingorders, errororders, selectedStatus, e
                 <CardContent className="p-2 pt-0 min-h-[250px]  items-center justify-center">
                     {isLoadingorders ? (
                         <ChartSkeleton />
-                    ) : orders ? (
+                    ) : orders && (
                         <BranchesReport
                             orders={orders}
                             selectedStatus={selectedStatus}
                             errororders={errororders}
                             isLoadingorders={isLoadingorders}
                         />
-                    ) : (
-                        <div className="text-sm text-gray-400">No data available</div>
                     )}
                 </CardContent>
 

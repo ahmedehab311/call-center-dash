@@ -94,34 +94,28 @@ export function middleware(req) {
   const currentPath = req.nextUrl.pathname;
   const url = req.nextUrl.clone();
 
-  // ✅ لو دخل على /dashboard من غير لغة
   if (currentPath === "/dashboard") {
     return NextResponse.redirect(new URL(`/${language}/dashboard`, req.url));
   }
 
-  // ✅ لو مش عامل login
-  if (currentPath.includes("/dashboard") && !accessToken) {
+  if (currentPath.includes("/dashboard") && !accessToken &&!currentPath.includes("/login") ) {
     return NextResponse.redirect(new URL(`/${language}/login`, req.url));
   }
 
-  // ✅ لو عامل login بالفعل
   if (currentPath.includes(`/${language}/login`) && accessToken) {
     return NextResponse.redirect(new URL(`${firstPath}`, req.url));
   }
 
-  // ✅ لو فتح الصفحة الرئيسية /
   if (url.pathname === "/") {
     url.pathname = accessToken ? `${firstPath}` : `/${language}/login`;
     return NextResponse.redirect(url);
   }
 
-  // ✅ تحقق من اللغة في المسار
   const currentLanguageInUrl = currentPath.split("/")[1];
   if (!["en", "ar"].includes(currentLanguageInUrl)) {
     return NextResponse.redirect(new URL(`/${language}${currentPath}`, req.url));
   }
 
-  // ✅ تحقق من صلاحيات المسارات المسموح بها
   if (allowedPathsCookie) {
     try {
       const allowedPaths = JSON.parse(allowedPathsCookie.value);

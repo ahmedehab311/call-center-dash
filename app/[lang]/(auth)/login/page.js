@@ -56,16 +56,23 @@ const LoginPage = () => {
     }
   }, [allowedModules]);
 
-
-  // const firstPath = allowedPaths[0];
-
-
-
   useEffect(() => {
     if (apiBaseUrl) {
       dispatch(fetchSystemRole(apiBaseUrl));
     }
   }, [apiBaseUrl, dispatch]);
+
+
+  useEffect(() => {
+    const redirectPath = localStorage.getItem("redirectPath");
+    if (token && redirectPath) {
+      localStorage.removeItem("redirectPath");
+      router.replace(redirectPath)
+    } else if (token && !redirectPath && firstPath) {
+      router.replace(firstPath);
+
+    }
+  }, [token, firstPath, router]);
 
 
   return (

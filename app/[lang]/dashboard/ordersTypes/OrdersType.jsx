@@ -26,7 +26,7 @@ function OrdersType() {
   const { apiBaseUrl } = useSubdomin();
   const isOnline = useOnlineStatus();
   const { selectedStatus, setSelectedStatus } = useOrder();
-  const [selectedDayNumber, setSelectedDayNumber] = useState(1);
+  const [selectedDayNumber, setSelectedDayNumber] = useState(7);
   // const [token, setToken] = useState(null);
 
   const { token } = useAuth();

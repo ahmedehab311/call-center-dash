@@ -11,7 +11,6 @@ export const fetchOrders = async (token, apiBaseUrl, dayNumber) => {
     typeof message === "string" &&
     message.toLowerCase().includes("invalid token")
   ) {
-    // نرمي error عشان نوصله في onError
     throw new Error("Invalid token");
   }
 
@@ -24,6 +23,14 @@ export const fetchViewOrder = async (token, apiBaseUrl, orderId) => {
     const response = await axios.get(
       `${apiBaseUrl}/callcenter/order/${orderId}?api_token=${token}`
     );
+    const message = response?.data?.message;
+
+    if (
+      typeof message === "string" &&
+      message.toLowerCase().includes("invalid token")
+    ) {
+      throw new Error("Invalid token");
+    }
 
     return response.data.data;
     // console.log("response.data.data ", response.data.data);

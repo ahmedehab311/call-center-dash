@@ -39,8 +39,6 @@ function Complaints() {
 
   return (
     <Card>
-
-
       <StatusHandler
         isOnline={isOnline}
         isLoading={isLoading}
