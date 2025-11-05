@@ -92,14 +92,14 @@ export function BasicDataTable({
     });
 
     // console.log("filteredOrders", filteredOrders);
-    
+
     return sortedOrders.map((order) => {
       const allItemsZero = Array.isArray(order.items)
-      ? order.items.every(
-        (item) =>
-          parseFloat(item.price || item.total_price || 0) === 0
-      )
-      : false;
+        ? order.items.every(
+          (item) =>
+            parseFloat(item.price || item.total_price || 0) === 0
+        )
+        : false;
       return {
         "Invoice Id": order?.order_id,
         status: order?.status,
@@ -383,6 +383,7 @@ export function BasicDataTable({
                       key={column.id}
                       className="capitalize"
                       checked={column.getIsVisible()}
+                      onSelect={(e) => e.preventDefault()}
                       onCheckedChange={(value) =>
                         column.toggleVisibility(!!value)
                       }

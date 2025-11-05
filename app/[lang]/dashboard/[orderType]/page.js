@@ -98,11 +98,11 @@ import LastOrdersDialog from "./components/LastOrdersDialog";
 import { useAuth } from "@/provider/TokenContext";
 const editUserDataSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters long"),
-  phone: z.string().regex(/^\d{3,15}$/, "Invalid phone number"),
+  phone: z.string().regex(/^\d{1,15}$/, "Invalid phone number"),
   phone2: z
     .string()
     .optional()
-    .refine((val) => val === "" || /^\d{3,15}$/.test(val), {
+    .refine((val) => val === "" || /^\d{1,15}$/.test(val), {
       message: "Invalid phone number",
     }),
 
@@ -112,6 +112,8 @@ const editUserDataSchema = z.object({
     .refine((val) => val === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
       message: "Invalid email address",
     }),
+  // note: z.string().optional(),
+  note: z.union([z.string(), z.number()]).optional(),
 });
 
 const createOrderSchema = z.object({
@@ -186,6 +188,7 @@ function CreateOrder({ params }) {
     // queryFn: fetchRestaurantsList(token),
     queryFn: () => fetchRestaurantsList(token, apiBaseUrl),
     enabled: !!token,
+     retry: false,
   });
   //  console.log("apiBaseUrl", apiBaseUrl);
   const {
@@ -203,6 +206,7 @@ function CreateOrder({ params }) {
         apiBaseUrl
       ),
     enabled: !!selectedRestaurantId && !!token,
+     retry: false,
   });
   // if (process.env.NODE_ENV === "development") {
   //   console.log("apiBaseUrl from create order", apiBaseUrl);
@@ -215,6 +219,7 @@ function CreateOrder({ params }) {
   } = useQuery({
     queryKey: ["AreasList"],
     queryFn: () => fetchAreas(apiBaseUrl),
+     retry: false,
   });
 
   const {
@@ -225,6 +230,7 @@ function CreateOrder({ params }) {
     queryKey: ["OrderSourceeList", selectedRestaurantId],
     queryFn: () => fetchorderSource(selectedRestaurantId, token, apiBaseUrl),
     enabled: !!token,
+     retry: false,
   });
   const {
     data: Tax,
@@ -233,6 +239,7 @@ function CreateOrder({ params }) {
   } = useQuery({
     queryKey: ["TaxList"],
     queryFn: () => fetchTax(apiBaseUrl),
+     retry: false,
   });
 
   const {
@@ -254,6 +261,7 @@ function CreateOrder({ params }) {
     cacheTime: 1000 * 60 * 10,
     refetchOnWindowFocus: false,
     keepPreviousData: true,
+     retry: false,
   });
 
   const sections = menu?.sections?.length > 0
@@ -276,8 +284,10 @@ function CreateOrder({ params }) {
 
 
   const [errorSearchUser, setErrorSearchUser] = useState("");
-  const [staticMassageError, setStaticMassageError] = useState("No data for this number");
+  // console.log("errorSearchUser", errorSearchUser);
 
+  const [staticMassageError, setStaticMassageError] = useState("No data for this number");
+  const [search, setSearch] = useState("");
   const {
     data: selectedUser,
     isLoading: isLoadingUserDataForSerach,
@@ -285,18 +295,31 @@ function CreateOrder({ params }) {
     error: errorUserDataForSearch,
     refetch,
   } = useQuery({
-    queryKey: ["userSearch"],
+    queryKey: ["userSearch", search],
     queryFn: () => fetchUserByPhone(search.trim(), token, apiBaseUrl),
     enabled: false,
-    onSuccess: (data) => {
-      setAllUserData(data);
+    cacheTime: 0,
+    staleTime: 0,
+    keepPreviousData: false,
+    retry: false,
+    refetchOnWindowFocus: false,
+    onSuccess: (result) => {
+      if (!result?.success) {
+        setAllUserData(null);
+        console.log("result", result);
+
+        setErrorSearchUser(result?.message || "No user found");
+      } else {
+        setAllUserData(result?.data);
+        setErrorSearchUser("");
+      }
     },
     onError: (error) => {
+      setAllUserData(null);
       setErrorSearchUser("Error fetching user data");
       console.error("Error fetching user:", error);
     },
   });
-  // console.log("selectedUser", selectedUser);
 
   const [activeSection, setActiveSection] = useState("all");
   const [counter, setCounter] = useState(1);
@@ -338,7 +361,7 @@ function CreateOrder({ params }) {
   const contentRefs = useRef({});
 
   const [initialized, setInitialized] = useState(false);
-  const [search, setSearch] = useState("");
+
   const [allUserData, setAllUserData] = useState(null);
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [selectedAddressArray, setSelectedAddressArray] = useState([]);
@@ -496,7 +519,7 @@ function CreateOrder({ params }) {
   const handleItemClick = async (item) => {
     // console.log("item", item);
 
-    if (!selectedUser) {
+    if (!selectedUser?.id) {
       setShowUserWarningDialog(true);
       return;
     }
@@ -1034,7 +1057,7 @@ function CreateOrder({ params }) {
     // setErrorSearchUser("");
     // setStaticMassageError("");
     return () => {
-      queryClient.removeQueries(["userSearch"]);
+      queryClient.removeQueries(["userSearch", search]);
     };
   }, []);
   const [showManualLoading, setShowManualLoading] = useState(false);
@@ -1067,8 +1090,8 @@ function CreateOrder({ params }) {
     setIsAutoSearching(true);
   };
   useEffect(() => {
-   
-    if (!selectedUser) {
+
+    if (!selectedUser?.id) {
       setSelectedAddressArray([]);
       setSelectedAddress(null);
       setSelectedBranch(null);
@@ -1152,7 +1175,8 @@ function CreateOrder({ params }) {
     setCartItems([]);
     setIsEditMode(false);
     // queryClient.removeQueries(["userSearch"], { exact: false });
-    queryClient.setQueryData(["userSearch"], null);
+    // queryClient.setQueryData(["userSearch", search], null);
+    refetch();
   };
 
   const [selectedEditAddress, setSelectedEditAddress] = useState(null);
@@ -1795,11 +1819,12 @@ function CreateOrder({ params }) {
     // console.log("selected area", selectedArea);
   };
   useEffect(() => {
-    if (selectedUser) {
+    if (selectedUser?.id) {
       setValueEdit("username", selectedUser.user_name);
       setValueEdit("phone", selectedUser.phone);
       setValueEdit("phone2", selectedUser.phone2 || "");
       setValueEdit("email", selectedUser.email || "");
+      setValueEdit("note", selectedUser.user.note || "");
     }
   }, [selectedUser, selectedAddress, setValueEdit]);
 
@@ -1810,12 +1835,15 @@ function CreateOrder({ params }) {
   const [lodaingEditUserData, setLodaingEditUserData] = useState(false);
   const [lodaingEditDeletedAddress, setLodaingDeletedAddress] = useState(false);
   const onSubmitEditUserData = async (data) => {
+    console.log("data", data);
+
     setLodaingEditUserData(true);
     const formattedData = Object.entries({
       username: data.username,
       email: data.email,
       phone: data.phone,
       phone2: data.phone2,
+      note: data.note,
       userId: selectedUser?.id,
       token: token,
       apiBaseUrl,
@@ -1824,23 +1852,25 @@ function CreateOrder({ params }) {
       return acc;
     }, {});
 
-    // console.log("Formatted Data to Send:", formattedData);
+    console.log("Formatted Data to Send:", formattedData);
 
     try {
       const response = await updateUserData(formattedData);
-      // console.log("response onsubmit", response);
+      console.log("response onsubmit", response);
       if (response?.response) {
         toast.success(response.message);
-        queryClient.setQueryData(["userSearch"], (oldData) => {
-          if (!oldData) return oldData;
-          return {
-            ...oldData,
-            user_name: data.username || oldData.user_name,
-            email: data.email || oldData.email,
-            phone: data.phone || oldData.phone,
-            phone2: data.phone2 || oldData.phone2,
-          };
-        });
+        refetch()
+        // queryClient.setQueryData(["userSearch", search], (oldData) => {
+        //   if (!oldData) return oldData;
+        //   return {
+        //     ...oldData,
+        //     user_name: data.username || oldData.user_name,
+        //     email: data.email || oldData.email,
+        //     phone: data.phone || oldData.phone,
+        //     phone2: data.phone2 || oldData.phone2,
+        //     note: data.note || oldData.user.note,
+        //   };
+        // });
         setSelectedAddress((prevSelectedAddress) => ({
           ...prevSelectedAddress,
           address_name: data.address_name || prevSelectedAddress.address_name,
@@ -1939,7 +1969,8 @@ function CreateOrder({ params }) {
         setCartItems([]);
         setIsOpenUserData(true);
         // setSelectedBranchPriceList(1);
-        queryClient.removeQueries(["userSearch"], { exact: false });
+        // queryClient.removeQueries(["userSearch", search], { exact: false });
+        await refetch();
       }
     } catch (error) {
       console.error(" خطأ في إنشاء الطلب:", error);
@@ -2090,7 +2121,8 @@ function CreateOrder({ params }) {
       const response = await deleteAddress(id, token, apiBaseUrl);
 
       toast.success("Address deleted successfully");
-      await queryClient.invalidateQueries(["userSearch", phone]);
+      // await queryClient.invalidateQueries(["userSearch", search, phone]);
+
       await refetch();
       // console.log("Response onSubmit delete:", response);
     } catch (error) {
@@ -2137,7 +2169,7 @@ function CreateOrder({ params }) {
       // لو مش reload نمسح البيانات
       if (navType !== "reload") {
         localStorage.removeItem("order");
-        queryClient.removeQueries(["userSearch"], { exact: false });
+        queryClient.removeQueries(["userSearch", search], { exact: false });
       }
     };
 
@@ -3153,6 +3185,7 @@ function CreateOrder({ params }) {
                 apiBaseUrl={apiBaseUrl}
                 editAddressType={editAddressType}
                 setCustomAddressName={setCustomAddressName}
+                setSelectedAddressType={setSelectedAddressType}
               />
 
               <NewAddressDialog
@@ -3361,11 +3394,19 @@ function CreateOrder({ params }) {
               </div>
             )}
 
-
+            {/* 
             {isOpenUserData && hasSearched && isOnline ? (
               isLoadingUserDataForSerach || showManualLoading ? (
                 <div className="mt-2 p-2 rounded-md">
                   <p className=" text-center capitalize">loading...</p>
+                </div>
+              ) : errorUserDataForSearch ? (
+                <div className="mt-2 p-2 rounded-md bg-red-50 border border-red-300">
+                  <p className="text-center text-red-600 font-medium">
+                    {errorUserDataForSearch.message
+                      ? errorUserDataForSearch.message
+                      : "An unexpected error occurred"}
+                  </p>
                 </div>
               ) : selectedUser ? (
                 <div className="mt-2 py-2 rounded-md">
@@ -3435,11 +3476,90 @@ function CreateOrder({ params }) {
                   </p>
                 </div>
               )
+            ) : null} */}
+            {isOpenUserData && hasSearched && isOnline ? (
+              <StatusHandler
+                isOnline={isOnline}
+                isLoading={isLoadingUserDataForSerach || showManualLoading}
+                isEmpty={selectedUser?.success === false && selectedUser?.message}
+                error={errorUserDataForSearch}
+                emptyMessage={selectedUser?.message}
+                loadingMessage={`Loading...`}
+                errorMessage={`Error loading user`}
+              >
+                {selectedUser && hasSearched && (
+                  <div className="mt-2 py-2 rounded-md">
+                    <div className="flex justify-between items-center gap-3">
+                      <div className="flex justify-center items-center gap-3">
+                        <h3 className="text-lg font-semibold">{selectedUser?.user_name}</h3>
+                        <Button
+                          disabled={isEditMode}
+                          className="border border-primary"
+                          onClick={() => setOpenEditDialog(true)}
+                          variant="outline"
+                          color="orange"
+                          size="md"
+                        >
+                          <FiEdit className="w-4 h-4 text-important" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="mt-2 flex flex-col gap-4">
+                      <p className="text-important">Phone: {selectedUser?.phone}</p>
+                      {selectedUser?.phone2 && (
+                        <p className="text-important">Phone2: {selectedUser?.phone2}</p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-4 my-2">
+                      <p className="text-important">
+                        Orders Count: {selectedUser?.orders_count}
+                      </p>
+                      <p className="text-important">Points: {selectedUser?.user?.points}</p>
+                    </div>
+                    {selectedUser?.user?.note && (
+                      <p className="text-important">
+                        comment: {selectedUser?.user?.note}
+                      </p>
+                    )}
+
+                    <div className="flex gap-2 justify-between text-important items-center">
+                      <p>
+                        Last Order: {lastOrder?.created_at?.split(" ")[0] || "No orders found"}
+                      </p>
+
+                      <div className="flex space-x-3">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                disabled={isEditMode}
+                                onClick={() => setLastOrderDialogOpen(true)}
+                                className="border border-primary"
+                                variant="outline"
+                                color="orange"
+                                size="md"
+                              >
+                                <FaHistory className="w-4 h-4 text-important" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top">
+                              <p className="text-important">Last orders</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </StatusHandler>
             ) : null}
+
             <h3 className="text-lg font-semibold "></h3>
           </Card>
 
-          {selectedUser && !(isLoadingUserDataForSerach || showManualLoading) && isOnline && (
+          {selectedUser?.id && !(isLoadingUserDataForSerach || showManualLoading) && isOnline && (
             <>
               <Card className="p-4 s w-full mt-0">
                 <div
@@ -3464,7 +3584,7 @@ function CreateOrder({ params }) {
                   </span>
                 </div>
 
-                {isOpenAddress && selectedUser && (
+                {isOpenAddress && selectedUser?.id && (
                   <div className="mt-2 p-2  rounded-md">
                     <div className="flex items-center justify-between gap-4 mb-4">
                       <div className="flex items-center gap-2">
@@ -4345,7 +4465,7 @@ function CreateOrder({ params }) {
           )}
         </div>
         <>
-          {openEditDialog && selectedUser && (
+          {openEditDialog && selectedUser?.id && (
             <Dialog open={openEditDialog} onOpenChange={setOpenEditDialog}>
               <DialogContent size="3xl">
                 <DialogHeader>
@@ -4440,7 +4560,27 @@ function CreateOrder({ params }) {
                       {errorsEdit.email.message}
                     </p>
                   )}
+                  <label
+                    htmlFor="note"
+                    className="block text-sm font-medium text-important"
+                  >
+                    note
+                    {/* <span className="text-red-500">*</span> */}
+                  </label>
 
+                  <Input
+                    id="note"
+                    type="text"
+                    placeholder="note"
+                    {...registerEdit("note")}
+                    className={`${errorsEdit.note ? "mb-1" : "mb-4"
+                      } text-important`}
+                  />
+                  {errorsEdit.note && (
+                    <p className="text-red-500 text-sm my-1">
+                      {errorsEdit.note.message}
+                    </p>
+                  )}
                   {/* Buttons */}
                   <div className="mt-3">
                     <DialogFooter className="flex justify-between items-center mt-4">

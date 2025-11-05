@@ -93,7 +93,7 @@ import {
   Cube,
   Restaurant,
   Menu,
-  GiftCard,
+  GiftCard,ComplaintIcon
 } from "../components/icons/index";
 const extraAllowedPaths = {
   callcenter: [
@@ -249,7 +249,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
         },
         {
           title: "Complaints",
-          icon: GiftCard,
+          icon: ComplaintIcon,
           href: `/${language}/dashboard/complaints`,
           isOpen: false,
           isHide: false,

@@ -22,8 +22,9 @@ import { FaCog } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 const ProfileInfo = () => {
-  const router = useRouter();
-
+  const currentPath = window.location.pathname
+  const currentLanguage =
+    localStorage.getItem("language") || Cookies.get("language") || 'en';
   const [admin, setAdmin] = useState(null);
 
 
@@ -38,6 +39,17 @@ const ProfileInfo = () => {
       }
     }
   }, []);
+
+  function handleLogout() {
+    Cookies.remove("token");
+    Cookies.remove("user");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    if (currentPath !== '/en/dashboard/edit-order') {
+      localStorage.setItem("redirectPath", currentPath);
+    }
+    window.location.replace(`/${currentLanguage}/login`);
+  }
 
   return (
     <DropdownMenu>
@@ -179,15 +191,7 @@ const ProfileInfo = () => {
         </DropdownMenuGroup> */}
         <DropdownMenuSeparator className="mb-0 dark:bg-background" />
         <DropdownMenuItem
-          onSelect={() => {
-            Cookies.remove("token");
-            Cookies.remove("user");
-            localStorage.removeItem("token");
-            const currentLanguage =
-              localStorage.getItem("language") || Cookies.get("language");
-            // router.push(`/en/login`);
-            window.location.replace(`/${currentLanguage}/login`);
-          }}
+          onSelect={handleLogout}
           className="flex items-center gap-2 text-sm font-medium text-default-600 capitalize my-1 px-3 dark:hover:bg-background cursor-pointer"
         >
           <Icon icon="heroicons:power" className="w-4 h-4" />

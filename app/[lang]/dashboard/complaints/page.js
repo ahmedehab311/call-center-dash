@@ -29,6 +29,15 @@ import { motion } from "framer-motion";
 import { updateComplain } from "../order/view/[orderId]/components/ComplainOrder/apis";
 import { Input } from "@/components/ui/input";
 import { FaSpinner } from "react-icons/fa";
+import IsDataComplaint from "../order/view/[orderId]/components/ComplainOrder/isDataComplaint";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDown } from "lucide-react";
+
 function getStatusBgColor(status) {
   const colors = {
     resolved: "bg-green-100 text-green-800 inline-block  text-xs font-medium px-2 py-1 rounded-full ",
@@ -47,170 +56,155 @@ function Complaints() {
     data: complaintsData,
     isLoadingComplaintsData,
     errorComplaintsData,
-    refetch,
+    refetchcomplaintsData,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "complaints");
 
-  const [inputValue, setInputValue] = useState("");
-  const [complaintId, setComplaintId] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false)
-  // useEffect(() => {
-  //   setComplaintId(complaintData?.id || null);
-  // }, [complaintData])
-  console.log("inputValue", inputValue);
+  const [visibleColumns, setVisibleColumns] = useState({
+    id: true,
+    reason: true,
+    Status: true,
+    Created_At: true,
+    Updated_At: true,
+    Solved_By: true,
+    description: true,
+    Action: true,
+  });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (inputValue.trim() === "") {
-      setError("Reply field is required");
-      return;
-    }
 
-    try {
-
-      const response = await updateComplain(token, apiBaseUrl, complaintId, inputValue);
-
-      if (response.status === 200) {
-        setOpen(false);
-        refetchViewOrder();
-        toast.success("Complaint updated Successfully");
-        setInputValue("");
-        setError("");
-
-      } else {
-        toast.error("Failed to submit complaint");
-      }
-    } catch (error) {
-      console.error("Submission error:", error);
-      toast.error(`Error: ${error.message}`);
-    }
-    finally {
-      setLoading(false)
-    }
-
-  };
   return (
-    <Card>
-      <StatusHandler
-        isOnline={isOnline}
-        isLoading={isLoadingComplaintsData}
-        error={errorComplaintsData}
-        isEmpty={complaintsData?.length === 0}
-        emptyMessage={`No complaints found`}
-        loadingMessage={`Loading complaints...`}
-        errorMessage={`Error loading complaints`}
-      >
-        <Table className="rounded-md bg-card text-card-foreground shadow-sm p-4">
-          <TableHeader>
-            <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>reason</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Created At</TableHead>
-              <TableHead>updated At</TableHead>
-              <TableHead>Solved By</TableHead>
-              <TableHead>Action</TableHead>
-            </TableRow>
-          </TableHeader>
+    <>
+      <DropdownMenu >
+        <DropdownMenuTrigger asChild>
+          <Button variant="outline">
+            Columns <ChevronDown className="ml-2 h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
 
-          <TableBody>
-            {complaintsData?.map((complaint) => (
-              <TableRow key={complaint.id}>
-                <TableCell>{complaint.id}</TableCell>
-                <TableCell>{complaint.reason}</TableCell>
-                <TableCell>
-                  <div className="flex items-center ">
-                    <span
-
-                      className={getStatusBgColor(complaint.status)}
-                    // className={` inline-block bg-red-100 text-red-800 text-xs font-medium px-2 py-1 rounded-full `}
-                    >
-                      {complaint.status}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell>{complaint.created_at}</TableCell>
-                <TableCell>{complaint.updated_at}</TableCell>
-                <TableCell>{complaint.opened_by}</TableCell>
-                <TableCell>
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                      >
-                        View
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent size="lg">
-                      <DialogHeader>
-                        <DialogTitle className="text-important">complaint Details</DialogTitle>
-                      </DialogHeader>
-                      <StatusHandler
-                      >
-                        <motion.div
-                          initial={{ opacity: 0, y: 15 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.4 }}
-                        >
-                          <div className="border rounded-xl bg-gray-200 dark:bg-card shadow-sm overflow-hidden">
-                            <div className="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-gray-300 dark:divide-border">
-
-                              <div className="p-5 space-y-4">
-                                <Info label={complaint?.subject} value={complaint?.reason} />
-                                <Info label="Opened By" value={complaint?.opened_by} />
-                                <Info label="Created" value={complaint?.created_at} />
-                                <Info label="solved date" value={complaint?.updated_at} />
-                              </div>
-
-                              <div className="p-5 space-y-4 text-right">
-                                <Info label="Description" value={complaint?.description} />
-                                <Info label="reply" value={complaint?.reply} />
-
-                              </div>
-                            </div>
-                            {complaint?.status === "open" && (
-                              <div className="border-t border-gray-300 dark:border-border p-4 bg-muted/30">
-
-                                <form className="flex gap-2">
-                                  <Input
-                                    name="reply"
-                                    type="text"
-                                    value={inputValue}
-                                    onChange={(e) => {
-                                      setInputValue(e.target.value);
-                                      if (error) setError("");
-                                    }}
-                                    placeholder="Type your reply here..."
-                                    required
-                                    aria-invalid={!!error}
-                                    aria-describedby={error ? "reply-error" : undefined}
-                                  />
-                                  <Button type="submit" color="success" className="capitalize self-end min-w-[80px]">
-                                    {
-                                      loading ?
-                                        <FaSpinner className="animate-spin" /> : "Solved"
-
-                                    }
-                                  </Button>
-                                  {/* <Button color="success" type="submit">Solved</Button> */}
-                                </form>
-                              </div>
-                            )}
-
-                          </div>
-                        </motion.div>
-
-                      </StatusHandler>
-                    </DialogContent>
-                  </Dialog>
-                </TableCell>
+        <DropdownMenuContent align="end">
+          {Object.keys(visibleColumns).map((colKey) => (
+            <DropdownMenuCheckboxItem
+              onSelect={(e) => e.preventDefault()}
+              key={colKey}
+              className="capitalize"
+              checked={visibleColumns[colKey]}
+              onCheckedChange={(value) =>
+                setVisibleColumns((prev) => ({ ...prev, [colKey]: value }))
+              }
+            >
+              {colKey.replace("_", " ")}
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {/* <Card className='mt-5'> */}
+      <div className=" mt-5 rounded-md bg-card text-card-foreground shadow-sm p-4">
+        <StatusHandler
+          refetchcomplaintsData
+          isOnline={isOnline}
+          isLoading={isLoadingComplaintsData}
+          error={errorComplaintsData}
+          isEmpty={complaintsData?.length === 0}
+          emptyMessage={`No complaints found`}
+          loadingMessage={`Loading complaints...`}
+          errorMessage={`Error loading complaints`}
+        >
+          <Table className="rounded-lg border border-default-200 shadow-sm">
+            <TableHeader className="bg-gray-200 dark:bg-gray-900">
+              <TableRow>
+                {visibleColumns.id && <TableHead>ID</TableHead>}
+                {visibleColumns.reason && <TableHead>Reason</TableHead>}
+                {visibleColumns.description && <TableHead>Description</TableHead>}
+                {visibleColumns.Status && <TableHead>Status</TableHead>}
+                {visibleColumns.Created_At && <TableHead>Created At</TableHead>}
+                {visibleColumns.Updated_At && <TableHead>Updated At</TableHead>}
+                {visibleColumns.Solved_By && <TableHead>Solved By</TableHead>}
+                {visibleColumns.Action && (
+                  <TableHead className="text-right">Action</TableHead>
+                )}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </StatusHandler>
-    </Card>
+
+            </TableHeader>
+
+            <TableBody>
+              {complaintsData?.map((complaint) => (
+                <TableRow key={complaint.id}>
+                  {visibleColumns.id && (
+                    <TableCell className="text-important">{complaint.complaint_code}</TableCell>
+                  )}
+
+                  {visibleColumns.reason && (
+                    <TableCell className="text-important">{complaint.reason}</TableCell>
+                  )}
+
+                  {visibleColumns.description && (
+                    <TableCell className="text-important">
+                      {complaint.description
+                        ? complaint.description.length > 35
+                          ? complaint.description.slice(0, 35) + "..."
+                          : complaint.description
+                        : "-"}
+                    </TableCell>
+                  )}
+
+
+                  {visibleColumns.Status && (
+                    <TableCell>
+                      <div className="flex items-center">
+                        <span className={getStatusBgColor(complaint.status)}>
+                          {complaint.status}
+                        </span>
+                      </div>
+                    </TableCell>
+                  )}
+
+                  {visibleColumns.Created_At && (
+                    <TableCell className="text-important">{complaint.created_at}</TableCell>
+                  )}
+
+                  {visibleColumns.Updated_At && (
+                    <TableCell className="text-important">{complaint.updated_at}</TableCell>
+                  )}
+
+                  {visibleColumns.Solved_By && (
+                    <TableCell className="text-important">{complaint.opened_by}</TableCell>
+                  )}
+
+                  {visibleColumns.Action && (
+                    <TableCell className="text-right">
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button variant="outline" size="sm">
+                            View
+                          </Button>
+                        </DialogTrigger>
+
+                        <DialogContent size="lg">
+                          <DialogHeader>
+                            <DialogTitle className="text-important">Complaint Details</DialogTitle>
+                          </DialogHeader>
+
+                          <StatusHandler>
+                            <IsDataComplaint
+                              apiBaseUrl={apiBaseUrl}
+                              token={token}
+                              complaintData={complaint}
+                              orderId={complaint?.order}
+                              refetchViewOrder={refetchcomplaintsData}
+                            />
+                          </StatusHandler>
+                        </DialogContent>
+                      </Dialog>
+                    </TableCell>
+                  )}
+                </TableRow>
+
+              ))}
+            </TableBody>
+          </Table>
+        </StatusHandler>
+      </div>
+      {/* </Card> */}
+    </>
   )
 }
 

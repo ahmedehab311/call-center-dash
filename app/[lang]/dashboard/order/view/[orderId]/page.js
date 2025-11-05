@@ -57,6 +57,7 @@ export default function OrderViewPage({ params }) {
         token,
         apiBaseUrl
       ),
+      retry: false,
     enabled:
       !!OrderDetails?.restaurant_id &&
       !!OrderDetails?.area_id &&
@@ -73,6 +74,7 @@ export default function OrderViewPage({ params }) {
     queryKey: ["DeliveriesList"],
     queryFn: () => getDeliveries(apiBaseUrl, token),
     enabled: !!token,
+    retry: false,
   });
 
   const [branchOptions, setBranchOptions] = useState([]);
@@ -99,6 +101,7 @@ export default function OrderViewPage({ params }) {
     queryKey: ["ViewOrderList", orderId],
     queryFn: () => fetchViewOrder(token, apiBaseUrl, orderId),
     enabled: !!token && !!orderId,
+     retry: false,
   });
   const { handleInvalidToken } = useSession();
 
@@ -300,12 +303,17 @@ export default function OrderViewPage({ params }) {
           <Card title="Order Details" className="px-4 shadow-sm rounded-2xl py-4">
             <div className="flex justify-between">
               <div className="flex flex-col mb-3">
-                <p>Name: {OrderDetails?.user_data?.user_name}</p>
+                <div className="flex gap-4">
+                  <p>Name: {OrderDetails?.user_data?.user_name}</p>
+                  {OrderDetails?.created_by_agent && (
+                    <p>Agent: {OrderDetails?.created_by_agent}</p>
+                  )}
+                </div>
                 <p className="my-2">Phone: {OrderDetails?.user_data?.phone}</p>
                 <p>Order date: {OrderDetails?.created_at}</p>
               </div>
               <div className="flex  flex-col">
-                <p>Order id: {OrderDetails?.order_id}</p>
+                <p className="mb-2">Order id: {OrderDetails?.order_id}</p>
                 <ComplaneOrder orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} />
 
               </div>

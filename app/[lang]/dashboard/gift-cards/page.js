@@ -32,17 +32,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Edit2, Trash2, Eye, Upload, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -328,6 +317,7 @@ function GiftCards() {
               <DropdownMenuContent align="end">
                 {Object.keys(visibleColumns).map((colKey) => (
                   <DropdownMenuCheckboxItem
+                    onSelect={(e) => e.preventDefault()}
                     key={colKey}
                     className="capitalize"
                     checked={visibleColumns[colKey]}
@@ -451,8 +441,6 @@ function GiftCards() {
 
       </div>
       <div className="rounded-md bg-card text-card-foreground shadow-sm p-4">
-
-
         <StatusHandler
           refetch
           isOnline={isOnline}

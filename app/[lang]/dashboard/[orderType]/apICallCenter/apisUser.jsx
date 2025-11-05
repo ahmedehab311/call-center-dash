@@ -8,15 +8,26 @@ export const fetchUserByPhone = async (phone, token, apiBaseUrl) => {
     const response = await axios.get(
       `${apiBaseUrl}/callcenter/user/search?api_token=${token}&phone=${phone}`
     );
-    const userData = response?.data?.user;
+    // const userData = response?.data?.user;
 
     // console.log(" response serach user ", response);
-    // console.log("serach user ", userData);
+    // // console.log("serach user ", userData);
 
-    if (!userData || response.data === "" || userData === undefined) {
-      return null;
+    // if (!userData || response.data === "" || userData === undefined) {
+    //   return null;
+    // }
+    // return userData;
+    const userData = response?.data?.user;
+    const message = response?.data?.message;
+    const isFalseResponse = response?.data?.response === false;
+
+    if (isFalseResponse || (message && message.toLowerCase().includes("no user found"))) {
+      return { success: false, message: message || "No user founddddd" };
     }
+
+
     return userData;
+
   } catch (error) {
     console.error("Error fetching user:", error);
     throw error;
@@ -115,7 +126,7 @@ export const createAddress = async (
       }
     );
 
-    // console.log("Address created successfully:", response);
+    console.log("Address created successfully:", response);
     return response.data;
     // return response?.data?.messages[0];
   } catch (error) {
@@ -426,19 +437,19 @@ export const updateUserData = async (userData) => {
   if (userData.email) params.append("email", userData.email);
   if (userData.phone) params.append("phone", userData.phone);
   if (userData.phone2) params.append("phone2", userData.phone2);
+  if (userData.note) params.append("note", userData.note);
   const basePath =
     typeof window !== "undefined" &&
       window.location.origin.includes("localhost")
       ? userData.apiBaseUrl
       : userData.apiBaseUrl;
-  const url = `${basePath}/callcenter/user/update?api_token=${userData.token
-    }&${params.toString()}`;
+  const url = `${basePath}/callcenter/user/update?api_token=${userData.token}&${params.toString()}`;
 
   try {
     const response = await axios.post(url);
     // console.log("apiBaseUrl updateUserData", `${basePath}/callcenter/user`);
 
-    // console.log("User updated:", response);
+    console.log("User updated:", response);
     return response.data;
   } catch (error) {
     console.error("Error updating user:", error);

@@ -63,6 +63,7 @@ export const useSections = (token, apiBaseUrl, name) =>
     staleTime: 0,
     refetchOnMount: true,
     refetchOnWindowFocus: false,
+    retry: false,
   });
 // export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
 //   try {
@@ -118,6 +119,7 @@ export const useSectionsById = (token, apiBaseUrl, name, idName, id) =>
     staleTime: 0,
     refetchOnMount: true,
     refetchOnWindowFocus: false,
+    retry: false,
   });
 
 
@@ -176,6 +178,7 @@ export const useOneSectionById = (token, apiBaseUrl, name, id) =>
     staleTime: 0,
     refetchOnMount: true,
     refetchOnWindowFocus: false,
+    retry: false,
   });
 
 export const AssignItemToSection = async (token, apiBaseUrl, Itemid, body) => {

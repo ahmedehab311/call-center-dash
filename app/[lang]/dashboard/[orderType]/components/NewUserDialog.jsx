@@ -30,7 +30,8 @@ function NewUserDialog({
   theme,
   setLoading,
   token,
-  apiBaseUrl
+  apiBaseUrl,
+  setSelectedAddressType
 }) {
   const {
     control,
@@ -100,7 +101,7 @@ function NewUserDialog({
     } catch (error) {
       const errorMessage = error.message || "Unexpected error";
       console.error(error);
-      toast.error("User added faild");
+      // toast.error("User added faild");
     } finally {
       setLodaingCreateUserData(false);
     }

@@ -7,3 +7,4 @@ export { default as Restaurant } from "./iconsSidebar/Restaurant.jsx";
 export { default as CreateOrder } from "./iconsSidebar/createOrder.jsx"
 export { default as Menu } from "./iconsSidebar/menu.jsx"
 export { default as GiftCard } from "./iconsSidebar/giftCard.jsx"
+export { default as ComplaintIcon } from "./iconsSidebar/complaintIcon.jsx"

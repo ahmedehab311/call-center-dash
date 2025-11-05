@@ -22,6 +22,7 @@ import IsDataComplaint from "./isDataComplaint";
 import { createComplain } from "./apis/index";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
+import { FileEdit } from "lucide-react";
 export function getStatusColor(status) {
     const colors = {
         resolved: "border-[1px] border-green-400 px-2 py-1 rounded-[10px]",
@@ -114,33 +115,30 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
         <Dialog open={open} onOpenChange={setOpen} >
             <DialogTrigger asChild>
                 {!isLoadingViewOrder && (
-                    <Button className={`mt-2 capitalize ${complaintData ? "bg-red-600 hover:bg-red-500" : ""}`} >{complaintData ? "view Complain" : "Complain"}</Button>
-                )}
-                {/* {!isLoadingViewOrder && (
                     complaintData ? (
-                        <div className="flex items-center gap-2 mt-2">
-                            <span
-                                className="text-red-600 cursor-pointer hover:underline font-medium"
-                            >
-                                View Complaint
-                            </span>
+                        <div className="flex items-center gap-2 ">
+
                             {complaintData.status && (
                                 <span
-                                    className={`text-sm px-2 py-[2px] rounded-md border ${complaintData.status === "resolved"
-                                            ? "border-green-400 text-green-600"
-                                            : complaintData.status === "opened"
-                                                ? "border-primary text-primary"
-                                                : "border-red-400 text-red-600"
+                                    className={`text-sm px-2 py-[2px] rounded-md border cursor-pointer ${complaintData.status === "resolved"
+                                        ? "text-green-600"
+                                        : complaintData.status === "opened"
+                                            ? "text-primary"
+                                            : "text-red-600"
                                         }`}
                                 >
-                                    {complaintData.status}
+                                    Complaint {complaintData.status}
                                 </span>
                             )}
                         </div>
                     ) : (
-                        <Button className="mt-2 capitalize">Complain</Button>
+                        <span
+                            className='text-sm px-2 py-[2px] rounded-md border cursor-pointer text-primary flex items-center gap-2'
+                        >
+                            Create Complaint  <FileEdit className="w-4 h-4" />
+                        </span>
                     )
-                )} */}
+                )}
 
             </DialogTrigger>
             {/* size={complaintData ? "2xl" : "spical"}  */}

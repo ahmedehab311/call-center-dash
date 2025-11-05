@@ -43,6 +43,7 @@ function OrdersType() {
     queryKey: ["ordersList", selectedDayNumber],
     queryFn: () => fetchOrders(token, apiBaseUrl, selectedDayNumber),
     enabled: !!token,
+     retry: false,
     onSuccess: (orders) => {
       const message = orders?.data?.message;
 
@@ -72,6 +73,7 @@ function OrdersType() {
     queryKey: ["userSearch", orderIdOrPhone],
     queryFn: () => fetchUserByPhoneAndId(orderIdOrPhone, token, apiBaseUrl),
     enabled: false,
+     retry: false,
     // cacheTime: 0,
     // staleTime: 0,
   });

@@ -7,15 +7,15 @@ import { motion } from "framer-motion";
 import { updateComplain } from './apis';
 import toast from 'react-hot-toast';
 import { FaSpinner } from 'react-icons/fa';
-function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchViewOrder }) {
+function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchViewOrder, refetchcomplaintsData }) {
     const [inputValue, setInputValue] = useState("");
     const [complaintId, setComplaintId] = useState(null);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false)
+
     useEffect(() => {
         setComplaintId(complaintData?.id || null);
     }, [complaintData])
-    console.log("inputValue", inputValue);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -25,12 +25,13 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
         }
 
         try {
-
             const response = await updateComplain(token, apiBaseUrl, complaintId, inputValue);
-
             if (response.status === 200) {
-                setOpen(false);
-                refetchViewOrder();
+                if (setOpen) setOpen(false);
+                // setOpen(false);
+                refetchcomplaintsData()
+                // refetchViewOrder();
+                if (refetchViewOrder) refetchViewOrder();
                 toast.success("Complaint updated Successfully");
                 setInputValue("");
                 setError("");

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const addUserSchema = z.object({
     username: z.string().min(3, "Username must be at least 3 characters long"),
-    phone: z.string().regex(/^\d{3,15}$/, "Invalid phone number"),
+    phone: z.string().regex(/^\d{1,15}$/, "Invalid phone number"),
     phone2: z.string().optional(),
     area: z.object(
         { value: z.number(), label: z.string() },
