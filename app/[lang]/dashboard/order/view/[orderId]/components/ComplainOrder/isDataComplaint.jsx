@@ -13,7 +13,7 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
     const [complaintId, setComplaintId] = useState(null);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false)
-    console.log("inputValue", inputValue);
+    // console.log("inputValue", inputValue);
 
     useEffect(() => {
         setComplaintId(complaintData?.id || null);
