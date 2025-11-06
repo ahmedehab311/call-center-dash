@@ -13,23 +13,27 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
     const [complaintId, setComplaintId] = useState(null);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false)
+    console.log("inputValue", inputValue);
 
     useEffect(() => {
         setComplaintId(complaintData?.id || null);
     }, [complaintData])
 
     const handleSubmit = async (e) => {
-        setLoading(true)
         e.preventDefault();
         if (inputValue.trim() === "") {
             setError("Reply field is required");
+            setLoading(false);
             return;
         }
+        setLoading(true)
 
         try {
             const response = await updateComplain(token, apiBaseUrl, complaintId, inputValue);
             if (response.status === 200) {
-                if (setOpen) setOpen(false);
+                // if (setOpen) setOpen(false);
+                document.querySelector('[data-state="open"] button[data-close]')?.click();
+
                 // setOpen(false);
                 // refetchcomplaintsData()
                 // refetchViewOrder();
@@ -89,9 +93,12 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
                                 }}
                                 placeholder="Type your reply here..."
                                 required
-                                aria-invalid={!!error}
-                                aria-describedby={error ? "reply-error" : undefined}
+                                // aria-invalid={!!error}
+                                // aria-describedby={error ? "reply-error" : undefined}
+                                error={!!error}
+                                errorMessage={error}    
                             />
+
                             <Button type="submit" color="success" className="capitalize s min-w-[80px]">
                                 {
                                     loading ?

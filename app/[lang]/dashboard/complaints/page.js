@@ -69,7 +69,7 @@ function Complaints() {
     description: true,
     Action: true,
   });
-
+  const [open, setOpen] = useState(false);
 
   return (
     <>
@@ -189,7 +189,9 @@ function Complaints() {
                               token={token}
                               complaintData={complaint}
                               orderId={complaint?.order}
-                              // refetchViewOrder={refetchcomplaintsData}
+                              setOpen={setOpen}
+                            // refetchViewOrder={refetchcomplaintsData}
+                            refetchcomplaintsData={refetchcomplaintsData}
                             />
                           </StatusHandler>
                         </DialogContent>

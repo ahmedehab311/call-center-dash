@@ -154,7 +154,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
     // };
     return (
 
-        <Dialog open={open} onOpenChange={setOpen} >
+        <Dialog >
             <DialogTrigger asChild>
                 {!isLoadingViewOrder && (
                     complaintData ? (
