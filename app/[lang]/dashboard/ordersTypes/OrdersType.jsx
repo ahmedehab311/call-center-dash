@@ -26,7 +26,7 @@ function OrdersType() {
   const { apiBaseUrl } = useSubdomin();
   const isOnline = useOnlineStatus();
   const { selectedStatus, setSelectedStatus } = useOrder();
-  const dayNumber =  process.env.NODE_ENV === "development" ? 7 : 1
+  const dayNumber = process.env.NODE_ENV === "development" ? 7 : 1
   const [selectedDayNumber, setSelectedDayNumber] = useState(dayNumber);
   // const [token, setToken] = useState(null);
 
@@ -45,6 +45,7 @@ function OrdersType() {
     queryFn: () => fetchOrders(token, apiBaseUrl, selectedDayNumber),
     enabled: !!token,
     retry: false,
+    refetchOnReconnect: true,
     onSuccess: (orders) => {
       const message = orders?.data?.message;
 
@@ -75,6 +76,7 @@ function OrdersType() {
     queryFn: () => fetchUserByPhoneAndId(orderIdOrPhone, token, apiBaseUrl),
     enabled: false,
     retry: false,
+    refetchOnReconnect: true,
     // cacheTime: 0,
     // staleTime: 0,
   });

@@ -188,7 +188,9 @@ function CreateOrder({ params }) {
     // queryFn: fetchRestaurantsList(token),
     queryFn: () => fetchRestaurantsList(token, apiBaseUrl),
     enabled: !!token,
-     retry: false,
+    retry: false,
+       refetchOnReconnect: true,   
+
   });
   //  console.log("apiBaseUrl", apiBaseUrl);
   const {
@@ -206,7 +208,8 @@ function CreateOrder({ params }) {
         apiBaseUrl
       ),
     enabled: !!selectedRestaurantId && !!token,
-     retry: false,
+    retry: false,
+       refetchOnReconnect: true,   
   });
   // if (process.env.NODE_ENV === "development") {
   //   console.log("apiBaseUrl from create order", apiBaseUrl);
@@ -219,7 +222,8 @@ function CreateOrder({ params }) {
   } = useQuery({
     queryKey: ["AreasList"],
     queryFn: () => fetchAreas(apiBaseUrl),
-     retry: false,
+    retry: false,
+       refetchOnReconnect: true,   
   });
 
   const {
@@ -230,7 +234,8 @@ function CreateOrder({ params }) {
     queryKey: ["OrderSourceeList", selectedRestaurantId],
     queryFn: () => fetchorderSource(selectedRestaurantId, token, apiBaseUrl),
     enabled: !!token,
-     retry: false,
+    retry: false,
+       refetchOnReconnect: true,   
   });
   const {
     data: Tax,
@@ -239,7 +244,8 @@ function CreateOrder({ params }) {
   } = useQuery({
     queryKey: ["TaxList"],
     queryFn: () => fetchTax(apiBaseUrl),
-     retry: false,
+    retry: false,
+       refetchOnReconnect: true,   
   });
 
   const {
@@ -259,9 +265,11 @@ function CreateOrder({ params }) {
     enabled: !!selectedRestaurantId && !!SelectedBranchPriceist && !!token,
     staleTime: 1000 * 60 * 5,
     cacheTime: 1000 * 60 * 10,
-    refetchOnWindowFocus: false,
+    // refetchOnWindowFocus: false,
     keepPreviousData: true,
-     retry: false,
+    retry: false,
+    refetchOnReconnect: true,
+
   });
 
   const sections = menu?.sections?.length > 0
@@ -302,6 +310,7 @@ function CreateOrder({ params }) {
     staleTime: 0,
     keepPreviousData: false,
     retry: false,
+       refetchOnReconnect: true,   
     refetchOnWindowFocus: false,
     onSuccess: (result) => {
       if (!result?.success) {
@@ -2230,6 +2239,9 @@ function CreateOrder({ params }) {
       };
     });
   };
+
+  console.log("isOnline", isOnline);
+
 
   return (
     <div className="flex flex-col gap-4">
@@ -4466,7 +4478,7 @@ function CreateOrder({ params }) {
         </div>
         <>
           {openEditDialog && selectedUser?.id && (
-            <Dialog open={openEditDialog} onOpenChange={setOpenEditDialog} size='lg'> 
+            <Dialog open={openEditDialog} onOpenChange={setOpenEditDialog} size='lg'>
               <DialogContent size="3xl">
                 <DialogHeader>
                   <DialogTitle>Edit User</DialogTitle>

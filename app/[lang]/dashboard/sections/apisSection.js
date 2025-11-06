@@ -70,6 +70,7 @@ export const useSections = (token, apiBaseUrl, name) =>
     refetchOnMount: true,
     refetchOnWindowFocus: false,
     retry: false,
+    refetchOnReconnect: true,
   });
 
 
@@ -112,6 +113,7 @@ export const useSectionsById = (token, apiBaseUrl, name, idName, id) =>
     refetchOnMount: true,
     refetchOnWindowFocus: false,
     retry: false,
+    refetchOnReconnect: true,
   });
 
 
@@ -178,6 +180,7 @@ export const useOneSectionById = (token, apiBaseUrl, name, id) =>
     refetchOnMount: true,
     refetchOnWindowFocus: false,
     retry: false,
+    refetchOnReconnect: true,
   });
 
 export const AssignItemToSection = async (token, apiBaseUrl, Itemid, body) => {

@@ -57,7 +57,8 @@ export default function OrderViewPage({ params }) {
         token,
         apiBaseUrl
       ),
-      retry: false,
+    retry: false,
+    refetchOnReconnect: true,
     enabled:
       !!OrderDetails?.restaurant_id &&
       !!OrderDetails?.area_id &&
@@ -75,6 +76,7 @@ export default function OrderViewPage({ params }) {
     queryFn: () => getDeliveries(apiBaseUrl, token),
     enabled: !!token,
     retry: false,
+    refetchOnReconnect: true,
   });
 
   const [branchOptions, setBranchOptions] = useState([]);
@@ -101,7 +103,8 @@ export default function OrderViewPage({ params }) {
     queryKey: ["ViewOrderList", orderId],
     queryFn: () => fetchViewOrder(token, apiBaseUrl, orderId),
     enabled: !!token && !!orderId,
-     retry: false,
+    retry: false,
+    refetchOnReconnect: true,
   });
   const { handleInvalidToken } = useSession();
 
