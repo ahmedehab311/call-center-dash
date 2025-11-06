@@ -4466,7 +4466,7 @@ function CreateOrder({ params }) {
         </div>
         <>
           {openEditDialog && selectedUser?.id && (
-            <Dialog open={openEditDialog} onOpenChange={setOpenEditDialog}>
+            <Dialog open={openEditDialog} onOpenChange={setOpenEditDialog} size='lg'> 
               <DialogContent size="3xl">
                 <DialogHeader>
                   <DialogTitle>Edit User</DialogTitle>
@@ -4568,7 +4568,7 @@ function CreateOrder({ params }) {
                     {/* <span className="text-red-500">*</span> */}
                   </label>
 
-                  <Input
+                  <Textarea
                     id="note"
                     type="text"
                     placeholder="note"

@@ -146,6 +146,8 @@ const LogInForm = ({ children, firstPath, setUser, setToken, apiBaseUrl, subdoma
       const result = await loginUser({ email, password, apiBaseUrl, subdomain });
 
       if (result.success) {
+        if (!language) localStorage.setItem("language", 'en');
+        // localStorage.setItem("language", 'en');
         setToken(result.token);
         setUser(result.user);
         router.push(`${firstPath}`);

@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { updateComplain } from './apis';
 import toast from 'react-hot-toast';
 import { FaSpinner } from 'react-icons/fa';
+import { Textarea } from '@/components/ui/textarea';
 function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchViewOrder, refetchcomplaintsData }) {
     const [inputValue, setInputValue] = useState("");
     const [complaintId, setComplaintId] = useState(null);
@@ -18,6 +19,7 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
     }, [complaintData])
 
     const handleSubmit = async (e) => {
+        setLoading(true)
         e.preventDefault();
         if (inputValue.trim() === "") {
             setError("Reply field is required");
@@ -29,8 +31,9 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
             if (response.status === 200) {
                 if (setOpen) setOpen(false);
                 // setOpen(false);
-                refetchcomplaintsData()
+                // refetchcomplaintsData()
                 // refetchViewOrder();
+                if (refetchcomplaintsData) refetchcomplaintsData();
                 if (refetchViewOrder) refetchViewOrder();
                 toast.success("Complaint updated Successfully");
                 setInputValue("");
@@ -75,8 +78,8 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
                 {complaintData?.status === "open" && (
                     <div className="border-t border-gray-300 dark:border-border p-4 bg-muted/30">
 
-                        <form onSubmit={handleSubmit} className="flex gap-2">
-                            <Input
+                        <form onSubmit={handleSubmit} className="flex gap-2 items-center">
+                            <Textarea
                                 name="reply"
                                 type="text"
                                 value={inputValue}
@@ -89,10 +92,10 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
                                 aria-invalid={!!error}
                                 aria-describedby={error ? "reply-error" : undefined}
                             />
-                            <Button type="submit" color="success" className="capitalize self-end min-w-[80px]">
+                            <Button type="submit" color="success" className="capitalize s min-w-[80px]">
                                 {
                                     loading ?
-                                        <FaSpinner className="animate-spin" /> : "Solved"
+                                        <FaSpinner className="animate-spin" /> : "send reply"
 
                                 }
                             </Button>

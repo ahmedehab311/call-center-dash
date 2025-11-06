@@ -80,7 +80,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
             reason: complaint.label,
         };
 
-        // ✅ أضف otherReason فقط لو فعلاً "Other" وفيه قيمة
+
         if (complaint.label === "Other" && titleOtherText?.trim()) {
             payload.otherReason = titleOtherText.trim();
         }
@@ -110,6 +110,48 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
     };
 
     // console.log('complaintData:', complaintData);
+    // const onSubmit = async (data) => {
+    //     // console.log('=== onSubmit DEBUG ===');
+    //     const { complaint, descText, titleOtherText } = data;
+
+    //     const payload = {
+    //         userId: parseInt(userId),
+    //         orderId: parseInt(orderId),
+    //         description: descText?.trim(),
+    //         reason: complaint.label || complaint.value || complaint,
+    //     };
+
+    //     if ((complaint.label === "Other" || complaint === "Other") && titleOtherText?.trim()) {
+    //         payload.otherReason = titleOtherText.trim();
+    //     }
+
+    //     // console.log('Final payload:', payload);
+
+
+    //     setLoading(true);
+    //     try {
+    //         // تأكد من تمرير systemName
+    //         const response = await createComplain(token, apiBaseUrl, payload);
+
+    //         if (response.status === 200 || response.status === 201) {
+    //             setOpen(false);
+    //             toast.success("Complaint Submitted Successfully");
+    //             refetchViewOrder();
+    //             setSelectedComplaint(null);
+    //             reset();
+    //         } else {
+    //             toast.error(`Failed to submit complaint: ${response.status}`);
+    //         }
+    //     } catch (error) {
+    //         console.error("Submission error:", error);
+    //         const errorMsg = error.response?.data?.error ||
+    //             error.response?.data?.serverError ||
+    //             error.message;
+    //         toast.error(`Error: ${errorMsg}`);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
     return (
 
         <Dialog open={open} onOpenChange={setOpen} >

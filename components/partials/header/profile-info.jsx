@@ -43,8 +43,8 @@ const ProfileInfo = () => {
   function handleLogout() {
     Cookies.remove("token");
     Cookies.remove("user");
-    localStorage.removeItem("token");
     localStorage.removeItem("user");
+    localStorage.removeItem("language");
     if (currentPath !== '/en/dashboard/edit-order') {
       localStorage.setItem("redirectPath", currentPath);
     }

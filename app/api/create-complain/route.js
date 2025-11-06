@@ -1,3 +1,4 @@
+
 export async function POST(req) {
   try {
     const { searchParams } = new URL(req.url);
@@ -6,21 +7,31 @@ export async function POST(req) {
     const systemName = searchParams.get("systemName");
     const VERSION = process.env.NEXT_PUBLIC_VERSION;
     const AGENT = process.env.NEXT_PUBLIC_AGENT;
+
     const body = await req.json();
 
-    const formData = new FormData();
-    formData.append("description", body.description);
-    formData.append("orderId", body.orderId);
-    formData.append("userId", body.userId);
+    const payload = {
+      description: body.description,
+      orderId: body.orderId,
+      userId: body.userId,
+      reason: body.reason,
+    };
+    if (body.otherReason) {
+      payload.otherReason = body.otherReason;
+    }
+    // console.log("body", body);
+    // console.log(JSON.stringify(payload));
 
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/complaints?api_token=${api_token}`;
+        console.log("url", url);
 
     const response = await fetch(url, {
       method: "POST",
       headers: {
+        "Content-Type": "application/json",
         "System-Name": systemName,
       },
-      body: formData,
+      body: JSON.stringify(payload),
     });
 
     const responseText = await response.text();

@@ -4,6 +4,7 @@ import Cookies from "js-cookie"
 const systemName = Cookies.get("system_name") || ""
 
 export const createComplain = async (token, apiBaseUrl, body) => {
+
     try {
         const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
         const res = await axios.post(

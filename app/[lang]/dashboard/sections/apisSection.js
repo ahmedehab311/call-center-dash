@@ -32,9 +32,15 @@ export const fetchAllSections = async (token, apiBaseUrl, name) => {
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const response = await fetch(
-      `/api/sections?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`
-    );
-
+      `/api/sections?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`, {
+      cache: "no-store",
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+        Pragma: "no-cache",
+        Expires: "0",
+      },
+    }
+    )
     const data = await response.json();
     // console.log("sections", sections);
 
@@ -65,28 +71,7 @@ export const useSections = (token, apiBaseUrl, name) =>
     refetchOnWindowFocus: false,
     retry: false,
   });
-// export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
-//   try {
-//     // const baseType = apiBaseUrl === "http://staging.myres.me/api" ? "admin" : "call-center";
-//     let url = `${apiBaseUrl}/v1.1.0/admin/${name}?${idName}=${id}&api_token=${token}`
 
-//     // console.log("url id", url);
-
-//     const response = await axios.get(url);
-//     const message = response?.data?.message;
-//     if (
-//       typeof message === "string" &&
-//       message.toLowerCase().includes("invalid token")
-//     ) {
-//       throw new Error("Invalid token");
-//     }
-//     // console.log("response id", response?.data?.response.data);
-//     return response.data.response.data;
-//   } catch (error) {
-//     console.error("Error fetching menu:", error);
-//     throw error;
-//   }
-// };
 
 
 export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
@@ -94,7 +79,14 @@ export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => 
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/sections-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&idName=${idName}&id=${id}&systemName=${systemName}`
+      `/api/sections-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&idName=${idName}&id=${id}&systemName=${systemName}`, {
+      cache: "no-store",
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+        Pragma: "no-cache",
+        Expires: "0",
+      },
+    }
     );
 
     const data = await res.json();
@@ -153,7 +145,14 @@ export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/one-Section-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&id=${id}&systemName=${systemName}`
+      `/api/one-Section-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&id=${id}&systemName=${systemName}`, {
+      cache: "no-store",
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+        Pragma: "no-cache",
+        Expires: "0",
+      },
+    }
     );
 
     const data = await res.json();

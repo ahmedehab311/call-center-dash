@@ -189,7 +189,7 @@ function Complaints() {
                               token={token}
                               complaintData={complaint}
                               orderId={complaint?.order}
-                              refetchViewOrder={refetchcomplaintsData}
+                              // refetchViewOrder={refetchcomplaintsData}
                             />
                           </StatusHandler>
                         </DialogContent>
