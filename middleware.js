@@ -79,6 +79,8 @@
 // export const config = {
 //   matcher: ["/", "/(en|ar)/dashboard/:path*"],
 // };
+
+
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
@@ -89,16 +91,13 @@ export function middleware(req) {
   const accessToken = cookies().get("token");
   const allowedPathsCookie = cookies().get("allowed_paths");
   const firstPathCookie = cookies().get("first_p");
-  const firstPath = firstPathCookie ? JSON.parse(firstPathCookie.value) : "/en";
+  const firstPath = firstPathCookie ? JSON.parse(firstPathCookie.value) : `/${language}`;
 
   const currentPath = req.nextUrl.pathname;
   const url = req.nextUrl.clone();
 
-  if (currentPath === "/dashboard") {
-    return NextResponse.redirect(new URL(`/${language}/dashboard`, req.url));
-  }
 
-  if (currentPath.includes("/dashboard") && !accessToken &&!currentPath.includes("/login") ) {
+  if (currentPath.includes(`/${language}/dashboard`) && !accessToken && !currentPath.includes("/login")) {
     return NextResponse.redirect(new URL(`/${language}/login`, req.url));
   }
 
@@ -106,7 +105,7 @@ export function middleware(req) {
     return NextResponse.redirect(new URL(`${firstPath}`, req.url));
   }
 
-  if (url.pathname === "/") {
+  if (url.pathname === "/" || url.pathname === `/${language}`) {
     url.pathname = accessToken ? `${firstPath}` : `/${language}/login`;
     return NextResponse.redirect(url);
   }
@@ -116,35 +115,22 @@ export function middleware(req) {
     return NextResponse.redirect(new URL(`/${language}${currentPath}`, req.url));
   }
 
+  const cleanedPath = currentPath.replace(/^\/(en|ar)/, "");
   if (allowedPathsCookie) {
-    try {
-      const allowedPaths = JSON.parse(allowedPathsCookie.value);
-      const cleanedCurrentPath = currentPath.endsWith("/")
-        ? currentPath.slice(0, -1)
-        : currentPath;
-
-      const isAllowed = allowedPaths.some((path) => {
-        if (path.includes("/:")) {
-          const regex = new RegExp("^" + path.replace("/:id", "/[^/]+") + "$");
-          return regex.test(cleanedCurrentPath);
-        }
-        return path === cleanedCurrentPath;
-      });
-
-      if (!isAllowed && cleanedCurrentPath.includes("/dashboard")) {
-        return NextResponse.rewrite(new URL(`/${language}/not-found`, req.url));
+    const allowedPaths = JSON.parse(allowedPathsCookie.value); 
+    const isAllowed = allowedPaths.some(path => {
+      if (path.includes("/:")) {
+        const regex = new RegExp("^" + path.replace("/:id", "/[^/]+") + "$");
+        return regex.test(cleanedPath);
       }
+      return cleanedPath === path || cleanedPath.startsWith(path + "/");
+    });
 
-      if (
-        !/^\/(en|ar)\/dashboard/.test(cleanedCurrentPath) &&
-        cleanedCurrentPath !== `/${language}/login`
-      ) {
-        return NextResponse.redirect(new URL(`/${language}/not-found`, req.url));
-      }
-    } catch (err) {
-      console.error("Error parsing allowed_paths cookie:", err);
+    if (!isAllowed) {
+      return NextResponse.rewrite(new URL(`/${language}/not-found`, req.url));
     }
   }
+
 
   return NextResponse.next();
 }
@@ -152,6 +138,7 @@ export function middleware(req) {
 export const config = {
   matcher: [
     "/",
+     "/(en|ar)",
     "/(en|ar)/dashboard/:path*",
   ],
 };

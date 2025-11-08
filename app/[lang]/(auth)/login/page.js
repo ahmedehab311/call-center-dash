@@ -20,28 +20,31 @@ import { useAuth } from "@/provider/TokenContext";
 import { useSelector } from "react-redux";
 import { menusConfig } from "@/config/menus";
 import Cookies from "js-cookie";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 const LoginPage = () => {
   const { theme: config, setTheme: setConfig, isRtl } = useThemeStore();
   const theme = themes.find((theme) => theme.name === config);
 
   const router = useRouter();
   const dispatch = useDispatch();
+  const { lang } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { setToken, setUser, token } = useAuth();
 
   const { roleData, loading: loadingSystemRole } = useSelector((state) => state.systemRole);
 
   const allowedModules = roleData?.response?.data || [];
+  
 
-  const { allowedPaths } = menusConfig("en", allowedModules);
+  const { allowedPaths } = menusConfig(lang, allowedModules);
   const [firstPath, setFirstPath] = useState('')
 
   // console.log("firstPath", firstPath);
   useEffect(() => {
     if (allowedModules.length > 0) {
-      const { allowedPaths } = menusConfig("en", allowedModules);
-      const firstPath = allowedPaths[0];
+      // const firstPath = allowedPaths[0];
+      const firstPath = allowedPaths[0] ? `/${lang}${allowedPaths[0]}` : `/${lang}/dashboard`;
+
       setFirstPath(firstPath)
       Cookies.set("allowed_paths", JSON.stringify(allowedPaths), {
         secure: false,

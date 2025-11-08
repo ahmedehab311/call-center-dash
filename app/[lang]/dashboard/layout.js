@@ -13,7 +13,12 @@ import { OrderProvider } from "@/hooks/OrderContext";
 const Layout = ({ children }) => {
   const { currentLang } = useLanguage();
   const [trans, setTrans] = useState(null);
-
+  // useEffect(() => {
+  //   Cookies.remove("token");
+  //   Cookies.remove("user");
+  //   localStorage.removeItem("user");
+  //   localStorage.removeItem("language");
+  // }, [])
 
   useEffect(() => {
     const loadDictionary = async () => {

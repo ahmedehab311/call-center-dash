@@ -2,8 +2,15 @@
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import { useEffect } from "react";
 
 export default function NotFound() {
+  // useEffect(() => {
+  //   Cookies.remove("token");
+  //   Cookies.remove("user");
+  //   localStorage.removeItem("user");
+  //   localStorage.removeItem("language");
+  // }, [])
   return (
     <div className="h-screen flex flex-col items-center justify-center bg- text-center px-4">
       {/* Animated 404 */}
@@ -34,14 +41,14 @@ export default function NotFound() {
         transition={{ repeat: Infinity, duration: 2 }}
         className="mt-8"
       >
-       <Button asChild>
-         <Link
-          href="/"
-          className="px-6 py-3  rounded-lg shadow-md hover:bg-blue- text-important"
-        >
-          Go back home
-        </Link>
-       </Button>
+        <Button asChild>
+          <Link
+            href="/"
+            className="px-6 py-3  rounded-lg shadow-md hover:bg-blue- text-important"
+          >
+            Go back home
+          </Link>
+        </Button>
       </motion.div>
     </div>
   );

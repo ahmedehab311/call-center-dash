@@ -46,8 +46,8 @@ const DashBoardLayoutProvider = ({ children, trans }) => {
 
         <div
           className={cn("content-wrapper transition-all duration-150 ", {
-            "ltr:xl:ml-[35px] rtl:xl:mr-[35px]": collapsed,
-            "ltr:xl:ml-[200px] rtl:xl:mr-[200px]": !collapsed,
+            "ltr:xl:ml-[35px] rtl:xl:mr-[81px]": collapsed,
+            "ltr:xl:ml-[200px] rtl:xl:mr-[259px]": !collapsed,
           })}
         >
           <div

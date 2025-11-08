@@ -202,7 +202,8 @@ const Language = () => {
 
       const currentPath = pathname || "/";
       const newPath = currentPath.replace(/^\/(en|ar)/, "");
-      const newPathname = `/${langObj.code}${newPath}`;
+      // const newPathname = `/${langObj.code}${newPath}`;
+   const newPathname = currentPath.replace(/^\/(en|ar)/, `/${langObj.code}`);
 
       router.push(newPathname);
     }
