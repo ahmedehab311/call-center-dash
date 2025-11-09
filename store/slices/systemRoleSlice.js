@@ -14,6 +14,9 @@ export const fetchSystemRole = createAsyncThunk(
         const res = await fetch(
           `/api/check-modules-access?apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`
         );
+        if (!res.ok) {
+          return rejectWithValue("System role API failed");
+        }
         const data = await res.json();
         if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
           throw new Error("Invalid token");
@@ -54,6 +57,7 @@ const systemRoleSlice = createSlice({
       .addCase(fetchSystemRole.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+        state.roleData = null;
       });
   },
 });

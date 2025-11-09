@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { BASE_URL, getSubdomain } from "@/api/BaseUrl";
+import {  getSubdomain } from "@/api/BaseUrl";
 import Cookies from "js-cookie";
 const subdomainContext = createContext();
 export const useSubdomin = () => useContext(subdomainContext);
@@ -28,8 +28,8 @@ export const SubdominProvider = ({ children }) => {
 
     setSubdomin(subdomain);
     Cookies.set("system_name", subdomain, {
-      secure: false, //HTTP
-      sameSite: "Strict", // CSRF
+      secure: false,
+      sameSite: "Strict",
       expires: 365,
     });
 

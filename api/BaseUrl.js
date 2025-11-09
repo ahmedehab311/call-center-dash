@@ -1,5 +1,5 @@
 export const BASE_URL = () => {
-  return process.env.NODE_ENV === "production"
+  return process.env.NEXT_PUBLIC_ENV === "live"
     ? process.env.NEXT_PUBLIC_API_BASE_PRODUCTION
     : process.env.NEXT_PUBLIC_API_BASE_DEVELOPMENT;
 };
@@ -8,11 +8,11 @@ export const getSubdomain = () => {
   const host = window.location.hostname;
   const parts = host.split(".");
 
-  if (host === "localhost") return "demo";
+  if (host === "localhost") return "valencia";
   return parts.length > 2 ? parts[0] : "";
 };
 
 // carlos-delivery   
 // jwmarriott        ['giftCards']
 // demo              ['callcenter','giftCards'] 
-// velencia 
+// valencia 

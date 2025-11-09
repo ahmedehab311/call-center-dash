@@ -25,6 +25,7 @@ function CreateMenu() {
   const fileInputRef = useRef(null);
   const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [isEditing, setEditing] = useState(null);
 
 
   const {

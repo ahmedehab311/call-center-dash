@@ -34,7 +34,7 @@ const schema = z.object({
   password: z.string().min(6),
 });
 
-const LogInForm = ({ children, firstPath, setUser, setToken, apiBaseUrl, subdomain, roleData, loadingSystemRole }) => {
+const LogInForm = ({ children, firstPath, setUser, setToken, apiBaseUrl, subdomain, roleData, loadingSystemRole, allowedPaths }) => {
 
   const router = useRouter();
   const dispatch = useDispatch();
@@ -75,61 +75,8 @@ const LogInForm = ({ children, firstPath, setUser, setToken, apiBaseUrl, subdoma
     }
   };
 
-
-  // const onSubmit = async (data) => {
-  //   setIsLoadings(true);
-  //   if (roleData?.error === "Tenant not found") {
-  //     setIsLoadings(true);
-  //     toast.error("The system name you entered was not found.");
-  //     setIsLoadings(false);
-  //     return;
-  //   }
-  //   const requestData = {
-  //     email: data.email,
-  //     password: data.password,
-  //   };
-
-  //   // console.log("🔹 Submitting login form with:", requestData);
-
-  //   try {
-  //     const resultAction = await dispatch(
-  //       loginUser({ credentials: requestData, apiBaseUrl, subdomain })
-  //     );
-
-  //     if (loginUser.fulfilled.match(resultAction)) {
-  //       const payload = resultAction.payload;
-  //       if (payload?.token) {
-  //         setToken(payload.token);
-  //         setUser(payload.user);
-  //         localStorage.setItem("language", "en");
-  //         const language =
-  //           typeof window !== "undefined" ? (localStorage.getItem("language") || "en") : null;
-  //         router.push(`/${language}/dashboard`);
-  //         // toast.success("Login successful");
-  //       } else {
-  //         const massegeError = payload?.messages || ["Login failed"];
-  //         toast.error(massegeError);
-  //       }
-
-  //       const messages = resultAction.payload?.messages || [];
-  //       // messages.forEach((message) => toast.success(message));
-  //     } else {
-  //       console.error("Login failed:", resultAction);
-
-  //       const messages = resultAction.payload?.messages ||
-  //         resultAction.error?.messages || ["An unexpected error occurred"];
-  //       // .forEach((message) => toast.error(message));
-  //     }
-  //   } catch (error) {
-  //     console.error(" Unexpected error:", error);
-  //     toast.error("An unexpected error occurred");
-  //   } finally {
-  //     setIsLoadings(false);
-  //   }
-
-  //   reset();
-  // };
-
+  console.log("roleData", roleData);
+  console.log("roleData?.error", roleData?.error);
 
   const onSubmit = async (data) => {
     setIsLoadings(true);
@@ -144,17 +91,25 @@ const LogInForm = ({ children, firstPath, setUser, setToken, apiBaseUrl, subdoma
 
     try {
       const result = await loginUser({ email, password, apiBaseUrl, subdomain });
-
-      if (result.success) {
+      if (!result.success) {
+        toast.error("Login failed!");
+        setIsLoadings(false);
+        return;
+      }
+      if (!allowedPaths || !firstPath || !roleData || roleData?.error?.errorCode) {
+        toast.error("Permissions data missing. Cannot login.");
+        setIsLoadings(false); 
+        return;
+      } else {
+        router.push(`${firstPath}`);
         if (!language) localStorage.setItem("language", 'en');
-        // localStorage.setItem("language", 'en');
         setToken(result.token);
         setUser(result.user);
-        router.push(`${firstPath}`);
-        // toast.success("Login successful!");
-      } else {
-        toast.error("Login faild!");
       }
+
+
+      // toast.success("Login successful!");
+
     } catch (error) {
       console.error("Unexpected error:", error);
       toast.error("An unexpected error occurred");

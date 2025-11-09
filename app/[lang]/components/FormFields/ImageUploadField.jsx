@@ -2,7 +2,7 @@ import Select from "react-select";
 import { useForm, Controller } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Upload } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -15,103 +15,86 @@ function ImageUploadField({
   setImagePreview,
   isEditing,
 }) {
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleDrop = (e, fieldOnChange) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      fieldOnChange(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
   return (
-    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 mb-4">
-      <Label className="lg:min-w-[160px]">Image:</Label>
-      <div className="flex flex-col w-full">
-        <Controller
-          name="image"
-          control={control}
-          render={({ field }) => (
-            <>
-              <Label
-                className={cn(
-                  "cursor-pointer flex items-center",
-                  isEditing && "pointer-events-none opacity-50"
-                )}
-              >
+
+    <div className="col-span-2 flex items-center justify-between   mb-4  w-[55%]">
+      <Label className="lg:min-w-[160px] capitalize">Image:</Label>
+
+
+      <Controller
+        name="image"
+        control={control}
+        render={({ field }) => (
+          <>
+            <div
+              className={cn(
+                "border-2 border-dashed rounded-lg p-10 text-center cursor-pointer hover:border-blue-500 transition relative flex-1 mr-3",
+                isEditing && "opacity-50 pointer-events-none"
+              )}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => handleDrop(e, field.onChange)}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload className="mx-auto mb-3 h-8 w-8 text-gray-400" />
+              <p className="text-sm text-gray-600">
+                Drop your image here or <span className="text-blue-600 underline">browse</span>
+              </p>
+              <Input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => handleFileChange(e)}
+                disabled={isEditing}
+              />
+            </div>
+
+            {imagePreview && (
+              <div className=" relative w-fit">
+                <Image
+                  src={imagePreview}
+                  alt="Preview"
+                  width={150}
+                  height={150}
+                  className="w-40 h-40 object-cover rounded-md border"
+                />
                 {!isEditing && (
-                  <Button asChild disabled={isEditing}>
-                    <div>
-                      <Upload className="mr-2 h-4 w-4" /> Choose File
-                    </div>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute top-1 right-1 rounded-full hover:bg-red-100"
+                    onClick={() => {
+                      handleRemoveImage?.();
+                      field.onChange(null);
+                    }}
+                  >
+                    <X className="h-5 w-5 text-red-500" />
                   </Button>
                 )}
-                <Input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className=" hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      field.onChange(file);
-                      setImagePreview(URL.createObjectURL(file));
-                    }
-                  }}
-                  disabled={isEditing}
-                />
-              </Label>
-            </>
-          )}
-        />
-        {/* <Controller
-  name="image"
-  control={control}
-  render={({ field }) => (
-    <Button asChild>
-      <label
-        className={cn(
-          "cursor-pointer flex items-center",
-          isEditing && "pointer-events-none opacity-50"
+              </div>
+            )}
+            {errors.image && (
+              <span className="text-red-500 text-sm mt-1">{errors.image.message}</span>
+            )}
+          </>
         )}
-      >
-        <Upload className="mr-2 h-4 w-4" />
-        Choose File
-        <input
-          type="file"
-          accept="image/*"
-          className="hidden"
-          disabled={isEditing}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) {
-              field.onChange(file);
-              setImagePreview(URL.createObjectURL(file));
-            }
-          }}
-        />
-      </label>
-    </Button>
-  )}
-/> */}
-
-        {errors.image && (
-          <span className="text-red-500 text-sm mt-1">
-            {errors.image.message}
-          </span>
-        )}
-
-        {imagePreview && (
-          <div className="mt-2 relative w-fit">
-            <Image
-              width={150}
-              height={150}
-              src={imagePreview}
-              alt="Preview"
-              className="w-40 h-40 object-cover rounded-md border"
-            />
-            {/* <button
-              disabled={isEditing}
-                type="button"
-                onClick={handleRemoveImage}
-                className="absolute top-1 right-1 font-bold text-red-700 cursor-pointer text-[22px] px-2 py-1 rounded shadow "
-              >
-                X
-              </button> */}
-          </div>
-        )}
-      </div>
+      />
     </div>
   );
 }

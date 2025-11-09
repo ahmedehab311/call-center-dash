@@ -123,6 +123,8 @@ function LayoutContentComponent({ lang, children }) {
     };
     loadDictionary();
   }, [lang, dispatch]);
+const collapsed = useSidebar((state) => state.collapsed);
+
 
 
   useEffect(() => {
@@ -136,6 +138,20 @@ function LayoutContentComponent({ lang, children }) {
       setCollapsed(false);
     }
   }, [pathname]);
+
+//   useEffect(() => {
+//   const handler = (e) => {
+//     if (e.shiftKey && e.key.toLowerCase() === "q") {
+//       e.preventDefault();
+//       setCollapsed(!collapsed);
+//     }
+//   };
+
+//   window.addEventListener("keydown", handler);
+//   return () => window.removeEventListener("keydown", handler);
+// }, [ setCollapsed]);
+
+
 
   return (
     <>

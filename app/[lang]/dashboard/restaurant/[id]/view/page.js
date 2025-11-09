@@ -23,25 +23,33 @@ import { BASE_URL } from "@/api/BaseUrl";
 import { useOneSectionById } from "../../../sections/apisSection";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
-
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useSession } from "@/provider/SessionContext";
+import StatusHandler from "@/lib/StatusHandler";
 export function ViewAndEditRestaurants() {
     const { id } = useParams();
     const { apiBaseUrl, subdomain } = useSubdomin();
-  const {setBreadcrumbsList } = useBreadcrumbHistory();
-     const { token } = useAuth();
+    const { setBreadcrumbsList } = useBreadcrumbHistory();
+    const { token } = useAuth();
+    const isOnline = useOnlineStatus();
+    const { handleInvalidToken } = useSession();
+    const labelStatus = 'restaurant'
+    const [wasOffline, setWasOffline] = useState(false);
     const {
         data: Restaurant,
         isLoading,
         error,
         refetch,
     } = useOneSectionById(token, apiBaseUrl, "restaurants", id);
-    // console.log("Restaurants", Restaurant);
-    const { theme, color } = useThemeColor();
     const fileInputRef = useRef(null);
-    const [isEditing, setIsEditing] = useState(true);
-    const [trans, setTrans] = useState(null);
+    const [isEditing, setIsEditing] = useState(false);
     const [imagePreview, setImagePreview] = useState(null);
 
+    useEffect(() => {
+        if (error?.message === "Invalid token") {
+            handleInvalidToken();
+        }
+    }, [error, handleInvalidToken]);
     const {
         register,
         handleSubmit,
@@ -57,6 +65,15 @@ export function ViewAndEditRestaurants() {
         },
     });
 
+    useEffect(() => {
+        if (!isOnline) {
+            setWasOffline(true);
+        } else if (isOnline && wasOffline) {
+            toast.success("Online now!");
+            refetch();
+            setWasOffline(false);
+        }
+    }, [isOnline, wasOffline]);
     useEffect(() => {
         if (Restaurant) {
             setValue("enName", Restaurant.name_en);
@@ -110,43 +127,54 @@ export function ViewAndEditRestaurants() {
     };
     return (
         <Card className="gap-6 p-4 mt-3 ">
-            <EditAndViewButton
-                label="edit"
-                isEditing={isEditing}
-                onEditChange={onEditChange}
-            />
-            <form onSubmit={handleSubmit(onSubmit)}>
-                <NameFields
-                    register={register}
-                    errors={errors}
-                    labelEn="Name En"
-                    labelAr="Name AR"
-                    maxLength={20}
-                    isEditing={isEditing}
-                />
-
-
-                <div className="flex items-center gap-2">
-                    <StatusFields
+            <StatusHandler
+                isOnline={isOnline}
+                isLoading={isLoading}
+                error={error}
+                isEmpty={!Restaurant || (typeof Restaurant === "object" && Object.keys(Restaurant).length === 0)}
+                emptyMessage={`No ${labelStatus} details found`}
+                loadingMessage={`Loading ${labelStatus} details...`}
+                errorMessage={`Error loading ${labelStatus} details...`}
+            >
+                <form onSubmit={handleSubmit(onSubmit)}>
+                    <div className="flex  items-center gap-5 ">
+                        <NameFields
+                            register={register}
+                            errors={errors}
+                            labelEn="Name En"
+                            labelAr="Name AR"
+                            maxLength={20}
+                            isEditing={isEditing}
+                        />
+                        <EditAndViewButton
+                            label="edit"
+                            isEditing={isEditing}
+                            onEditChange={onEditChange}
+                        />
+                    </div>
+                    <div className="flex items-center gap-2 my-3 ">
+                        <StatusFields
+                            control={control}
+                            register={register}
+                            name="status"
+                            isEditing={isEditing}
+                        />
+                    </div>
+                    <ImageUploadField
+                        errors={errors}
                         control={control}
-                        register={register}
-                        name="status"
+                        fileInputRef={fileInputRef}
+                        handleRemoveImage={handleRemoveImage}
+                        imagePreview={imagePreview}
+                        setImagePreview={setImagePreview}
                         isEditing={isEditing}
                     />
-                </div>
-                <ImageUploadField
-                    errors={errors}
-                    control={control}
-                    fileInputRef={fileInputRef}
-                    handleRemoveImage={handleRemoveImage}
-                    imagePreview={imagePreview}
-                    setImagePreview={setImagePreview}
-                    isEditing={isEditing}
-                />
 
-                <SubmitButton label="Edit Restaurant" isEditing={isEditing} />
-            </form>
+                    <SubmitButton label="Edit Restaurant" isEditing={isEditing} />
+                </form>
+            </StatusHandler>
         </Card>
+
     );
 }
 

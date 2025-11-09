@@ -11,8 +11,8 @@ export default function NameFields({
   isEditing,
 }) {
   return (
-    <div className="flex items-center gap-8 w-full">
-      <div className="col-span-2 flex flex-col lg:flex-row lg:items-center mb-2">
+    <div className="flex items-center gap-8 w-[50%]">
+      <div className="col-span-2 flex flex-col lg:flex-row lg:items-center">
         <Label className="lg:min-w-[160px] capitalize">{labelEn}:</Label>
         <div className="flex flex-col w-full text-important">
           <Input
@@ -28,7 +28,7 @@ export default function NameFields({
           )}
         </div>
       </div>
-      <div className="col-span-2 flex flex-col lg:flex-row lg:items-center mb-2">
+      <div className="col-span-2 flex flex-col lg:flex-row lg:items-center">
         <Label className="lg:min-w-[160px] pt-2 capitalize text-important">{labelAr}:</Label>
         <div className="flex flex-col w-full">
           <Input

@@ -120,7 +120,7 @@ function CreateSection() {
 
       const data = await res.json();
       if (data.description) {
-        setValue("enDesc", data.description); // حط الوصف في الفورم
+        setValue("enDesc", data.description); 
       }
     } catch (error) {
       console.error("Error generating description:", error);

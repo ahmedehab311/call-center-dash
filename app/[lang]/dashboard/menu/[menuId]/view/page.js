@@ -44,13 +44,12 @@ function ViewAndEditMenu() {
     errorRestaurant,
     refetchRestaurant,
   } = useSections(token, apiBaseUrl, "restaurants");
-  console.log("Restaurant", Restaurant);
 
   const { theme, color } = useThemeColor();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
   const fileInputRef = useRef(null);
-  const [isEditing, setIsEditing] = useState(true);
-  const [trans, setTrans] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const labelStatus = 'menu'
   const [imagePreview, setImagePreview] = useState(null);
   const restaurantOptions =
     Array.isArray(Restaurant) && Restaurant.length > 0
@@ -104,8 +103,6 @@ function ViewAndEditMenu() {
         const index = updated.findIndex(
           (item) => item.path === `/en/dashboard/sizes/${menuId}/view`
         );
-
-        // نضيف كلمة "View" مع الاسم في نفس اللابل
         const combinedLabel = `${Menu.name_en} View`;
 
         if (index !== -1) {
@@ -122,9 +119,6 @@ function ViewAndEditMenu() {
     }
   }, [Menu?.name_en, menuId]);
 
-
-
-
   const handleRemoveImage = () => {
     setImagePreview(null);
     setValue("image", null);
@@ -133,65 +127,81 @@ function ViewAndEditMenu() {
     }
   };
   const onSubmit = (data) => {
-    console.log(data);
+    const formData = new FormData();
+    formData.append("enName", data.enName);
+    formData.append("arName", data.arName);
+    formData.append("restaurant", data.restaurant.value);
+    formData.append("status", data.status);
+    formData.append("default", data.default);
+    // if (data.image) {
+    //   formData.append("image", data.image); // الملف نفسه
+    // }
+
+    console.log("formData", formData);
+    console.log("data", data);
   };
   const onEditChange = () => {
     setIsEditing((prev) => !prev);
   };
   return (
     <Card className="gap-6 p-4 mt-3 ">
-      <EditAndViewButton
-        label="edit"
-        isEditing={isEditing}
-        onEditChange={onEditChange}
-      />
+
       <StatusHandler
         isOnline={isOnline}
         isLoading={isLoading}
         error={error}
         isEmpty={!Menu || (typeof Menu === "object" && Object.keys(Menu).length === 0)}
-        emptyMessage={`No menu details found`}
-        loadingMessage={`Loading menu details...`}
-        errorMessage={`Error loading menu details`}
+        emptyMessage={`No ${labelStatus} details found`}
+        loadingMessage={`Loading ${labelStatus} details...`}
+        errorMessage={`Error loading ${labelStatus} details`}
       >
         <form onSubmit={handleSubmit(onSubmit)}>
-          <NameFields
-            register={register}
-            errors={errors}
-            labelEn="Name En"
-            labelAr="Name AR"
-            maxLength={20}
-            isEditing={isEditing}
-          />
-          <DescriptionFields
-            register={register}
-            errors={errors}
-            labelEn="description En"
-            labelAr="description AR"
-            // maxLength={20}
-            isEditing={isEditing}
-          />
+          <div className="flex  items-center gap-5  ">
+            <NameFields
+              register={register}
+              errors={errors}
+              labelEn="Name En"
+              labelAr="Name AR"
+              maxLength={20}
+              isEditing={!isEditing}
+            />
+            <EditAndViewButton
+              isEditing={!isEditing}
+              onEditChange={onEditChange}
+            />
+          </div>
+          <div className="my-3">
+            <DescriptionFields
+              register={register}
+              errors={errors}
+              labelEn="description En"
+              labelAr="description AR"
+              // maxLength={20}
+              isEditing={!isEditing}
+            />
+
+          </div>
           <RestaurantField
             restaurantOptions={restaurantOptions}
             selectStyles={selectStyles(theme, color)}
             control={control}
             register={register}
             errors={errors}
-            isEditing={isEditing}
+            isEditing={!isEditing}
           />
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 my-3">
             <StatusFields
               control={control}
               register={register}
               name="status"
-              isEditing={isEditing}
+              isEditing={!isEditing}
             />
             <DefaultStatusFields
               control={control}
               register={register}
               name="default"
-              isEditing={isEditing}
+              isEditing={!isEditing}
             />
           </div>
           <ImageUploadField
@@ -201,7 +211,7 @@ function ViewAndEditMenu() {
             handleRemoveImage={handleRemoveImage}
             imagePreview={imagePreview}
             setImagePreview={setImagePreview}
-            isEditing={isEditing}
+            isEditing={!isEditing}
           />
 
           <SubmitButton label="Edit menu" isEditing={isEditing} />

@@ -24,9 +24,8 @@ function RestaurantField({
               options={restaurantOptions}
               placeholder="Select Restaurant"
               className="w-[50%]"
-              isDisabled={restaurantOptions?.length === 1}
+              isDisabled={restaurantOptions?.length === 1 || isEditing}
               styles={selectStyles}
-              disabled={isEditing}
             />
           )}
         />

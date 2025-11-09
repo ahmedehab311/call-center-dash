@@ -67,24 +67,27 @@ const CardHeader = React.forwardRef(
         <>
           {imageUrl ? (
             <div
-              className="card-header"
+              className="card-header relative w-full h-56 "
               draggable={draggable}
               onDragStart={onDragStart}
               onDragOver={onDragOver}
               onDrop={onDrop}
               onDragEnd={onDragEnd}
             >
+             
               <Image
                 src={imageUrl}
+                // width={500}
+                // height={192}  
                 alt="Section"
-                width={500}
-                height={192}
-                className="w-full h-48 object-cover"
-                layout="responsive"
+                fill
+                className="w-full object-top border-b-2  rounded-t-md"
+                sizes="(max-width: 768px) 100vw, 400px"
               />
+
             </div>
           ) : (
-            <div className="w-full h-48 bg-gray-300 flex items-center justify-center">
+            <div className="w-full h-56 bg-gray-300 flex items-center justify-center">
               <span className="text-gray-500">No Image</span>
             </div>
           )}
@@ -297,7 +300,7 @@ const CardFooter = React.forwardRef(
                   Restore
                 </DropdownMenuItem>
               )}
-           
+
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

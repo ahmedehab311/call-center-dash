@@ -1,12 +1,25 @@
 import { Button } from "@/components/ui/button";
-import React from "react";
+
+// function SubmitButton({ label, isEditing }) {
+//   if (!isEditing) return null;
+//   return (
+
+//     <Button type="submit" color="success" className='capitalize ' >
+//       save changes
+//     </Button>
+//   );
+// }
+
 
 function SubmitButton({ label, isEditing }) {
   return (
-    <Button type="submit" color="success" className='capitalize ' disabled={isEditing}>
-      {/* {label} */}
-      save changes
-    </Button>
+    <>
+      {isEditing && (
+        <Button type="submit" color="success" className="capitalize">
+          save changes
+        </Button>
+      )}
+    </>
   );
 }
 

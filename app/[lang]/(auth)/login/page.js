@@ -34,15 +34,19 @@ const LoginPage = () => {
   const { roleData, loading: loadingSystemRole } = useSelector((state) => state.systemRole);
 
   const allowedModules = roleData?.response?.data || [];
-  
+
 
   const { allowedPaths } = menusConfig(lang, allowedModules);
   const [firstPath, setFirstPath] = useState('')
 
-  // console.log("firstPath", firstPath);
   useEffect(() => {
+    if (roleData === null && !loadingSystemRole) {
+      Cookies.remove("allowed_paths");
+      Cookies.remove("first_p");
+      Cookies.remove("token");
+      return;
+    }
     if (allowedModules.length > 0) {
-      // const firstPath = allowedPaths[0];
       const firstPath = allowedPaths[0] ? `/${lang}${allowedPaths[0]}` : `/${lang}/dashboard`;
 
       setFirstPath(firstPath)
@@ -57,7 +61,7 @@ const LoginPage = () => {
         expires: 365,
       });
     }
-  }, [allowedModules]);
+  }, [allowedModules, roleData, loadingSystemRole]);
 
   useEffect(() => {
     if (apiBaseUrl) {
