@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 function StatusFields({ control, name, isEditing }) {
   return (
-    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 mb-3">
+    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 my-3">
       <Label className="lg:min-w-[160px] capitalize">{name}:</Label>
 
       <div className="flex flex-col w-full">

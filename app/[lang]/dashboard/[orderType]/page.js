@@ -189,7 +189,7 @@ function CreateOrder({ params }) {
     queryFn: () => fetchRestaurantsList(token, apiBaseUrl),
     enabled: !!token,
     retry: false,
-       refetchOnReconnect: true,   
+    refetchOnReconnect: true,
 
   });
   //  console.log("apiBaseUrl", apiBaseUrl);
@@ -209,7 +209,7 @@ function CreateOrder({ params }) {
       ),
     enabled: !!selectedRestaurantId && !!token,
     retry: false,
-       refetchOnReconnect: true,   
+    refetchOnReconnect: true,
   });
   // if (process.env.NODE_ENV === "development") {
   //   console.log("apiBaseUrl from create order", apiBaseUrl);
@@ -223,7 +223,7 @@ function CreateOrder({ params }) {
     queryKey: ["AreasList"],
     queryFn: () => fetchAreas(apiBaseUrl),
     retry: false,
-       refetchOnReconnect: true,   
+    refetchOnReconnect: true,
   });
 
   const {
@@ -235,7 +235,7 @@ function CreateOrder({ params }) {
     queryFn: () => fetchorderSource(selectedRestaurantId, token, apiBaseUrl),
     enabled: !!token,
     retry: false,
-       refetchOnReconnect: true,   
+    refetchOnReconnect: true,
   });
   const {
     data: Tax,
@@ -245,7 +245,7 @@ function CreateOrder({ params }) {
     queryKey: ["TaxList"],
     queryFn: () => fetchTax(apiBaseUrl),
     retry: false,
-       refetchOnReconnect: true,   
+    refetchOnReconnect: true,
   });
 
   const {
@@ -310,7 +310,7 @@ function CreateOrder({ params }) {
     staleTime: 0,
     keepPreviousData: false,
     retry: false,
-       refetchOnReconnect: true,   
+    refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     onSuccess: (result) => {
       if (!result?.success) {
@@ -4576,8 +4576,7 @@ function CreateOrder({ params }) {
                     htmlFor="note"
                     className="block text-sm font-medium text-important"
                   >
-                    note
-                    {/* <span className="text-red-500">*</span> */}
+                    comment
                   </label>
 
                   <Textarea

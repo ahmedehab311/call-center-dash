@@ -9,7 +9,7 @@ export default function ParentSectionSelect({
   onChangeSection,isEditing
 }) {
   return (
-    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 mb-2">
+    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2">
       <Label className="lg:min-w-[160px]">Parent section:</Label>
       <div className="flex flex-col w-full">
         <Controller
@@ -29,7 +29,6 @@ export default function ParentSectionSelect({
             />
           )}
         />
-
         {errors.ParentSectionSelect && (
           <span className="text-red-500 text-sm mt-1">
             {errors.ParentSectionSelect.message}

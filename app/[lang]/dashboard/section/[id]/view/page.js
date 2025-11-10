@@ -26,6 +26,7 @@ import { useAuth } from "@/provider/TokenContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
+import ItemField from "@/app/[lang]/components/FormFields/itemField";
 function ViewAndEditSection() {
   const { id: id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
@@ -37,6 +38,12 @@ function ViewAndEditSection() {
     errorAllSections,
     refetchAllSections,
   } = useSections(token, apiBaseUrl, "sections");
+  const {
+    data: AllItems,
+    isLoadingAllItems,
+    errorAllItems,
+    refetchAllItems,
+  } = useSections(token, apiBaseUrl, "items");
   const {
     data: Section,
     isLoading,
@@ -64,10 +71,20 @@ function ViewAndEditSection() {
         label: section.name_en,
       }))
       : [];
+  const itemOptions = AllItems?.map((item) => ({
+    value: item.id,
+    label: item.name_en,
+  }));
 
 
   const selectedMenu = menuOptions?.find(
-    (menu) => menu.value === Section?.menu_id
+    (menu) => menu.value === Section?.menu?.id
+  );
+  const selectedParentSection = sectionsOptions?.find(
+    (section) => section.value === Section?.subsections?.id
+  );
+  const selectedItem = itemOptions?.find(
+    (item) => item.value === Section?.items?.id
   );
 
   const { theme, color } = useThemeColor();
@@ -95,8 +112,12 @@ function ViewAndEditSection() {
     defaultValues: {
       ...Section,
       Menu: selectedMenu || null,
+      section: selectedParentSection || null,
+      item: selectedItem || [],
     },
   });
+
+  // menuOptions select
   useEffect(() => {
     if (Section && menuOptions.length > 0 && !formInitialized) {
       const selectedMenu = menuOptions.find(
@@ -109,11 +130,36 @@ function ViewAndEditSection() {
       setFormInitialized(true);
     }
   }, [Section, menuOptions, reset, formInitialized]);
+  // paerntsection select
+
   useEffect(() => {
-    if (restaurantOptions?.length === 1) {
-      setValue("restaurant", restaurantOptions[0]);
+    if (Section && sectionsOptions.length > 0 && !formInitialized) {
+      const selectedParentSection = sectionsOptions.find(
+        (section) => section.value === Section.menu_id
+      );
+      reset({
+        ...Section,
+        section: selectedParentSection || null,
+      });
+      setFormInitialized(true);
     }
-  }, [restaurantOptions, setValue]);
+  }, [Section, sectionsOptions, reset, formInitialized]);
+
+  console.log("itemOptions", itemOptions);
+
+  // items of section select
+  useEffect(() => {
+
+    if (Section && itemOptions?.length > 0 && Array.isArray(Section.items)) {
+      const selectedItems = itemOptions.filter(opt =>
+        Section.items.some(si => si.id === opt.value)
+      );
+
+      setValue("item", selectedItems);
+    }
+  }, [Section, itemOptions, setValue]);
+
+
   useEffect(() => {
     if (Section) {
       setValue("enName", Section.name_en);
@@ -131,6 +177,7 @@ function ViewAndEditSection() {
           label: Section.menu.name_en,
         });
       }
+
     }
   }, [setValue, Section, subdomain]);
 
@@ -142,7 +189,6 @@ function ViewAndEditSection() {
           (item) => item.path === `/en/dashboard/sizes/${id}/view`
         );
 
-        // نضيف كلمة "View" مع الاسم في نفس اللابل
         const combinedLabel = `${Section.name_en} View`;
 
         if (index !== -1) {
@@ -182,15 +228,8 @@ function ViewAndEditSection() {
         loadingMessage={`Loading ${labelStatus} details...`}
         errorMessage={`Error loading ${labelStatus} details...`}
       >
-
-
         <form onSubmit={handleSubmit(onSubmit)}>
-          <EditAndViewButton
-            label="edit"
-            isEditing={isEditing}
-            onEditChange={onEditChange}
-          />
-          <div className="flex items-center gap-2 w-full">
+          <div className="flex  items-center gap-5 ">
             <NameFields
               register={register}
               errors={errors}
@@ -199,15 +238,23 @@ function ViewAndEditSection() {
               maxLength={20}
               isEditing={isEditing}
             />
+            <EditAndViewButton
+              label="edit"
+              isEditing={isEditing}
+              onEditChange={onEditChange}
+            />
           </div>
-          <DescriptionFields
-            register={register}
-            errors={errors}
-            labelEn="description En"
-            labelAr="description AR"
-            // maxLength={20}
-            isEditing={isEditing}
-          />
+
+          <div className="my-3">
+            <DescriptionFields
+              register={register}
+              errors={errors}
+              labelEn="description En"
+              labelAr="description AR"
+              // maxLength={20}
+              isEditing={isEditing}
+            />
+          </div>
 
           <MenuField
             menuOptions={menuOptions}
@@ -225,6 +272,14 @@ function ViewAndEditSection() {
             errors={errors}
             isEditing={isEditing}
           />
+          <ItemField
+            itemOptions={itemOptions}
+            selectStyles={selectStyles(theme, color)}
+            control={control}
+            errors={errors}
+            isEditing={isEditing}
+          />
+
           <div className="flex items-center gap-2">
             <StatusFields
               isEditing={isEditing}

@@ -317,7 +317,7 @@ export default function OrderViewPage({ params }) {
               </div>
               <div className="flex  flex-col">
                 <p className="mb-2">Order id: {OrderDetails?.order_id}</p>
-                <ComplaneOrder orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} />
+                <ComplaneOrder OrderDetails={OrderDetails} orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} />
 
               </div>
             </div>

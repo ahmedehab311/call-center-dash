@@ -178,9 +178,9 @@ function Complaints() {
                           </Button>
                         </DialogTrigger>
 
-                        <DialogContent size="lg">
+                        <DialogContent size={complaint ? "2xl" : "spical"}  >
                           <DialogHeader>
-                            <DialogTitle className="text-important">Complaint Details</DialogTitle>
+                            <DialogTitle className="text-important">{complaint?.complaint_code && `# ${complaint?.complaint_code}`} </DialogTitle>
                           </DialogHeader>
 
                           <StatusHandler>
@@ -190,8 +190,8 @@ function Complaints() {
                               complaintData={complaint}
                               orderId={complaint?.order}
                               setOpen={setOpen}
-                            // refetchViewOrder={refetchcomplaintsData}
-                            refetchcomplaintsData={refetchcomplaintsData}
+                              refetchViewOrder={refetchcomplaintsData}
+                              refetchcomplaintsData={refetchcomplaintsData}
                             />
                           </StatusHandler>
                         </DialogContent>

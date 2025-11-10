@@ -31,7 +31,7 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
         try {
             const response = await updateComplain(token, apiBaseUrl, complaintId, inputValue);
             if (response.status === 200) {
-                // if (setOpen) setOpen(false);
+                if (setOpen) setOpen(false);
                 document.querySelector('[data-state="open"] button[data-close]')?.click();
 
                 // setOpen(false);
@@ -96,7 +96,7 @@ function IsDataComplaint({ apiBaseUrl, token, complaintData, setOpen, refetchVie
                                 // aria-invalid={!!error}
                                 // aria-describedby={error ? "reply-error" : undefined}
                                 error={!!error}
-                                errorMessage={error}    
+                                errorMessage={error}
                             />
 
                             <Button type="submit" color="success" className="capitalize s min-w-[80px]">

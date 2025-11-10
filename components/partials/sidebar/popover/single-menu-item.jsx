@@ -26,6 +26,10 @@ const SingleMenuItem = ({ item, collapsed, trans, lang }) => {
       giftCards: "gift-cards",
       complaints: "complaints",
     };
+    const cleanedPathname = pathname.replace(/^\/[a-z]{2}\//, "/");
+    if (/^\/dashboard\/order\/view\/[^/]+$/.test(cleanedPathname)) {
+      return href === `/${lang}/dashboard` || href === `/dashboard`;
+    }
 
     if (pathname === `/${lang}/dashboard` || pathname === "/dashboard") {
       return href === `/${lang}/dashboard` || href === `/dashboard`;

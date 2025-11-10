@@ -33,9 +33,10 @@ export function getStatusColor(status) {
 
     return colors[status?.toLowerCase()] || "border border-gray-300 text-gray-700 bg-gray-50";
 }
-function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder }) {
+function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder, OrderDetails }) {
     const statusColor = getStatusColor(complaintData?.status);
     // console.log("statusColor", statusColor);
+const isBlocked = ["Canceled", "Rejected"].includes(OrderDetails?.status);
 
     const {
         register,
@@ -174,11 +175,13 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                             )}
                         </div>
                     ) : (
-                        <span
-                            className='text-sm px-2 py-[2px] rounded-md border cursor-pointer text-primary flex items-center gap-2'
-                        >
-                            Create Complaint  <FileEdit className="w-4 h-4" />
-                        </span>
+
+                        OrderDetails?.status !== "Canceled" &&
+                        OrderDetails?.status !== "Rejected" && (
+                            <span className="text-sm px-2 py-[2px] rounded-md border cursor-pointer text-primary flex items-center gap-2">
+                                Create Complaint <FileEdit className="w-4 h-4" />
+                            </span>
+                        )
                     )
                 )}
 

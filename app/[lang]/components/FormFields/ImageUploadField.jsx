@@ -33,10 +33,8 @@ function ImageUploadField({
 
   return (
 
-    <div className="col-span-2 flex items-center justify-between   mb-4  w-[55%]">
+    <div className="col-span-2 flex items-center justify-between   w-[55%]">
       <Label className="lg:min-w-[160px] capitalize">Image:</Label>
-
-
       <Controller
         name="image"
         control={control}
