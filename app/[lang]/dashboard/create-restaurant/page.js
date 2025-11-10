@@ -7,21 +7,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
     NameFields,
     DescriptionFields,
-    RestaurantField,
     StatusFields,
-    DefaultStatusFields,
     ImageUploadField,
     SubmitButton,
-    EditAndViewButton,
 } from "../../components/FormFields";
-import { useThemeColor } from "@/hooks/useThemeColor";
 function CreateRestaurant() {
-    const { theme, color } = useThemeColor();
-    // const { restaurantOptions } = useRestaurantFetch();
     const fileInputRef = useRef(null);
-    const [trans, setTrans] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
-    const [isEditing, setIsEditing] = useState(null);
     const {
         register,
         handleSubmit,
@@ -61,7 +53,8 @@ function CreateRestaurant() {
 
                     />
                 </div>
-                <DescriptionFields
+              <div className="mt-3">
+                  <DescriptionFields
                     register={register}
                     errors={errors}
                     labelEn="description En"
@@ -69,6 +62,7 @@ function CreateRestaurant() {
                 // maxLength={20}
 
                 />
+              </div>
 
 
                 <div className="flex items-center gap-2">

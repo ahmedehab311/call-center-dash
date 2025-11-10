@@ -78,14 +78,16 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
                     </AlertDialogContent>
                 </AlertDialog>
 
-                {["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) && (
+                {OrderDetails?.edit === 0 && (
+                    ["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) && (
 
-                    <Button
-                        className="py-[6px] px- text-sm"
-                        onClick={handleEditOrder}
-                    >
-                        Edit
-                    </Button>
+                        <Button
+                            className="py-[6px] px- text-sm"
+                            onClick={handleEditOrder}
+                        >
+                            Edit
+                        </Button>
+                    )
                 )}
 
 

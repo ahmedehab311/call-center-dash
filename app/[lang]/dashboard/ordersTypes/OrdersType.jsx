@@ -116,39 +116,6 @@ function OrdersType() {
       )}
 
       {isOnline ? (
-        // <div className="w-full  mb-5">
-        //   <div className={selectedStatus === "Total" ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" : "flex flex-wrap gap-4"}>
-        //     {stats.map((stat, index) => (
-        //       <StatCard
-        //         key={index}
-        //         icon={stat.icon}
-        //         number={stat.number}
-        //         label={stat.label}
-        //         onClick={() => {
-        //           if (stat.statusKey === "Total") {
-        //             setSelectedStatus("Total");
-        //             clearCustomBreadcrumbs();
-        //           } else {
-        //             setSelectedStatus(stat.statusKey);
-        //             clearCustomBreadcrumbs();
-        //             // addCustomBreadcrumbs(`${stat.label} Orders`);
-        //             addCustomBreadcrumbs(`${stat.label}`);
-        //           }
-        //         }}
-        //         color={stat.color}
-        //         borderColor={stat.borderColor}
-        //         language={language}
-        //         errororders={errororders}
-        //         isLoadingorders={isLoadingorders}
-        //         selectedStatus={selectedStatus}
-        //         setSelectedStatus={setSelectedStatus}
-        //         statusKey={stat.statusKey}
-        //       />
-        //     ))}
-        //   </div>
-
-        // </div>
-
         <div className="w-full mb-5">
           <div
             className={

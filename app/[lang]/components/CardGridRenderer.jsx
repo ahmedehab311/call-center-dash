@@ -1,3 +1,6 @@
+import "react-grid-layout/css/styles.css";
+import "react-resizable/css/styles.css";
+import { useEffect } from "react";
 import { BASE_URL } from "@/api/BaseUrl";
 import {
   Card,
@@ -5,23 +8,15 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/CardSections";
-import { usePagination } from "@/hooks/usePagination";
-import { saveArrangement } from "../dashboard/sections/apisSection";
-import { useEffect, useState } from "react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import StatusHandler from "@/lib/StatusHandler";
-import toast from "react-hot-toast";
 import { useSession } from "@/provider/SessionContext";
-import GridLayout from "react-grid-layout";
-import "react-grid-layout/css/styles.css";
-import "react-resizable/css/styles.css";
 import { ReactSortable } from "react-sortablejs";
 import { Responsive, WidthProvider } from "react-grid-layout";
 function CardGridRenderer({
   currentItems,
   isLoading,
   error,
-  draggedIndex,
   localStatuses,
   trans,
   isLoadingStatus,
@@ -36,244 +31,35 @@ function CardGridRenderer({
   labelLoading,
   isDefaultForMenu,
   offset,
-  setDraggedIndex,
   filteredSections,
-  setFilteredSections,
-  isInternalLoading, navigate, refetch
+  setFilteredSections, 
+  navigate,
 }) {
   const isOnline = useOnlineStatus();
-  // const [wasOffline, setWasOffline] = useState(false);
-  const ResponsiveGridLayout = WidthProvider(Responsive);
+
   const { handleInvalidToken } = useSession();
-  // useEffect(() => {
-  //   if (!isOnline) {
-  //     setWasOffline(true);
-  //   } else if (isOnline && wasOffline) {
-  //     toast.success("Online now!");
-  //     refetch();
-  //     setWasOffline(false);
-  //   }
-  // }, [isOnline, wasOffline]);
+
   useEffect(() => {
     if (error?.message === "Invalid token") {
       handleInvalidToken();
     }
   }, [error, handleInvalidToken]);
+
   const truncateDescription = (description, maxLength = 50) => {
-    // console.log("Description received:", description);
+ 
     if (!description) return "";
     return description.length > maxLength
       ? description.slice(0, maxLength) + "..."
       : description;
   };
   const getStatus = (section) => {
-    // لو المستخدم غيّر السويتش، نستخدم القيمة اللي في localStatuses
     if (section.id in localStatuses) return localStatuses[section.id];
-    // وإلا نرجع القيمة الأصلية من الـ API
     return !!section.status;
   };
 
-  // const handleDragStart = (e, localIndex) => {
-
-  //   const actualIndex = offset + localIndex; //  index الحقيقي من filteredSections
-  //   setDraggedIndex(actualIndex);
-  //   e.dataTransfer.effectAllowed = "move";
-  // };
-
-  // const handleDragOver = (e, index) => {
-  //   e.preventDefault();
-  //   if (draggedIndex === index) return;
-  // };
-  // const handleDrop = (e, dropIndex) => {
-  //   e.preventDefault();
-
-  //   // نسخ filteredSections لعدم التلاعب بالـ state مباشرة
-  //   const reorderedSections = [...filteredSections];
-
-  //   // سحب العنصر الذي تم سحبه من مكانه القديم
-  //   const [draggedItem] = reorderedSections.splice(draggedIndex, 1);
-
-  //   // إدخال العنصر في المكان الجديد
-  //   reorderedSections.splice(dropIndex, 0, draggedItem);
-
-  //   // تحديث filteredSections في الـ state
-  //   setFilteredSections(reorderedSections);
-  //   setDraggedIndex(null);
-
-  //   // حساب الترتيب الجديد بناءً على filteredSections
-  //   const arrangement = reorderedSections.map((_, index) => index + 1);
-
-  //   // إظهار الترتيب الجديد في الكونسول
-  //   // console.log("Updated Arrangement:", arrangement);
-
-  //   // تعريف الـ ids بناءً على العناصر
-  //   const ids = reorderedSections.map((section) => section.id); // هنا نحصل على الـ ids من العناصر المعدلة
-
-  //   // إظهار الـ IDs في الترتيب الجديد
-  //   const updatedIds = arrangement.map((index) => ids[index - 1]);
-
-  //   // console.log("Updated IDs:", updatedIds);
-  // };
-  // const handleDragStart = (e, index) => {
-  //   setDraggedIndex(index);  // هنا index عالمي لو مررناه من onDrop
-  //   e.dataTransfer.effectAllowed = "move";
-  // };
-
-  // const handleDragOver = (e, index) => {
-  //   e.preventDefault();
-  // };
-
-  // const handleDrop = (e, dropIndex) => {
-  //   e.preventDefault();
-  //   if (draggedIndex === null) return;
-
-  //   const updated = [...filteredSections];
-  //   const [movedItem] = updated.splice(draggedIndex, 1);
-  //   updated.splice(dropIndex, 0, movedItem);
-
-  //   setFilteredSections(updated);
-  //   setDraggedIndex(null);
-  // };
-
-  // const handleDragEnd = () => {
-  //   setDraggedIndex(null);
-  // };
-
-  const handleDragStart = (e, localIndex) => {
-    const actualIndex = offset + localIndex; //  index الحقيقي من filteredSections
-    setDraggedIndex(actualIndex);
-    e.dataTransfer.effectAllowed = "move";
-  };
-
-  const handleDragOver = (e, index) => {
-    e.preventDefault();
-    if (draggedIndex === index) return;
-  };
-  const handleDrop = (e, dropIndex) => {
-    e.preventDefault();
-
-    // نسخ filteredSections لعدم التلاعب بالـ state مباشرة
-    const reorderedSections = [...filteredSections];
-
-    // سحب العنصر الذي تم سحبه من مكانه القديم
-    const [draggedItem] = reorderedSections.splice(draggedIndex, 1);
-
-    // إدخال العنصر في المكان الجديد
-    reorderedSections.splice(dropIndex, 0, draggedItem);
-
-    // تحديث filteredSections في الـ state
-    setFilteredSections(reorderedSections);
-    setDraggedIndex(null);
-
-    // حساب الترتيب الجديد بناءً على filteredSections
-    const arrangement = reorderedSections.map((_, index) => index + 1);
-
-    // إظهار الترتيب الجديد في الكونسول
-    // console.log("Updated Arrangement:", arrangement);
-
-    // تعريف الـ ids بناءً على العناصر
-    const ids = reorderedSections.map((section) => section.id); // هنا نحصل على الـ ids من العناصر المعدلة
-
-    // إظهار الـ IDs في الترتيب الجديد
-    const updatedIds = arrangement.map((index) => ids[index - 1]);
-
-    // console.log("Updated IDs:", updatedIds);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedIndex(null);
-  };
 
   return (
     <div>
-      {/* <StatusHandler
-        isOnline={isOnline}
-        isLoading={isLoading}
-        error={error}
-        isEmpty={currentItems?.length === 0}
-        emptyMessage={`No ${labelLoading} found`}
-        loadingMessage={`Loading ${labelLoading}...`}
-        errorMessage={`Error loading ${labelLoading}`}
-      >
-        {
-          Array.isArray(currentItems) && currentItems.length && (
-            // <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 ">
-            <ReactSortable
-              list={currentItems}
-              setList={(newList) => {
-                const updated = [...filteredSections];
-                updated.splice(offset, currentItems.length, ...newList);
-                setFilteredSections(updated);
-                // console.log(
-                //   "new",
-                //   newList.map((item) => item.id)
-                // );
-              }}
-              group="groupName"
-              animation={500}
-              delayOnTouchStart={true}
-              delay={3}
-              // className="grid grid-cols-3 gap-6  p-4"
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 "
-            >
-              {currentItems.map((section, index) => {
-                let deletedAt = section?.deleted_at;
-                let isDefault = section?.default;
-                return (
-                  <div
-                    key={section.id}
-                    className={`card bg-popover  border border-gray-200 dark:border-none ${draggedIndex === index ? "opacity-50" : ""
-                      }`}
-                  >
-                    <CardHeader
-                      imageUrl={`${BASE_URL()}/${subdomain}/${section.image}`}
-                      draggable
-                      // onDragStart={(e) => handleDragStart(e, section.id)}
-                      // onDragOver={(e) => handleDragOver(e, index)}
-                      // onDrop={(e) => handleDrop(e, section.id)}
-                      onDragStart={(e) => handleDragStart(e, index)}
-                      onDragOver={(e) => handleDragOver(e, index)}
-                      onDrop={(e) => handleDrop(e, index)}
-                      onDragEnd={handleDragEnd}
-                    />
-
-                    <CardContent
-                      sectionName={section?.name_en}
-                      description={truncateDescription(section?.description_en, 80)}
-                      isActive={getStatus(section)}
-                      onChangeStatus={() => handlechangeStatus(section.id)}
-                      isSection={true}
-                      className="card-content"
-                      trans={trans}
-                      deletedAt={section?.actions?.deletedAt}
-                      isLoading={isLoadingStatus}
-                      isSettingLoading={isSettingLoading}
-                    />
-                    <CardFooter
-                      sectionName={section?.name}
-                      onViewEdit={() => handleViewEdit(section.id)}
-                      onDelete={() => handleDelete(section.id)}
-                      onRestore={() => handleRestore(section.id)}
-                      onEnter={() => handleEnter(section.id)}
-                      // checked={getStatusDefault(section)}
-                      isActiveDefault={() => handleDefault(section.id)}
-                      isDefaultForMenu={isDefaultForMenu}
-                      isSection={true}
-                      trans={trans}
-                      isLoading={isLoadingStatus}
-                      isDefault={isDefault}
-                      deletedAt={deletedAt}
-                      isSettingLoading={isSettingLoading}
-                      navigate={navigate}
-                    />
-                  </div>
-                );
-              })}
-            </ReactSortable>
-
-            // </div>
-          )}
-      </StatusHandler> */}
       <StatusHandler
         isOnline={isOnline}
         isLoading={isLoading}
@@ -290,16 +76,11 @@ function CardGridRenderer({
               const updated = [...filteredSections];
               updated.splice(offset, currentItems.length, ...newList);
               setFilteredSections(updated);
-              // console.log(
-              //   "new",
-              //   newList.map((item) => item.id)
-              // );
             }}
             group="groupName"
             animation={500}
             delayOnTouchStart={true}
             delay={3}
-            // className="grid grid-cols-3 gap-4"  
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 "
           >
 
