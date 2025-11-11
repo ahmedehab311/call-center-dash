@@ -13,14 +13,23 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { getStats } from "@/app/[lang]/dashboard/ordersTypes/getStats";
+import { FaCheck, FaRegCopy } from "react-icons/fa";
+import { useState } from "react";
 export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid, loadingOrders }) {
 
+    const [copied, setCopied] = useState(false);
     const stats = getStats();
 
     const statusStyle = stats.find(
         (s) => s.statusKey.toLowerCase() === OrderDetails?.status?.toLowerCase()
     );
-    // console.log("statusStyle", statusStyle)
+
+    const handleCopy = () => {
+        navigator.clipboard.writeText(OrderDetails?.order_id).then(() => {
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000); 
+        });
+    };
 
     return (
 
@@ -30,6 +39,18 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
                 {OrderDetails?.check_id && (
                     <span className="border-[1px] border-primary  px-2 py-1 rounded-[10px]"># {OrderDetails?.check_id}</span>
                 )}
+                {/* <span className="border-[1px] border-gray-400  px-2 py-1 rounded-[10px]">{OrderDetails?.order_id}</span> */}
+                <div className="flex items-center gap-2 cursor-pointer" onClick={handleCopy}>
+                    <span className="border-[1px] border-gray-400 px-2 py-1 rounded-[10px] flex items-center gap-2">
+                        {OrderDetails?.order_id}
+                    <button
+                        
+                        className="p-1 bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                    >
+                        {copied ? <FaCheck /> : <FaRegCopy />}
+                    </button>
+                    </span>
+                </div>
                 <span className="border-[1px] border-[#1abc9c]  px-2 py-1 rounded-[10px]">{OrderDetails?.source}</span>
 
                 <span className={`border-[1px] ${statusStyle?.borderColor || "border-gray-300"}  px-2 py-1 rounded-[10px]`}>{OrderDetails?.status}</span>

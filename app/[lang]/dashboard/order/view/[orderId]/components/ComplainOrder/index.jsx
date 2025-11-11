@@ -33,10 +33,9 @@ export function getStatusColor(status) {
 
     return colors[status?.toLowerCase()] || "border border-gray-300 text-gray-700 bg-gray-50";
 }
-function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder, OrderDetails }) {
+function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder, OrderDetails, setShowDialog, showDialog }) {
     const statusColor = getStatusColor(complaintData?.status);
-    // console.log("statusColor", statusColor);
-const isBlocked = ["Canceled", "Rejected"].includes(OrderDetails?.status);
+    const isBlocked = ["Canceled", "Rejected"].includes(OrderDetails?.status);
 
     const {
         register,
@@ -55,14 +54,12 @@ const isBlocked = ["Canceled", "Rejected"].includes(OrderDetails?.status);
     });
 
     const { token } = useAuth();
-
     const { apiBaseUrl } = useSubdomin();
-    const [open, setOpen] = useState(false);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
     const [descText, setDescText] = useState("");
     const [titleOtherText, setTitleOtherText] = useState("");
     const [loading, setLoading] = useState(false)
-
+   const [open, setOpen] = useState(false);
     const handleComplaintChange = (option) => {
         const selected = { id: option.value, label: option.label };
         setSelectedComplaint(selected);
@@ -110,52 +107,8 @@ const isBlocked = ["Canceled", "Rejected"].includes(OrderDetails?.status);
         }
     };
 
-    // console.log('complaintData:', complaintData);
-    // const onSubmit = async (data) => {
-    //     // console.log('=== onSubmit DEBUG ===');
-    //     const { complaint, descText, titleOtherText } = data;
-
-    //     const payload = {
-    //         userId: parseInt(userId),
-    //         orderId: parseInt(orderId),
-    //         description: descText?.trim(),
-    //         reason: complaint.label || complaint.value || complaint,
-    //     };
-
-    //     if ((complaint.label === "Other" || complaint === "Other") && titleOtherText?.trim()) {
-    //         payload.otherReason = titleOtherText.trim();
-    //     }
-
-    //     // console.log('Final payload:', payload);
-
-
-    //     setLoading(true);
-    //     try {
-    //         // تأكد من تمرير systemName
-    //         const response = await createComplain(token, apiBaseUrl, payload);
-
-    //         if (response.status === 200 || response.status === 201) {
-    //             setOpen(false);
-    //             toast.success("Complaint Submitted Successfully");
-    //             refetchViewOrder();
-    //             setSelectedComplaint(null);
-    //             reset();
-    //         } else {
-    //             toast.error(`Failed to submit complaint: ${response.status}`);
-    //         }
-    //     } catch (error) {
-    //         console.error("Submission error:", error);
-    //         const errorMsg = error.response?.data?.error ||
-    //             error.response?.data?.serverError ||
-    //             error.message;
-    //         toast.error(`Error: ${errorMsg}`);
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // };
     return (
-
-        <Dialog >
+        <Dialog open={showDialog} onOpenChange={setShowDialog}>
             <DialogTrigger asChild>
                 {!isLoadingViewOrder && (
                     complaintData ? (
@@ -213,7 +166,7 @@ const isBlocked = ["Canceled", "Rejected"].includes(OrderDetails?.status);
                     loadingMessage="Loading complaint ..."
                     errorMessage="Error loading complaint ">
                     {complaintData ?
-                        <IsDataComplaint complaintData={complaintData} setOpen={setOpen} orderId={orderId} apiBaseUrl={apiBaseUrl} token={token} refetchViewOrder={refetchViewOrder} />
+                        <IsDataComplaint complaintData={complaintData} setOpen={setOpen} orderId={orderId} apiBaseUrl={apiBaseUrl} token={token} refetchViewOrder={refetchViewOrder} setShowDialog={setShowDialog} />
                         :
                         <FormComplain
                             onSubmit={handleSubmit(onSubmit)}

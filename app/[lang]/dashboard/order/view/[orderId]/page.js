@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fetchViewOrder } from "../../../ordersTypes/apisOrders";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,13 +30,18 @@ export default function OrderViewPage({ params }) {
   const { theme, color } = useThemeColor();
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
+  const dispatcherRef = useRef(null);
+
   const [order, setOrder] = useState([]);
   const [OrderDetails, setOrderDetails] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState([]);
   const [OrderDetailsItem, setOrderDetailsItem] = useState([]);
   const [orderorderId, setOrderorderId] = useState(null);
   const [complaintData, setComplaintData] = useState(null);
+
+  const [showDialog, setShowDialog] = useState(false);
   const [userId, setUserId] = useState(null);
+
 
 
   const {
@@ -190,9 +195,20 @@ export default function OrderViewPage({ params }) {
       setSelectedDelivery(foundDelivery || null);
     }
   }, [DeliveryOptions, OrderDetails?.delivery?.delivery_id]);
-
   const handleChangeStatus = async (selected) => {
     if (selected.value === selectedStatus?.value) {
+      return;
+    }
+
+    if (selected.value === 'In-way' && !selectedDelivery) {
+      toast.error("Please choose a dispatcher first")
+      dispatcherRef.current?.focus()
+      dispatcherRef.current?.openMenu()
+      return;
+    }
+    if ((selected.value === 'Rejected' || selected.value === 'Canceled') && complaintData?.status === "open") {
+      toast.error("Please close the open complaint first");
+      setShowDialog(true)
       return;
     }
 
@@ -306,25 +322,22 @@ export default function OrderViewPage({ params }) {
           <Card title="Order Details" className="px-4 shadow-sm rounded-2xl py-4">
             <div className="flex justify-between">
               <div className="flex flex-col mb-3">
-                <div className="flex gap-4">
-                  <p>Name: {OrderDetails?.user_data?.user_name}</p>
-                  {OrderDetails?.created_by_agent && (
-                    <p>Agent: {OrderDetails?.created_by_agent}</p>
-                  )}
-                </div>
-                <p className="my-2">Phone: {OrderDetails?.user_data?.phone}</p>
-                <p>Order date: {OrderDetails?.created_at}</p>
+                <p><span className="font-semibold">Name: </span>{OrderDetails?.user_data?.user_name}</p>
+                <p className="my-2">  <span className="font-semibold">Phone: </span> {OrderDetails?.user_data?.phone}</p>
+                {OrderDetails?.created_by_agent && (
+                  <p>  <span className="font-semibold">Agent: </span>{OrderDetails?.created_by_agent}</p>
+                )}
               </div>
               <div className="flex  flex-col">
-                <p className="mb-2">Order id: {OrderDetails?.order_id}</p>
-                <ComplaneOrder OrderDetails={OrderDetails} orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} />
+                <p className=" mb-2">{OrderDetails?.created_at}</p>
+                <ComplaneOrder OrderDetails={OrderDetails} orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} showDialog={showDialog} setShowDialog={setShowDialog} />
 
               </div>
             </div>
 
             <div className="flex gap-2 justify-between ">
               <div className="w-[48%]">
-                <p className="mb-1 text-sm">Change branch:</p>
+                <p className="mb-1 text-sm font-semibold">Change branch:</p>
                 <Select
                   options={branchOptions}
                   placeholder="Select branch"
@@ -341,7 +354,7 @@ export default function OrderViewPage({ params }) {
                 />
               </div>
               <div className="w-[48%]">
-                <p className="mb-1 text-sm">Change status:</p>
+                <p className="mb-1 text-sm font-semibold">Change status:</p>
                 <Select
                   placeholder="Change Status"
                   className="react-select"
@@ -364,7 +377,7 @@ export default function OrderViewPage({ params }) {
 
 
           <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
-
+            <h2 className="text-md font-bold mb-2 text-important">address details</h2>
             <p className="mb-4">
               <span className="font-semibold">Address:</span>{" "}
               {OrderDetails?.address_info?.address1 || "Pickup"}
@@ -403,7 +416,7 @@ export default function OrderViewPage({ params }) {
 
 
           <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
-            <h2 className="text-md font-semibold mb-2">Delivery details</h2>
+            <h2 className="text-md font-bold mb-2 text-important">Delivery details</h2>
             <div className="flex justify-between my-2 flex-wrap gap-4">
               <p>
                 <span className="font-semibold">Name:</span>{" "}
@@ -413,16 +426,20 @@ export default function OrderViewPage({ params }) {
                 <span className="font-semibold">Phone:</span>{" "}
                 {OrderDetails?.delivery?.delivery_details?.phone || "-"}
               </p>
-              <p>
-                <span className="font-semibold">Phone2:</span>{" "}
-                {OrderDetails?.delivery?.delivery_details?.phone2 || "-"}
-              </p>
+              {OrderDetails?.delivery?.delivery_details?.phone2 && (
+                <p>
+                  <span className="font-semibold">Phone2:</span>{" "}
+                  {OrderDetails?.delivery?.delivery_details?.phone2 || "-"}
+                </p>
+              )}
+
             </div>
 
             <div className="flex items-center gap-2 mb-2">
               <p className="text-sm min-w-[130px] font-semibold">Change dispatcher:</p>
               <div className="flex-1">
                 <Select
+                  ref={dispatcherRef}
                   placeholder="Change dispatcher"
                   className="react-select"
                   classNamePrefix="select"

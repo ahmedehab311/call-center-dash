@@ -4478,146 +4478,156 @@ function CreateOrder({ params }) {
         </div>
         <>
           {openEditDialog && selectedUser?.id && (
-            <Dialog open={openEditDialog} onOpenChange={setOpenEditDialog} size='lg'>
-              <DialogContent size="3xl">
+            <Dialog open={openEditDialog} onOpenChange={setOpenEditDialog} >
+              <DialogContent size="2xl">
                 <DialogHeader>
                   <DialogTitle>Edit User</DialogTitle>
                 </DialogHeader>
-                <form
-                  onSubmit={handleSubmitEdit(onSubmitEditUserData)}
-                  className="space-y-1"
-                >
-                  <label
-                    htmlFor="username"
-                    className="block text-sm font-medium text-important"
-                  >
-                    Username
-                    {/* <span className="text-red-500">*</span> */}
-                  </label>
+             <form
+  onSubmit={handleSubmitEdit(onSubmitEditUserData)}
+  className="space-y-1"
+>
+  {/* --- Row 1: Username + Phone --- */}
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {/* Username */}
+    <div>
+      <label
+        htmlFor="username"
+        className="block text-sm font-medium text-important"
+      >
+        Username
+      </label>
 
-                  <Input
-                    id="username"
-                    type="text"
-                    placeholder="Username"
-                    {...registerEdit("username")}
-                    className={`${errorsEdit.username ? "mb-1" : "mb-4"
-                      } text-important`}
-                  />
-                  {errorsEdit.username && (
-                    <p className="text-red-500 text-sm my-1">
-                      {errorsEdit.username.message}
-                    </p>
-                  )}
+      <Input
+        id="username"
+        type="text"
+        placeholder="Username"
+        {...registerEdit("username")}
+        className={`${errorsEdit.username ? "mb-1" : "mb-4"} text-important`}
+      />
 
-                  {/* Phone */}
-                  <label
-                    htmlFor="phone"
-                    className="block text-sm font-medium text-important"
-                  >
-                    Phone
-                    {/* <span className="text-red-500">*</span>    */}
-                  </label>
-                  <Input
-                    id="phone"
-                    type="number"
-                    placeholder="Phone"
-                    {...registerEdit("phone")}
-                    className={`${errorsEdit.phone ? "mb-1" : "mb-4"
-                      } text-important`}
-                  />
-                  {errorsEdit.phone && (
-                    <p className="text-red-500 text-sm">
-                      {errorsEdit.phone.message}
-                    </p>
-                  )}
+      {errorsEdit.username && (
+        <p className="text-red-500 text-sm my-1">
+          {errorsEdit.username.message}
+        </p>
+      )}
+    </div>
 
-                  {/* Phone 2 */}
-                  <label
-                    htmlFor="phone2"
-                    className="block text-sm font-medium text-important"
-                  >
-                    Phone 2
-                  </label>
-                  <Input
-                    id="phone2"
-                    type="number"
-                    placeholder="Phone 2"
-                    {...registerEdit("phone2", { required: false })}
-                    className={`${errorsEdit.phone2 ? "mb-1" : "mb-4"
-                      } text-important`}
-                  />
-                  {errorsEdit.phone2 && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errorsEdit.phone2.message}
-                    </p>
-                  )}
+    {/* Phone */}
+    <div>
+      <label
+        htmlFor="phone"
+        className="block text-sm font-medium text-important"
+      >
+        Phone
+      </label>
 
-                  {/* Email */}
-                  <label
-                    htmlFor="email"
-                    className="block text-sm font-medium text-important"
-                  >
-                    Email
-                  </label>
-                  <Input
-                    id="email"
-                    type="text"
-                    placeholder="Email"
-                    {...registerEdit("email", { required: false })}
-                    className={`${errorsEdit.email ? "mb-1" : "mb-4"
-                      } text-important`}
-                  />
-                  {errorsEdit.email && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errorsEdit.email.message}
-                    </p>
-                  )}
-                  <label
-                    htmlFor="note"
-                    className="block text-sm font-medium text-important"
-                  >
-                    comment
-                  </label>
+      <Input
+        id="phone"
+        type="number"
+        placeholder="Phone"
+        {...registerEdit("phone")}
+        className={`${errorsEdit.phone ? "mb-1" : "mb-4"} text-important`}
+      />
 
-                  <Textarea
-                    id="note"
-                    type="text"
-                    placeholder="note"
-                    {...registerEdit("note")}
-                    className={`${errorsEdit.note ? "mb-1" : "mb-4"
-                      } text-important`}
-                  />
-                  {errorsEdit.note && (
-                    <p className="text-red-500 text-sm my-1">
-                      {errorsEdit.note.message}
-                    </p>
-                  )}
-                  {/* Buttons */}
-                  <div className="mt-3">
-                    <DialogFooter className="flex justify-between items-center mt-4">
-                      <DialogClose asChild>
+      {errorsEdit.phone && (
+        <p className="text-red-500 text-sm my-1">
+          {errorsEdit.phone.message}
+        </p>
+      )}
+    </div>
+  </div>
 
+  {/* --- Row 2: Phone 2 + Email --- */}
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {/* Phone 2 */}
+    <div>
+      <label
+        htmlFor="phone2"
+        className="block text-sm font-medium text-important"
+      >
+        Phone 2
+      </label>
 
-                      </DialogClose>
+      <Input
+        id="phone2"
+        type="number"
+        placeholder="Phone 2"
+        {...registerEdit("phone2")}
+        className={`${errorsEdit.phone2 ? "mb-1" : "mb-4"} text-important`}
+      />
 
-                      {lodaingEditUserData ? (
-                        <Button
-                          type="submit"
-                          disabled
-                          className="w-[150px] flex items-center justify-center"
-                        >
-                          <FaSpinner className="animate-spin mr-2" />
+      {errorsEdit.phone2 && (
+        <p className="text-red-500 text-sm my-1">
+          {errorsEdit.phone2.message}
+        </p>
+      )}
+    </div>
 
-                        </Button>
-                      ) : (
-                        <Button type="submit" className="w-[150px]">
-                          Save Changes
-                        </Button>
-                      )}
-                      {/* <Button type="submit">Save Changes</Button> */}
-                    </DialogFooter>
-                  </div>
-                </form>
+    {/* Email */}
+    <div>
+      <label
+        htmlFor="email"
+        className="block text-sm font-medium text-important"
+      >
+        Email
+      </label>
+
+      <Input
+        id="email"
+        type="text"
+        placeholder="Email"
+        {...registerEdit("email")}
+        className={`${errorsEdit.email ? "mb-1" : "mb-4"} text-important`}
+      />
+
+      {errorsEdit.email && (
+        <p className="text-red-500 text-sm my-1">
+          {errorsEdit.email.message}
+        </p>
+      )}
+    </div>
+  </div>
+
+  {/* --- Row 3: Comment (full width) --- */}
+  <div>
+    <label
+      htmlFor="note"
+      className="block text-sm font-medium text-important"
+    >
+      Comment
+    </label>
+
+    <Textarea
+      id="note"
+      placeholder="note"
+      {...registerEdit("note")}
+      className={`${errorsEdit.note ? "mb-1" : "mb-4"} text-important`}
+    />
+
+    {errorsEdit.note && (
+      <p className="text-red-500 text-sm my-1">
+        {errorsEdit.note.message}
+      </p>
+    )}
+  </div>
+
+  {/* Buttons */}
+  <DialogFooter className="flex justify-end items-center mt-6">
+    {lodaingEditUserData ? (
+      <Button
+        type="submit"
+        disabled
+        className="w-[150px] flex items-center justify-center"
+      >
+        <FaSpinner className="animate-spin mr-2" />
+      </Button>
+    ) : (
+      <Button type="submit" className="w-[150px]">Save Changes</Button>
+    )}
+  </DialogFooter>
+</form>
+
               </DialogContent>
             </Dialog>
           )}
@@ -4647,3 +4657,135 @@ function CreateOrder({ params }) {
 }
 
 export default CreateOrder;
+
+  //  <form
+  //                 onSubmit={handleSubmitEdit(onSubmitEditUserData)}
+  //                 className="space-y-1"
+  //               >
+  //                 <label
+  //                   htmlFor="username"
+  //                   className="block text-sm font-medium text-important"
+  //                 >
+  //                   Username
+  //                 </label>
+
+  //                 <Input
+  //                   id="username"
+  //                   type="text"
+  //                   placeholder="Username"
+  //                   {...registerEdit("username")}
+  //                   className={`${errorsEdit.username ? "mb-1" : "mb-4"
+  //                     } text-important`}
+  //                 />
+  //                 {errorsEdit.username && (
+  //                   <p className="text-red-500 text-sm my-1">
+  //                     {errorsEdit.username.message}
+  //                   </p>
+  //                 )}
+
+
+  //                 <label
+  //                   htmlFor="phone"
+  //                   className="block text-sm font-medium text-important"
+  //                 >
+  //                   Phone
+  //                 </label>
+  //                 <Input
+  //                   id="phone"
+  //                   type="number"
+  //                   placeholder="Phone"
+  //                   {...registerEdit("phone")}
+  //                   className={`${errorsEdit.phone ? "mb-1" : "mb-4"
+  //                     } text-important`}
+  //                 />
+  //                 {errorsEdit.phone && (
+  //                   <p className="text-red-500 text-sm">
+  //                     {errorsEdit.phone.message}
+  //                   </p>
+  //                 )}
+
+  //                 {/* Phone 2 */}
+  //                 <label
+  //                   htmlFor="phone2"
+  //                   className="block text-sm font-medium text-important"
+  //                 >
+  //                   Phone 2
+  //                 </label>
+  //                 <Input
+  //                   id="phone2"
+  //                   type="number"
+  //                   placeholder="Phone 2"
+  //                   {...registerEdit("phone2", { required: false })}
+  //                   className={`${errorsEdit.phone2 ? "mb-1" : "mb-4"
+  //                     } text-important`}
+  //                 />
+  //                 {errorsEdit.phone2 && (
+  //                   <p className="text-red-500 text-sm mt-1">
+  //                     {errorsEdit.phone2.message}
+  //                   </p>
+  //                 )}
+
+ 
+  //                 <label
+  //                   htmlFor="email"
+  //                   className="block text-sm font-medium text-important"
+  //                 >
+  //                   Email
+  //                 </label>
+  //                 <Input
+  //                   id="email"
+  //                   type="text"
+  //                   placeholder="Email"
+  //                   {...registerEdit("email", { required: false })}
+  //                   className={`${errorsEdit.email ? "mb-1" : "mb-4"
+  //                     } text-important`}
+  //                 />
+  //                 {errorsEdit.email && (
+  //                   <p className="text-red-500 text-sm mt-1">
+  //                     {errorsEdit.email.message}
+  //                   </p>
+  //                 )}
+  //                 <label
+  //                   htmlFor="note"
+  //                   className="block text-sm font-medium text-important"
+  //                 >
+  //                   comment
+  //                 </label>
+
+  //                 <Textarea
+  //                   id="note"
+  //                   type="text"
+  //                   placeholder="note"
+  //                   {...registerEdit("note")}
+  //                   className={`${errorsEdit.note ? "mb-1" : "mb-4"
+  //                     } text-important`}
+  //                 />
+  //                 {errorsEdit.note && (
+  //                   <p className="text-red-500 text-sm my-1">
+  //                     {errorsEdit.note.message}
+  //                   </p>
+  //                 )}
+  //                 <div className="mt-3">
+  //                   <DialogFooter className="flex justify-between items-center mt-4">
+  //                     <DialogClose asChild>
+
+
+  //                     </DialogClose>
+
+  //                     {lodaingEditUserData ? (
+  //                       <Button
+  //                         type="submit"
+  //                         disabled
+  //                         className="w-[150px] flex items-center justify-center"
+  //                       >
+  //                         <FaSpinner className="animate-spin mr-2" />
+
+  //                       </Button>
+  //                     ) : (
+  //                       <Button type="submit" className="w-[150px]">
+  //                         Save Changes
+  //                       </Button>
+  //                     )}
+  //                   </DialogFooter>
+  //                 </div>
+  //               </form>

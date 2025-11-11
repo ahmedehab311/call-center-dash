@@ -139,7 +139,7 @@ function EditAddressDiaolg({
       open={openEditAddressDialog}
       onOpenChange={setOpenEditAddressDialog}
     >
-      <DialogContent size="3xl">
+      <DialogContent size="2xl">
         <DialogHeader>
           <DialogTitle>Edit User Address</DialogTitle>
         </DialogHeader>

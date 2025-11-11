@@ -57,7 +57,15 @@ export function BasicDataTable({
   const { theme, color } = useThemeColor();
   const [sorting, setSorting] = useState([]);
   const [columnFilters, setColumnFilters] = useState([]);
-  const [columnVisibility, setColumnVisibility] = useState({ Restaurant: false});
+  const defaultColumnVisibility = { Restaurant: false };
+  const [columnVisibility, setColumnVisibility] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem('tableColumVis')
+      return saved ? JSON.parse(saved) : defaultColumnVisibility
+    }
+    return defaultColumnVisibility
+  });
+
   const [rowSelection, setRowSelection] = useState({});
   const [pagination, setPagination] = useState({
     pageIndex: 0,
@@ -149,11 +157,11 @@ export function BasicDataTable({
           const colorClass = statusStyles[status] || "text-red-400";
           return (
             <div className="flex flex-col">
-              {row["check_id"] && (
+              {/* {row["check_id"] && (
                 <span className="text-sm text-important">
                   check: {row["check_id"]}
                 </span>
-              )}
+              )} */}
               <span className={` ${row.allItemsZero ? "text-red-800" : "text-important"}`}>{row["Invoice Id"]}</span>
               <span className={`text-sm ${colorClass} font-se`}>
                 {row["status"]}
@@ -161,6 +169,19 @@ export function BasicDataTable({
             </div>
           );
         },
+      },
+      {
+        accessorKey: "check",
+        header: "check",
+        cell: (info) => {
+          const row = info.row.original;
+          return (
+
+            <div className="flex flex-col">
+              <span className="text-sm text-important">{row["check_id"]}</span>
+            </div>
+          )
+        }
       },
       {
         accessorKey: "Restaurant",
@@ -290,6 +311,28 @@ export function BasicDataTable({
     onRowSelectionChange: setRowSelection,
     onPaginationChange: setPagination,
   });
+  useEffect(() => {
+    const cleaned = Object.fromEntries(
+      Object.entries(columnVisibility).filter(([key, value]) => value === false)
+    );
+
+    const isSameAsDefault =
+      JSON.stringify(cleaned) === JSON.stringify(defaultColumnVisibility);
+
+    if (isSameAsDefault) {
+      localStorage.removeItem("tableColumVis");
+      return;
+    }
+
+    if (Object.keys(cleaned).length === 0) {
+      localStorage.removeItem("tableColumVis");
+      return;
+    }
+
+    localStorage.setItem("tableColumVis", JSON.stringify(cleaned));
+
+  }, [columnVisibility]);
+
   // Pagination
   const maxPageButtons = 5;
   const currentPage = table.getState().pagination.pageIndex;

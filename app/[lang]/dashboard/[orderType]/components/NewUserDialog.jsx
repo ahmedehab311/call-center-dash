@@ -117,7 +117,7 @@ function NewUserDialog({
   };
   return (
     <Dialog open={isNewUserDialogOpen} onOpenChange={setIsNewUserDialogOpen}>
-      <DialogContent size="3xl">
+      <DialogContent size="2xl">
         <DialogHeader>
           <DialogTitle className="text- font-medium text-important">
             Create new user

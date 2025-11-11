@@ -69,7 +69,7 @@ function Complaints() {
     description: true,
     Action: true,
   });
-  const [open, setOpen] = useState(false);
+  const [showDialog, setShowDialog] = useState(false);
 
   return (
     <>
@@ -171,9 +171,11 @@ function Complaints() {
 
                   {visibleColumns.Action && (
                     <TableCell className="text-right">
-                      <Dialog>
+                      <Dialog open={showDialog} onOpenChange={setShowDialog}>
                         <DialogTrigger asChild>
-                          <Button variant="outline" size="sm">
+                          <Button variant="outline" size="sm" onClick={() => {
+                            setShowDialog(true);
+                          }}>
                             View
                           </Button>
                         </DialogTrigger>
@@ -188,9 +190,9 @@ function Complaints() {
                               apiBaseUrl={apiBaseUrl}
                               token={token}
                               complaintData={complaint}
-                              orderId={complaint?.order}
-                              setOpen={setOpen}
-                              refetchViewOrder={refetchcomplaintsData}
+                              setOpen={undefined}  // مش محتاجه هنا
+                              refetchViewOrder={undefined} // مش محتاجه
+                              setShowDialog={setShowDialog}
                               refetchcomplaintsData={refetchcomplaintsData}
                             />
                           </StatusHandler>
