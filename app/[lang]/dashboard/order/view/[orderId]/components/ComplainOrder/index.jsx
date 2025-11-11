@@ -59,7 +59,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
     const [descText, setDescText] = useState("");
     const [titleOtherText, setTitleOtherText] = useState("");
     const [loading, setLoading] = useState(false)
-   const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(false);
     const handleComplaintChange = (option) => {
         const selected = { id: option.value, label: option.label };
         setSelectedComplaint(selected);
@@ -95,6 +95,7 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
                 refetchViewOrder()
                 setSelectedComplaint(null);
                 reset();
+                setShowDialog(false)
             } else {
                 toast.error("Failed to submit complaint");
             }

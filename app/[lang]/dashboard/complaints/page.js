@@ -54,9 +54,9 @@ function Complaints() {
 
   const {
     data: complaintsData,
-    isLoadingComplaintsData,
-    errorComplaintsData,
-    refetchcomplaintsData,
+    isLoading: isLoadingComplaintsData,
+    error: errorComplaintsData,
+    refetch: refetchcomplaintsData,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "complaints");
 
   const [visibleColumns, setVisibleColumns] = useState({
@@ -70,6 +70,8 @@ function Complaints() {
     Action: true,
   });
   const [showDialog, setShowDialog] = useState(false);
+  const [selectedComplaint, setSelectedComplaint] = useState(null);
+  console.log("selectedComplaint before send", selectedComplaint);
 
   return (
     <>
@@ -171,33 +173,16 @@ function Complaints() {
 
                   {visibleColumns.Action && (
                     <TableCell className="text-right">
-                      <Dialog open={showDialog} onOpenChange={setShowDialog}>
-                        <DialogTrigger asChild>
-                          <Button variant="outline" size="sm" onClick={() => {
-                            setShowDialog(true);
-                          }}>
-                            View
-                          </Button>
-                        </DialogTrigger>
-
-                        <DialogContent size={complaint ? "2xl" : "spical"}  >
-                          <DialogHeader>
-                            <DialogTitle className="text-important">{complaint?.complaint_code && `# ${complaint?.complaint_code}`} </DialogTitle>
-                          </DialogHeader>
-
-                          <StatusHandler>
-                            <IsDataComplaint
-                              apiBaseUrl={apiBaseUrl}
-                              token={token}
-                              complaintData={complaint}
-                              setOpen={undefined}  // مش محتاجه هنا
-                              refetchViewOrder={undefined} // مش محتاجه
-                              setShowDialog={setShowDialog}
-                              refetchcomplaintsData={refetchcomplaintsData}
-                            />
-                          </StatusHandler>
-                        </DialogContent>
-                      </Dialog>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedComplaint(complaint);
+                          setShowDialog(true);
+                        }}
+                      >
+                        View
+                      </Button>
                     </TableCell>
                   )}
                 </TableRow>
@@ -205,6 +190,27 @@ function Complaints() {
               ))}
             </TableBody>
           </Table>
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
+            <DialogContent size="2xl">
+              <DialogHeader>
+                <DialogTitle className="text-important">
+                  {selectedComplaint ? `# ${selectedComplaint.complaint_code}` : ""}
+                </DialogTitle>
+              </DialogHeader>
+
+              {selectedComplaint && (
+                <IsDataComplaint
+                  apiBaseUrl={apiBaseUrl}
+                  token={token}
+                  complaintData={selectedComplaint}
+                  setOpen={undefined}
+                  refetchViewOrder={undefined}
+                  setShowDialog={setShowDialog}
+                  refetchcomplaintsData={refetchcomplaintsData}
+                />
+              )}
+            </DialogContent>
+          </Dialog>
         </StatusHandler>
       </div>
       {/* </Card> */}

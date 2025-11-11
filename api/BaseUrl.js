@@ -15,4 +15,4 @@ export const getSubdomain = () => {
 // carlos-delivery   
 // jwmarriott        ['giftCards']
 // demo              ['callcenter','giftCards'] 
-// valencia 
+// valencia          ['callcenter','giftCards'] 
