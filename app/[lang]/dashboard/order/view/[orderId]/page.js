@@ -262,7 +262,6 @@ export default function OrderViewPage({ params }) {
       return;
     }
 
-    // 3️⃣ باقي الحالات
     await updateOrderStatus(selected);
   };
 
