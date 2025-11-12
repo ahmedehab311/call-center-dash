@@ -36,11 +36,11 @@ function FormComplain({ onSubmit, selectedComplaint, handleComplaintChange, regi
                         handleComplaintChange(option)
                     }}
                     autoFocus={false}
-                    // blurInputOnSelect={true}
-                    // controlShouldRenderValue={true}
-                    // onMenuOpen={() => {
-                    //     document.activeElement?.blur();
-                    // }}
+                    blurInputOnSelect={true}
+                    controlShouldRenderValue={true}
+                    onMenuOpen={() => {
+                        document.activeElement?.blur();
+                    }}
 
                 />
                 {errors.complaint && (

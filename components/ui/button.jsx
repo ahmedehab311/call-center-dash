@@ -27,7 +27,8 @@ const buttonVariants = cva(
         ghost: "bg-transparent text-current hover:text-primary-foreground",
       },
       size: {
-        default: "h-10 px-4 py-[10px]",
+        // default: "h-10 px-4 py-[10px]",
+        default: "h-9 rounded-md px-3 py-[10px]",
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-[18px] py-[10px] text-base",
         xl: "h-12 rounded-md px-6 py-3 text-base",
@@ -162,7 +163,7 @@ const Button = React.forwardRef(
         className={cn(buttonVariants({ variant, size, color, className }))}
         ref={ref}
         {...props}
-        
+
       />
     );
   }

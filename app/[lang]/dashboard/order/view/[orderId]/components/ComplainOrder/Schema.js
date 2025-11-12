@@ -53,10 +53,10 @@ export const complaintSchema = z
     });
 
 export const complaintOptions = [
-    { id: 1, label: "Late delivery" },
-    { id: 2, label: "Wrong order" },
-    { id: 3, label: "Missing items" },
-    { id: 4, label: "Poor packaging" },
-    { id: 5, label: "Rude staff" },
-    { id: 6, label: "Other" },
+    { id: 1, value: "Late delivery", label: "Late delivery" },
+    { id: 2, value: "Wrong order", label: "Wrong order" },
+    { id: 3, value: "Missing items", label: "Missing items" },
+    { id: 4, value: "Poor packaging", label: "Poor packaging" },
+    { id: 5, value: "Rude staff", label: "Rude staff" },
+    { id: 6, value: "Other", label: "Other" },
 ];

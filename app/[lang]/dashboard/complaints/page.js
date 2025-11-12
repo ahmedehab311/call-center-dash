@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableHeader,
@@ -8,6 +8,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
+import Select from "react-select";
 import { Button } from "@/components/ui/button";
 import StatusHandler from "@/lib/StatusHandler";
 import {
@@ -36,8 +37,11 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown, Eye } from "lucide-react";
+import { Columns3, ChevronDown, Eye } from "lucide-react";
 import PaginationAllItems from "../../components/Pagination";
+import { selectStyles } from "@/lib/utils";
+import { useThemeColor } from "@/hooks/useThemeColor";
+import { complaintOptions } from "../order/view/[orderId]/components/ComplainOrder/Schema";
 
 function getStatusBgColor(status) {
   const colors = {
@@ -49,6 +53,7 @@ function getStatusBgColor(status) {
   return colors[status?.toLowerCase()] || "bg-gray-100 text-gray-800";
 }
 function Complaints() {
+  const { theme, color, setColor } = useThemeColor();
   const { token } = useAuth();
   const { apiBaseUrl } = useSubdomin();
   const isOnline = useOnlineStatus();
@@ -59,8 +64,13 @@ function Complaints() {
     error: errorComplaintsData,
     refetch: refetchcomplaintsData,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "complaints");
+  const statusOptions = [
+    { value: "open", label: "Open" },
+    { value: "close", label: "Close" },
+    { value: "resolved", label: "Resolved" },
+  ];
 
-  const [visibleColumns, setVisibleColumns] = useState({
+  const defaultColumns = {
     id: true,
     reason: true,
     Status: true,
@@ -69,49 +79,134 @@ function Complaints() {
     Solved_By: true,
     description: true,
     Action: true,
+  };
+
+  const [visibleColumns, setVisibleColumns] = useState(() => {
+    // لو فيه تخزين سابق نرجعه، لو لأ نستخدم الافتراضي
+    const saved = localStorage.getItem("visibleColumns");
+    return saved ? JSON.parse(saved) : defaultColumns;
   });
+
+  // كل مرة visibleColumns يتغير
+  useEffect(() => {
+    const isDefault = Object.keys(defaultColumns).every(
+      (key) => visibleColumns[key] === defaultColumns[key]
+    );
+
+    if (isDefault) {
+      localStorage.removeItem("visibleColumns"); 
+    } else {
+      localStorage.setItem("visibleColumns", JSON.stringify(visibleColumns));
+    }
+  }, [visibleColumns]);
   const [showDialog, setShowDialog] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
+  const [selectedReasons, setSelectedReasons] = useState([]);
+
+  const [selectedStatus, setSelectedStatus] = useState(null);
+
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
 
-  const currentItems = complaintsData?.slice(
+
+  const filteredComplaints =
+    complaintsData?.filter((complaint) => {
+      const matchesStatus =
+        !selectedStatus ||
+        complaint.status?.toLowerCase() === selectedStatus.value?.toLowerCase();
+
+      const matchesReason =
+        selectedReasons.length === 0 ||
+        selectedReasons.some(
+          (reason) =>
+            complaint.reason?.toLowerCase() === reason.value.toLowerCase()
+        );
+
+      return matchesStatus && matchesReason;
+    }) || [];
+
+
+  const currentItems = filteredComplaints?.slice(
     currentPage * itemsPerPage,
     (currentPage + 1) * itemsPerPage
   ) || [];
 
   return (
     <>
-      <DropdownMenu >
-        <DropdownMenuTrigger asChild>
-          <Button variant="outline">
-            Columns <ChevronDown className="ml-2 h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
+      <div className="flex items-center gap-3">
+        <DropdownMenu >
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size='sm'>
+              <Columns3 className="mr-2 h-4 w-4" />
+              <ChevronDown className=" h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="end">
-          {Object.keys(visibleColumns).map((colKey) => (
-            <DropdownMenuCheckboxItem
-              onSelect={(e) => e.preventDefault()}
-              key={colKey}
-              className="capitalize"
-              checked={visibleColumns[colKey]}
-              onCheckedChange={(value) =>
-                setVisibleColumns((prev) => ({ ...prev, [colKey]: value }))
-              }
-            >
-              {colKey.replace("_", " ")}
-            </DropdownMenuCheckboxItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+          <DropdownMenuContent align="end">
+            {Object.keys(visibleColumns)
+              .filter((colKey) => colKey !== "id")
+              .map((colKey) => (
+                <DropdownMenuCheckboxItem
+                  onSelect={(e) => e.preventDefault()}
+                  key={colKey}
+                  className="capitalize"
+                  checked={visibleColumns[colKey]}
+                  onCheckedChange={(value) =>
+                    setVisibleColumns((prev) => ({ ...prev, [colKey]: value }))
+                  }
+                >
+                  {colKey.replace("_", " ")}
+                </DropdownMenuCheckboxItem>
+              ))}
+          </DropdownMenuContent>
+
+        </DropdownMenu>
+        <Select
+
+          closeMenuOnSelect={false}
+          hideSelectedOptions={false}
+          options={statusOptions}
+          value={selectedStatus}
+          onChange={(option) => {
+            if (selectedStatus?.value === option?.value) {
+              setSelectedStatus(null);
+            } else {
+              setSelectedStatus(option);
+            }
+          }}
+          placeholder="Filter by status..."
+          className="react-select min-w-[180px] whitespace-nowrap"
+          classNamePrefix="select"
+          styles={selectStyles(theme, color)}
+        />
+        <Select
+          isMulti
+          closeMenuOnSelect={false}
+          hideSelectedOptions={false}
+          options={complaintOptions}
+          value={selectedReasons}
+          onChange={setSelectedReasons}
+          placeholder="Filter by reason..."
+          components={{
+            MultiValue: () => null,
+            MultiValueRemove: () => null,
+            ClearIndicator: () => null
+          }}
+          controlShouldRenderValue={false}
+          className="react-select min-w-[200px] whitespace-nowrap"
+          classNamePrefix="select"
+          styles={selectStyles(theme, color)}
+        />
+
+
+      </div>
       <Card className='mt-5'>
         <StatusHandler
           refetchcomplaintsData
           isOnline={isOnline}
           isLoading={isLoadingComplaintsData}
           error={errorComplaintsData}
-          isEmpty={complaintsData?.length === 0}
+          isEmpty={complaintsData?.length === 0 || filteredComplaints?.length === 0}
           emptyMessage={`No complaints found`}
           loadingMessage={`Loading complaints...`}
           errorMessage={`Error loading complaints`}
@@ -144,14 +239,14 @@ function Complaints() {
                   )}
 
                   {visibleColumns.reason && (
-                    <TableCell className="text-important">{complaint.reason}</TableCell>
+                    <TableCell className="text-important whitespace-nowrap overflow-hidden text-ellipsis max-w-[150px]">{complaint.reason}</TableCell>
                   )}
 
                   {visibleColumns.description && (
-                    <TableCell className="text-important">
+                    <TableCell className="text-important whitespace-nowrap overflow-hidden text-ellipsis max-w-[200px]">
                       {complaint.description
                         ? complaint.description.length > 35
-                          ? complaint.description.slice(0, 15) + "..."
+                          ? complaint.description.slice(0, 30) + "..."
                           : complaint.description
                         : "-"}
                     </TableCell>
@@ -225,7 +320,7 @@ function Complaints() {
           currentItems={currentItems}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
-          pageCount={Math.ceil(complaintsData?.length / itemsPerPage)}
+          pageCount={Math.ceil(filteredComplaints?.length / itemsPerPage)}
           isLoading={isLoadingComplaintsData}
         />
       </Card>

@@ -11,6 +11,7 @@ export async function PATCH(req) {
     const { reply } = body;
     console.log("body", body);
     console.log("reply", reply);
+    console.log("complainId", complainId);
     console.log(JSON.stringify({ reply }));
 
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/complaints/reply/${complainId}?api_token=${api_token}`;

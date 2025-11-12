@@ -19,7 +19,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Columns3 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -221,7 +221,7 @@ function GiftCards() {
 
           <Dialog>
             <DialogTrigger asChild>
-              <Button className="flex gap-1 items-center capitalize border border-primary" variant="outline" color="orange" >
+              <Button className="flex gap-1 items-center capitalize border border-primary" variant="outline" color="orange"  >
                 <img
                   src="https://img.icons8.com/color/48/microsoft-excel-2019--v1.png"
                   alt="Excel"
@@ -309,8 +309,9 @@ function GiftCards() {
           <div className='flex items-end justify-end my-4'>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  Columns <ChevronDown className="ml-2 h-4 w-4" />
+                <Button variant="outline" size='sm'>
+                  <Columns3 className="mr-2 h-4 w-4" />
+                  <ChevronDown className=" h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
 

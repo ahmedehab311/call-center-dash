@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Columns3 } from "lucide-react";
 import Select from "react-select";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
@@ -409,17 +409,19 @@ export function BasicDataTable({
           )}
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline">
-                Columns <ChevronDown className="ml-2 h-4 w-4" />
+              <Button variant="outline" size='sm'>
+                <Columns3 className="mr-2 h-4 w-4" />
+                <ChevronDown className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {table
                 .getAllColumns()
-                .filter((column) => column.getCanHide())
+                .filter((column) => column.getCanHide())  // يفلتر الأعمدة اللي يمكن إخفاؤها
+                .filter((column) => column.id !== "Invoice Id")
                 .map((column) => {
                   return (
                     <DropdownMenuCheckboxItem
