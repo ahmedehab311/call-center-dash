@@ -206,7 +206,7 @@ export default function OrderViewPage({ params }) {
       dispatcherRef.current?.openMenu()
       return;
     }
-    if ((selected.value === 'Rejected' || selected.value === 'Canceled'|| selected.value === "Delivered") && complaintData?.status === "open") {
+    if ((selected.value === 'Rejected' || selected.value === 'Canceled' || selected.value === "Delivered") && complaintData?.status === "open") {
       toast.error("Please close the open complaint first");
       setShowDialog(true)
       return;
@@ -337,7 +337,7 @@ export default function OrderViewPage({ params }) {
 
             <div className="flex gap-2 justify-between ">
               <div className="w-[48%]">
-                <p className="mb-1 text-sm font-semibold">Change branch:</p>
+                <p className="mb-1 text-sm font-semibold"></p>
                 <Select
                   options={branchOptions}
                   placeholder="Select branch"
@@ -354,7 +354,7 @@ export default function OrderViewPage({ params }) {
                 />
               </div>
               <div className="w-[48%]">
-                <p className="mb-1 text-sm font-semibold">Change status:</p>
+                <p className="mb-1 text-sm font-semibold"></p>
                 <Select
                   placeholder="Change Status"
                   className="react-select"
@@ -377,7 +377,6 @@ export default function OrderViewPage({ params }) {
 
 
           <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
-            <h2 className="text-md font-bold mb-2 text-important">address details</h2>
             <p className="mb-4">
               <span className="font-semibold">Address:</span>{" "}
               {OrderDetails?.address_info?.address1 || "Pickup"}
@@ -416,7 +415,6 @@ export default function OrderViewPage({ params }) {
 
 
           <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
-            <h2 className="text-md font-bold mb-2 text-important">Delivery details</h2>
             <div className="flex justify-between my-2 flex-wrap gap-4">
               <p>
                 <span className="font-semibold">Name:</span>{" "}
