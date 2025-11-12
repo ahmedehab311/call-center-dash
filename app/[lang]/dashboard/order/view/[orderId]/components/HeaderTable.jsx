@@ -48,7 +48,7 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2  my-5">
 
-            <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 text-sm font-medium text-gray-700 dark:text-gray-300 ">
+            <div className="flex flex-col sm:items-center  gap-3 sm:gap-3 text-sm font-medium text-gray-700 dark:text-gray-300 ">
                 {OrderDetails?.check_id && (
                     <span className="border-[1px] border-primary  px-2 py-1 rounded-[10px]"># {OrderDetails?.check_id}</span>
                 )}
