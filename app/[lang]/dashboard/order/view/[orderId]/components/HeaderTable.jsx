@@ -14,9 +14,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { getStats } from "@/app/[lang]/dashboard/ordersTypes/getStats";
 import { FaCheck, FaRegCopy } from "react-icons/fa";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid, loadingOrders }) {
 
+    const [orderId, setOrderId] = useState(false);
     const [copied, setCopied] = useState(false);
     const stats = getStats();
 
@@ -24,13 +25,25 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
         (s) => s.statusKey.toLowerCase() === OrderDetails?.status?.toLowerCase()
     );
 
-    const handleCopy = () => {
-        navigator.clipboard.writeText(OrderDetails?.order_id).then(() => {
+    // const handleCopy = () => {
+    //     navigator?.clipboard?.writeText(OrderDetails?.order_id).then(() => {
+    //         setCopied(true);
+    //         setTimeout(() => setCopied(false), 2000); 
+    //     });
+    // };
+    // useEffect(() => {
+    //     setOrderId(OrderDetails?.order_id)
+    // }, [OrderDetails])
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(orderId || "");
             setCopied(true);
-            setTimeout(() => setCopied(false), 2000); 
-        });
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error("Clipboard not supported:", err);
+            setCopied(false);
+        }
     };
-
     return (
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2  my-5">
@@ -43,12 +56,12 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
                 <div className="flex items-center gap-2 cursor-pointer" onClick={handleCopy}>
                     <span className="border-[1px] border-gray-400 px-2 py-1 rounded-[10px] flex items-center gap-2">
                         {OrderDetails?.order_id}
-                    <button
-                        
-                        className="p-1 bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-                    >
-                        {copied ? <FaCheck /> : <FaRegCopy />}
-                    </button>
+                        <button
+
+                            className="p-1 bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                        >
+                            {copied ? <FaCheck /> : <FaRegCopy />}
+                        </button>
                     </span>
                 </div>
                 <span className="border-[1px] border-[#1abc9c]  px-2 py-1 rounded-[10px]">{OrderDetails?.source}</span>

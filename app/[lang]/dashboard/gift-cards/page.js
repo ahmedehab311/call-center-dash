@@ -500,11 +500,9 @@ function GiftCards() {
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-3">
 
-                      <Dialog>
+                      {/* <Dialog>
                         <DialogTrigger asChild>
                           <Edit2 className="h-5 w-5 cursor-pointer hover:text-primary" onClick={() => setSelectedCardId(row.id)} />
-                          {/* <button className=" hover:underline text-sm"  >
-                          </button> */}
                         </DialogTrigger>
                         <DialogContent size="lg">
                           <DialogHeader>
@@ -557,63 +555,6 @@ function GiftCards() {
                                 <Button type="submit" className="capitalize">edit card</Button>
                               </DialogFooter>
                             </form>
-
-                          </StatusHandler>
-                        </DialogContent>
-                      </Dialog>
-                      {/* <Dialog>
-                        <DialogTrigger asChild>
-                          <button onClick={() => {
-                            setSelectedCardId(row.id);
-                            // refCard();
-                          }}>
-                            <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
-                          </button>
-                        </DialogTrigger>
-                        <DialogContent size="4xl">
-                          <DialogHeader>
-                            <DialogTitle className="text-important">transactions card</DialogTitle>
-                          </DialogHeader>
-
-                          <StatusHandler
-                            refetch
-                            isOnline={isOnline}
-                            isLoading={lodaingFetchCard}
-                            error={errorFetchCard}
-                            isEmpty={Card?.transactions?.length === 0}
-                            emptyMessage={`No ${labelLoadingOneCardtransactions} found`}
-                            loadingMessage={`Loading ${labelLoadingOneCardtransactions}...`}
-                            errorMessage={`Error loading ${labelLoadingOneCardtransactions}`}>
-                            {Card?.transactions && Card.transactions.length > 0 && (
-                              <Table className="rounded-lg border border-default-200 shadow-sm">
-                                <TableHeader className="bg-gray-200 dark:bg-gray-900">
-                                  <TableRow>
-                                    <TableHead className='text-left'>Ref</TableHead>
-                                    <TableHead className='text-left'>Amount</TableHead>
-                                    <TableHead className='text-left'>Check</TableHead>
-                                    <TableHead className='text-left'>Agent</TableHead>
-                                    <TableHead className='text-left'>Type</TableHead>
-                                    <TableHead className='text-left'>Created At</TableHead>
-                                    <TableHead >Updated At</TableHead>
-                                  </TableRow>
-                                </TableHeader>
-
-                                <TableBody>
-                                  {Card.transactions.map((txn, index) => (
-                                    <TableRow key={index}>
-                                      <TableCell>{txn.ref}</TableCell>
-                                      <TableCell>{txn.amount}</TableCell>
-                                      <TableCell>{txn.check}</TableCell>
-                                      <TableCell>{txn.agent}</TableCell>
-                                      <TableCell>{txn.type}</TableCell>
-                                      <TableCell>{txn.created_at}</TableCell>
-                                      <TableCell>{txn.updated_at}</TableCell>
-                                    </TableRow>
-                                  ))}
-                                </TableBody>
-                              </Table>
-
-                            )}
 
                           </StatusHandler>
                         </DialogContent>
@@ -681,7 +622,6 @@ function GiftCards() {
                                   </TableBody>
                                 </Table>
 
-                                {/* Pagination */}
                                 <div className="space-y-1.5 mt-3 mb-1">
 
                                   <PaginationAllItems

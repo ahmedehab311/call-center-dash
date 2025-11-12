@@ -36,7 +36,8 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Eye } from "lucide-react";
+import PaginationAllItems from "../../components/Pagination";
 
 function getStatusBgColor(status) {
   const colors = {
@@ -71,7 +72,13 @@ function Complaints() {
   });
   const [showDialog, setShowDialog] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
-  console.log("selectedComplaint before send", selectedComplaint);
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 10;
+
+  const currentItems = complaintsData?.slice(
+    currentPage * itemsPerPage,
+    (currentPage + 1) * itemsPerPage
+  ) || [];
 
   return (
     <>
@@ -98,8 +105,7 @@ function Complaints() {
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
-      {/* <Card className='mt-5'> */}
-      <div className=" mt-5 rounded-md bg-card text-card-foreground shadow-sm p-4">
+      <Card className='mt-5'>
         <StatusHandler
           refetchcomplaintsData
           isOnline={isOnline}
@@ -110,10 +116,10 @@ function Complaints() {
           loadingMessage={`Loading complaints...`}
           errorMessage={`Error loading complaints`}
         >
-          <Table className="rounded-lg border border-default-200 shadow-sm">
+          <Table className="rounded-lg border border-default-200 shadow-sm ">
             <TableHeader className="bg-gray-200 dark:bg-gray-900">
               <TableRow>
-                {visibleColumns.id && <TableHead>ID</TableHead>}
+                <TableHead >Complaint ID</TableHead>
                 {visibleColumns.reason && <TableHead>Reason</TableHead>}
                 {visibleColumns.description && <TableHead>Description</TableHead>}
                 {visibleColumns.Status && <TableHead>Status</TableHead>}
@@ -128,8 +134,11 @@ function Complaints() {
             </TableHeader>
 
             <TableBody>
-              {complaintsData?.map((complaint) => (
-                <TableRow key={complaint.id}>
+              {currentItems?.map((complaint) => (
+                <TableRow key={complaint.id} onClick={() => {
+                  setSelectedComplaint(complaint);
+                  setShowDialog(true);
+                }} className='cursor-pointer'>
                   {visibleColumns.id && (
                     <TableCell className="text-important">{complaint.complaint_code}</TableCell>
                   )}
@@ -142,7 +151,7 @@ function Complaints() {
                     <TableCell className="text-important">
                       {complaint.description
                         ? complaint.description.length > 35
-                          ? complaint.description.slice(0, 35) + "..."
+                          ? complaint.description.slice(0, 15) + "..."
                           : complaint.description
                         : "-"}
                     </TableCell>
@@ -172,8 +181,8 @@ function Complaints() {
                   )}
 
                   {visibleColumns.Action && (
-                    <TableCell className="text-right">
-                      <Button
+                    <TableCell className="last:text-center">
+                      <button
                         variant="outline"
                         size="sm"
                         onClick={() => {
@@ -181,8 +190,8 @@ function Complaints() {
                           setShowDialog(true);
                         }}
                       >
-                        View
-                      </Button>
+                        <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
+                      </button>
                     </TableCell>
                   )}
                 </TableRow>
@@ -212,8 +221,14 @@ function Complaints() {
             </DialogContent>
           </Dialog>
         </StatusHandler>
-      </div>
-      {/* </Card> */}
+        <PaginationAllItems
+          currentItems={currentItems}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          pageCount={Math.ceil(complaintsData?.length / itemsPerPage)}
+          isLoading={isLoadingComplaintsData}
+        />
+      </Card>
     </>
   )
 }

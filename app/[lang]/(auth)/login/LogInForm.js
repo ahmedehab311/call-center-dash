@@ -75,9 +75,6 @@ const LogInForm = ({ children, firstPath, setUser, setToken, apiBaseUrl, subdoma
     }
   };
 
-  console.log("roleData", roleData);
-  console.log("roleData?.error", roleData?.error);
-
   const onSubmit = async (data) => {
     setIsLoadings(true);
 

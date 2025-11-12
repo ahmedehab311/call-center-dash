@@ -74,7 +74,7 @@ const CardHeader = React.forwardRef(
               onDrop={onDrop}
               onDragEnd={onDragEnd}
             >
-             
+
               <Image
                 src={imageUrl}
                 // width={500}

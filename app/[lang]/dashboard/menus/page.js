@@ -18,8 +18,9 @@ import { setAsDefaultMenu } from "./apisMenu";
 import {
   changeItemStatus,
   deleteItem,
-  restoreItem,
+  restoreItem
 } from "@/app/[lang]/dashboard/sections/apisSection";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import useTranslate from "@/hooks/useTranslate";
 import { useReorderableList } from "@/hooks/useReorderableList";
 import { useSubdomin } from "@/provider/SubdomainContext";
@@ -31,6 +32,7 @@ import { fetchAllSections, useSections } from "../sections/apisSection";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { applyFiltersAndSort } from "@/lib/applyFiltersAndSort";
+import Cookies from "js-cookie";
 // import { TokenProvider } from "@/context/TokenContext";
 const Menu = ({ params: { lang } }) => {
   const router = useRouter();
@@ -111,94 +113,209 @@ const Menu = ({ params: { lang } }) => {
     router.push(`/${lang}/dashboard/sections/${menuId}`);
   };
 
-  const handleDelete = async (id) => {
-    try {
+  // const deleteMutation = useMutation({
+  //   mutationFn: ({ id, name }) => deleteItemClient(apiBaseUrl, token, id, name, systemName),
+
+  //   onMutate: () => {
+  //     setIsSettingDefaultLoading(true);
+  //   },
+
+  //   onSuccess: (res) => {
+  //     if (res.message?.includes("so you can't delete")) {
+  //       toast.error(res.message);
+  //       return;
+  //     }
+  //     if (res.message?.includes("is deleted")) {
+  //       toast.error(res.message);
+  //       return;
+  //     }
+  //     if (res.success) {
+  //       toast.success(res.message || "Deleted successfully");
+  //       // 🔁 تحدث البيانات بعد الحذف
+  //       if (refetch) refetch();
+  //       else queryClient.invalidateQueries(["menus"]);
+  //     } else {
+  //       toast.error(res.message || "Error deleting menu");
+  //     }
+  //   },
+
+  //   onError: (error) => {
+  //     toast.error(error.message || "Error deleting item");
+  //     console.error("Error deleting item:", error);
+  //   },
+
+  //   onSettled: () => {
+  //     setIsSettingDefaultLoading(false);
+  //   },
+  // });
+  // const handleDelete = (id) => {
+  //   deleteMutation.mutate({ id, name: "menus" });
+  // };
+  // const handleDelete = async (id) => {
+  //   try {
+  //     setIsSettingDefaultLoading(true);
+  //     const res = await deleteItem(apiBaseUrl, token, id, "menus");
+
+  //     if (res.message?.includes("so you can't delete")) {
+  //       toast.error(res.message);
+  //       return;
+  //     }
+  //     if (res.message?.includes("is deleted")) {
+  //       toast.error(res.message);
+  //       return;
+  //     }
+  //     if (res.success) {
+  //       toast.success(res.message || "Deleted successfully");
+  //       refetch();
+  //     } else {
+  //       toast.error(res.message || "Error deleting menu");
+  //     }
+  //   } catch (error) {
+  //     // toast.error("An error occurred while deleting the menu.");
+  //     toast.error(error.message);
+  //     console.error("Error default menu:", error);
+  //   } finally {
+  //     setIsSettingDefaultLoading(false);
+  //   }
+  // };
+  const { mutate: handleDelete } = useMutation({
+    mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
       const res = await deleteItem(apiBaseUrl, token, id, "menus");
 
+
       if (res.message?.includes("so you can't delete")) {
-        toast.error(res.message);
-        return;
+        // toast.error(res.message);
+        throw new Error(res.message);
       }
       if (res.message?.includes("is deleted")) {
         toast.error(res.message);
-        return;
+        throw new Error(res.message);
       }
       if (res.success) {
         toast.success(res.message || "Deleted successfully");
-        refetch();
+        return res;
       } else {
         toast.error(res.message || "Error deleting menu");
+        throw new Error(res.message);
       }
-    } catch (error) {
-      // toast.error("An error occurred while deleting the menu.");
-      toast.error(error.message);
-      console.error("Error default menu:", error);
-    } finally {
-      setIsSettingDefaultLoading(false);
-    }
-  };
+    },
+    onSuccess: () => {
+      refetch();
+    },
 
-  const handleRestore = async (id) => {
-    try {
-      setIsSettingDefaultLoading(true);
-      const res = await restoreItem(token, apiBaseUrl, id, "menus");
-      if (res.success) {
-        refetch();
-        toast.success(res.message);
-      } else {
-        toast.error(res.message || "Error restoring menu");
-      }
-    } catch (error) {
-      toast.error("Error restoring menu.");
-      console.error("Error restoring menu:", error);
-    } finally {
+    onError: (error) => {
+      toast.error(error.message);
+      console.error("Error deleting menu:", error);
+    },
+
+    onSettled: () => {
       setIsSettingDefaultLoading(false);
-    }
-  };
-  const handlechangeStatus = async (id) => {
-    try {
+    },
+  });
+  const { mutate: handleRestore } = useMutation({
+    mutationFn: async (id) => {
+      setIsSettingDefaultLoading(true);
+      const res = await restoreItem(apiBaseUrl, token, id, "menus");
+
+      if (res.success) {
+        toast.success(res.message || "Restored successfully");
+        return res;
+      } else {
+        toast.error(res.message || "Error Restoring menu");
+        throw new Error(res.message);
+      }
+    },
+    onSuccess: () => {
+      refetch();
+    },
+
+    onError: (error) => {
+      toast.error(error.message);
+      console.error("Error Restoring menu:", error);
+    },
+
+    onSettled: () => {
+      setIsSettingDefaultLoading(false);
+    },
+  });
+
+
+  const { mutate: handlechangeStatus } = useMutation({
+    mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
       const res = await changeItemStatus(apiBaseUrl, token, id, "menus");
       if (res.message?.includes("not found")) {
-        toast.error(res.message);
-        return;
+        throw new Error(res.message);
       }
-      if (
-        res?.success
-      ) {
-        refetch();
-        toast.success(res.message);
+      if (res.success) {
+        toast.success(res.message || "status changed successfully");
+        return res;
       } else {
-        toast.error(res.message || "Error changing status menu.");
+        toast.error(res.message || "Error changing menu");
+        throw new Error(res.message);
       }
-    } catch (error) {
-      toast.error("Error changing status menu.");
-      console.error("Error changing status menu:", error);
-    } finally {
-      setIsSettingDefaultLoading(false);
-    }
-  };
-  const handleDefault = async (id) => {
-    try {
-      setIsSettingDefaultLoading(true);
-      const res = await setAsDefaultMenu(token, apiBaseUrl, id, "menus");
+    },
+    onSuccess: () => {
+      refetch();
+    },
 
-      if (
-        res?.responseStatus &&
-        Array.isArray(res.messages) &&
-        res.messages.length > 0
-      ) {
-        refetch();
-        toast.success(res.messages[0]);
-      }
-    } catch (error) {
-      toast.success("An error occurred while setting the menu as default.");
-      console.error("Error default menu:", error);
-    } finally {
+    onError: (error) => {
+      toast.error(error.message);
+      console.error("Error changing menu:", error);
+    },
+
+    onSettled: () => {
       setIsSettingDefaultLoading(false);
-    }
-  };
+    },
+  });
+  const { mutate: handleDefault } = useMutation({
+    mutationFn: async (id) => {
+      setIsSettingDefaultLoading(true);
+      const res = await changeItemStatus(apiBaseUrl, token, id, "menus");
+      if (res.success) {
+        toast.success(res.message || "statuDefaults changed successfully");
+        return res;
+      } else {
+        toast.error(res.message || "Error changing menu");
+        throw new Error(res.message);
+      }
+    },
+    onSuccess: () => {
+      refetch();
+    },
+
+    onError: (error) => {
+      toast.error(error.message);
+      console.error("Error changing menu:", error);
+    },
+
+    onSettled: () => {
+      setIsSettingDefaultLoading(false);
+    },
+  });
+
+
+  // const handleDefault = async (id) => {
+  //   try {
+  //     setIsSettingDefaultLoading(true);
+  //     const res = await setAsDefaultMenu(token, apiBaseUrl, id, "menus");
+
+  //     if (
+  //       res?.responseStatus &&
+  //       Array.isArray(res.messages) &&
+  //       res.messages.length > 0
+  //     ) {
+  //       refetch();
+  //       toast.success(res.messages[0]);
+  //     }
+  //   } catch (error) {
+  //     toast.success("An error occurred while setting the menu as default.");
+  //     console.error("Error default menu:", error);
+  //   } finally {
+  //     setIsSettingDefaultLoading(false);
+  //   }
+  // };
 
   //  edit & view
   const handleViewEdit = (menuId) => {

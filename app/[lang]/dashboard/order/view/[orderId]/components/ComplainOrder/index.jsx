@@ -66,6 +66,16 @@ function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoa
         setValue("complaint", selected);
     };
 
+const handleCloseDialog = async (closedSuccessfully) => {
+  setShowDialog(false);
+
+  if (closedSuccessfully && pendingStatus) {
+    await updateOrderStatus(pendingStatus); // نكمل تحديث الحالة المؤجلة
+    setPendingStatus(null); // نمسحها بعد كده
+  } else {
+    setPendingStatus(null);
+  }
+};
 
     const onSubmit = async (data) => {
         console.log('data:', data);

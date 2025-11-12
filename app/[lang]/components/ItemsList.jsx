@@ -23,6 +23,7 @@ import toast from "react-hot-toast";
 import SubSectionView from "../dashboard/section/[id]/SubSectionView";
 import PaginationAllItems from "./Pagination";
 import { applyFiltersAndSort } from "@/lib/applyFiltersAndSort";
+import { useMutation } from "@tanstack/react-query";
 export default function ItemsList({
   lang,
   Sections,
@@ -93,75 +94,168 @@ export default function ItemsList({
   const handleViewEdit = (itemId) => {
     router.push(`/${lang}/dashboard/${edit}/${itemId}/view`);
   };
-  const handleDelete = async (id) => {
-    try {
+  // const handleDelete = async (id) => {
+  //   try {
+  //     setIsSettingDefaultLoading(true);
+  //     const res = await deleteItem(apiBaseUrl, token, id, apis);
+  //     if (
+  //       res.messages?.[0]?.includes("so you can't delete") ||
+  //       res.messages?.[0]?.includes("is deleted")
+  //     ) {
+  //       toast.error(res.message);
+  //       return;
+  //     }
+  //     // if (res.messages?.[0]?.includes("is deleted")) {
+  //     //   toast.error(res.messages[0]);
+  //     //   return;
+  //     // }
+  //     if (
+  //       res?.data?.responseStatus &&
+  //       res?.data?.messages.length > 0
+  //     ) {
+  //       refetch();
+  //       toast.success(res.message);
+  //     }
+  //   } catch (error) {
+  //     toast.error("An error occurred while deleting the item.");
+  //     console.error("Error default item:", error);
+  //   } finally {
+  //     setIsSettingDefaultLoading(false);
+  //   }
+  // };
+  const { mutate: handleDelete } = useMutation({
+    mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
-      const res = await deleteItem(apiBaseUrl, token, id, apis);
-      if (
-        res.messages?.[0]?.includes("so you can't delete") ||
-        res.messages?.[0]?.includes("is deleted")
-      ) {
+      const res = await deleteItem(apiBaseUrl, token, id, "items");
+
+
+      if (res.message?.includes("so you can't delete")) {
+        // toast.error(res.message);
+        throw new Error(res.message);
+      }
+      if (res.message?.includes("is deleted")) {
         toast.error(res.message);
-        return;
+        throw new Error(res.message);
       }
-      // if (res.messages?.[0]?.includes("is deleted")) {
-      //   toast.error(res.messages[0]);
-      //   return;
-      // }
-      if (
-        res?.data?.responseStatus &&
-        res?.data?.messages.length > 0
-      ) {
-        refetch();
-        toast.success(res.message);
+      if (res.success) {
+        toast.success(res.message || "Deleted successfully");
+        return res;
+      } else {
+        toast.error(res.message || "Error deleting menu");
+        throw new Error(res.message);
       }
-    } catch (error) {
-      toast.error("An error occurred while deleting the item.");
-      console.error("Error default item:", error);
-    } finally {
+    },
+
+    onSuccess: () => {
+      refetch();
+    },
+
+    onError: (error) => {
+      toast.error(error.message);
+      console.error("Error deleting menu:", error);
+    },
+
+    onSettled: () => {
       setIsSettingDefaultLoading(false);
-    }
-  };
-  const handleRestore = async (id) => {
-    try {
+    },
+  });
+
+  // const handleRestore = async (id) => {
+  //   try {
+  //     setIsSettingDefaultLoading(true);
+  //     const res = await restoreItem(token, apiBaseUrl, id, apis);
+
+  //     if (
+  //       res?.data?.responseStatus &&
+  //       res?.data?.messages.length > 0
+  //     ) {
+  //       refetch();
+  //       toast.success(res.message);
+  //     }
+  //   } catch (error) {
+  //     toast.error("An error occurred while restoring the item.");
+  //     console.error("Error default item:", error);
+  //   } finally {
+  //     setIsSettingDefaultLoading(false);
+  //   }
+  // };
+  const { mutate: handleRestore } = useMutation({
+    mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
       const res = await restoreItem(token, apiBaseUrl, id, apis);
-
-      if (
-        res?.data?.responseStatus &&
-        res?.data?.messages.length > 0
-      ) {
-        refetch();
-        toast.success(res.message);
+      if (res?.success && Array.isArray(res.data.messages) && res.data.messages.length > 0) {
+        toast.success(res.message || "Restored successfully");
+        return res;
+      } else {
+        toast.error(res.message || `Error Restoring ${apis}`);
+        throw new Error(res.message);
       }
-    } catch (error) {
-      toast.error("An error occurred while restoring the item.");
-      console.error("Error default item:", error);
-    } finally {
+    },
+    onSuccess: () => {
+      refetch();
+    },
+
+    onError: (error) => {
+      toast.error(error.message);
+      console.error("Error Restoring section:", error);
+    },
+
+    onSettled: () => {
       setIsSettingDefaultLoading(false);
-    }
-  };
-  const handlechangeStatus = async (id) => {
-    try {
+    },
+  });
+  // const handlechangeStatus = async (id) => {
+  //   try {
+  //     setIsSettingDefaultLoading(true);
+  //     const res = await changeItemStatus(apiBaseUrl, token, id, apis);
+
+
+  //     if (
+  //       res?.data?.responseStatus &&
+  //       res?.data?.messages.length > 0
+  //     ) {
+
+  //       refetch();
+  //       toast.success(res?.message);
+  //     }
+  //   } catch (error) {
+  //     toast.error("An error occurred while changing status the item.");
+  //     console.error("Error changing status item:", error);
+  //   } finally {
+  //     setIsSettingDefaultLoading(false);
+  //   }
+  // };
+
+  const { mutate: handlechangeStatus } = useMutation({
+    mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
-      const res = await changeItemStatus(apiBaseUrl, token, id, apis);
-
-
-      if (
-        res?.data?.responseStatus &&
-        res?.data?.messages.length > 0
-      ) {
-
-        refetch();
-        toast.success(res?.message);
+      const res = await changeItemStatus(apiBaseUrl, token, id, apis)
+      if (res?.success && res?.message?.toLowerCase()?.includes("This Item is deleted")) {
+        throw new Error(res.message);
       }
-    } catch (error) {
-      toast.error("An error occurred while changing status the item.");
-      console.error("Error changing status item:", error);
-    } finally {
+
+      if (res?.success && Array.isArray(res.data.messages) && res.data.messages.length > 0) {
+        toast.success(res.message || `${apis} status changed successfully`);
+        return res;
+      } else {
+        toast.error(res.message || `Error changing ${apis}`);
+        throw new Error(res.message);
+      }
+    },
+    onSuccess: () => {
+      refetch();
+    },
+
+    onError: (error) => {
+      toast.error(error.message);
+      console.error("Error Restoring section:", error);
+    },
+
+    onSettled: () => {
       setIsSettingDefaultLoading(false);
-    }
-  };
+    },
+  });
+
   const handleSaveArrange = async () => {
     const ids = filteredItem.map((sections) => sections.id);
     const arrangement = filteredItem.map((_, index) => index + 1);

@@ -9,7 +9,7 @@ export async function GET(req) {
 
         const VERSION = process.env.NEXT_PUBLIC_VERSION;
         const AGENT = process.env.NEXT_PUBLIC_LOGIN;
-        
+
         const url = `${apiBaseUrl}/${VERSION}/${AGENT}/check-modules-access`;
 
 
@@ -17,7 +17,7 @@ export async function GET(req) {
             method: "GET",
             headers: {
                 "System-Name": systemName,
-            }
+            }, cache: "no-store"
         });
 
         const data = await response.json();

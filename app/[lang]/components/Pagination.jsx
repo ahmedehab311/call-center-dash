@@ -8,8 +8,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
-import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
+
 function PaginationAllItems({
   isLoading,
   pageCount,
@@ -18,18 +17,6 @@ function PaginationAllItems({
 }) {
 
   const isOnline = useOnlineStatus();
-  // const [wasOffline, setWasOffline] = useState(false);
-
-  // useEffect(() => {
-  //   if (!isOnline) {
-  //     setWasOffline(true);
-  //     // selectedUser
-  //   } else if (isOnline && wasOffline) {
-  //     // toast.success("Online now!");
-  //     // refetchMenu();
-  //     setWasOffline(false);
-  //   }
-  // }, [isOnline, wasOffline]);
   const getVisiblePages = (currentPage, pageCount) => {
     const pages = [];
 
@@ -37,10 +24,10 @@ function PaginationAllItems({
       return Array.from({ length: pageCount }, (_, i) => i);
     }
 
-    pages.push(0); // always show first page
+    pages.push(0); 
 
     if (currentPage > 2) {
-      pages.push("start-ellipsis"); // ...
+      pages.push("start-ellipsis"); 
     }
 
     if (currentPage > 1 && currentPage < pageCount - 2) {
@@ -56,10 +43,10 @@ function PaginationAllItems({
     }
 
     if (currentPage < pageCount - 3) {
-      pages.push("end-ellipsis"); // ...
+      pages.push("end-ellipsis");
     }
 
-    pages.push(pageCount - 1); // always show last page
+    pages.push(pageCount - 1); 
 
     return pages;
   };
@@ -68,8 +55,8 @@ function PaginationAllItems({
   return (
     <>
       {pageCount > 1 && currentItems?.length > 0 && !isLoading && isOnline && (
-        <Pagination>
-          <PaginationContent>
+        <Pagination >
+          <PaginationContent className='my-3'>
             <PaginationItem>
               <PaginationPrevious
                 href="#"
