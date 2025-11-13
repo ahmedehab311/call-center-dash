@@ -33,170 +33,165 @@ export function getStatusColor(status) {
 
     return colors[status?.toLowerCase()] || "border border-gray-300 text-gray-700 bg-gray-50";
 }
-function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder, OrderDetails, setShowDialog, showDialog }) {
-    const statusColor = getStatusColor(complaintData?.status);
-    const isBlocked = ["Canceled", "Rejected"].includes(OrderDetails?.status);
+    function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder, OrderDetails, setShowDialog, showDialog  ,pendingComplaintStatus,
+  setPendingComplaintStatus,
+  handleChangeStatus, }) {
+        const statusColor = getStatusColor(complaintData?.status);
+        const isBlocked = ["Canceled", "Rejected"].includes(OrderDetails?.status);
 
-    const {
-        register,
-        handleSubmit,
-        setValue,
-        watch,
-        formState: { errors },
-        reset
-    } = useForm({
-        resolver: zodResolver(complaintSchema),
-        defaultValues: {
-            complaint: null,
-            descText: "",
-            titleOtherText: "",
-        },
-    });
+        const {
+            register,
+            handleSubmit,
+            setValue,
+            watch,
+            formState: { errors },
+            reset
+        } = useForm({
+            resolver: zodResolver(complaintSchema),
+            defaultValues: {
+                complaint: null,
+                descText: "",
+                titleOtherText: "",
+            },
+        });
 
-    const { token } = useAuth();
-    const { apiBaseUrl } = useSubdomin();
-    const [selectedComplaint, setSelectedComplaint] = useState(null);
-    const [descText, setDescText] = useState("");
-    const [titleOtherText, setTitleOtherText] = useState("");
-    const [loading, setLoading] = useState(false)
-    const [open, setOpen] = useState(false);
-    const handleComplaintChange = (option) => {
-        const selected = { id: option.value, label: option.label };
-        setSelectedComplaint(selected);
-        setValue("complaint", selected);
-    };
-
-const handleCloseDialog = async (closedSuccessfully) => {
-  setShowDialog(false);
-
-  if (closedSuccessfully && pendingStatus) {
-    await updateOrderStatus(pendingStatus); // نكمل تحديث الحالة المؤجلة
-    setPendingStatus(null); // نمسحها بعد كده
-  } else {
-    setPendingStatus(null);
-  }
-};
-
-    const onSubmit = async (data) => {
-        console.log('data:', data);
-        const { complaint, descText, titleOtherText } = data;
-
-        const payload = {
-            userId,
-            orderId,
-            description: descText,
-            reason: complaint.label,
+        const { token } = useAuth();
+        const { apiBaseUrl } = useSubdomin();
+        const [selectedComplaint, setSelectedComplaint] = useState(null);
+        const [descText, setDescText] = useState("");
+        const [titleOtherText, setTitleOtherText] = useState("");
+        const [loading, setLoading] = useState(false)
+        const [open, setOpen] = useState(false);
+        const handleComplaintChange = (option) => {
+            const selected = { id: option.value, label: option.label };
+            setSelectedComplaint(selected);
+            setValue("complaint", selected);
         };
 
+   
 
-        if (complaint.label === "Other" && titleOtherText?.trim()) {
-            payload.otherReason = titleOtherText.trim();
-        }
+        const onSubmit = async (data) => {
+            console.log('data:', data);
+            const { complaint, descText, titleOtherText } = data;
 
-        console.log('payload:', payload);
-        setLoading(true)
-        try {
+            const payload = {
+                userId,
+                orderId,
+                description: descText,
+                reason: complaint.label,
+            };
 
-            const response = await createComplain(token, apiBaseUrl, payload);
 
-            if (response.status === 200) {
-                setOpen(false);
-                toast.success("Complaint Submitted Successfully");
-                refetchViewOrder()
-                setSelectedComplaint(null);
-                reset();
-                setShowDialog(false)
-            } else {
-                toast.error("Failed to submit complaint");
+            if (complaint.label === "Other" && titleOtherText?.trim()) {
+                payload.otherReason = titleOtherText.trim();
             }
-        } catch (error) {
-            console.error("Submission error:", error);
-            toast.error(`Error: ${error.message}`);
-        }
-        finally {
-            setLoading(false)
-        }
-    };
 
-    return (
-        <Dialog open={showDialog} onOpenChange={setShowDialog}>
-            <DialogTrigger asChild>
-                {!isLoadingViewOrder && (
-                    complaintData ? (
-                        <div className="flex items-center gap-2 ">
+            console.log('payload:', payload);
+            setLoading(true)
+            try {
 
-                            {complaintData.status && (
-                                <span
-                                    className={`text-sm px-2 py-[2px] rounded-md border cursor-pointer ${complaintData.status === "resolved"
-                                        ? "text-green-600"
-                                        : complaintData.status === "opened"
-                                            ? "text-primary"
-                                            : "text-red-600"
-                                        }`}
-                                >
-                                    Complaint {complaintData.status}
+                const response = await createComplain(token, apiBaseUrl, payload);
+
+                if (response.status === 200) {
+                    setOpen(false);
+                    toast.success("Complaint Submitted Successfully");
+                    refetchViewOrder()
+                    setSelectedComplaint(null);
+                    reset();
+                    setShowDialog(false)
+                } else {
+                    toast.error("Failed to submit complaint");
+                }
+            } catch (error) {
+                console.error("Submission error:", error);
+                toast.error(`Error: ${error.message}`);
+            }
+            finally {
+                setLoading(false)
+            }
+        };
+
+        return (
+            <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                <DialogTrigger asChild>
+                    {!isLoadingViewOrder && (
+                        complaintData ? (
+                            <div className="flex items-center gap-2 ">
+
+                                {complaintData.status && (
+                                    <span
+                                        className={`text-sm px-2 py-[2px] rounded-md border cursor-pointer ${complaintData.status === "resolved"
+                                            ? "text-green-600"
+                                            : complaintData.status === "opened"
+                                                ? "text-primary"
+                                                : "text-red-600"
+                                            }`}
+                                    >
+                                        Complaint {complaintData.status}
+                                    </span>
+                                )}
+                            </div>
+                        ) : (
+
+                            OrderDetails?.status !== "Canceled" &&
+                            OrderDetails?.status !== "Rejected" && (
+                                <span className="text-sm px-2 py-[2px] rounded-md border cursor-pointer text-primary flex items-center gap-2">
+                                    Create Complaint <FileEdit className="w-4 h-4" />
                                 </span>
-                            )}
-                        </div>
-                    ) : (
-
-                        OrderDetails?.status !== "Canceled" &&
-                        OrderDetails?.status !== "Rejected" && (
-                            <span className="text-sm px-2 py-[2px] rounded-md border cursor-pointer text-primary flex items-center gap-2">
-                                Create Complaint <FileEdit className="w-4 h-4" />
-                            </span>
+                            )
                         )
-                    )
-                )}
+                    )}
 
-            </DialogTrigger>
-            {/* size={complaintData ? "2xl" : "spical"}  */}
-            <DialogContent hiddenCloseIcon={true} size={complaintData ? "2xl" : "spical"} className="p- ounded-2xl flex flex-col gap-4">
-                <DialogHeader className='flex items-center justify-between '>
-                    <DialogTitle className="text-important">{complaintData ? `# ${complaintData?.complaint_code}` : "Complain"} </DialogTitle>
-                    <div className="flex items-center justify-center gap-5">
-                        {complaintData ? <span
-                            className={`text-sm font-medium ${statusColor}`}
-                        >
-                            {complaintData?.status || "-"}
-                        </span> : ''}
-
-
-                        <DialogPrimitive.Close className=" rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                            <X className="h-4 w-4" />
-                            <span className="sr-only">Close</span>
-                        </DialogPrimitive.Close>
-                    </div>
-
-                </DialogHeader>
+                </DialogTrigger>
+                {/* size={complaintData ? "2xl" : "spical"}  */}
+                <DialogContent hiddenCloseIcon={true} size={complaintData ? "2xl" : "spical"} className="p- ounded-2xl flex flex-col gap-4">
+                    <DialogHeader className='flex items-center justify-between '>
+                        <DialogTitle className="text-important">{complaintData ? `# ${complaintData?.complaint_code}` : "Complain"} </DialogTitle>
+                        <div className="flex items-center justify-center gap-5">
+                            {complaintData ? <span
+                                className={`text-sm font-medium ${statusColor}`}
+                            >
+                                {complaintData?.status || "-"}
+                            </span> : ''}
 
 
-                <StatusHandler
-                    isLoading={isLoadingViewOrder}
-                    error={errorViewOrder}
-                    loadingMessage="Loading complaint ..."
-                    errorMessage="Error loading complaint ">
-                    {complaintData ?
-                        <IsDataComplaint complaintData={complaintData} setOpen={setOpen} orderId={orderId} apiBaseUrl={apiBaseUrl} token={token} refetchViewOrder={refetchViewOrder} setShowDialog={setShowDialog} />
-                        :
-                        <FormComplain
-                            onSubmit={handleSubmit(onSubmit)}
-                            selectedComplaint={selectedComplaint}
-                            handleComplaintChange={handleComplaintChange}
-                            register={register}
-                            errors={errors}
-                            titleOtherText={titleOtherText}
-                            descText={descText}
-                            loading={loading}
+                            <DialogPrimitive.Close className=" rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                                <X className="h-4 w-4" />
+                                <span className="sr-only">Close</span>
+                            </DialogPrimitive.Close>
+                        </div>
 
-                        />
-                    }
-                </StatusHandler>
-            </DialogContent>
-        </Dialog>
+                    </DialogHeader>
 
 
-    )
-}
+                    <StatusHandler
+                        isLoading={isLoadingViewOrder}
+                        error={errorViewOrder}
+                        loadingMessage="Loading complaint ..."
+                        errorMessage="Error loading complaint ">
+                        {complaintData ?
+                            <IsDataComplaint complaintData={complaintData} setOpen={setOpen} orderId={orderId} apiBaseUrl={apiBaseUrl} token={token} refetchViewOrder={refetchViewOrder} setShowDialog={setShowDialog}   pendingComplaintStatus={pendingComplaintStatus}
+  setPendingComplaintStatus={setPendingComplaintStatus}
+  handleChangeStatus={handleChangeStatus} />
+                            :
+                            <FormComplain
+                                onSubmit={handleSubmit(onSubmit)}
+                                selectedComplaint={selectedComplaint}
+                                handleComplaintChange={handleComplaintChange}
+                                register={register}
+                                errors={errors}
+                                titleOtherText={titleOtherText}
+                                descText={descText}
+                                loading={loading}
+
+                            />
+                        }
+                    </StatusHandler>
+                </DialogContent>
+            </Dialog>
+
+
+        )
+    }
 
 export default ComplaneOrder

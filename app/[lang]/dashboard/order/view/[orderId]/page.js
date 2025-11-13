@@ -25,7 +25,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useSession } from "@/provider/SessionContext";
 export default function OrderViewPage({ params }) {
   const { orderId } = params;
-  const { apiBaseUrl, subdomain } = useSubdomin();
+  const { apiBaseUrl } = useSubdomin();
   const { token } = useAuth();
   const { theme, color } = useThemeColor();
   const language =
@@ -38,11 +38,8 @@ export default function OrderViewPage({ params }) {
   const [OrderDetailsItem, setOrderDetailsItem] = useState([]);
   const [orderorderId, setOrderorderId] = useState(null);
   const [complaintData, setComplaintData] = useState(null);
-
   const [showDialog, setShowDialog] = useState(false);
   const [userId, setUserId] = useState(null);
-
-
 
   const {
     data: branches,
@@ -97,13 +94,18 @@ export default function OrderViewPage({ params }) {
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [selectedDelivery, setSelectedDelivery] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState(null);
+  const [pendingStatus, setPendingStatus] = useState(null)
+  const [pendingComplaintStatus, setPendingComplaintStatus] = useState(null)
+
+  // console.log("pendingStatus", pendingStatus);
+  // console.log("selectedStatus", selectedStatus);
+  console.log("pendingComplaintStatus", pendingComplaintStatus);
 
   const {
     data: ViewOrder,
     isLoading: isLoadingViewOrder,
     error: errorViewOrder,
     refetch: refetchViewOrder,
-    isFetched: isFetchedViewOrder,
   } = useQuery({
     queryKey: ["ViewOrderList", orderId],
     queryFn: () => fetchViewOrder(token, apiBaseUrl, orderId),
@@ -111,8 +113,8 @@ export default function OrderViewPage({ params }) {
     retry: false,
     refetchOnReconnect: true,
   });
-  const { handleInvalidToken } = useSession();
 
+  const { handleInvalidToken } = useSession();
 
   if (errorViewOrder?.message === "Invalid token") {
     handleInvalidToken();
@@ -195,48 +197,145 @@ export default function OrderViewPage({ params }) {
       setSelectedDelivery(foundDelivery || null);
     }
   }, [DeliveryOptions, OrderDetails?.delivery?.delivery_id]);
-  const handleChangeStatus = async (selected) => {
-    if (selected.value === selectedStatus?.value) {
-      return;
+
+  // 👇 كود موحد ومرن بين الحالتين
+  useEffect(() => {
+    // الحالة 1️⃣: لو الشكوى اتقفلت (بقت resolved)
+    if (pendingComplaintStatus && complaintData?.status !== "open") {
+      const applyPendingStatus = async () => {
+        try {
+          const response = await updateStatusOrder(
+            apiBaseUrl,
+            token,
+            orderId,
+            pendingComplaintStatus.value
+          );
+
+          if (response) {
+            setSelectedStatus(pendingComplaintStatus);
+            toast.success(
+              `Status changed to '${pendingComplaintStatus.label}' after resolving complaint`
+            );
+            refetchViewOrder();
+          } else {
+            toast.error("Failed to apply pending status");
+          }
+        } catch (error) {
+          console.error("Error applying pending complaint status:", error);
+          toast.error("Failed to apply pending status. Please try again.");
+        } finally {
+          // فقط بعد محاولة التنفيذ نحذفها
+          setPendingComplaintStatus(null);
+        }
+      };
+
+      applyPendingStatus();
     }
 
-    if (selected.value === 'In-way' && !selectedDelivery) {
+    // الحالة 2️⃣: لو اتقفل الديالوج ولسه الشكوى مفتوحة → نحذف المؤقت
+    if (!showDialog && pendingComplaintStatus && complaintData?.status === "open") {
+      console.log("Dialog closed while complaint still open → clearing pendingComplaintStatus");
+      setPendingComplaintStatus(null);
+    }
+  }, [complaintData?.status, showDialog, pendingComplaintStatus, apiBaseUrl, token, orderId]);
+
+
+  useEffect(() => {
+    if (!showDialog && pendingComplaintStatus && complaintData?.status === "open") {
+      setPendingComplaintStatus(null)
+    }
+  }, [showDialog, pendingComplaintStatus, complaintData?.status])
+
+  // const handleChangeStatus = async (selected) => {
+  //   if (selected.value === selectedStatus?.value) {
+  //     return;
+  //   }
+
+
+  //   if (selected.value === "In-way" && !selectedDelivery) {
+  //     setPendingStatus(selected)
+  //     toast.error("Please choose a dispatcher first")
+  //     dispatcherRef.current?.focus()
+  //     dispatcherRef.current?.openMenu()
+  //     return
+  //   }
+
+  //   if ((selected.value === 'Rejected' || selected.value === 'Canceled' || selected.value === "Delivered") && complaintData?.status === "open") {
+  //     setPendingComplaintStatus(selected)
+  //     toast.error("Please close the open complaint first");
+  //     setShowDialog(true)
+  //     return;
+  //   }
+  //   if (pendingComplaintStatus) {
+
+  //     setSelectedStatus(pendingComplaintStatus.value);
+  //   }
+  //   setSelectedStatus(selected);
+
+  //   try {
+  //     const response = await updateStatusOrder(
+  //       apiBaseUrl,
+  //       token,
+  //       orderId,
+  //       selected.value
+  //     );
+  //     response.data;
+
+  //     if (response) {
+  //       toast.success(response.data.data.message);
+  //       refetchViewOrder();
+  //       // console.log("selectedStatus.value",selectedStatus.value);
+
+  //     } else {
+  //       toast.error("Something went wrong");
+  //     }
+
+  //   } catch (error) {
+  //     console.error("Error updating user Status:", error);
+  //     toast.error("Failed to update address. Please try again.");
+  //   }
+  // };
+
+  const handleChangeStatus = async (selected, force = false) => {
+    // console.log("🔹 handleChangeStatus called with:", { selected, force, complaintStatus: complaintData?.status });
+
+    if (selected.value === selectedStatus?.value) return;
+   
+    if (selected.value === "In-way" && !selectedDelivery) {
+      setPendingStatus(selected)
       toast.error("Please choose a dispatcher first")
       dispatcherRef.current?.focus()
       dispatcherRef.current?.openMenu()
-      return;
+      return
     }
-    if ((selected.value === 'Rejected' || selected.value === 'Canceled' || selected.value === "Delivered") && complaintData?.status === "open") {
+    const isRestrictedStatus = ['Rejected', 'Canceled', 'Delivered'].includes(selected.value);
+    const isComplaintOpen = complaintData?.status?.toLowerCase() === "open";
+    const isForced = force === true;
+    if (!isForced && isRestrictedStatus && isComplaintOpen) {
+
+      setPendingComplaintStatus(selected);
       toast.error("Please close the open complaint first");
-      setShowDialog(true)
+      setShowDialog(true);
       return;
     }
 
     setSelectedStatus(selected);
 
     try {
-      const response = await updateStatusOrder(
-        apiBaseUrl,
-        token,
-        orderId,
-        selected.value
-      );
-      response.data;
-
+      const response = await updateStatusOrder(apiBaseUrl, token, orderId, selected.value);
       if (response) {
         toast.success(response.data.data.message);
         refetchViewOrder();
-        // console.log("selectedStatus.value",selectedStatus.value);
-
       } else {
         toast.error("Something went wrong");
       }
-
     } catch (error) {
       console.error("Error updating user Status:", error);
       toast.error("Failed to update address. Please try again.");
     }
   };
+
+
   const handleChangeBranch = async (selected) => {
     if (selected.value === selectedBranch?.value) {
       return;
@@ -265,38 +364,62 @@ export default function OrderViewPage({ params }) {
       toast.error("Failed to update branch. Please try again.");
     }
   };
+
   const handleChangeDelivery = async (selected) => {
     if (selected?.value === selectedDelivery?.value) {
-      return;
+      return
     }
 
-    setSelectedDelivery(selected);
+    setSelectedDelivery(selected)
 
-    // console.log("selected:", selected);
-    try {
+    if (pendingStatus?.value === "In-way") {
+      try {
 
-      const response = await updateDelivery(
-        apiBaseUrl,
-        token,
-        orderId,
-        selected.value
-      );
-      response.data;
-      // console.log("response updateDelivery", response);
+        const statusResponse = await updateStatusOrder(apiBaseUrl, token, orderId, "In-way")
 
-      if (response) {
-        toast.success(response.data.data.message);
-        refetchViewOrder();
-      } else {
-        toast.error("Something went wrong");
+        if (statusResponse) {
+
+          const deliveryResponse = await updateDelivery(apiBaseUrl, token, orderId, selected.value)
+
+          if (deliveryResponse) {
+            setSelectedStatus(pendingStatus)
+            setPendingStatus(null)
+            toast.success(statusResponse.data.data.message)
+            refetchViewOrder()
+          } else {
+            toast.error("Failed to update dispatcher")
+          }
+        } else {
+          toast.error("Failed to update status")
+        }
+      } catch (error) {
+        console.error("Error updating status with delivery:", error)
+        toast.error("Failed to update. Please try again.")
       }
+    } else {
+      try {
+        const response = await updateDelivery(apiBaseUrl, token, orderId, selected.value)
+        response.data
 
-      // console.log("Response onSubmit:", response);
-    } catch (error) {
-      console.error("Error updating user delivery:", error);
-      toast.error("Failed to update delivery. Please try again.");
+        if (response) {
+          toast.success(response.data.data.message)
+          refetchViewOrder()
+        } else {
+          toast.error("Something went wrong")
+        }
+      } catch (error) {
+        console.error("Error updating user delivery:", error)
+        toast.error("Failed to update delivery. Please try again.")
+      }
     }
-  };
+  }
+
+  const handleDispatcherMenuClose = () => {
+    if (pendingStatus && !selectedDelivery) {
+      setPendingStatus(null)
+      // toast.error("Status change cancelled")
+    }
+  }
   if (!OrderDetails) {
     return <div>Loading...</div>;
   }
@@ -313,8 +436,8 @@ export default function OrderViewPage({ params }) {
             />
           </Card>
           {/* <Card title="Order Info" className="p-2 shadow-sm rounded-2xl">
-            <TransactionsForOrder />
-          </Card> */}
+              <TransactionsForOrder />
+            </Card> */}
         </div>
 
         <div className="md:w-1/2 w-full flex flex-col gap-4">
@@ -330,7 +453,9 @@ export default function OrderViewPage({ params }) {
               </div>
               <div className="flex  flex-col">
                 <p className=" mb-2">{OrderDetails?.created_at}</p>
-                <ComplaneOrder OrderDetails={OrderDetails} orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} showDialog={showDialog} setShowDialog={setShowDialog} />
+                <ComplaneOrder OrderDetails={OrderDetails} orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} showDialog={showDialog} setShowDialog={setShowDialog} pendingComplaintStatus={pendingComplaintStatus}
+                  setPendingComplaintStatus={setPendingComplaintStatus}
+                  handleChangeStatus={handleChangeStatus} />
 
               </div>
             </div>
@@ -445,6 +570,7 @@ export default function OrderViewPage({ params }) {
                   options={DeliveryOptions}
                   value={selectedDelivery}
                   onChange={handleChangeDelivery}
+                  onMenuClose={handleDispatcherMenuClose}
                   isDisabled={
                     OrderDetails?.status === "Delivered" ||
                     OrderDetails?.status === "Canceled" ||
