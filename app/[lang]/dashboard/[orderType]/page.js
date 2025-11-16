@@ -2286,41 +2286,49 @@ function CreateOrder({ params }) {
               />
             )}
             <>
-              <NewUserDialog
-                isNewUserDialogOpen={isNewUserDialogOpen}
-                setIsNewUserDialogOpen={setIsNewUserDialogOpen}
-                selectedAddressType={selectedAddressType}
-                areasOptions={areasOptions}
-                handleChangeArea={handleChangeArea}
-                theme={theme}
-                color={color}
-                setLoading={setLoading}
-                token={token}
-                apiBaseUrl={apiBaseUrl}
-                editAddressType={editAddressType}
-                setCustomAddressName={setCustomAddressName}
-                setSelectedAddressType={setSelectedAddressType}
-              />
+              <Suspense fallback={null}>
+                {isNewUserDialogOpen && (
+                  <NewUserDialog
+                    isNewUserDialogOpen={isNewUserDialogOpen}
+                    setIsNewUserDialogOpen={setIsNewUserDialogOpen}
+                    selectedAddressType={selectedAddressType}
+                    areasOptions={areasOptions}
+                    handleChangeArea={handleChangeArea}
+                    theme={theme}
+                    color={color}
+                    setLoading={setLoading}
+                    token={token}
+                    apiBaseUrl={apiBaseUrl}
+                    editAddressType={editAddressType}
+                    setCustomAddressName={setCustomAddressName}
+                    setSelectedAddressType={setSelectedAddressType}
+                  />
+                )}
+              </Suspense>
 
-              <NewAddressDialog
-                isNewAddressDialogOpen={isNewAddressDialogOpen}
-                setIsNewAddressDialogOpen={setIsNewAddressDialogOpen}
-                setIsNewUserDialogOpen={setIsNewUserDialogOpen}
-                addAddressType={addAddressType}
-                areasOptions={areasOptions}
-                handleChangeArea={handleChangeArea}
-                theme={theme}
-                color={color}
-                setLoading={setLoading}
-                selectedUser={selectedUser}
-                token={token}
-                phone={phone}
-                setaddAddressType={setaddAddressType}
-                QueryClient={queryClient}
-                selectedAddressType={selectedAddressType}
-                apiBaseUrl={apiBaseUrl}
-                refetch={refetch}
-              />
+              <Suspense fallback={null}>
+                {isNewAddressDialogOpen && (
+                  <NewAddressDialog
+                    isNewAddressDialogOpen={isNewAddressDialogOpen}
+                    setIsNewAddressDialogOpen={setIsNewAddressDialogOpen}
+                    setIsNewUserDialogOpen={setIsNewUserDialogOpen}
+                    addAddressType={addAddressType}
+                    areasOptions={areasOptions}
+                    handleChangeArea={handleChangeArea}
+                    theme={theme}
+                    color={color}
+                    setLoading={setLoading}
+                    selectedUser={selectedUser}
+                    token={token}
+                    phone={phone}
+                    setaddAddressType={setaddAddressType}
+                    QueryClient={queryClient}
+                    selectedAddressType={selectedAddressType}
+                    apiBaseUrl={apiBaseUrl}
+                    refetch={refetch}
+                  />
+                )}
+              </Suspense>
               <LastOrdersDialog selectedUser={selectedUser}
                 iSLastOrderDialogOpen={iSLastOrderDialogOpen}
                 setLastOrderDialogOpen={setLastOrderDialogOpen}
@@ -2671,8 +2679,11 @@ function CreateOrder({ params }) {
                               >
                                 <FiEdit className="mr-1 text-s h-4 w-4" />
                               </button>
-                              <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
-                                lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} />  
+                              <Suspense fallback={null}>
+                                <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
+                                  lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} />
+
+                              </Suspense>
                             </div>
                           </div>
                         ))}
@@ -3036,7 +3047,6 @@ function CreateOrder({ params }) {
         <>
           <Suspense fallback={null}>
             {openEditDialog && (
-
               <EditUserDialog
                 openEditDialog={openEditDialog}
                 setOpenEditDialog={setOpenEditDialog}

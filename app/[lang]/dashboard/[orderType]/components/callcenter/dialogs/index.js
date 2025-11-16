@@ -12,4 +12,3 @@ export { default as NewAddressDialog } from "./address/NewAddressDialog";
 export { default as EditAddressDialog } from "./address/EditAddressDiaolg";
 export { default as DeleteAddressAlert } from "./address/DeleteAddressAlert";
 
-// export { default as ItemDialog } from "./ItemDialog";
