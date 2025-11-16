@@ -45,6 +45,8 @@ import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import PaginationAllItems from "../../components/Pagination";
 import { useAuth } from "@/provider/TokenContext";
+import VisibleColumnsSelector from "../../components/VisibleColumnsSelector";
+import useVisibleColumns from "@/hooks/useVisibleColumns";
 const formSchema = z.object({
   cardsCount: z
     .number({ invalid_type_error: "Cards Count must be a number" })
@@ -100,7 +102,8 @@ function GiftCards() {
 
   const {
     data: Card,
-    isLoading: lodaingFetchCard, isFetching: isFetchingCard,
+    isLoading: lodaingFetchCard,
+    isFetching: isFetchingCard,
     error: errorFetchCard,
     refetch: refCard,
   } = useOneSectionById(token, apiBaseUrl, "gift-cards", selectedCardId);
@@ -130,7 +133,18 @@ function GiftCards() {
     (currentPage + 1) * itemsPerPage
   ) || [];
 
-  const [visibleColumns, setVisibleColumns] = useState({
+  // const [visibleColumns, setVisibleColumns] = useState({
+  //   card_number: true,
+  //   coins: true,
+  //   card_group: true,
+  //   used: true,
+  //   spent: true,
+  //   created_at: true,
+  //   updated_at: true,
+  //   expired_at: true,
+  // });
+
+  const defaultColumns = {
     card_number: true,
     coins: true,
     card_group: true,
@@ -139,12 +153,16 @@ function GiftCards() {
     created_at: true,
     updated_at: true,
     expired_at: true,
-  });
+  };
+
+  const { visibleColumns, setVisibleColumns } = useVisibleColumns('cards-col', defaultColumns)
+
   // useEffect(() => {
   //   if (selectedCardId) {
   // refCard();
   //   }
   // }, [selectedCardId]);
+
   useEffect(() => {
     if (!isOnline) {
       setWasOffline(true);
@@ -221,7 +239,7 @@ function GiftCards() {
 
           <Dialog>
             <DialogTrigger asChild>
-              <Button className="flex gap-1 items-center capitalize border border-primary" variant="outline" color="orange"  >
+              <Button className="flex gap-1 items-center capitalize border border-primary" variant="outline" color="orange" disabled={lodaingFetchCards}  >
                 <img
                   src="https://img.icons8.com/color/48/microsoft-excel-2019--v1.png"
                   alt="Excel"
@@ -307,30 +325,59 @@ function GiftCards() {
           </Dialog>
 
           <div className='flex items-end justify-end my-4'>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size='sm'>
-                  <Columns3 className="mr-2 h-4 w-4" />
-                  <ChevronDown className=" h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
 
-              <DropdownMenuContent align="end">
-                {Object.keys(visibleColumns).map((colKey) => (
-                  <DropdownMenuCheckboxItem
-                    onSelect={(e) => e.preventDefault()}
-                    key={colKey}
-                    className="capitalize"
-                    checked={visibleColumns[colKey]}
-                    onCheckedChange={(value) =>
-                      setVisibleColumns((prev) => ({ ...prev, [colKey]: value }))
-                    }
-                  >
-                    {colKey.replace("_", " ")}
-                  </DropdownMenuCheckboxItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="capitalize ">Generate card</Button>
+              </DialogTrigger>
+              <DialogContent size="lg">
+                <DialogHeader>
+                  <DialogTitle className="text-important">Generate Card</DialogTitle>
+                </DialogHeader>
+
+                <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
+                  {/* Cards Count */}
+                  <div>
+                    <Label>Cards Count</Label>
+                    <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
+                    {errors.cardsValue && (
+                      <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
+                    )}
+                  </div>
+
+                  {/* Cards Value */}
+                  <div>
+                    <Label>Cards Spent</Label>
+                    <Input type="number" {...register("cardsspent", { valueAsNumber: true })} />
+                    {errors.cardsspent && (
+                      <p className="text-sm text-red-600">{errors.cardsspent.message}</p>
+                    )}
+                  </div>
+
+                  {/* Cards Group */}
+                  <div>
+                    <Label>Cards Group</Label>
+                    <Input type="text" {...register("cardsGroup")} />
+                    {errors.cardsGroup && (
+                      <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
+                    )}
+                  </div>
+
+                  {/* Expired At */}
+                  <div>
+                    <Label>Expired At</Label>
+                    <Input type="date" {...register("expiredAt")} />
+                    {errors.expiredAt && (
+                      <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
+                    )}
+                  </div>
+
+                  <DialogFooter>
+                    <Button type="submit" className='capitalize'>Add gift card</Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
         <div className="flex justify- gap-4 my- items-center">
@@ -340,58 +387,13 @@ function GiftCards() {
 
 
 
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button className="capitalize ">Generate card</Button>
-            </DialogTrigger>
-            <DialogContent size="lg">
-              <DialogHeader>
-                <DialogTitle className="text-important">Generate Card</DialogTitle>
-              </DialogHeader>
+          <VisibleColumnsSelector
+            visibleColumns={visibleColumns}
+            setVisibleColumns={setVisibleColumns}
+            excluded={["card_number"]}
+            isLoading={lodaingFetchCards}
+          />
 
-              <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
-                {/* Cards Count */}
-                <div>
-                  <Label>Cards Count</Label>
-                  <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
-                  {errors.cardsValue && (
-                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
-                  )}
-                </div>
-
-                {/* Cards Value */}
-                <div>
-                  <Label>Cards Spent</Label>
-                  <Input type="number" {...register("cardsspent", { valueAsNumber: true })} />
-                  {errors.cardsspent && (
-                    <p className="text-sm text-red-600">{errors.cardsspent.message}</p>
-                  )}
-                </div>
-
-                {/* Cards Group */}
-                <div>
-                  <Label>Cards Group</Label>
-                  <Input type="text" {...register("cardsGroup")} />
-                  {errors.cardsGroup && (
-                    <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
-                  )}
-                </div>
-
-                {/* Expired At */}
-                <div>
-                  <Label>Expired At</Label>
-                  <Input type="date" {...register("expiredAt")} />
-                  {errors.expiredAt && (
-                    <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
-                  )}
-                </div>
-
-                <DialogFooter>
-                  <Button type="submit" className='capitalize'>Add gift card</Button>
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
           <Dialog>
             <DialogTrigger asChild>
               <Button className="capitalize">add card</Button>
@@ -469,7 +471,7 @@ function GiftCards() {
 
             <TableBody>
               {Cards?.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow key={row.id} >
                   {visibleColumns.card_number && (
                     <TableCell className="text-important">{row.card_number}</TableCell>
                   )}

@@ -32,6 +32,7 @@ import {
 import { Icon } from "@iconify/react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { ComplaintIcon } from "@/components/icons";
 export function BasicDataTable({
   orders,
   searchUser,
@@ -52,9 +53,10 @@ export function BasicDataTable({
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
   const [hasSearched, setHasSearched] = useState(false);
   const isOnline = useOnlineStatus();
-
   const router = useRouter();
   const { theme, color } = useThemeColor();
+  const latestSearchRef = useRef("");
+
   const [sorting, setSorting] = useState([]);
   const [columnFilters, setColumnFilters] = useState([]);
   const defaultColumnVisibility = { Restaurant: false };
@@ -156,13 +158,18 @@ export function BasicDataTable({
           const status = row["status"]?.toLowerCase();
           const colorClass = statusStyles[status] || "text-red-400";
           return (
+            // <div className="flex flex-col">
+            //   <span className={` ${row.allItemsZero ? "text-red-800" : "text-important"}`}>{row["Invoice Id"]}</span>
+            //   <span className={`text-sm ${colorClass} font-se`}>
+            //     {row["status"]}
+            //   </span>
+            // </div>
             <div className="flex flex-col">
-              {/* {row["check_id"] && (
-                <span className="text-sm text-important">
-                  check: {row["check_id"]}
-                </span>
-              )} */}
-              <span className={` ${row.allItemsZero ? "text-red-800" : "text-important"}`}>{row["Invoice Id"]}</span>
+              <span className="flex items-center gap-1 text-important">
+                <ComplaintIcon />
+                {row["Invoice Id"]}
+              </span>
+
               <span className={`text-sm ${colorClass} font-se`}>
                 {row["status"]}
               </span>
@@ -379,7 +386,7 @@ export function BasicDataTable({
     const url = `/${language}/dashboard/order/view/${orderId}`;
     router.push(url);
   };
-  const latestSearchRef = useRef("");
+
   return (
     <>
       <div className="flex items-center flex-wrap gap-2 px-2 pt-4  justify-between">
@@ -389,7 +396,7 @@ export function BasicDataTable({
             value={orderIdOrPhone}
             onChange={handleInputChange}
             className="h-10 pr-3 text-important"
-            disabled={!isOnline}
+            disabled={!isOnline || isLoadingorders}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 latestSearchRef.current = orderIdOrPhone;
@@ -412,7 +419,7 @@ export function BasicDataTable({
         <div className="flex gap-2 items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size='sm'>
+              <Button variant="outline" size='sm' disabled={isLoadingorders}>
                 <Columns3 className="mr-2 h-4 w-4" />
                 <ChevronDown className="h-4 w-4" />
               </Button>
@@ -420,7 +427,7 @@ export function BasicDataTable({
             <DropdownMenuContent align="end">
               {table
                 .getAllColumns()
-                .filter((column) => column.getCanHide())  // يفلتر الأعمدة اللي يمكن إخفاؤها
+                .filter((column) => column.getCanHide())
                 .filter((column) => column.id !== "Invoice Id")
                 .map((column) => {
                   return (
@@ -451,7 +458,7 @@ export function BasicDataTable({
             value={daysNumberOptions.find(
               (option) => option.value === selectedDayNumber
             )}
-            isDisabled={hasSearched || !isOnline}
+            isDisabled={hasSearched || !isOnline || isLoadingorders}
           />
         </div>
       </div>

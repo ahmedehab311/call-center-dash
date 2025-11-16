@@ -42,8 +42,10 @@ import PaginationAllItems from "../../components/Pagination";
 import { selectStyles } from "@/lib/utils";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { complaintOptions } from "../order/view/[orderId]/components/ComplainOrder/Schema";
+import useVisibleColumns from "@/hooks/useVisibleColumns";
+import VisibleColumnsSelector from "../../components/VisibleColumnsSelector";
 
-function getStatusBgColor(status) {
+export function getStatusBgColor(status) {
   const colors = {
     resolved: "bg-green-100 text-green-800 inline-block  text-xs font-medium px-2 py-1 rounded-full ",
     open: "bg-primary t inline-block  text-xs font-medium px-2 py-1 rounded-full",
@@ -52,6 +54,8 @@ function getStatusBgColor(status) {
 
   return colors[status?.toLowerCase()] || "bg-gray-100 text-gray-800";
 }
+
+
 function Complaints() {
   const { theme, color, setColor } = useThemeColor();
   const { token } = useAuth();
@@ -66,7 +70,7 @@ function Complaints() {
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "complaints");
   const statusOptions = [
     { value: "open", label: "Open" },
-    { value: "close", label: "Close" },
+    { value: "closed", label: "Closed" },
     { value: "resolved", label: "Resolved" },
   ];
 
@@ -80,30 +84,12 @@ function Complaints() {
     description: true,
     Action: true,
   };
-
-  const [visibleColumns, setVisibleColumns] = useState(() => {
-    // لو فيه تخزين سابق نرجعه، لو لأ نستخدم الافتراضي
-    const saved = localStorage.getItem("visibleColumns");
-    return saved ? JSON.parse(saved) : defaultColumns;
-  });
-
-  // كل مرة visibleColumns يتغير
-  useEffect(() => {
-    const isDefault = Object.keys(defaultColumns).every(
-      (key) => visibleColumns[key] === defaultColumns[key]
-    );
-
-    if (isDefault) {
-      localStorage.removeItem("visibleColumns"); 
-    } else {
-      localStorage.setItem("visibleColumns", JSON.stringify(visibleColumns));
-    }
-  }, [visibleColumns]);
+  const { visibleColumns, setVisibleColumns } = useVisibleColumns('complaints-col', defaultColumns)
   const [showDialog, setShowDialog] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [selectedReasons, setSelectedReasons] = useState([]);
 
-  const [selectedStatus, setSelectedStatus] = useState(null);
+  const [selectedStatus, setSelectedStatus] = useState([]);
 
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
@@ -111,10 +97,13 @@ function Complaints() {
 
   const filteredComplaints =
     complaintsData?.filter((complaint) => {
-      const matchesStatus =
-        !selectedStatus ||
-        complaint.status?.toLowerCase() === selectedStatus.value?.toLowerCase();
 
+      const matchesStatus =
+        selectedStatus?.length === 0 ||
+        selectedStatus?.some(
+          (status) =>
+            complaint.status?.toLowerCase() === status.value.toLowerCase()
+        );
       const matchesReason =
         selectedReasons.length === 0 ||
         selectedReasons.some(
@@ -133,71 +122,54 @@ function Complaints() {
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <DropdownMenu >
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size='sm'>
-              <Columns3 className="mr-2 h-4 w-4" />
-              <ChevronDown className=" h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-
-          <DropdownMenuContent align="end">
-            {Object.keys(visibleColumns)
-              .filter((colKey) => colKey !== "id")
-              .map((colKey) => (
-                <DropdownMenuCheckboxItem
-                  onSelect={(e) => e.preventDefault()}
-                  key={colKey}
-                  className="capitalize"
-                  checked={visibleColumns[colKey]}
-                  onCheckedChange={(value) =>
-                    setVisibleColumns((prev) => ({ ...prev, [colKey]: value }))
-                  }
-                >
-                  {colKey.replace("_", " ")}
-                </DropdownMenuCheckboxItem>
-              ))}
-          </DropdownMenuContent>
-
-        </DropdownMenu>
-        <Select
-
-          closeMenuOnSelect={false}
-          hideSelectedOptions={false}
-          options={statusOptions}
-          value={selectedStatus}
-          onChange={(option) => {
-            if (selectedStatus?.value === option?.value) {
-              setSelectedStatus(null);
-            } else {
-              setSelectedStatus(option);
-            }
-          }}
-          placeholder="Filter by status..."
-          className="react-select min-w-[180px] whitespace-nowrap"
-          classNamePrefix="select"
-          styles={selectStyles(theme, color)}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Select
+            closeMenuOnSelect={false}
+            hideSelectedOptions={false}
+            options={statusOptions}
+            value={selectedStatus}
+            // onChange={(options) => { setSelectedStatus(options | []) }}
+            onChange={setSelectedStatus}
+            components={{
+              MultiValue: () => null,
+              MultiValueRemove: () => null,
+              ClearIndicator: () => null
+            }}
+            placeholder="Filter by status..."
+            className="react-select min-w-[180px] whitespace-nowrap"
+            classNamePrefix="select"
+            styles={selectStyles(theme, color)}
+            controlShouldRenderValue={false}
+            isMulti
+            isDisabled={isLoadingComplaintsData}
+          />
+          <Select
+            isMulti
+            closeMenuOnSelect={false}
+            hideSelectedOptions={false}
+            options={complaintOptions}
+            value={selectedReasons}
+            onChange={setSelectedReasons}
+            placeholder="Filter by reason..."
+            components={{
+              MultiValue: () => null,
+              MultiValueRemove: () => null,
+              ClearIndicator: () => null
+            }}
+            controlShouldRenderValue={false}
+            className="react-select min-w-[200px] whitespace-nowrap"
+            classNamePrefix="select"
+            isDisabled={isLoadingComplaintsData}
+            styles={selectStyles(theme, color)}
+          />
+        </div>
+        <VisibleColumnsSelector
+          visibleColumns={visibleColumns}
+          setVisibleColumns={setVisibleColumns}
+          excluded={["id"]}
+          isLoading={isLoadingComplaintsData}
         />
-        <Select
-          isMulti
-          closeMenuOnSelect={false}
-          hideSelectedOptions={false}
-          options={complaintOptions}
-          value={selectedReasons}
-          onChange={setSelectedReasons}
-          placeholder="Filter by reason..."
-          components={{
-            MultiValue: () => null,
-            MultiValueRemove: () => null,
-            ClearIndicator: () => null
-          }}
-          controlShouldRenderValue={false}
-          className="react-select min-w-[200px] whitespace-nowrap"
-          classNamePrefix="select"
-          styles={selectStyles(theme, color)}
-        />
-
 
       </div>
       <Card className='mt-5'>

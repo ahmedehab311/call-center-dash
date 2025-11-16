@@ -14,36 +14,50 @@ import {
 } from "@/components/ui/alert-dialog";
 import { getStats } from "@/app/[lang]/dashboard/ordersTypes/getStats";
 import { FaCheck, FaRegCopy } from "react-icons/fa";
-import { useEffect, useState } from "react";
-export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid, loadingOrders }) {
+import { useEffect, useRef, useState } from "react";
+export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid }) {
 
     const [orderId, setOrderId] = useState(false);
     const [copied, setCopied] = useState(false);
     const stats = getStats();
+    const textRef = useRef(null)
+
+    const fallbackCopyTextToClipboard = (text) => {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed"; 
+        textArea.style.opacity = "0";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        try {
+            document.execCommand('copy');
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error("Fallback copy failed", err);
+        }
+
+        document.body.removeChild(textArea);
+    };
+
+    const handleCopy = () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(OrderDetails?.order_id).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+            }).catch(() => fallbackCopyTextToClipboard(OrderDetails?.order_id));
+        } else {
+            fallbackCopyTextToClipboard(OrderDetails?.order_id);
+        }
+    };
 
     const statusStyle = stats.find(
         (s) => s.statusKey.toLowerCase() === OrderDetails?.status?.toLowerCase()
     );
 
-    // const handleCopy = () => {
-    //     navigator?.clipboard?.writeText(OrderDetails?.order_id).then(() => {
-    //         setCopied(true);
-    //         setTimeout(() => setCopied(false), 2000); 
-    //     });
-    // };
-    // useEffect(() => {
-    //     setOrderId(OrderDetails?.order_id)
-    // }, [OrderDetails])
-    const handleCopy = async () => {
-        try {
-            await navigator.clipboard.writeText(orderId || "");
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
-            console.error("Clipboard not supported:", err);
-            setCopied(false);
-        }
-    };
+
     return (
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2  my-5">
