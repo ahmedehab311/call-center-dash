@@ -167,7 +167,8 @@ export function BasicDataTable({
             <div className="flex flex-col">
               <span className="flex items-center gap-1 text-important">
                 <ComplaintIcon />
-                {row["Invoice Id"]}
+                <span className={` ${row.allItemsZero ? "text-red-500" : "text-important"}`}>  {row["Invoice Id"]}</span>
+
               </span>
 
               <span className={`text-sm ${colorClass} font-se`}>
