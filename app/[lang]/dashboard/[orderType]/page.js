@@ -31,7 +31,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { selectStyles } from "@/lib/utils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { v4 as uuidv4 } from "uuid";
@@ -43,14 +43,10 @@ import {
   fetchTax,
   fetchorderSource,
 } from "./apICallCenter/ApisCallCenter";
-import { toast, ToastBar } from "react-hot-toast";
+import { toast } from "react-hot-toast";
 import {
   updateUserData,
   fetchAreas,
-  createUser,
-  createAddress,
-  updateUserAddress,
-  updateUserAddress2,
   deleteAddress,
   createOrder,
   fetchUserByPhone,
@@ -72,10 +68,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSidebar } from "@/store/index";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import Link from "next/link";
-import DialogItemForMenu from "./components/DialogItemForMenu";
-import NewAddressDialog from "./components/NewAddressDialog";
+// import DialogItemForMenu from "./components/DialogItemForMenu";
+// import NewAddressDialog from "./components/NewAddressDialog";
 // import NewUserDialog from "./components/NewUserDialog";
-import EditAddressDiaolg from "./components/EditAddressDiaolg";
+// import EditAddressDiaolg from "./components/callcenter/dialogs/address/EditAddressDiaolg";
 // import DeleteAddressFotUser from "./components/DeleteAddressFotUser";
 import Cookies from "js-cookie";
 import { notFound, useRouter } from "next/navigation";
@@ -85,17 +81,27 @@ import placeholderImg from "./fsr-placeholder.webp"
 import InfiniteScroll from "react-infinite-scroll-component";
 import { CardItem } from "./CardItem";
 import RestaurantChangeAlert from "../../components/aletrs/RestaurantChangeAlert";
-import DeleteAddressAlert from "../../components/aletrs/address/DeleteAddressAlert";
+// import DeleteAddressAlert from "./components/callcenter/dialogs/address/DeleteAddressAlert";
 import ShowAlertBranchAlert from "../../components/aletrs/ShowAlertBranchAlert";
 import DeleteItemFromCartAlert from "../../components/aletrs/DeleteItemFromCartAlert";
 import CancelOrderAlert from "../../components/aletrs/CancelOrderAlert";
-import NewUserDialog from "./components/NewUserDialog";
+// import NewUserDialog from "./components/NewUserDialog";
 import { useSession } from "@/provider/SessionContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import StatusHandler from "@/lib/StatusHandler";
 import { useVoidOrder } from "@/hooks/useVoidOrder";
-import LastOrdersDialog from "./components/LastOrdersDialog";
+import LastOrdersDialog from "./components/callcenter/dialogs/user/LastOrdersDialog";
 import { useAuth } from "@/provider/TokenContext";
+import {
+  NewUserDialog,
+  EditUserDialog,
+  NewAddressDialog,
+  EditAddressDialog,
+  DeleteAddressAlert,
+  CreateOrderDialog,
+  ItemDialog
+} from "./components/callcenter/dialogs/index";
+import { Suspense } from 'react';
 const editUserDataSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters long"),
   phone: z.string().regex(/^\d{1,15}$/, "Invalid phone number"),
@@ -294,7 +300,7 @@ function CreateOrder({ params }) {
   const [errorSearchUser, setErrorSearchUser] = useState("");
   // console.log("errorSearchUser", errorSearchUser);
 
-  const [staticMassageError, setStaticMassageError] = useState("No data for this number");
+
   const [search, setSearch] = useState("");
   const {
     data: selectedUser,
@@ -336,10 +342,6 @@ function CreateOrder({ params }) {
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [openEditAddressDialog, setOpenEditAddressDialog] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
-  // if (process.env.NODE_ENV === "development") {
-  //   // console.log("branches", branches);
-  //   console.log("selectedItem", selectedItem);
-  // }
   const [restaurantsSelect, setRestaurantsSelect] = useState([]);
   const [isNewUserDialogOpen, setIsNewUserDialogOpen] = useState(false);
   const [isNewAddressDialogOpen, setIsNewAddressDialogOpen] = useState(false);
@@ -350,7 +352,6 @@ function CreateOrder({ params }) {
   const [openGroups, setOpenGroups] = useState({});
 
   const [isOpenMainExtra, setIsOpenMainExtra] = useState(true);
-  const [isOpenMainOptions, setIsOpenMainOptions] = useState(true);
   const [massegeNotSerachPhone, setMassegeNotSerachPhone] = useState(null);
   const [isOpenMainOption, setIsOpenMainOption] = useState(true);
   const [massegeNotSelectedBranch, setMassegeNotSelectedBranch] =
@@ -450,13 +451,9 @@ function CreateOrder({ params }) {
   }, [isOnline, wasOffline]);
   const [extrasError, setExtrasError] = useState("");
   const selectedExtras = selectedItem?.selectedExtras;
-  const groupMainExtraMax = selectedItem?.groupExtrasMainRule?.max;
-  const groupMax = selectedItem?.groupExtrasRules?.max;
   // const groupMax = selectedItem?.groupExtrasRules?.max;
   const groupMin = selectedItem?.groupExtrasRules?.min;
-  const extrasCount = selectedItem?.extrasData?.length || 0;
-  const extrasmainExtrasCount = selectedItem?.mainExtras?.length || 0;
-  const selectedCount = selectedExtras?.length;
+
   const { handleVoidItems, cartItems, setCartItems, loadingVoid } = useVoidOrder({
     selectedUser,
     selectedAddress,
@@ -471,7 +468,6 @@ function CreateOrder({ params }) {
   });
 
   const [isEditingSelectedItem, setIsEditingSelectedItem] = useState(false);
-  // console.log("cartItems ", cartItems);
   const [newOpenGroups, setNewOpenGroups] = useState({});
 
 
@@ -621,12 +617,11 @@ function CreateOrder({ params }) {
 
           let selectedCondiments = [];
 
-          // إذا كان option → اختر أول واحد تلقائيًا
+
           if (g.type === "option" && condiments.length > 0) {
             selectedCondiments = [{ ...condiments[0], quantity: 1 }];
           }
 
-          // extra → لا يتم اختيار شيء تلقائيًا
           return {
             id: g.id,
             group_name: g.group_name || g.name || "",
@@ -634,7 +629,7 @@ function CreateOrder({ params }) {
             min: Number(g.min ?? 0),
             max: Number(g.max ?? 0),
             condiments,
-            selectedCondiments, // لتخزين الاختيارات
+            selectedCondiments,
           };
         });
         const initialSelectedCondiments = normalizedGroups.reduce((acc, g) => {
@@ -673,7 +668,6 @@ function CreateOrder({ params }) {
     setTotalExtrasPrice(0);
     setIsEditingSelectedItem(true);
 
-    // 🟢 حدد العنصر المقصود فقط
     const cartItem = cartItems.find((c) => c.cartId === item.cartId);
     if (!cartItem) return;
 
@@ -736,8 +730,6 @@ function CreateOrder({ params }) {
         }));
 
         const total = Number(cartItem.total || selectedSizeInfo?.price?.price || 0);
-
-        // 🟢 هنا نخزن الـ item المحدد فقط
         setSelectedItem({
           id: response?.id,
           name: response?.name_en,
@@ -759,8 +751,6 @@ function CreateOrder({ params }) {
           total,
           sub_total: total,
         });
-
-        // ✅ بعد ما نخلص كل حاجة
         setIsItemDialogOpen(true);
       }
     } catch (error) {
@@ -768,25 +758,6 @@ function CreateOrder({ params }) {
     }
   };
 
-  // console.log("cartItems details:", cartItems);
-  const toggleOption = () => {
-    setIsOpenMainOption(!isOpenMainOption);
-  };
-  // const toggleExtras = (id) => {
-  //   setIsOpen((prev) => ({
-  //     ...prev,
-  //     [id]: !prev[id], // فتح/قفل الجروب ده فقط
-  //   }));
-  // };
-  const toggleMainOptions = (id) => {
-    setOpenGroups((prev) => ({
-      ...prev,
-      [id]: !prev[id], // فتح/قفل الجروب ده فقط
-    }));
-  };
-  const toggleExtrasMainExtra = () => {
-    setIsOpenMainExtra(!isOpenMainExtra);
-  };
 
 
   const handleNewUserClick = () => {
@@ -814,9 +785,6 @@ function CreateOrder({ params }) {
     });
   }, [items, searchQuery, activeSection, language]);
 
-  // console.log("displayedItems", selectedItem);
-  // console.log("items",items);
-
   const filteredSections = useMemo(() => {
     if (!searchQuery) {
       return sections; // إذا لم يكن هناك بحث، عرض كل الأقسام
@@ -828,22 +796,6 @@ function CreateOrder({ params }) {
         displayedItems.some((item) => item.section === section.id)
     );
   }, [searchQuery, displayedItems]);
-
-
-  // useEffect(() => {
-  //   const orderData = localStorage.getItem("order");
-
-  //   if (orderType === "edit-order") {
-  //     setIsEditMode(true);
-  //   } else if (orderType === "create-order") {
-  //     setIsEditMode(false);
-  //   }
-
-  //   // حماية إضافية: لو في order في localStorage وبالرغم من كدة الباث create => عدله
-  //   if (orderData && orderType === "create-order") {
-  //     router.replace("/edit-order");
-  //   }
-  // }, [orderType]);
 
   useEffect(() => {
     if (orderType === "edit-order") {
@@ -1064,7 +1016,6 @@ function CreateOrder({ params }) {
     setPhone("");
     setSelectedAddress(null);
     // setErrorSearchUser("");
-    // setStaticMassageError("");
     return () => {
       queryClient.removeQueries(["userSearch", search]);
     };
@@ -1174,18 +1125,14 @@ function CreateOrder({ params }) {
   const handleClear = () => {
     setSearch("");
     setPhone("");
-    setStaticMassageError("");
     setHasSearched(false);
     setShowManualLoading(false);
     setAllUserData(null);
-    // setSelectedAddress(null);
-    // setSelectedUser(null);
-    // setSelectedAddressArray([]);
+    setSelectedAddress(null);
+    setSelectedAddressArray([]);
     setCartItems([]);
     setIsEditMode(false);
-    // queryClient.removeQueries(["userSearch"], { exact: false });
-    // queryClient.setQueryData(["userSearch", search], null);
-    refetch();
+    queryClient.setQueryData(["userSearch", search], null);
   };
 
   const [selectedEditAddress, setSelectedEditAddress] = useState(null);
@@ -1393,41 +1340,6 @@ function CreateOrder({ params }) {
       console.error("Error reordering:", error);
       toast.error("Failed to reorder. Please try again.");
     }
-  };
-  const handleSelectExtra = (group, extra) => {
-    setSelectedItem((prev) => {
-      const groupExtras = prev.selectedExtras[group.id] || [];
-      const existing = groupExtras.find((ex) => ex.id === extra.id);
-
-
-      const totalSelectedCount = groupExtras.reduce(
-        (sum, ex) => sum + (ex.quantity || 0),
-        0
-      );
-      let updatedExtras;
-      if (existing) {
-        updatedExtras = groupExtras.filter((ex) => ex.id !== extra.id);
-      } else {
-
-        if (group.max > 0 && totalSelectedCount >= group.max) {
-          return prev;
-        }
-        updatedExtras = [...groupExtras, { ...extra, quantity: 1 }];
-      }
-
-      const newSelectedExtras = {
-        ...prev.selectedExtras,
-        [group.id]: updatedExtras,
-      };
-
-      return {
-        ...prev,
-        selectedExtras: newSelectedExtras,
-        selectedExtrasIds: [
-          ...new Set(Object.values(newSelectedExtras).flat().map((ex) => ex.id)),
-        ],
-      };
-    });
   };
 
 
@@ -1827,15 +1739,7 @@ function CreateOrder({ params }) {
     setAreaIdSelect(selectValue.value);
     // console.log("selected area", selectedArea);
   };
-  useEffect(() => {
-    if (selectedUser?.id) {
-      setValueEdit("username", selectedUser.user_name);
-      setValueEdit("phone", selectedUser.phone);
-      setValueEdit("phone2", selectedUser.phone2 || "");
-      setValueEdit("email", selectedUser.email || "");
-      setValueEdit("note", selectedUser.user.note || "");
-    }
-  }, [selectedUser, selectedAddress, setValueEdit]);
+
 
   const [totalExtrasPrice, setTotalExtrasPrice] = useState(0);
   // console.log("selectedEditAddress", selectedEditAddress);
@@ -1843,58 +1747,6 @@ function CreateOrder({ params }) {
   const [lodaingCreateUserData, setLodaingCreateUserData] = useState(false);
   const [lodaingEditUserData, setLodaingEditUserData] = useState(false);
   const [lodaingEditDeletedAddress, setLodaingDeletedAddress] = useState(false);
-  const onSubmitEditUserData = async (data) => {
-    console.log("data", data);
-
-    setLodaingEditUserData(true);
-    const formattedData = Object.entries({
-      username: data.username,
-      email: data.email,
-      phone: data.phone,
-      phone2: data.phone2,
-      note: data.note,
-      userId: selectedUser?.id,
-      token: token,
-      apiBaseUrl,
-    }).reduce((acc, [key, value]) => {
-      if (value) acc[key] = value;
-      return acc;
-    }, {});
-
-    console.log("Formatted Data to Send:", formattedData);
-
-    try {
-      const response = await updateUserData(formattedData);
-      console.log("response onsubmit", response);
-      if (response?.response) {
-        toast.success(response.message);
-        refetch()
-        // queryClient.setQueryData(["userSearch", search], (oldData) => {
-        //   if (!oldData) return oldData;
-        //   return {
-        //     ...oldData,
-        //     user_name: data.username || oldData.user_name,
-        //     email: data.email || oldData.email,
-        //     phone: data.phone || oldData.phone,
-        //     phone2: data.phone2 || oldData.phone2,
-        //     note: data.note || oldData.user.note,
-        //   };
-        // });
-        setSelectedAddress((prevSelectedAddress) => ({
-          ...prevSelectedAddress,
-          address_name: data.address_name || prevSelectedAddress.address_name,
-        }));
-        setOpenEditDialog(false);
-      } else {
-        toast.error("something error");
-      }
-    } catch {
-      console.error("Error updating user data:", error);
-    } finally {
-      setLodaingEditUserData(false);
-    }
-  };
-  // console.log("set slected ", selectedAddress);
   const [loading, setLoading] = useState(false);
   const [selectedAddressType, setSelectedAddressType] = useState("home");
   const [addAddressType, setaddAddressType] = useState("home");
@@ -1915,7 +1767,6 @@ function CreateOrder({ params }) {
   const onSubmithandleCreateOrder = async (data) => {
     console.log(" بيانات الطلب:", data);
     setLodaingCreateOrder(true);
-    console.log("data.latest_ordersource", data.latest_ordersource);
 
     try {
       await createOrder({
@@ -1943,7 +1794,6 @@ function CreateOrder({ params }) {
       });
       toast.success(`Order ${isEditMode ? "updated" : "created"} successfully`);
       setCreateOrderDialogOpen(false);
-      setStaticMassageError("")
       if (isEditMode) {
         router.push(`/${language}/dashboard`);
       }
@@ -1977,8 +1827,6 @@ function CreateOrder({ params }) {
         setSelectedAddressArray([]);
         setCartItems([]);
         setIsOpenUserData(true);
-        // setSelectedBranchPriceList(1);
-        // queryClient.removeQueries(["userSearch", search], { exact: false });
         await refetch();
       }
     } catch (error) {
@@ -2109,11 +1957,23 @@ function CreateOrder({ params }) {
   //   setCartItems([]);
   //   setIsOpenUserData(true);
   //   setSelectedBranchPriceList(1);
-  //   setStaticMassageError("")
   //   queryClient.removeQueries(["userSearch"], { exact: false });
   // };
   const handleCacelOrder = () => {
-    router.push(`/${language}/dashboard`);
+    if (isEditMode) {
+      router.push(`/${language}/dashboard`);
+    } else {
+      setSearch("");
+      setPhone("");
+      setAllUserData(null);
+      setSelectedAddress(null);
+      setSelectedAddressArray(null);
+      setCartItems([]);
+      setIsOpenUserData(true);
+      setSelectedBranchPriceList(1);
+      // refetch();
+      // queryClient.removeQueries(["userSearch"], { exact: false });
+    }
   };
   const handleEditAddress = (address) => {
     setSelectedEditAddress(address);
@@ -2240,8 +2100,71 @@ function CreateOrder({ params }) {
     });
   };
 
-  console.log("isOnline", isOnline);
-
+  const orderProps = {
+    createOrderDialogOpen,
+    setCreateOrderDialogOpen,
+    handleCreateOrder,
+    onSubmithandleCreateOrder,
+    controlCreateOrder,
+    registerCreateOrder,
+    orderPaymenyOptions,
+    orderSourceOptions,
+    orderTypeOptions,
+    selectStyles,
+    theme,
+    color,
+    selectedOrderType,
+    selectedAddress,
+    branchOptions,
+    selectedBranch,
+    setSelectedBranchIdCreateOrder,
+    setSelectedBranchPriceList,
+    setSavedBranch,
+    setSelectedBranchInSelected,
+    setSelectedBranchName,
+    setValueCreateOrder,
+    showDateTime,
+    setShowDateTime,
+    handleDiscountValueChange,
+    handleDiscountPercentageChange,
+    discountValue,
+    discountPercentage,
+    couponInputRef,
+    handleTextareaChange,
+    setOrderNote,
+    finalTotal,
+    orderStatusOptions,
+    lodaingCreateOrder,
+    setSelectedOrderPaymeny,
+    setOrderSourceSelected,
+    setSelectedOrderType
+  };
+  const itemProps = {
+    isItemDialogOpen,
+    setIsItemDialogOpen,
+    selectedItem,
+    setSelectedItem,
+    counter,
+    setCounter,
+    language,
+    note,
+    setNote,
+    totalExtrasPrices,
+    totalOptionPrices,
+    totalMainExtrasPrices,
+    selectedUser,
+    massegeNotSerachPhone,
+    deliveryMethod,
+    isBranchManuallySelected,
+    massegeNotSelectedBranch,
+    massegeInvaildToken,
+    handleAddToCart,
+    newOpenGroups,
+    newToggleGroup,
+    contentRefs,
+    heights,
+    handleSelectCondiment
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -2359,829 +2282,8 @@ function CreateOrder({ params }) {
                     massegeInvaildToken={massegeInvaildToken}
                   /> */}
             {isItemDialogOpen && (
-              <Dialog
-                open={isItemDialogOpen}
-                onOpenChange={setIsItemDialogOpen}
-              >
-                <DialogContent size="3xl" hiddenCloseIcon={true}>
-                  <div className=" flex justify-between items-center space-y-4">
-                    <p className="text-xl">{selectedItem?.name}</p>
-
-                    <div className="flex items-center space-">
-                      {/* السعر الإجمالي */}
-                      {/* <p className="text-sm font-semibold text-gray-">
-                        {(selectedItem?.price).toFixed(2)} EGP
-                      </p> */}
-
-                      <p className="text-sm font-semibold text-gray-">
-                        {(selectedItem?.price ?? 0).toFixed(2)} EGP
-                      </p>
-                      <button
-                        onClick={() =>
-                          setCounter((prev) => (prev > 1 ? prev - 1 : 1))
-                        }
-                        className="px-2 py-1 bg-red-500 text-white rounded-[6px] hover:bg-red-600 transition-colors mr-1 ml-4"
-                      >
-                        <FaMinus />
-                      </button>
-
-                      <input
-                        type="number"
-                        step="0.001"
-                        value={counter}
-                        onInput={(e) => {
-                          if (e.target.value.length > 4) {
-                            e.target.value = e.target.value.slice(0, 4); // اقتصاص القيمة إلى 4 أرق
-                          }
-                        }}
-                        onChange={(e) => {
-                          const value = parseFloat(e.target.value);
-                          if (!isNaN(value) && value >= 0.1) {
-                            // السماح بالأرقام العشرية وعدم السماح بالقيم السالبة
-                            setCounter(value);
-                          }
-                        }}
-                        className="w-12 text-center border border-gray-300 rounded-[6px] focus:outline-none focus:ring-2 focus:-blue-500 focus:border-transparent "
-                      />
-                      <button
-                        onClick={() => setCounter((prev) => prev + 1)}
-                        className="px-2 py-1 bg-green-500 text-white rounded-[6px] hover:bg-green-600 transition-colors ml5 mr-2 ml-1"
-                      >
-                        <FaPlus />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="items-center">
-                    <h3 className="font-medium ">
-                      {selectedItem?.description}
-                      {language === "en"
-                        ? selectedItem?.description_en
-                        : selectedItem?.description_ar}
-                    </h3>
-                  </div>
-                  <hr className="my-2" />
-                  <div className="mt-4">
-                    <div className="flex flex-c gap-5">
-                      {selectedItem?.info?.map((size, index) => (
-                        <label
-                          key={index}
-                          className="flex items-center space-x-2"
-                        >
-                          <input
-                            type="radio"
-                            name="size"
-                            value={size?.size_en}
-                            checked={
-                              selectedItem?.selectedInfo === size?.size_en
-                            }
-                            onChange={() => {
-                              setIsOpenMainOption(true);
-                              setIsOpen(true);
-                              setIsOpenMainExtra(true);
-                              const newItemExtras =
-                                size?.size_condiments || [];
-
-                              const newExtraGroup = newItemExtras.find(
-                                (g) => g?.type === "extra"
-                              );
-                              const newOptionGroup = newItemExtras.find(
-                                (g) => g?.type === "option"
-                              );
-                              const newGroupRules = newExtraGroup
-                                ? {
-                                  min: newExtraGroup?.min ?? 0,
-                                  max: newExtraGroup?.max ?? 0,
-                                }
-                                : { min: 0, max: 0 };
-                              return setSelectedItem((prev) => ({
-                                ...prev,
-                                selectedInfo: size?.size_en,
-                                selectedIdSize: size?.id,
-                                price: size?.price?.price,
-                                availability:
-                                  size?.availability?.availability,
-                                itemExtras: newItemExtras,
-                                extrasData: newExtraGroup?.condiments || [],
-                                optionSize:
-                                  newOptionGroup?.condiments || [],
-                                groupNameSizes:
-                                  newOptionGroup?.group_name || "",
-
-                                groupNameExtrasData:
-                                  newExtraGroup?.group_name || "",
-                                selectedoption:
-                                  newOptionGroup?.condiments?.length > 0
-                                    ? [newOptionGroup.condiments[0]]
-                                    : [],
-                                selectedoptionId:
-                                  newOptionGroup?.condiments?.length > 0
-                                    ? [newOptionGroup.condiments[0].id]
-                                    : [],
-
-                                selectedItemExtras: [],
-                                selectedExtras: [],
-                                selectedExtrasIds: [],
-                                groupExtrasRules: newGroupRules,
-                              }));
-                            }}
-                          />
-                          <span>
-                            {size?.size_en} ({selectedItem?.availability})
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-
-                  {selectedItem?.optionSize?.length > 0 && (
-                    <div className="border rounded-lg overflow-hidden shadow-md">
-                      <div
-                        className="p-3 bg-gray- cursor-pointer flex gap-4 items-center"
-                        onClick={toggleOption}
-                      >
-                        <h3 className="font-bold text-[16px]">
-                          {selectedItem?.groupNameSizes}
-                        </h3>
-                        <h3 className=" text-[16px]">
-                          (Choose up to 1 Items)
-                        </h3>
-
-                        <span className="text-gray-600">
-                          {isOpenMainOption ? "▲" : "▼"}
-                        </span>
-                      </div>
-
-                      {/* العناصر المختارة */}
-                      {selectedItem?.selectedoption?.length > 0 && (
-                        <div className="p-3 bg-gray- border-t">
-                          <span className="text-gray-500 font-medium">
-                            {selectedItem.selectedoption
-                              .map((extra) => extra.name)
-                              .join(", ")}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* الاختيارات */}
-                      <div
-                        className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpenMainOption ? "max-h-96" : "max-h-0"
-                          }`}
-                      >
-                        <div className="p-3 flex flex- flex-wrap gap-2">
-                          {selectedItem?.optionSize?.map((extra, index) => (
-                            <label
-                              key={index}
-                              className="flex items-center space-x-2"
-                            >
-                              <input
-                                type="radio"
-                                value={extra.name_en}
-                                checked={selectedItem.selectedoption.some(
-                                  (ex) => ex.id === extra.id
-                                )}
-                                onChange={() => {
-                                  setIsOpenMainOption(false);
-                                  setSelectedItem((prev) => ({
-                                    ...prev,
-                                    selectedoption: [extra], // اختيار واحد فقط
-                                    selectedoptionId: [extra.id],
-                                  }));
-                                }}
-                              />
-                              <span className="text-important">
-                                {extra.name}
-                              </span>
-                              <span className="text-important">
-                                {Number(extra.price) > 0 &&
-                                  `(${Number(extra.price).toFixed(
-                                    2
-                                  )} EGP)`}{" "}
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {selectedItem?.itemExtras?.map((group, gIndex) => {
-                    const grpupMax = group?.max || 0;
-                    return (
-                      <div key={group.id} className="border rounded-lg overflow-hidden shadow-md ">
-                        <div className="p-3 bg-gray- cursor-pointer flex gap-4 items-center" onClick={() => toggleExtras(group.id)}  >
-                          <h3
-                            className={`font-bold text-[16px] ${extrasError
-                              ? "text-red-500"
-                              : "text-black dark:text-white"
-                              }`}
-                          >
-                            {group.group_name}
-                          </h3>
-                          <h3 className="text-[16px]">
-                            (Choose up to {groupMax === 0 ? group.condiments?.length : grpupMax} Items)
-                          </h3>
-                          <span className="text-gray-600">{isOpen[group.id] ? "▲" : "▼"}</span>
-
-                          {extrasError && (
-                            <p className="text-red-500 text-sm px-3 py-1">
-                              {extrasError}
-                            </p>
-                          )}
-                        </div>
-
-                        {(selectedItem?.selectedExtras?.[group.id] || []).length > 0 && (
-                          <div className="p-3 bg-gray- border-t">
-                            <span className="text-gray-500 font-medium">
-                              {selectedItem.selectedExtras[group.id]
-                                .map((extra) => `${extra.name} x${extra.quantity || 1}`)
-                                .join(", ")}
-                            </span>
-                          </div>
-                        )}
-
-
-                        <div
-                          className="transition-all duration-300 ease-in-out overflow-hidden"
-                          ref={(el) => (contentRefs.current[group.id] = el)}
-                          style={{ height: heights[group.id] || "0px" }}
-                        >
-                          <div
-
-                            // ref={(el) => (contentRefs.current[group.id] = el)}
-                            className="p-3 flex flex-wrap gap-2"
-                          >
-
-                            {group?.condiments?.map((extra, index) => {
-
-                              const selected =
-                                (selectedItem.selectedExtras[group.id] || []).find(
-                                  (ex) => ex.id === extra.id
-                                );
-
-                              const quantity = selected?.quantity || 0;
-
-                              const totalSelectedCount = (selectedItem.selectedExtras[group.id] || []).reduce(
-                                (sum, ex) => sum + (ex.quantity || 0),
-                                0
-                              );
-
-                              return (
-                                <div
-                                  key={index}
-
-                                  onClick={() => handleSelectExtra(group, extra)}
-                                  className="flex items-center gap-2 border p-2 rounded cursor-pointer"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={!!selected}
-                                    readOnly
-                                  />
-                                  <span className="text-important">
-                                    {extra.name}
-                                  </span>
-                                  <span className="text-important">
-                                    {Number(extra.price) > 0 &&
-                                      `(${Number(extra.price).toFixed(
-                                        2
-                                      )} EGP)`}{" "}
-                                  </span>
-
-                                  {extra.max !== 1 && (
-                                    <div className="flex items-center gap-1">
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          if (!selected) return;
-
-                                          setSelectedItem((prev) => {
-                                            const groupExtras = prev.selectedExtras[group.id] || [];
-                                            const existing = groupExtras.find((ex) => ex.id === extra.id);
-
-                                            let updatedExtras;
-                                            if (!existing) return prev;
-
-                                            if (existing.quantity === 1) {
-                                              // احذف الاكسترا لو الكمية = 1
-                                              updatedExtras = groupExtras.filter((ex) => ex.id !== extra.id);
-                                            } else {
-                                              updatedExtras = groupExtras.map((ex) =>
-                                                ex.id === extra.id
-                                                  ? { ...ex, quantity: ex.quantity - 1 }
-                                                  : ex
-                                              );
-                                            }
-
-                                            const newSelectedExtras = {
-                                              ...prev.selectedExtras,
-                                              [group.id]: updatedExtras,
-                                            };
-
-                                            return {
-                                              ...prev,
-                                              selectedExtras: newSelectedExtras,
-                                              selectedExtrasIds: [
-                                                ...new Set(
-                                                  Object.values(newSelectedExtras).flat().map((ex) => ex.id)
-                                                ),
-                                              ],
-                                            };
-                                          });
-                                        }}
-                                        className={`px-2 text-sm border rounded ${!selected ? "opacity-50 pointer-events-none" : ""
-                                          }`}
-                                      >
-                                        -
-                                      </button>
-
-                                      <span className="w-4 text-center">{quantity}</span>
-
-                                      {/* زرار + */}
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          if (!selected) return;
-
-                                          setSelectedItem((prev) => {
-                                            const groupExtras = prev.selectedExtras[group.id] || [];
-                                            const existing = groupExtras.find((ex) => ex.id === extra.id);
-
-                                            // اجمالي الكمية في الجروب الحالي
-                                            const totalInGroup = groupExtras.reduce(
-                                              (sum, ex) => sum + (ex.quantity || 0),
-                                              0
-                                            );
-
-                                            // وقف لو وصلنا الماكس بتاع الجروب
-                                            if (group.max > 0 && totalInGroup >= group.max) return prev;
-
-                                            // وقف لو وصلنا الماكس بتاع الاكسترا نفسها
-                                            if (extra.max > 0 && existing?.quantity >= extra.max) return prev;
-
-                                            let updatedExtras;
-                                            if (existing) {
-                                              updatedExtras = groupExtras.map((ex) =>
-                                                ex.id === extra.id
-                                                  ? { ...ex, quantity: ex.quantity + 1 }
-                                                  : ex
-                                              );
-                                            } else {
-                                              updatedExtras = [...groupExtras, { ...extra, quantity: 1 }];
-                                            }
-
-                                            const newSelectedExtras = {
-                                              ...prev.selectedExtras,
-                                              [group.id]: updatedExtras,
-                                            };
-
-                                            return {
-                                              ...prev,
-                                              selectedExtras: newSelectedExtras,
-                                            };
-                                          });
-                                        }}
-                                        className={`px-2 text-sm border rounded ${!selected ? "opacity-50 pointer-events-none" : ""
-                                          }`}
-                                      >
-                                        +
-                                      </button>
-                                    </div>
-                                  )}
-
-                                </div>
-                              );
-                            })}
-
-
-
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  })}
-
-                  {selectedItem?.mainExtras?.length > 0 && (
-                    <div className="border rounded-lg overflow-hidden shadow-md">
-                      <div
-                        className="p-3 bg-gray- cursor-pointer flex gap-4 items-center"
-                        onClick={toggleExtrasMainExtra}
-                      >
-                        <h3 className="font-bold text-[16px] ">
-                          {selectedItem?.groupNameMainExtras}
-                        </h3>
-                        <h3 className=" text-[16px] ">
-                          {selectedItem?.mainExtras?.category_ar} (Choose up
-                          to {selectedItem?.mainExtras?.length} Items)
-                        </h3>
-
-                        <span className="text-gray-600">
-                          {isOpenMainExtra ? "▲" : "▼"}
-                        </span>
-                      </div>
-
-                      {selectedItem?.selectedMainExtras?.length > 0 && (
-                        <div className="p-3 bg-gray- border-t">
-                          <span className="text-gray-500 font-medium">
-                            {selectedItem.selectedMainExtras
-                              .map((extra) => extra.name)
-                              .join(", ")}
-                          </span>
-                        </div>
-                      )}
-
-                      <div
-                        className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpenMainExtra ? "max-h-96" : "max-h-0"
-                          }`}
-                      >
-                        <div className="p-3 flex flex- flex-wrap gap-2">
-                          {selectedItem?.mainExtras?.map((extra, index) => (
-                            <label
-                              key={index}
-                              className="flex items-center space-x-2"
-                            >
-                              <input
-                                type="checkbox"
-                                value={extra.name_en}
-                                checked={selectedItem.selectedMainExtras.some(
-                                  (ex) => ex.id === extra.id
-                                )}
-                                onChange={(e) => {
-                                  const checked = e.target.checked;
-                                  setSelectedItem((prev) => {
-                                    let updatedExtras = checked
-                                      ? [...prev.selectedMainExtras, extra]
-                                      : prev.selectedMainExtras.filter(
-                                        (ex) => ex.id !== extra.id
-                                      );
-
-                                    let updatedExtrasIds =
-                                      updatedExtras.map((ex) => ex.id); // تخزين الـ ID فقط
-
-                                    // حساب السعر الإجمالي الجديد
-                                    const newTotalPrice =
-                                      updatedExtras.reduce(
-                                        (acc, curr) =>
-                                          acc +
-                                          parseFloat(curr.price || "0"), // تحويل السعر إلى رقم مع معالجة القيم الفارغة
-                                        0
-                                      );
-
-                                    // console.log(
-                                    //   "Selected Extras:",
-                                    //   updatedExtras
-                                    // );
-                                    // console.log(
-                                    //   "Total Price:",
-                                    //   newTotalPrice
-                                    // );
-                                    setTotalExtrasPrice(newTotalPrice);
-                                    return {
-                                      ...prev,
-                                      selectedMainExtras: updatedExtras,
-                                      selectedMainExtrasIds:
-                                        updatedExtrasIds, // تحديث قائمة الـ IDs
-                                    };
-                                  });
-                                }}
-                              />
-                              <span className="text-important">
-                                {extra.name}
-                              </span>
-                              <span className="text-important">
-                                {Number(extra.price) > 0 &&
-                                  `(${Number(extra.price).toFixed(
-                                    2
-                                  )} EGP)`}{" "}
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-
-                  {selectedItem?.itemGroups?.map((group) => {
-                    const groupMax = group?.max || 0;
-                    const isOpen = newOpenGroups[group.id];
-
-                    return (
-                      <div key={group.id} className="border rounded-lg overflow-hidden shadow-md mb-3">
-                        <div
-                          className="p-3 bg--100 cursor-pointer flex gap-4 items-center"
-                          onClick={() => newToggleGroup(group.id)}
-                        >
-                          <h3 className="font-bold text-[16px] text-black dark:text-white">
-                            {group.group_name}
-                          </h3>
-                          <h3 className="text-[16px] text-important">
-                            (Choose up to {group.type === 'option'
-                              ? 1
-                              : group.type === 'extra'
-                                ? group.max > 0
-                                  ? group.max
-                                  : group.condiments?.length
-                                : 0} Items)
-                          </h3>
-
-                          <span className="text-gray-600 ml-auto">{isOpen ? "▲" : "▼"}</span>
-                        </div>
-
-
-                        {(selectedItem?.selectedCondiments?.[group.id] || []).length > 0 && (
-                          <div className="p-3 -gray-50 border-t">
-                            <span className="text-important font-medium">
-                              {selectedItem.selectedCondiments[group.id]
-                                .map((extra) => `${extra.name}  ${extra.quantity > 1 ? 'x' : ""} ${extra.quantity > 1 ? extra.quantity : ""}`)
-                                .join(", ")}
-                            </span>
-                          </div>
-                        )}
-
-
-                        <div
-                          ref={(el) => (contentRefs.current[group.id] = el)}
-                          style={{
-                            height: heights[group.id] || "0px",
-                            overflow: "hidden",
-                            transition: "height 0.2s ease",
-                            padding: isOpen ? "12px" : "0",
-                          }}
-                          className="flex flex-wrap gap-2 "
-                        >
-                          {group?.condiments?.map((condiment) => {
-                            const selected =
-                              (selectedItem.selectedCondiments?.[group.id] || []).find(
-                                (ex) => ex.id === condiment.id
-                              );
-
-                            // const quantity = selected?.quantity || 0;
-
-                            const totalSelectedCount =
-                              (selectedItem.selectedCondiments?.[group.id] || []).reduce(
-                                (sum, ex) => sum + (ex.quantity || 0),
-                                0
-                              );
-                            const groupExtras = selectedItem.selectedCondiments?.[group.id] || [];
-                            const existing = groupExtras.find((ex) => ex.id === condiment.id);
-                            const quantity = existing?.quantity || 0;
-
-                            return (
-                              <div
-                                key={condiment.id}
-                                onClick={() => handleSelectCondiment(group, condiment)}
-                                className={`flex items-center gap-2 border p-2 rounded cursor-pointer  `}
-                              >
-                                <input
-                                  type={group.type === "option" ? "radio" : "checkbox"}
-                                  name={`group-${group.id}`} // عشان الراديو يبقى مرتبط بنفس الجروب
-                                  checked={!!selected}
-                                  readOnly
-                                />
-
-                                <span className="text-important">{condiment.name}</span>
-
-                                {Number(condiment.price) > 0 && (
-                                  <span className="text-important">
-                                    ({Number(condiment.price).toFixed(2)} EGP)
-                                  </span>
-                                )}
-
-                                {/* أزرار + و - لو الماكس > 1 */}
-                                {group.type !== "option" && condiment.max !== 1 && (
-                                  <div className="flex items-center gap-1 ml-2">
-                                    {quantity > 0 && (
-                                      <button
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          if (quantity <= 0) return;
-
-                                          setSelectedItem((prev) => {
-                                            const groupExtras = prev.selectedCondiments[group.id] || [];
-                                            const existing = groupExtras.find((ex) => ex.id === condiment.id);
-                                            if (!existing) return prev;
-
-                                            let updatedExtras;
-                                            if (existing.quantity > 1) {
-                                              updatedExtras = groupExtras.map((ex) =>
-                                                ex.id === condiment.id ? { ...ex, quantity: ex.quantity - 1 } : ex
-                                              );
-                                            } else {
-                                              updatedExtras = groupExtras.filter((ex) => ex.id !== condiment.id);
-                                            }
-
-                                            return {
-                                              ...prev,
-                                              selectedCondiments: {
-                                                ...prev.selectedCondiments,
-                                                [group.id]: updatedExtras.length > 0 ? updatedExtras : [],
-                                              },
-                                              selectedCondimentsIds: [
-                                                ...new Set(
-                                                  Object.values({
-                                                    ...prev.selectedCondiments,
-                                                    [group.id]: updatedExtras.length > 0 ? updatedExtras : [],
-                                                  })
-                                                    .flat()
-                                                    .map((ex) => ex.id)
-                                                ),
-                                              ],
-                                            };
-                                          });
-                                        }}
-                                        disabled={quantity <= 0}
-                                        className={`px-2 text-sm border rounded ${quantity <= 0 ? "opacity-50 pointer-events-none" : ""}`}
-                                      >
-                                        -
-                                      </button>
-
-                                    )}
-
-
-
-                                    <span className="w-4 text-center">{quantity}</span>
-
-                                    <button
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (!selected) return;
-                                        setSelectedItem((prev) => {
-                                          const groupExtras = prev.selectedCondiments[group.id] || [];
-                                          const existing = groupExtras.find(
-                                            (ex) => ex.id === condiment.id
-                                          );
-                                          const totalInGroup = groupExtras.reduce(
-                                            (sum, ex) => sum + (ex.quantity || 0),
-                                            0
-                                          );
-
-                                          if (group.max > 0 && totalInGroup >= group.max) return prev;
-                                          if (
-                                            condiment.max > 0 &&
-                                            existing?.quantity >= condiment.max
-                                          )
-                                            return prev;
-
-                                          let updatedExtras;
-                                          if (existing) {
-                                            updatedExtras = groupExtras.map((ex) =>
-                                              ex.id === condiment.id
-                                                ? { ...ex, quantity: ex.quantity + 1 }
-                                                : ex
-                                            );
-                                          } else {
-                                            updatedExtras = [
-                                              ...groupExtras,
-                                              { ...condiment, quantity: 1 },
-                                            ];
-                                          }
-
-                                          const newSelectedExtras = {
-                                            ...prev.selectedCondiments,
-                                            [group.id]: updatedExtras,
-                                          };
-
-                                          return {
-                                            ...prev,
-                                            selectedCondiments: newSelectedExtras,
-                                          };
-                                        });
-                                      }}
-                                      className={`px-2 text-sm border rounded ${!selected ? "opacity-50 pointer-events-none" : ""
-                                        }`}
-                                    >
-                                      +
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                      </div>
-                    );
-                  })}
-
-
-
-                  <div className="sticky  flex flex-col lg:flex-row lg:items-center gap-2 my-4">
-                    <Label className="lg:min-w-[100px]">Note:</Label>
-                    <Input
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                      type="text"
-                      placeholder="Note"
-                      className="w-full text-important"
-                    />
-                  </div>
-                  <div className="sticky bottom-[-23px] bg-white dark:bg-black p-4 border-t border-gray-300 dark:border-gray-700 shadow-md z-50 mt-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        {selectedItem?.selectedInfo && (
-                          <p className="font-semibold">
-                            {counter > 1 ? `${counter}x` : ""}{" "}
-                            {selectedItem?.selectedInfo || ""}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex justify-end">
-                        <p className="text-sm font-semibold mr-1">
-                          Subtoal:{" "}
-                        </p>
-                        <p className="text-sm font-semibold mr-1">
-                          {(
-                            (selectedItem?.price + totalExtrasPrices +
-                              totalOptionPrices +
-                              totalMainExtrasPrices) * counter
-
-                          ).toFixed(2)}
-                        </p>
-                        <p className="text-sm font-semibold ">EGP</p>
-                      </div>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <div className="text-sm font-semibold flex flex-wrap max-w-[500px]">
-                        <p className="text-gray-500 ml-3 ">
-                          {(selectedItem?.selectedoption || [])
-                            .map((option) => option.name)
-                            .join(", ")}
-
-                          {selectedItem?.selectedoption?.length > 0 &&
-                            selectedItem?.selectedExtras?.length > 0 &&
-                            ", "}
-
-                          {Object.values(selectedItem?.selectedExtras || {})
-                            .flat()
-                            .map((extra) =>
-                              extra.quantity > 1
-                                ? `${extra.name} x${extra.quantity}`
-                                : `${extra.name}`
-                            )
-                            .join(", ")}
-
-
-                          {selectedItem?.selectedMainExtras?.length > 0 &&
-                            (selectedItem?.selectedoption?.length > 0 ||
-                              selectedItem?.selectedExtras?.length > 0) &&
-                            ", "}
-
-                          {(selectedItem?.selectedMainExtras || [])
-                            .map((extra) =>
-                              extra.quantity > 1
-                                ? `${extra.name} x${extra.quantity}`
-                                : `${extra.name}`
-                            )
-                            .join(", ")}
-                        </p>
-                      </div>
-
-                      <DialogFooter className="mt-4">
-                        <div className="flex items-center gap-4">
-
-                          {!selectedUser && massegeNotSerachPhone && (
-                            <p className="text-sm font-semibold mr-1">
-                              {massegeNotSerachPhone}
-                            </p>
-                          )}
-
-                          <p className="text-sm font-semibold mr-1 ">
-                            {deliveryMethod === "pickup" &&
-                              !isBranchManuallySelected
-                              ? massegeNotSelectedBranch
-                              : ""}
-                          </p>
-                          {massegeInvaildToken && (
-                            <p className="text-sm font-semibold text-red-500 mr-1">
-                              {massegeInvaildToken}{" "}
-                              <Link
-                                href={`/${language}/login`}
-                                className="text-blue-500 underline ml-1"
-                              >
-                                Login here
-                              </Link>
-                            </p>
-                          )}
-
-                          <Button
-                            type="submit"
-                            color="success"
-                            onClick={handleAddToCart}
-                            disabled={
-                              !selectedUser ||
-                              (deliveryMethod === "pickup" &&
-                                !isBranchManuallySelected) ||
-                              !selectedItem?.selectedInfo
-                            }
-                          >
-                            Add to Cart
-                          </Button>
-                        </div>
-                      </DialogFooter>
-                    </div>
-                  </div>
-                </DialogContent>
-              </Dialog>
+              <ItemDialog {...itemProps}
+              />
             )}
             <>
               <NewUserDialog
@@ -3233,20 +2335,7 @@ function CreateOrder({ params }) {
           </Card>
         </div>
 
-        <div className="flex flex-col gap-4 order-1 lg:order-2  ">
-          {/* {restaurantsSelect?.length > 1 && !isEditMode &&  (
-            <Select
-              placeholder="Select Restaurant"
-              className="react-select  mb-0"
-              classNamePrefix="select"
-              options={restaurantsSelect}
-              value={restaurantsSelect.find(
-                (option) => option.value === selectedRestaurantId
-              )}
-              onChange={handleRestaurantChange}
-              styles={selectStyles(theme, color)}
-            />
-          )} */}
+        <div className="flex flex-col gap-4 order-1 lg:order-2">
           {restaurantsSelect?.length > 1 && !isEditMode && (
             <>
               {restaurantsSelect.length === 2 ? (
@@ -3386,11 +2475,11 @@ function CreateOrder({ params }) {
             {showBranchWarningDialog && (
               <div
                 className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center"
-                onClick={() => setShowBranchWarningDialog(false)} //  يقفل المودال لو ضغط برا
+                onClick={() => setShowBranchWarningDialog(false)}
               >
                 <div
                   className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm text-center"
-                  onClick={(e) => e.stopPropagation()} //  يمنع إغلاق المودال لو ضغط جوه
+                  onClick={(e) => e.stopPropagation()}
                 >
                   <div className="text-yellow-500 text-5xl mb-4">⚠️</div>
                   <p className="mb-4 text-gray-700">
@@ -3406,89 +2495,7 @@ function CreateOrder({ params }) {
               </div>
             )}
 
-            {/* 
-            {isOpenUserData && hasSearched && isOnline ? (
-              isLoadingUserDataForSerach || showManualLoading ? (
-                <div className="mt-2 p-2 rounded-md">
-                  <p className=" text-center capitalize">loading...</p>
-                </div>
-              ) : errorUserDataForSearch ? (
-                <div className="mt-2 p-2 rounded-md bg-red-50 border border-red-300">
-                  <p className="text-center text-red-600 font-medium">
-                    {errorUserDataForSearch.message
-                      ? errorUserDataForSearch.message
-                      : "An unexpected error occurred"}
-                  </p>
-                </div>
-              ) : selectedUser ? (
-                <div className="mt-2 py-2 rounded-md">
-                  <div className="flex justify-between items-center gap-3">
-                    <div className="flex justify-center items-center gap-3">
-                      <h3 className="text-lg font-semibold">
-                        {selectedUser.user_name}
-                      </h3>
-                      <Button
-                        disabled={isEditMode}
-                        className="border border-primary"
-                        onClick={() => setOpenEditDialog(true)} variant="outline" color="orange" size="md"
-                      >
-                        <FiEdit className="w-4 h-4 text-important" />
-                      </Button>
-                    </div>
 
-
-                    <div className="flex gap-2">
-
-
-                    </div>
-                  </div>
-                  <div className="mt-2 flex flex-col gap-4">
-                    <p className="text-important">Phone: {selectedUser.phone}</p>
-                    {selectedUser?.phone2 && (
-                      <p className="text-important">Phone2: {selectedUser?.phone2 || ""} </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-4 my-2">
-                    <p className="text-important">Orders Count: {selectedUser?.orders_count}</p>
-                    <p className="text-important" >Points: {selectedUser?.user?.points}</p>
-                  </div>
-                  <div className="flex gap-2 justify-between text-important  items-center">
-
-
-                    <p >Last Order: {lastOrder?.created_at?.split(' ')[0] || "No orders found"} </p>
-
-                    <div className="flex  space-x-3">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              disabled={isEditMode}
-                              onClick={() => setLastOrderDialogOpen(true)}
-                              className="border border-primary "
-                              variant="outline" color="orange" size="md"
-                            >
-                              <FaHistory className="w-4 h-4 text-important" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent side="top">
-                            <p className="text-important">Last orders</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-
-                    </div>
-
-                  </div>
-
-                </div>
-              ) : (
-                <div className="mt-2 p-2 rounded-md">
-                  <p className="text-red-500 text-center">
-                    {staticMassageError}
-                  </p>
-                </div>
-              )
-            ) : null} */}
             {isOpenUserData && hasSearched && isOnline ? (
               <StatusHandler
                 isOnline={isOnline}
@@ -3621,6 +2628,7 @@ function CreateOrder({ params }) {
                       </div>
 
                       <Button
+                        size='sm'
                         className="my3"
                         onClick={() => setIsNewAddressDialogOpen(true)}
                         disabled={isEditMode}
@@ -3664,7 +2672,7 @@ function CreateOrder({ params }) {
                                 <FiEdit className="mr-1 text-s h-4 w-4" />
                               </button>
                               <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
-                                lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} />
+                                lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} />  
                             </div>
                           </div>
                         ))}
@@ -3699,8 +2707,7 @@ function CreateOrder({ params }) {
 
 
           <>
-            {/* <h3 className="text-lg font-semibold"></h3> */}
-            {/* <Card className="w-full mt-0 mb-3"> */}
+
             {filteredCartItems.length > 0 && cartItems.length > 0 && isOnline && (
               <>
                 <Card className="w-full p-2  mt-0">
@@ -3933,8 +2940,6 @@ function CreateOrder({ params }) {
                 </Card>
               </>
             )}
-
-            {/* </Card> */}
           </>
 
           {cartItems.length > 0 && isOnline && (
@@ -3988,10 +2993,6 @@ function CreateOrder({ params }) {
 
                             </TableCell>
                             <TableCell className="text-important">
-                              {/* {(grandTotal + Delivery * (Tax / 100)).toFixed(2)} */}
-                              {/* {Tax > 0 ? ((grandTotal + Delivery) * taxCalc).toFixed(
-                                2
-                              ) : 0} */}
                               {cartItems.some(item => item.quantity > 0) && Tax > 0
                                 ? ((grandTotal + Delivery) * taxCalc).toFixed(2)
                                 : 0}
@@ -4008,7 +3009,6 @@ function CreateOrder({ params }) {
                               Total
                             </TableCell>
                             <TableCell className="text-sm  font-semibold text-right text-important">
-                              {/* {totalAmount?.toFixed(2)} EGP */}
                               {cartItems.some(item => item.quantity > 0) ? `${totalAmount?.toFixed(2) || 0}` : "0"} EGP
                             </TableCell>
                           </TableRow>
@@ -4016,450 +3016,7 @@ function CreateOrder({ params }) {
                       </Table>
                     </Card>
 
-                    {createOrderDialogOpen && (
-                      <Dialog
-                        open={createOrderDialogOpen}
-                        onOpenChange={setCreateOrderDialogOpen}
-                      >
-                        <DialogContent size="3xl"
-
-                        // onOpenAutoFocus={(e) => {
-                        //   e.preventDefault();
-                        //   if (couponInputRef.current) {
-                        //     couponInputRef.current.focus();
-                        //   }
-                        // }}
-                        >
-                          <DialogHeader>
-                            <DialogTitle className="text-base font-medium text-default-700">
-                              Payment Process
-                            </DialogTitle>
-                          </DialogHeader>
-                          <div className="text-sm text-default-500 space-y-4">
-                            <form
-                              onSubmit={handleCreateOrder(
-                                onSubmithandleCreateOrder
-                              )}
-                            >
-                              <div className="flex gap-4 my-3">
-                                <div className="flex flex-col w-1/2">
-                                  <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                    Payment
-                                  </label>
-
-                                  <Controller
-                                    name="orderpayment"
-                                    control={controlCreateOrder}
-                                    rules={{
-                                      required: "Order payment is required",
-                                    }}
-                                    render={({ field }) => (
-                                      <Select
-                                        {...field}
-                                        options={orderPaymenyOptions}
-                                        placeholder="Select Order Payment"
-                                        className="react-select"
-                                        classNamePrefix="select"
-                                        value={
-                                          orderPaymenyOptions.find(
-                                            (option) =>
-                                              option.value === field.value
-                                          ) || null
-                                        }
-                                        onChange={(selectedOption) => {
-                                          field.onChange(selectedOption.value);
-                                          setSelectedOrderPaymeny(
-                                            selectedOption
-                                          );
-                                        }}
-                                        styles={selectStyles(theme, color)}
-                                        autoFocus={false}
-                                        blurInputOnSelect={true}
-                                        controlShouldRenderValue={true}
-                                        onMenuOpen={() => {
-                                          document.activeElement?.blur();
-                                        }}
-                                      />
-                                    )}
-                                  />
-                                </div>
-                                <div className="flex flex-col w-1/2">
-                                  <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                    Channal
-                                  </label>
-
-                                  <Controller
-                                    name="ordersource"
-                                    control={controlCreateOrder}
-                                    rules={{
-                                      required: "Order source is required",
-                                    }}
-                                    render={({ field }) => (
-                                      <Select
-                                        {...field}
-                                        options={orderSourceOptions}
-                                        placeholder="Select Order Source"
-                                        className="react-select"
-                                        classNamePrefix="select"
-                                        value={
-                                          orderSourceOptions?.find(
-                                            (option) =>
-                                              option.label === field.value
-                                          ) || null
-                                        }
-                                        onChange={(selectedOption) => {
-                                          field.onChange(selectedOption.label);
-                                          setValueCreateOrder(
-                                            "ordersource",
-                                            selectedOption.label,
-                                            { shouldValidate: true }
-                                          );
-                                          setOrderSourceSelected(
-                                            selectedOption
-                                          );
-                                        }}
-                                        styles={selectStyles(theme, color)}
-                                      />
-                                    )}
-                                  />
-                                </div>
-                                <div className="flex flex-col w-1/2">
-                                  <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                    Order Type
-                                  </label>
-
-                                  <Controller
-                                    name="ordertype"
-                                    control={controlCreateOrder}
-                                    rules={{
-                                      required: "Order type is required",
-                                    }}
-                                    render={({ field }) => (
-                                      <Select
-                                        {...field}
-                                        options={orderTypeOptions}
-                                        placeholder="Select Order Type"
-                                        className="react-select"
-                                        classNamePrefix="select"
-                                        value={
-                                          orderTypeOptions.find(
-                                            (option) =>
-                                              option.value === field.value
-                                          ) || null
-                                        }
-                                        onChange={(selectedOption) => {
-                                          field.onChange(selectedOption.value);
-                                          setSelectedOrderType(selectedOption);
-                                        }}
-                                        styles={selectStyles(theme, color)}
-                                      />
-                                    )}
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="flex flex-col lg:flex-row lg:items-center gap-2">
-                                <div className="flex w-1/2 items-center">
-                                  <label className="text-important font-medium text-[] mb-1  mr-2">
-                                    Address:
-                                  </label>
-                                  {selectedOrderType?.value === 1 ? (
-                                    <p className="w-full text-important">
-                                      {selectedAddress?.address1}
-                                    </p>
-                                  ) : (
-                                    <p className="w-full text-important">
-                                      Pickup
-                                    </p>
-                                  )}
-                                </div>
-
-                                <div className="flex flex-col w-1/2">
-                                  <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                    Branch
-                                  </label>
-
-                                  <Controller
-                                    name="branches"
-                                    control={controlCreateOrder}
-                                    defaultValue={
-                                      selectedBranch?.id ||
-                                      branchOptions?.[0]?.value ||
-                                      ""
-                                    }
-                                    render={({ field }) => {
-                                      return (
-                                        <Select
-                                          {...field}
-                                          className="react-select w-full"
-                                          classNamePrefix="select"
-                                          options={branchOptions}
-                                          onChange={(selectedOption) => {
-                                            if (!selectedOption) return;
-
-                                            const branchId = Number(
-                                              selectedOption.value
-                                            );
-
-                                            field.onChange(branchId);
-                                            setSelectedBranchIdCreateOrder(
-                                              branchId
-                                            );
-                                            setSelectedBranchPriceList(
-                                              selectedOption?.priceList
-                                            );
-                                            setSavedBranch(selectedOption);
-                                            setSelectedBranchInSelected(
-                                              selectedOption
-                                            );
-                                            setSelectedBranchName(
-                                              selectedOption?.label
-                                            );
-                                            setValueCreateOrder(
-                                              "branches",
-                                              branchId,
-                                              { shouldValidate: true }
-                                            );
-                                          }}
-                                          value={
-                                            branchOptions?.find(
-                                              (option) =>
-                                                option.value === field.value
-                                            ) ||
-                                            branchOptions?.[0] || // اختيار أول عنصر تلقائيًا
-                                            null
-                                          }
-                                          placeholder="Branches"
-                                          styles={selectStyles(theme, color)}
-                                        />
-                                      );
-                                    }}
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="flex flex-col gap-4 my-3">
-                                <div className="flex items-center gap-2">
-                                  <input
-                                    type="checkbox"
-                                    id="toggleDateTime"
-                                    checked={showDateTime}
-                                    onChange={() =>
-                                      setShowDateTime(!showDateTime)
-                                    }
-                                    className="w-5 h-5 accent-blue-500 cursor-pointer"
-                                  />
-                                  <label
-                                    htmlFor="toggleDateTime"
-                                    className="text-gray-700 dark:text-gray-200 font-medium cursor-pointer"
-                                  >
-                                    Schedule
-                                  </label>
-                                </div>
-
-                                {showDateTime && (
-                                  <div className="flex gap-4">
-                                    {/* Start Date */}
-
-                                    <div className="flex flex-col  w-1/2">
-                                      <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                        Start Date
-                                      </label>
-                                      <Controller
-                                        name="startDate"
-                                        control={controlCreateOrder}
-                                        rules={{
-                                          required: "Start date is required",
-                                        }}
-                                        render={({ field }) => (
-                                          <Input
-                                            {...field}
-                                            type="date"
-                                            className="border  rounded-md p-2 w-full"
-                                            min="1900-01-01"
-                                            max="2099-12-31"
-                                          />
-                                        )}
-                                      />
-                                    </div>
-                                    {/* Start Time */}
-                                    <div className="flex flex-col  w-1/2">
-                                      <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                        Start Time
-                                      </label>
-                                      <Controller
-                                        name="startTime"
-                                        control={controlCreateOrder}
-                                        rules={{
-                                          required: "Start time is required",
-                                        }}
-                                        render={({ field }) => (
-                                          <Input
-                                            {...field}
-                                            type="time"
-                                            className="border -gray-300 rounded-md p-2 w-full"
-                                          />
-                                        )}
-                                      />
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                              <div className="flex flex-col lg:flex-row lg:items-center gap-2 mt-3">
-                                <div className="flex flex-col w-1/2">
-                                  <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                    Insert coupon
-                                  </label>
-
-                                  <Input
-                                    type="text"
-                                    placeholder="insert Coupon"
-                                    {...registerCreateOrder("insertcoupon")}
-                                  // className="w-full"
-                                  />
-                                </div>
-                                <div className="flex flex-col w-1/2 ">
-                                  <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                    Insert Points
-                                  </label>
-                                  <div className="flex gap-2">
-                                    <Input
-                                      type="number"
-                                      placeholder="Insert Points"
-                                      className="border p-2 text-"
-                                      {...registerCreateOrder("insertpoints", {
-                                        setValueAs: (v) =>
-                                          v === "" ? 0 : Number(v),
-                                      })}
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex flex-col lg:flex-row lg:items-center gap-2 mt-2">
-                                <div className="flex flex-col w-1/2">
-                                  <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                    Discount
-                                  </label>
-                                  <div className="flex gap-2 items-center">
-                                    <div className="flex items-center border rounded overflow-hidden">
-                                      <Input
-                                        type="number"
-                                        value={discountValue}
-                                        onChange={handleDiscountValueChange}
-                                        className="border-0 p-2 w-20 text-center"
-                                      />
-                                      <span className="px-3 bg-gray- border-l h-[36px] flex items-center justify-center">
-                                        L.E
-                                      </span>
-                                    </div>
-
-                                    <div className="flex items-center border rounded overflow-hidden">
-                                      <Input
-                                        type="number"
-                                        value={discountPercentage}
-                                        onChange={
-                                          handleDiscountPercentageChange
-                                        }
-                                        className="border-0 p-2 w-20 text-center"
-                                      />
-                                      <span className="px-3 bg-gray- border-l h-[36px] flex items-center justify-center">
-                                        %
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <div className="flex flex-col h-full flex-1">
-                                  <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
-                                    Order notes
-                                  </label>
-                                  <div className="flex-1 w-full">
-                                    <Textarea
-                                      type="text"
-                                      placeholder="Order notes"
-                                      // onChange={handleTextareaChange}
-                                      ref={couponInputRef}
-                                      onChange={(e) => {
-                                        handleTextareaChange(e);
-                                        setOrderNote(e.target.value);
-                                      }}
-                                      className="border p-2 h-full resize-none !w-full"
-                                      {...registerCreateOrder("notes")}
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center justify-between mt-5">
-                                <div className="text-sm font-medium text-[#]">
-                                  <span className="text- text-important">
-                                    Total Order : {finalTotal.toFixed(2)} EGP
-                                  </span>
-                                </div>
-
-                                {/* Select في المنتصف */}
-                                <div className="w-1/3 flex justify-center">
-                                  <Controller
-                                    name="orderstatus"
-                                    control={controlCreateOrder}
-                                    rules={{
-                                      required: "Order status is required",
-                                    }}
-                                    render={({ field }) => (
-                                      <Select
-                                        {...field}
-                                        options={orderStatusOptions || []}
-                                        placeholder="Select Order status"
-                                        className="react-select w-full"
-                                        classNamePrefix="select"
-                                        value={
-                                          orderStatusOptions.find(
-                                            (option) =>
-                                              option.value === field.value
-                                          ) || null
-                                        }
-                                        onChange={(selectedOption) => {
-                                          field.onChange(selectedOption.value);
-                                          setValueCreateOrder(
-                                            "orderstatus",
-                                            selectedOption.value
-                                          );
-                                        }}
-                                        styles={selectStyles(theme, color)}
-                                      />
-                                    )}
-                                  />
-                                </div>
-
-                                <DialogFooter>
-                                  <DialogClose asChild></DialogClose>
-
-                                  {lodaingCreateOrder ? (
-                                    <Button
-                                      type="submit"
-                                      disabled
-                                      className="w-[150px] flex items-center justify-center"
-                                    >
-                                      <FaSpinner className="animate-spin mr-2" />
-
-                                    </Button>
-                                  ) : (
-                                    <Button type="submit">Send order</Button>
-                                  )}
-
-                                  {/* <Button type="submit">
-                                    {" "}
-                                    {isEditMode ? "Edit order" : "Send order"}
-                                  </Button> */}
-
-                                </DialogFooter>
-                              </div>
-                            </form>
-                          </div>
-                        </DialogContent>
-                      </Dialog>
-                    )}
+                    <CreateOrderDialog {...orderProps} />
 
                     <CancelOrderAlert
                       handleCacelOrder={handleCacelOrder}
@@ -4477,178 +3034,52 @@ function CreateOrder({ params }) {
           )}
         </div>
         <>
-          {openEditDialog && selectedUser?.id && (
-            <Dialog open={openEditDialog} onOpenChange={setOpenEditDialog} >
-              <DialogContent size="2xl">
-                <DialogHeader>
-                  <DialogTitle>Edit User</DialogTitle>
-                </DialogHeader>
-             <form
-  onSubmit={handleSubmitEdit(onSubmitEditUserData)}
-  className="space-y-1"
->
-  {/* --- Row 1: Username + Phone --- */}
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-    {/* Username */}
-    <div>
-      <label
-        htmlFor="username"
-        className="block text-sm font-medium text-important"
-      >
-        Username
-      </label>
+          <Suspense fallback={null}>
+            {openEditDialog && (
 
-      <Input
-        id="username"
-        type="text"
-        placeholder="Username"
-        {...registerEdit("username")}
-        className={`${errorsEdit.username ? "mb-1" : "mb-4"} text-important`}
-      />
+              <EditUserDialog
+                openEditDialog={openEditDialog}
+                setOpenEditDialog={setOpenEditDialog}
+                selectedUser={selectedUser}
+                selectedAddress={selectedAddress}
+                setSelectedAddress={setSelectedAddress}
+                setValueEdit={setValueEdit}
+                handleSubmitEdit={handleSubmitEdit}
+                registerEdit={registerEdit}
+                errorsEdit={errorsEdit}
+                lodaingEditUserData={lodaingEditUserData}
+                setLodaingEditUserData={setLodaingEditUserData}
+                token={token}
+                apiBaseUrl={apiBaseUrl}
+                refetch={refetch}
+              />
+            )}
+          </Suspense>
 
-      {errorsEdit.username && (
-        <p className="text-red-500 text-sm my-1">
-          {errorsEdit.username.message}
-        </p>
-      )}
-    </div>
+          <Suspense fallback={null}>
+            {openEditAddressDialog && (
+              <EditAddressDialog
+                openEditAddressDialog={openEditAddressDialog}
+                setOpenEditAddressDialog={setOpenEditAddressDialog}
+                color={color}
+                theme={theme}
+                areasOptions={areasOptions}
+                handleChangeArea={handleChangeArea}
+                token={token}
+                phone={phone}
+                queryClient={queryClient}
+                setCustomAddressName={setCustomAddressName}
+                seEditAddressType={seEditAddressType}
+                selectedEditAddress={selectedEditAddress}
+                editAddressType={editAddressType}
+                customAddressName={customAddressName}
+                apiBaseUrl={apiBaseUrl}
+                refetch={refetch}
+              />
+            )}
+          </Suspense>
 
-    {/* Phone */}
-    <div>
-      <label
-        htmlFor="phone"
-        className="block text-sm font-medium text-important"
-      >
-        Phone
-      </label>
 
-      <Input
-        id="phone"
-        type="number"
-        placeholder="Phone"
-        {...registerEdit("phone")}
-        className={`${errorsEdit.phone ? "mb-1" : "mb-4"} text-important`}
-      />
-
-      {errorsEdit.phone && (
-        <p className="text-red-500 text-sm my-1">
-          {errorsEdit.phone.message}
-        </p>
-      )}
-    </div>
-  </div>
-
-  {/* --- Row 2: Phone 2 + Email --- */}
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-    {/* Phone 2 */}
-    <div>
-      <label
-        htmlFor="phone2"
-        className="block text-sm font-medium text-important"
-      >
-        Phone 2
-      </label>
-
-      <Input
-        id="phone2"
-        type="number"
-        placeholder="Phone 2"
-        {...registerEdit("phone2")}
-        className={`${errorsEdit.phone2 ? "mb-1" : "mb-4"} text-important`}
-      />
-
-      {errorsEdit.phone2 && (
-        <p className="text-red-500 text-sm my-1">
-          {errorsEdit.phone2.message}
-        </p>
-      )}
-    </div>
-
-    {/* Email */}
-    <div>
-      <label
-        htmlFor="email"
-        className="block text-sm font-medium text-important"
-      >
-        Email
-      </label>
-
-      <Input
-        id="email"
-        type="text"
-        placeholder="Email"
-        {...registerEdit("email")}
-        className={`${errorsEdit.email ? "mb-1" : "mb-4"} text-important`}
-      />
-
-      {errorsEdit.email && (
-        <p className="text-red-500 text-sm my-1">
-          {errorsEdit.email.message}
-        </p>
-      )}
-    </div>
-  </div>
-
-  {/* --- Row 3: Comment (full width) --- */}
-  <div>
-    <label
-      htmlFor="note"
-      className="block text-sm font-medium text-important"
-    >
-      Comment
-    </label>
-
-    <Textarea
-      id="note"
-      placeholder="note"
-      {...registerEdit("note")}
-      className={`${errorsEdit.note ? "mb-1" : "mb-4"} text-important`}
-    />
-
-    {errorsEdit.note && (
-      <p className="text-red-500 text-sm my-1">
-        {errorsEdit.note.message}
-      </p>
-    )}
-  </div>
-
-  {/* Buttons */}
-  <DialogFooter className="flex justify-end items-center mt-6">
-    {lodaingEditUserData ? (
-      <Button
-        type="submit"
-        disabled
-        className="w-[150px] flex items-center justify-center"
-      >
-        <FaSpinner className="animate-spin mr-2" />
-      </Button>
-    ) : (
-      <Button type="submit" className="w-[150px]">Save Changes</Button>
-    )}
-  </DialogFooter>
-</form>
-
-              </DialogContent>
-            </Dialog>
-          )}
-          <EditAddressDiaolg
-            openEditAddressDialog={openEditAddressDialog}
-            setOpenEditAddressDialog={setOpenEditAddressDialog}
-            color={color}
-            theme={theme}
-            areasOptions={areasOptions}
-            handleChangeArea={handleChangeArea}
-            token={token}
-            phone={phone}
-            queryClient={queryClient}
-            setCustomAddressName={setCustomAddressName}
-            seEditAddressType={seEditAddressType}
-            selectedEditAddress={selectedEditAddress}
-            editAddressType={editAddressType}
-            customAddressName={customAddressName}
-            apiBaseUrl={apiBaseUrl}
-            refetch={refetch}
-          />
 
         </>
       </div>
@@ -4657,135 +3088,3 @@ function CreateOrder({ params }) {
 }
 
 export default CreateOrder;
-
-  //  <form
-  //                 onSubmit={handleSubmitEdit(onSubmitEditUserData)}
-  //                 className="space-y-1"
-  //               >
-  //                 <label
-  //                   htmlFor="username"
-  //                   className="block text-sm font-medium text-important"
-  //                 >
-  //                   Username
-  //                 </label>
-
-  //                 <Input
-  //                   id="username"
-  //                   type="text"
-  //                   placeholder="Username"
-  //                   {...registerEdit("username")}
-  //                   className={`${errorsEdit.username ? "mb-1" : "mb-4"
-  //                     } text-important`}
-  //                 />
-  //                 {errorsEdit.username && (
-  //                   <p className="text-red-500 text-sm my-1">
-  //                     {errorsEdit.username.message}
-  //                   </p>
-  //                 )}
-
-
-  //                 <label
-  //                   htmlFor="phone"
-  //                   className="block text-sm font-medium text-important"
-  //                 >
-  //                   Phone
-  //                 </label>
-  //                 <Input
-  //                   id="phone"
-  //                   type="number"
-  //                   placeholder="Phone"
-  //                   {...registerEdit("phone")}
-  //                   className={`${errorsEdit.phone ? "mb-1" : "mb-4"
-  //                     } text-important`}
-  //                 />
-  //                 {errorsEdit.phone && (
-  //                   <p className="text-red-500 text-sm">
-  //                     {errorsEdit.phone.message}
-  //                   </p>
-  //                 )}
-
-  //                 {/* Phone 2 */}
-  //                 <label
-  //                   htmlFor="phone2"
-  //                   className="block text-sm font-medium text-important"
-  //                 >
-  //                   Phone 2
-  //                 </label>
-  //                 <Input
-  //                   id="phone2"
-  //                   type="number"
-  //                   placeholder="Phone 2"
-  //                   {...registerEdit("phone2", { required: false })}
-  //                   className={`${errorsEdit.phone2 ? "mb-1" : "mb-4"
-  //                     } text-important`}
-  //                 />
-  //                 {errorsEdit.phone2 && (
-  //                   <p className="text-red-500 text-sm mt-1">
-  //                     {errorsEdit.phone2.message}
-  //                   </p>
-  //                 )}
-
- 
-  //                 <label
-  //                   htmlFor="email"
-  //                   className="block text-sm font-medium text-important"
-  //                 >
-  //                   Email
-  //                 </label>
-  //                 <Input
-  //                   id="email"
-  //                   type="text"
-  //                   placeholder="Email"
-  //                   {...registerEdit("email", { required: false })}
-  //                   className={`${errorsEdit.email ? "mb-1" : "mb-4"
-  //                     } text-important`}
-  //                 />
-  //                 {errorsEdit.email && (
-  //                   <p className="text-red-500 text-sm mt-1">
-  //                     {errorsEdit.email.message}
-  //                   </p>
-  //                 )}
-  //                 <label
-  //                   htmlFor="note"
-  //                   className="block text-sm font-medium text-important"
-  //                 >
-  //                   comment
-  //                 </label>
-
-  //                 <Textarea
-  //                   id="note"
-  //                   type="text"
-  //                   placeholder="note"
-  //                   {...registerEdit("note")}
-  //                   className={`${errorsEdit.note ? "mb-1" : "mb-4"
-  //                     } text-important`}
-  //                 />
-  //                 {errorsEdit.note && (
-  //                   <p className="text-red-500 text-sm my-1">
-  //                     {errorsEdit.note.message}
-  //                   </p>
-  //                 )}
-  //                 <div className="mt-3">
-  //                   <DialogFooter className="flex justify-between items-center mt-4">
-  //                     <DialogClose asChild>
-
-
-  //                     </DialogClose>
-
-  //                     {lodaingEditUserData ? (
-  //                       <Button
-  //                         type="submit"
-  //                         disabled
-  //                         className="w-[150px] flex items-center justify-center"
-  //                       >
-  //                         <FaSpinner className="animate-spin mr-2" />
-
-  //                       </Button>
-  //                     ) : (
-  //                       <Button type="submit" className="w-[150px]">
-  //                         Save Changes
-  //                       </Button>
-  //                     )}
-  //                   </DialogFooter>
-  //                 </div>
-  //               </form>

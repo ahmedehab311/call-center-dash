@@ -14,12 +14,12 @@ import {
 import { toast } from "react-hot-toast";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createAddress, createUser } from "../apICallCenter/apisUser";
+import { createAddress,createUser } from "../../../../apICallCenter/apisUser";
 import { selectStyles } from "@/lib/utils";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import { addUserSchema } from "./shcemas/addUserSchema";
-import { FaSpinner } from "react-icons/fa";
-function NewUserDialog({
+import { addUserSchema } from "../../../shcemas/addUserSchema";
+import { FaSpinner } from "react-icons/fa"; 
+function  NewUserDialog({
   isNewUserDialogOpen,
   setIsNewUserDialogOpen,
   selectedAddressType,

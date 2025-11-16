@@ -15,9 +15,9 @@ import {
 import { z } from "zod";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createAddress } from "../apICallCenter/apisUser";
+import { createAddress } from "../../../../apICallCenter/apisUser";
 import { selectStyles } from "@/lib/utils";
-import { addAddressSchema } from "./shcemas/addAddressSchema";
+import { addAddressSchema } from "../../../shcemas/addAddressSchema";
 import { FaSpinner } from "react-icons/fa";
 function NewAddressDialog({
   color,

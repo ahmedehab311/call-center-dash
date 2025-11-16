@@ -17,9 +17,9 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { selectStyles } from "@/lib/utils";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import { updateUserAddress } from "../apICallCenter/apisUser";
+import { updateUserAddress } from "../../../../apICallCenter/apisUser";
 import { FaSpinner } from "react-icons/fa";
-import { editUserAddressSchema } from "./shcemas/editUserAddressSchema";
+import { editUserAddressSchema } from "../../../shcemas/editUserAddressSchema";
 function EditAddressDiaolg({
   color,
   theme,

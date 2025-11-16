@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from "react-hot-toast";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
-import { deleteAddress } from "../apICallCenter/apisUser";
+import { deleteAddress } from "../../../../apICallCenter/apisUser";
 function DeleteAddressFotUser({
   token,
   apiBaseUrl,

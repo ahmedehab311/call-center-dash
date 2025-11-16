@@ -97,10 +97,6 @@ export default function OrderViewPage({ params }) {
   const [pendingStatus, setPendingStatus] = useState(null)
   const [pendingComplaintStatus, setPendingComplaintStatus] = useState(null)
 
-  // console.log("pendingStatus", pendingStatus);
-  // console.log("selectedStatus", selectedStatus);
-  console.log("pendingComplaintStatus", pendingComplaintStatus);
-
   const {
     data: ViewOrder,
     isLoading: isLoadingViewOrder,
