@@ -159,23 +159,23 @@ export function BasicDataTable({
           const status = row["status"]?.toLowerCase();
           const colorClass = statusStyles[status] || "text-red-400";
           return (
-            // <div className="flex flex-col">
-            //   <span className={` ${row.allItemsZero ? "text-red-800" : "text-important"}`}>{row["Invoice Id"]}</span>
-            //   <span className={`text-sm ${colorClass} font-se`}>
-            //     {row["status"]}
-            //   </span>
-            // </div>
             <div className="flex flex-col">
-              <span className="flex items-center gap-1 text-important">
-                <ComplaintIcon />
-                <span className={` ${row.allItemsZero ? "text-red-500" : "text-important"}`}>  {row["Invoice Id"]}</span>
-
-              </span>
-
+              <span className={` ${row.allItemsZero ? "text-red-800" : "text-important"}`}>{row["Invoice Id"]}</span>
               <span className={`text-sm ${colorClass} font-se`}>
                 {row["status"]}
               </span>
             </div>
+            // <div className="flex flex-col">
+            //   <span className="flex items-center gap-1 text-important">
+            //     <ComplaintIcon />
+            //     <span className={` ${row.allItemsZero ? "text-red-500" : "text-important"}`}>  {row["Invoice Id"]}</span>
+
+            //   </span>
+
+            //   <span className={`text-sm ${colorClass} font-se`}>
+            //     {row["status"]}
+            //   </span>
+            // </div>
           );
         },
       },

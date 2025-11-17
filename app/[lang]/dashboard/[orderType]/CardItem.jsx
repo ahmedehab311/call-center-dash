@@ -30,7 +30,7 @@ export const CardItem = ({ item, language, handleItemClick, placeholderImg, item
           alt={item?.name_en}
           width={150}
           height={150}
-          className={`w-full h-full object-cover transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"
+          className={`w-full h-full object-none transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"
             }`}
           onLoadingComplete={() => setLoaded(true)}
         />
