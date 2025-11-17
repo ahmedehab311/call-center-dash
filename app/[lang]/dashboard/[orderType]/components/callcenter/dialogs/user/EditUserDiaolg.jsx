@@ -15,8 +15,10 @@ function EditUserDialog({
   registerEdit,
   errorsEdit,
   lodaingEditUserData,
-  setLodaingEditUserData, refetch, selectedAddress, setSelectedAddress, token, apiBaseUrl,setValueEdit
+  setLodaingEditUserData, refetch, selectedAddress, setSelectedAddress, token, apiBaseUrl, setValueEdit
 }) {
+  console.log("edit user");
+
   useEffect(() => {
     if (selectedUser?.id) {
       setValueEdit("username", selectedUser.user_name);

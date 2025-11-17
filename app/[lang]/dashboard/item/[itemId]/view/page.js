@@ -217,7 +217,7 @@ function ViewAndEditItem() {
             error={error}
             isEmpty={!Item || (typeof Item === "object" && Object.keys(Item).length === 0)}
             emptyMessage={`No item details found`}
-            loadingMessage={`Loading item details...`}
+            loadingMessage={`Loading item details`}
             errorMessage={`Error loading item details`}
           >
             <div className="flex items-center gap-2 w-full">

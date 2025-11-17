@@ -36,7 +36,7 @@ export default function LastOrdersDialog({
                     error={error}
                     isEmpty={orders?.length === 0}
                     emptyMessage="No orders found"
-                    loadingMessage="Loading orders ..."
+                    loadingMessage="Loading orders"
                     errorMessage="Error loading orders "
                 >
                     <Tabs

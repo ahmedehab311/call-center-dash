@@ -17,15 +17,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -51,7 +42,6 @@ import {
   createOrder,
   fetchUserByPhone,
 } from "./apICallCenter/apisUser";
-// import { BASE_URL_iamge } from "@/api/BaseUrl";
 import { BASE_URL } from "@/api/BaseUrl";
 import { z } from "zod";
 import { useForm, Controller, set } from "react-hook-form";
@@ -67,12 +57,7 @@ import { Admin } from "@/components/icons/index";
 import { Textarea } from "@/components/ui/textarea";
 import { useSidebar } from "@/store/index";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import Link from "next/link";
 // import DialogItemForMenu from "./components/DialogItemForMenu";
-// import NewAddressDialog from "./components/NewAddressDialog";
-// import NewUserDialog from "./components/NewUserDialog";
-// import EditAddressDiaolg from "./components/callcenter/dialogs/address/EditAddressDiaolg";
-// import DeleteAddressFotUser from "./components/DeleteAddressFotUser";
 import Cookies from "js-cookie";
 import { notFound, useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
@@ -81,11 +66,9 @@ import placeholderImg from "./fsr-placeholder.webp"
 import InfiniteScroll from "react-infinite-scroll-component";
 import { CardItem } from "./CardItem";
 import RestaurantChangeAlert from "../../components/aletrs/RestaurantChangeAlert";
-// import DeleteAddressAlert from "./components/callcenter/dialogs/address/DeleteAddressAlert";
 import ShowAlertBranchAlert from "../../components/aletrs/ShowAlertBranchAlert";
 import DeleteItemFromCartAlert from "../../components/aletrs/DeleteItemFromCartAlert";
 import CancelOrderAlert from "../../components/aletrs/CancelOrderAlert";
-// import NewUserDialog from "./components/NewUserDialog";
 import { useSession } from "@/provider/SessionContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import StatusHandler from "@/lib/StatusHandler";
@@ -190,12 +173,14 @@ function CreateOrder({ params }) {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["RestaurantsList"],
+    queryKey: ["RestaurantsList", apiBaseUrl],
     // queryFn: fetchRestaurantsList(token),
     queryFn: () => fetchRestaurantsList(token, apiBaseUrl),
     enabled: !!token,
     retry: false,
     refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
 
   });
   //  console.log("apiBaseUrl", apiBaseUrl);
@@ -205,7 +190,7 @@ function CreateOrder({ params }) {
     errorBranchs,
     refetch: refetchBranches,
   } = useQuery({
-    queryKey: ["BranchesList", selectedRestaurantId, selectedAddress?.area],
+    queryKey: ["BranchesList", selectedRestaurantId, selectedAddress?.area, apiBaseUrl],
     queryFn: () =>
       fetchBranches(
         selectedRestaurantId,
@@ -216,6 +201,8 @@ function CreateOrder({ params }) {
     enabled: !!selectedRestaurantId && !!token,
     retry: false,
     refetchOnReconnect: true,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
   // if (process.env.NODE_ENV === "development") {
   //   console.log("apiBaseUrl from create order", apiBaseUrl);
@@ -226,10 +213,11 @@ function CreateOrder({ params }) {
     isLoadingAreas,
     errorAreas,
   } = useQuery({
-    queryKey: ["AreasList"],
+    queryKey: ["AreasList", apiBaseUrl],
     queryFn: () => fetchAreas(apiBaseUrl),
     retry: false,
-    refetchOnReconnect: true,
+    refetchOnReconnect: true, refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   const {
@@ -241,17 +229,20 @@ function CreateOrder({ params }) {
     queryFn: () => fetchorderSource(selectedRestaurantId, token, apiBaseUrl),
     enabled: !!token,
     retry: false,
-    refetchOnReconnect: true,
+    refetchOnReconnect: true, refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
   const {
     data: Tax,
     isLoadingTax,
     errosTax,
   } = useQuery({
-    queryKey: ["TaxList"],
+    queryKey: ["TaxList", apiBaseUrl],
     queryFn: () => fetchTax(apiBaseUrl),
     retry: false,
-    refetchOnReconnect: true,
+    refetchOnReconnect: true, 
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   const {
@@ -260,7 +251,7 @@ function CreateOrder({ params }) {
     error: errorMenu,
     refetch: refetchMenu,
   } = useQuery({
-    queryKey: ["menuList", selectedRestaurantId, SelectedBranchPriceist],
+    queryKey: ["menuList", selectedRestaurantId, SelectedBranchPriceist, apiBaseUrl],
     queryFn: () =>
       fetchMenu(
         selectedRestaurantId,
@@ -275,7 +266,8 @@ function CreateOrder({ params }) {
     keepPreviousData: true,
     retry: false,
     refetchOnReconnect: true,
-
+    refetchOnWindowFocus: false,
+    refetchOnMount: false
   });
 
   const sections = menu?.sections?.length > 0
@@ -309,7 +301,7 @@ function CreateOrder({ params }) {
     error: errorUserDataForSearch,
     refetch,
   } = useQuery({
-    queryKey: ["userSearch", search],
+    queryKey: ["userSearch", search, apiBaseUrl],
     queryFn: () => fetchUserByPhone(search.trim(), token, apiBaseUrl),
     enabled: false,
     cacheTime: 0,
@@ -2215,7 +2207,7 @@ function CreateOrder({ params }) {
                   error={errorMenu}
                   isEmpty={menu?.empty === true}
                   emptyMessage={menu?.messageRes || "No menu found"}
-                  loadingMessage="Loading menu..."
+                  loadingMessage="Loading menu"
                   errorMessage="Error loading menu "
                 >
                   {filteredSections.map((section) => (
@@ -2286,49 +2278,45 @@ function CreateOrder({ params }) {
               />
             )}
             <>
-              <Suspense fallback={null}>
-                {isNewUserDialogOpen && (
-                  <NewUserDialog
-                    isNewUserDialogOpen={isNewUserDialogOpen}
-                    setIsNewUserDialogOpen={setIsNewUserDialogOpen}
-                    selectedAddressType={selectedAddressType}
-                    areasOptions={areasOptions}
-                    handleChangeArea={handleChangeArea}
-                    theme={theme}
-                    color={color}
-                    setLoading={setLoading}
-                    token={token}
-                    apiBaseUrl={apiBaseUrl}
-                    editAddressType={editAddressType}
-                    setCustomAddressName={setCustomAddressName}
-                    setSelectedAddressType={setSelectedAddressType}
-                  />
-                )}
-              </Suspense>
+              {isNewUserDialogOpen && (
+                <NewUserDialog
+                  isNewUserDialogOpen={isNewUserDialogOpen}
+                  setIsNewUserDialogOpen={setIsNewUserDialogOpen}
+                  selectedAddressType={selectedAddressType}
+                  areasOptions={areasOptions}
+                  handleChangeArea={handleChangeArea}
+                  theme={theme}
+                  color={color}
+                  setLoading={setLoading}
+                  token={token}
+                  apiBaseUrl={apiBaseUrl}
+                  editAddressType={editAddressType}
+                  setCustomAddressName={setCustomAddressName}
+                  setSelectedAddressType={setSelectedAddressType}
+                />
+              )}
 
-              <Suspense fallback={null}>
-                {isNewAddressDialogOpen && (
-                  <NewAddressDialog
-                    isNewAddressDialogOpen={isNewAddressDialogOpen}
-                    setIsNewAddressDialogOpen={setIsNewAddressDialogOpen}
-                    setIsNewUserDialogOpen={setIsNewUserDialogOpen}
-                    addAddressType={addAddressType}
-                    areasOptions={areasOptions}
-                    handleChangeArea={handleChangeArea}
-                    theme={theme}
-                    color={color}
-                    setLoading={setLoading}
-                    selectedUser={selectedUser}
-                    token={token}
-                    phone={phone}
-                    setaddAddressType={setaddAddressType}
-                    QueryClient={queryClient}
-                    selectedAddressType={selectedAddressType}
-                    apiBaseUrl={apiBaseUrl}
-                    refetch={refetch}
-                  />
-                )}
-              </Suspense>
+              {isNewAddressDialogOpen && (
+                <NewAddressDialog
+                  isNewAddressDialogOpen={isNewAddressDialogOpen}
+                  setIsNewAddressDialogOpen={setIsNewAddressDialogOpen}
+                  setIsNewUserDialogOpen={setIsNewUserDialogOpen}
+                  addAddressType={addAddressType}
+                  areasOptions={areasOptions}
+                  handleChangeArea={handleChangeArea}
+                  theme={theme}
+                  color={color}
+                  setLoading={setLoading}
+                  selectedUser={selectedUser}
+                  token={token}
+                  phone={phone}
+                  setaddAddressType={setaddAddressType}
+                  QueryClient={queryClient}
+                  selectedAddressType={selectedAddressType}
+                  apiBaseUrl={apiBaseUrl}
+                  refetch={refetch}
+                />
+              )}
               <LastOrdersDialog selectedUser={selectedUser}
                 iSLastOrderDialogOpen={iSLastOrderDialogOpen}
                 setLastOrderDialogOpen={setLastOrderDialogOpen}
@@ -2511,7 +2499,7 @@ function CreateOrder({ params }) {
                 isEmpty={selectedUser?.success === false && selectedUser?.message}
                 error={errorUserDataForSearch}
                 emptyMessage={selectedUser?.message}
-                loadingMessage={`Loading...`}
+                loadingMessage={`Loading user`}
                 errorMessage={`Error loading user`}
               >
                 {selectedUser && hasSearched && (
@@ -3045,52 +3033,44 @@ function CreateOrder({ params }) {
           )}
         </div>
         <>
-          <Suspense fallback={null}>
-            {openEditDialog && (
-              <EditUserDialog
-                openEditDialog={openEditDialog}
-                setOpenEditDialog={setOpenEditDialog}
-                selectedUser={selectedUser}
-                selectedAddress={selectedAddress}
-                setSelectedAddress={setSelectedAddress}
-                setValueEdit={setValueEdit}
-                handleSubmitEdit={handleSubmitEdit}
-                registerEdit={registerEdit}
-                errorsEdit={errorsEdit}
-                lodaingEditUserData={lodaingEditUserData}
-                setLodaingEditUserData={setLodaingEditUserData}
-                token={token}
-                apiBaseUrl={apiBaseUrl}
-                refetch={refetch}
-              />
-            )}
-          </Suspense>
-
-          <Suspense fallback={null}>
-            {openEditAddressDialog && (
-              <EditAddressDialog
-                openEditAddressDialog={openEditAddressDialog}
-                setOpenEditAddressDialog={setOpenEditAddressDialog}
-                color={color}
-                theme={theme}
-                areasOptions={areasOptions}
-                handleChangeArea={handleChangeArea}
-                token={token}
-                phone={phone}
-                queryClient={queryClient}
-                setCustomAddressName={setCustomAddressName}
-                seEditAddressType={seEditAddressType}
-                selectedEditAddress={selectedEditAddress}
-                editAddressType={editAddressType}
-                customAddressName={customAddressName}
-                apiBaseUrl={apiBaseUrl}
-                refetch={refetch}
-              />
-            )}
-          </Suspense>
+          {openEditDialog && (
+            <EditUserDialog
+              openEditDialog={openEditDialog}
+              setOpenEditDialog={setOpenEditDialog}
+              selectedUser={selectedUser}
+              selectedAddress={selectedAddress}
+              setSelectedAddress={setSelectedAddress}
+              setValueEdit={setValueEdit}
+              handleSubmitEdit={handleSubmitEdit}
+              registerEdit={registerEdit}
+              errorsEdit={errorsEdit}
+              lodaingEditUserData={lodaingEditUserData}
+              setLodaingEditUserData={setLodaingEditUserData}
+              token={token}
+              apiBaseUrl={apiBaseUrl}
+              refetch={refetch}
+            />
+          )}
 
 
-
+          <EditAddressDialog
+            openEditAddressDialog={openEditAddressDialog}
+            setOpenEditAddressDialog={setOpenEditAddressDialog}
+            color={color}
+            theme={theme}
+            areasOptions={areasOptions}
+            handleChangeArea={handleChangeArea}
+            token={token}
+            phone={phone}
+            queryClient={queryClient}
+            setCustomAddressName={setCustomAddressName}
+            seEditAddressType={seEditAddressType}
+            selectedEditAddress={selectedEditAddress}
+            editAddressType={editAddressType}
+            customAddressName={customAddressName}
+            apiBaseUrl={apiBaseUrl}
+            refetch={refetch}
+          />
         </>
       </div>
     </div>

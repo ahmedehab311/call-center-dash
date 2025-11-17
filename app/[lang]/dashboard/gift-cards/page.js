@@ -451,7 +451,7 @@ function GiftCards() {
           error={errorFetchCards}
           isEmpty={Cards?.length === 0}
           emptyMessage={`No ${labelLoadingCards} found`}
-          loadingMessage={`Loading ${labelLoadingCards}...`}
+          loadingMessage={`Loading ${labelLoadingCards}`}
           errorMessage={`Error loading ${labelLoadingCards}`}>
           <Table className="rounded-lg border border-default-200 shadow-sm">
 
@@ -591,7 +591,7 @@ function GiftCards() {
                             error={errorFetchCard}
                             isEmpty={Card?.transactions?.length === 0}
                             emptyMessage={`No ${labelLoadingOneCardtransactions} found`}
-                            loadingMessage={`Loading ${labelLoadingOneCardtransactions}...`}
+                            loadingMessage={`Loading ${labelLoadingOneCardtransactions}`}
                             errorMessage={`Error loading ${labelLoadingOneCardtransactions}`}
                           >
                             {Card?.transactions && Card.transactions.length > 0 && (

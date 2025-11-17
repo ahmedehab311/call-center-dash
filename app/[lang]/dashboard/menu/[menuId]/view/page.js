@@ -152,8 +152,9 @@ function ViewAndEditMenu() {
         error={error}
         isEmpty={!Menu || (typeof Menu === "object" && Object.keys(Menu).length === 0)}
         emptyMessage={`No ${labelStatus} details found`}
-        loadingMessage={`Loading ${labelStatus} details...`}
+        loadingMessage={`Loading ${labelStatus} details`}
         errorMessage={`Error loading ${labelStatus} details`}
+        
       >
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex  items-center gap-5  ">

@@ -18,8 +18,6 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/provider/TokenContext";
 import { getStats } from "./getStats";
 import ChartsSection from "./components/ChartsSection";
-
-
 function OrdersType() {
   const pathname = usePathname();
   const { addCustomBreadcrumbs, clearCustomBreadcrumbs } = useBreadcrumbHistory();

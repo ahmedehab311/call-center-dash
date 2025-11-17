@@ -167,7 +167,7 @@ export function getStatusColor(status) {
                     <StatusHandler
                         isLoading={isLoadingViewOrder}
                         error={errorViewOrder}
-                        loadingMessage="Loading complaint ..."
+                        loadingMessage="Loading complaint"
                         errorMessage="Error loading complaint ">
                         {complaintData ?
                             <IsDataComplaint complaintData={complaintData} setOpen={setOpen} orderId={orderId} apiBaseUrl={apiBaseUrl} token={token} refetchViewOrder={refetchViewOrder} setShowDialog={setShowDialog}   pendingComplaintStatus={pendingComplaintStatus}

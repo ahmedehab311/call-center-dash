@@ -180,7 +180,7 @@ function Complaints() {
           error={errorComplaintsData}
           isEmpty={complaintsData?.length === 0 || filteredComplaints?.length === 0}
           emptyMessage={`No complaints found`}
-          loadingMessage={`Loading complaints...`}
+          loadingMessage={`Loading complaints`}
           errorMessage={`Error loading complaints`}
         >
           <Table className="rounded-lg border border-default-200 shadow-sm ">

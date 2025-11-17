@@ -141,7 +141,7 @@ export default function SiseForItem({ params: { lang } }) {
         error={error}
         isEmpty={!Size || (typeof Size === "object" && Object.keys(Size).length === 0)}
         emptyMessage={`No size details found`}
-        loadingMessage={`Loading size details...`}
+        loadingMessage={`Loading size details`}
         errorMessage={`Error loading size details`}
       >
         <form onSubmit={handleSubmit(onSubmit)}>

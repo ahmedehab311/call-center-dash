@@ -33,6 +33,7 @@ import { Icon } from "@iconify/react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { ComplaintIcon } from "@/components/icons";
+import StatusHandler from "@/lib/StatusHandler";
 export function BasicDataTable({
   orders,
   searchUser,
@@ -465,105 +466,52 @@ export function BasicDataTable({
       </div>
 
       <div>
+
         <Table className="min-w-[800px] mt-2  rounded-xl rounded- border border-default-200 shadow-sm">
           <TableHeader className="bg-gray-200 dark:bg-gray-900 md:text-[13px] lg:text-[12px] ">
-            {table.getHeaderGroups().map((headerGroup) => (
+            {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead key={header.id} className="text-sm  md:text-[px]">
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                    </TableHead>
-                  );
-                })}
+                {headerGroup.headers.map(header => (
+                  <TableHead key={header.id} className="text-sm md:text-[px]">
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
+                ))}
               </TableRow>
             ))}
           </TableHeader>
 
           <TableBody>
-            {!isOnline ? (
-
-              <TableCell
-                colSpan={columns.length}
-                className="h-24 text-center"
-              >
-                <span className="text-red-500 flex justify-center items-center text-lg  w-full  ">
-                  🚨 Internet disconnected
-                </span>
-              </TableCell>
-            ) : isLoadingorders || isLoadingSearchUser ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  <span className="animate-pulse text-important flex justify-center items-center text-lg">
-                    Loading...
-                  </span>
-                </TableCell>
-              </TableRow>
-            ) : errororders ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  <span className=" text-important flex justify-center items-center text-lg">
-                    Error loading data.
-                  </span>
-                </TableCell>
-              </TableRow>
-            ) : isEmptySearchResult ? (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  <span className=" text-important flex justify-center items-center text-lg">
-                    No search results found.
-                  </span>
-                </TableCell>
-              </TableRow>
-            ) : table.getPaginationRowModel().rows.length > 0 ? (
-              table.getPaginationRowModel().rows.map((row) => (
+            <StatusHandler
+              isLoading={isLoadingorders || isLoadingSearchUser}
+              error={errororders}
+              isTable={true}
+              isEmpty={!errororders && table.getPaginationRowModel().rows.length === 0}
+              colSpan={columns.length}
+              errorMessage="Error loading orders"
+              emptyMessage="No found orders"
+              loadingMessage="Loading orders"
+            >
+              {table.getPaginationRowModel().rows.map(row => (
                 <TableRow
                   key={row.id}
                   className="cursor-pointer"
                   data-state={row.getIsSelected() && "selected"}
-                  onClick={() =>
-                    handleEditOrderClick(row.original["Invoice Id"])
-                  }
+                  onClick={() => handleEditOrderClick(row.original["Invoice Id"])}
                 >
-                  {row.getVisibleCells().map((cell) => (
+                  {row.getVisibleCells().map(cell => (
                     <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  <span className=" text-important flex justify-center items-center text-lg">
-                    No results.
-                  </span>
-                </TableCell>
-              </TableRow>
-            )}
+              ))}
+            </StatusHandler>
           </TableBody>
         </Table>
-      </div>
+
+      </div >
 
       <div className="flex items-center flex-wrap  justify-center gap-4 px-4 py-4">
         <div className="flex gap-2 items-center">

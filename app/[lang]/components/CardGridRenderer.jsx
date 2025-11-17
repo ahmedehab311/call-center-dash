@@ -66,7 +66,7 @@ function CardGridRenderer({
         error={error}
         isEmpty={!currentItems || currentItems.length === 0}
         emptyMessage={`No ${labelLoading} found`}
-        loadingMessage={`Loading ${labelLoading}...`}
+        loadingMessage={`Loading ${labelLoading}`}
         errorMessage={`Error loading ${labelLoading}`}
       >
         {Array.isArray(currentItems) && currentItems.length > 0 && (

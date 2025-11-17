@@ -1,8 +1,7 @@
-import { lazy } from 'react';
 
-export const NewUserDialog = lazy(() => import("./user/NewUserDialog"));
-export const LastOrdersDialog = lazy(() => import("./user/LastOrdersDialog"));
-export const EditUserDialog = lazy(() => import("./user/EditUserDiaolg"));
+export { default as NewUserDialog } from "./user/NewUserDialog";
+export { default as LastOrdersDialog } from "./user/LastOrdersDialog";
+export { default as EditUserDialog } from "./user/EditUserDiaolg";
 
 export { default as CreateOrderDialog } from "./order/CreateOrderDialog";
 

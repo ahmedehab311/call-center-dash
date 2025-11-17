@@ -225,8 +225,8 @@ function ViewAndEditSection() {
         error={error}
         isEmpty={!Section || (typeof Section === "object" && Object.keys(Section).length === 0)}
         emptyMessage={`No ${labelStatus} details found`}
-        loadingMessage={`Loading ${labelStatus} details...`}
-        errorMessage={`Error loading ${labelStatus} details...`}
+        loadingMessage={`Loading ${labelStatus} details`}
+        errorMessage={`Error loading ${labelStatus} details`}
       >
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex  items-center gap-5 ">

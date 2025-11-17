@@ -133,8 +133,8 @@ export function ViewAndEditRestaurants() {
                 error={error}
                 isEmpty={!Restaurant || (typeof Restaurant === "object" && Object.keys(Restaurant).length === 0)}
                 emptyMessage={`No ${labelStatus} details found`}
-                loadingMessage={`Loading ${labelStatus} details...`}
-                errorMessage={`Error loading ${labelStatus} details...`}
+                loadingMessage={`Loading ${labelStatus} details`}
+                errorMessage={`Error loading ${labelStatus} details`}
             >
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="flex  items-center gap-5 ">
