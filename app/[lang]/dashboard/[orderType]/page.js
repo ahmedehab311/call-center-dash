@@ -2374,7 +2374,6 @@ function CreateOrder({ params }) {
           <Card className="p-3 shadow-m rounded-lg w-full">
             <div className="flex gap-1 items-center justify-between mb-3">
               <div className="relative flex-grow">
-                {/* Group for Search + X on the right */}
                 <span className="absolute top-1/2 right-2 -translate-y-1/2 flex items-center space-x-2">
                   <Search
                     className="w-4 h-4 text-important cursor-pointer"
