@@ -14,12 +14,12 @@ import {
 import { toast } from "react-hot-toast";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createAddress,createUser } from "../../../../apICallCenter/apisUser";
+import { createAddress, createUser } from "../../../../apICallCenter/apisUser";
 import { selectStyles } from "@/lib/utils";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { addUserSchema } from "../../../shcemas/addUserSchema";
-import { FaSpinner } from "react-icons/fa"; 
-function  NewUserDialog({
+import { FaSpinner } from "react-icons/fa";
+function NewUserDialog({
   isNewUserDialogOpen,
   setIsNewUserDialogOpen,
   selectedAddressType,
@@ -39,6 +39,7 @@ function  NewUserDialog({
     handleSubmit: handleSubmitAddNewUser,
     setValue: setValueAddNewUser,
     reset: resetAddNewUser,
+    setFocus: setFocusAddNewUser,
     trigger,
     formState: { errors: errorsAddNewUser },
   } = useForm({ resolver: zodResolver(addUserSchema), mode: "onSubmit" });
@@ -115,6 +116,30 @@ function  NewUserDialog({
       // setValueEditAddressUser("name", type);
     }
   };
+
+  useEffect(() => {
+    if (isNewUserDialogOpen) {
+      setTimeout(() => {
+        setFocusAddNewUser("username");
+      }, 50);
+    }
+  }, [isNewUserDialogOpen, setFocusAddNewUser]);
+   useEffect(() => {
+      function handleEnter(e) {
+        if (!isNewUserDialogOpen) return
+        if (e.key === 'Enter') {
+          e.preventDefault();
+  
+          handleSubmitAddNewUser(onSubmitAddUserData)();
+  
+        }
+      }
+      window.addEventListener('keydown', handleEnter)
+      return () => {
+        window.removeEventListener('keydown', handleEnter)
+      }
+  
+    }, [isNewUserDialogOpen, onSubmitAddUserData, handleSubmitAddNewUser])
   return (
     <Dialog open={isNewUserDialogOpen} onOpenChange={setIsNewUserDialogOpen}>
       <DialogContent size="2xl">
@@ -158,6 +183,12 @@ function  NewUserDialog({
                         handleChangeArea(selectedOption);
                       }}
                       styles={selectStyles(theme, color)}
+                      autoFocus={false}
+                      blurInputOnSelect={true}
+                      controlShouldRenderValue={true}
+                      // onMenuOpen={() => {
+                      //   document.activeElement?.blur();
+                      // }}
                     />
                   )}
                 />

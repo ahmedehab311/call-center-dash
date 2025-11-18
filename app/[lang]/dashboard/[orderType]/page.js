@@ -126,6 +126,7 @@ function CreateOrder({ params }) {
     register: registerEdit,
     handleSubmit: handleSubmitEdit,
     setValue: setValueEdit,
+    setFocus: setFocusEdit,
     formState: { errors: errorsEdit },
   } = useForm({ resolver: zodResolver(editUserDataSchema), mode: "onSubmit" });
   const {
@@ -135,6 +136,7 @@ function CreateOrder({ params }) {
     setValue: setValueCreateOrder,
     getValues: getValueCreateOrder,
     reset: resetCreateOrder,
+    setFocus: setFocusCreateOrder,
     formState: { errors: errorsCreateOrder },
   } = useForm({
     resolver: zodResolver(createOrderSchema),
@@ -240,7 +242,7 @@ function CreateOrder({ params }) {
     queryKey: ["TaxList", apiBaseUrl],
     queryFn: () => fetchTax(apiBaseUrl),
     retry: false,
-    refetchOnReconnect: true, 
+    refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     refetchOnMount: false
   });
@@ -387,11 +389,20 @@ function CreateOrder({ params }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
+  const searchInputRef = useRef(null);
 
   const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards", "complaints"];
   if (!validRoutes.includes(orderType)) {
     notFound();
   }
+
+  useEffect(() => {
+    if (searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, []);
+
+
   useEffect(() => {
     const extrasTotal =
       Object.values(selectedItem?.selectedExtras || {})
@@ -1125,6 +1136,9 @@ function CreateOrder({ params }) {
     setCartItems([]);
     setIsEditMode(false);
     queryClient.setQueryData(["userSearch", search], null);
+    if (searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
   };
 
   const [selectedEditAddress, setSelectedEditAddress] = useState(null);
@@ -1819,7 +1833,13 @@ function CreateOrder({ params }) {
         setSelectedAddressArray([]);
         setCartItems([]);
         setIsOpenUserData(true);
-        await refetch();
+        refetch();
+        setTimeout(() => {
+          if (searchInputRef.current) {
+            searchInputRef.current.focus();
+          }
+        }, 50);
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } catch (error) {
       console.error(" خطأ في إنشاء الطلب:", error);
@@ -1971,26 +1991,23 @@ function CreateOrder({ params }) {
     setSelectedEditAddress(address);
     setOpenEditAddressDialog(true);
   };
+  const [openDeleteAddress, setOpenDeleteAddress] = useState(false);
 
   const handleDeleteAddress = async (id) => {
-    // console.log("id remove", id);
     setLodaingDeletedAddress(true);
     try {
       if (selectedAddress?.id && selectedAddress.id !== id) {
         localStorage.setItem("keepSelectedAddressId", selectedAddress.id);
       }
       const response = await deleteAddress(id, token, apiBaseUrl);
-
       toast.success("Address deleted successfully");
-      // await queryClient.invalidateQueries(["userSearch", search, phone]);
-
       await refetch();
-      // console.log("Response onSubmit delete:", response);
     } catch (error) {
       console.error("Error updating user address:", error);
       toast.error("Failed to update address. Please try again.");
     } finally {
       setLodaingDeletedAddress(false);
+      setOpenDeleteAddress(false)
     }
     const updatedAddresses = selectedAddressArray.filter(
       (addr) => addr.id !== id
@@ -2129,7 +2146,7 @@ function CreateOrder({ params }) {
     lodaingCreateOrder,
     setSelectedOrderPaymeny,
     setOrderSourceSelected,
-    setSelectedOrderType
+    setSelectedOrderType, setFocusCreateOrder
   };
   const itemProps = {
     isItemDialogOpen,
@@ -2393,6 +2410,7 @@ function CreateOrder({ params }) {
 
                 <Input
                   type="text"
+                  ref={searchInputRef}
                   placeholder="Enter phone number"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -2503,21 +2521,21 @@ function CreateOrder({ params }) {
               >
                 {selectedUser && hasSearched && (
                   <div className="mt-2 py-2 rounded-md">
+
                     <div className="flex justify-between items-center gap-3">
-                      <div className="flex justify-center items-center gap-3">
-                        <h3 className="text-lg font-semibold">{selectedUser?.user_name}</h3>
-                        <Button
-                          disabled={isEditMode}
-                          className="border border-primary"
-                          onClick={() => setOpenEditDialog(true)}
-                          variant="outline"
-                          color="orange"
-                          size="md"
-                        >
-                          <FiEdit className="w-4 h-4 text-important" />
-                        </Button>
-                      </div>
+                      <h3 className="text-lg font-semibold">{selectedUser?.user_name}</h3>
+                      <Button
+                        disabled={isEditMode}
+                        className="border border-primary"
+                        onClick={() => setOpenEditDialog(true)}
+                        variant="outline"
+                        color="orange"
+                        size="md"
+                      >
+                        <FiEdit className="w-4 h-4 text-important" />
+                      </Button>
                     </div>
+
 
                     <div className="mt-2 flex flex-col gap-4">
                       <p className="text-important">Phone: {selectedUser?.phone}</p>
@@ -2668,7 +2686,7 @@ function CreateOrder({ params }) {
                               </button>
                               <Suspense fallback={null}>
                                 <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
-                                  lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} />
+                                  lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} setOpenDeleteAddress={setOpenDeleteAddress} openDeleteAddress={openDeleteAddress} />
 
                               </Suspense>
                             </div>
@@ -3040,6 +3058,7 @@ function CreateOrder({ params }) {
               selectedAddress={selectedAddress}
               setSelectedAddress={setSelectedAddress}
               setValueEdit={setValueEdit}
+              setFocusEdit={setFocusEdit}
               handleSubmitEdit={handleSubmitEdit}
               registerEdit={registerEdit}
               errorsEdit={errorsEdit}

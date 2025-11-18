@@ -40,6 +40,8 @@ export default function OrderViewPage({ params }) {
   const [complaintData, setComplaintData] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
   const [userId, setUserId] = useState(null);
+  const [deliveryType, setDeliveryType] = useState(null);
+
 
   const {
     data: branches,
@@ -124,6 +126,7 @@ export default function OrderViewPage({ params }) {
       setOrderorderId(ViewOrder.details.id)
       setComplaintData(ViewOrder.details.complaint)
       setUserId(ViewOrder.details.user_id)
+      setDeliveryType(Number(ViewOrder.details.delivery_type))
     }
   }, [apiBaseUrl, orderId, token, ViewOrder]);
   const { handleVoidItems, cartItems, setCartItems, loadingVoid } = useVoidOrder({
@@ -296,8 +299,8 @@ export default function OrderViewPage({ params }) {
     // console.log("🔹 handleChangeStatus called with:", { selected, force, complaintStatus: complaintData?.status });
 
     if (selected.value === selectedStatus?.value) return;
-   
-    if (selected.value === "In-way" && !selectedDelivery) {
+
+    if (selected.value === "In-way" && deliveryType === 1 && !selectedDelivery) {
       setPendingStatus(selected)
       toast.error("Please choose a dispatcher first")
       dispatcherRef.current?.focus()
@@ -497,13 +500,12 @@ export default function OrderViewPage({ params }) {
           </Card>
 
 
-          <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
+          {/* <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
             <p className="mb-4">
               <span className="font-semibold">Address:</span>{" "}
               {OrderDetails?.address_info?.address1 || "Pickup"}
             </p>
 
-            {/* صفين، كل صف فيه 3 عناصر */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <span className="font-semibold">Area: </span>
@@ -531,52 +533,97 @@ export default function OrderViewPage({ params }) {
                 {OrderDetails?.address_info?.additional || "-"}
               </div>
             </div>
-          </Card>
-
-
-
+          </Card> */}
           <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
-            <div className="flex justify-between my-2 flex-wrap gap-4">
-              <p>
-                <span className="font-semibold">Name:</span>{" "}
-                {OrderDetails?.delivery?.delivery_details?.user_name || "-"}
-              </p>
-              <p>
-                <span className="font-semibold">Phone:</span>{" "}
-                {OrderDetails?.delivery?.delivery_details?.phone || "-"}
-              </p>
-              {OrderDetails?.delivery?.delivery_details?.phone2 && (
-                <p>
-                  <span className="font-semibold">Phone2:</span>{" "}
-                  {OrderDetails?.delivery?.delivery_details?.phone2 || "-"}
-                </p>
-              )}
-
-            </div>
-
-            <div className="flex items-center gap-2 mb-2">
-              <p className="text-sm min-w-[130px] font-semibold">Change dispatcher:</p>
-              <div className="flex-1">
-                <Select
-                  ref={dispatcherRef}
-                  placeholder="Change dispatcher"
-                  className="react-select"
-                  classNamePrefix="select"
-                  styles={selectStyles(theme, color)}
-                  options={DeliveryOptions}
-                  value={selectedDelivery}
-                  onChange={handleChangeDelivery}
-                  onMenuClose={handleDispatcherMenuClose}
-                  isDisabled={
-                    OrderDetails?.status === "Delivered" ||
-                    OrderDetails?.status === "Canceled" ||
-                    OrderDetails?.status === "Rejected"
-                  }
-                />
+            {deliveryType === 2 ? (
+              // حالة Pickup
+              <div className="text-center py-8">
+                <p className="text-2xl font-bold text-important uppercase">pickup</p>
               </div>
-            </div>
+            ) : (
+              // حالة التوصيل العادي
+              <>
+                <p className="mb-4">
+                  <span className="font-semibold">Address:</span>{" "}
+                  {OrderDetails?.address_info?.address1 || ""}
+                </p>
 
+                {/* صفين، كل صف فيه 3 عناصر */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <span className="font-semibold">Area: </span>
+                    {OrderDetails?.address_info?.area_details?.area_name_en || "-"}
+                  </div>
+                  <div>
+                    <span className="font-semibold">Floor: </span>
+                    {OrderDetails?.address_info?.floor || "-"}
+                  </div>
+                  <div>
+                    <span className="font-semibold">Street: </span>
+                    {OrderDetails?.address_info?.street || "-"}
+                  </div>
+
+                  <div>
+                    <span className="font-semibold">Building: </span>
+                    {OrderDetails?.address_info?.building || "-"}
+                  </div>
+                  <div>
+                    <span className="font-semibold">Apartment: </span>
+                    {OrderDetails?.address_info?.apartment || "-"}
+                  </div>
+                  <div>
+                    <span className="font-semibold">Additional Info: </span>
+                    {OrderDetails?.address_info?.additional || "-"}
+                  </div>
+                </div>
+              </>
+            )}
           </Card>
+
+          {deliveryType === 1 && (
+            <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
+              <div className="flex justify-between my-2 flex-wrap gap-4">
+                <p>
+                  <span className="font-semibold">Name:</span>{" "}
+                  {OrderDetails?.delivery?.delivery_details?.user_name || "-"}
+                </p>
+                <p>
+                  <span className="font-semibold">Phone:</span>{" "}
+                  {OrderDetails?.delivery?.delivery_details?.phone || "-"}
+                </p>
+                {OrderDetails?.delivery?.delivery_details?.phone2 && (
+                  <p>
+                    <span className="font-semibold">Phone2:</span>{" "}
+                    {OrderDetails?.delivery?.delivery_details?.phone2 || "-"}
+                  </p>
+                )}
+
+              </div>
+
+              <div className="flex items-center gap-2 mb-2">
+                <p className="text-sm min-w-[130px] font-semibold">Change dispatcher:</p>
+                <div className="flex-1">
+                  <Select
+                    ref={dispatcherRef}
+                    placeholder="Change dispatcher"
+                    className="react-select"
+                    classNamePrefix="select"
+                    styles={selectStyles(theme, color)}
+                    options={DeliveryOptions}
+                    value={selectedDelivery}
+                    onChange={handleChangeDelivery}
+                    onMenuClose={handleDispatcherMenuClose}
+                    isDisabled={
+                      OrderDetails?.status === "Delivered" ||
+                      OrderDetails?.status === "Canceled" ||
+                      OrderDetails?.status === "Rejected"
+                    }
+                  />
+                </div>
+              </div>
+
+            </Card>
+          )}
         </div>
       </div>
 

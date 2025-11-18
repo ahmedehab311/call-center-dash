@@ -33,6 +33,22 @@ function ItemDialog(prop) {
     heights,
     handleSelectCondiment
   } = prop
+
+  useEffect(() => {
+    function handleEnter(e) {
+      if (!isItemDialogOpen) return
+      if (e.key === 'Enter') {
+        e.preventDefault();
+
+        handleAddToCart()
+      }
+    }
+    window.addEventListener('keydown', handleEnter)
+    return () => {
+      window.removeEventListener('keydown', handleEnter)
+    }
+
+  }, [isItemDialogOpen, handleAddToCart])
   return (
     <Dialog
       open={isItemDialogOpen}
@@ -59,12 +75,29 @@ function ItemDialog(prop) {
               type="number"
               step="0.001"
               value={counter}
+              onFocus={() => {
+                if (counter === 1) {
+                  setCounter('')
+                }
+              }}
+              onBlur={() => {
+                if (counter === '' || Number(counter) < 1) {
+                  setCounter(1)
+                }
+              }}
               onInput={(e) => {
                 if (e.target.value.length > 4) {
                   e.target.value = e.target.value.slice(0, 4);
                 }
               }}
               onChange={(e) => {
+
+                const val = e.target.value
+                if (val === "") {
+                  setCounter("")
+                  return
+                }
+
                 const value = parseFloat(e.target.value);
                 if (!isNaN(value) && value >= 0.1) {
 
@@ -249,7 +282,6 @@ function ItemDialog(prop) {
                         </span>
                       )}
 
-                      {/* أزرار + و - لو الماكس > 1 */}
                       {group.type !== "option" && condiment.max !== 1 && (
                         <div className="flex items-center gap-1 ml-2">
                           {quantity > 0 && (

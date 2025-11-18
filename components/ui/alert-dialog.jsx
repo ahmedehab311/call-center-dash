@@ -22,6 +22,14 @@ const AlertDialogOverlay = React.forwardRef(
       )}
       {...props}
       ref={ref}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          const cancelButton = document.querySelector('button[data-cancel]');
+          if (cancelButton) {
+            cancelButton.click();
+          }
+        }
+      }}
     />
   )
 );

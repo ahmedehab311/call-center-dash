@@ -135,6 +135,8 @@ function NewAddressDialog({
                     field.onChange(selectedOption);
                     handleChangeArea(selectedOption);
                   }}
+                  autoFocus={false}
+                  blurInputOnSelect={true}
                   styles={selectStyles(theme, color)}
                 />
               )}

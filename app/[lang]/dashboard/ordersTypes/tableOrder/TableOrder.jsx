@@ -482,7 +482,7 @@ export function BasicDataTable({
             ))}
           </TableHeader>
 
-          <TableBody>
+          <TableBody className={`${(isLoadingorders || isLoadingSearchUser || table.getPaginationRowModel().rows.length === 0) ? "py-4" : ""}`}>
             <StatusHandler
               isLoading={isLoadingorders || isLoadingSearchUser}
               error={errororders}
@@ -492,6 +492,7 @@ export function BasicDataTable({
               errorMessage="Error loading orders"
               emptyMessage="No found orders"
               loadingMessage="Loading orders"
+               tableCellClassName="py-4" 
             >
               {table.getPaginationRowModel().rows.map(row => (
                 <TableRow

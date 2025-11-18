@@ -9,6 +9,7 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useEffect, useRef } from "react";
 import { FiTrash2 } from "react-icons/fi";
 
 function DeleteAddressAlert({
@@ -16,6 +17,23 @@ function DeleteAddressAlert({
     lodaingEditDeletedAddress,
     address, isEditMode
 }) {
+  const okButtonRef = useRef(null);
+
+    useEffect(() => {
+        function handleEnter(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (okButtonRef.current && !okButtonRef.current.disabled) {
+                    okButtonRef.current.click();
+                }
+            }
+        }
+        
+        window.addEventListener('keydown', handleEnter);
+        return () => {
+            window.removeEventListener('keydown', handleEnter);
+        };
+    }, []);
     return (
 
         <AlertDialog>
@@ -44,7 +62,8 @@ function DeleteAddressAlert({
                         Cancel
                     </AlertDialogCancel>
 
-                    <AlertDialogAction
+                    <AlertDialogAction 
+                    ref={okButtonRef}
                         className="bg-destructive hover:bg-destructive/80"
                         onClick={() => handleDeleteAddress(address.id)}
                         disabled={lodaingEditDeletedAddress}

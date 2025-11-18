@@ -134,6 +134,22 @@ function EditAddressDiaolg({
 
     }
   };
+
+  useEffect(() => {
+    function handleEnter(e) {
+      if (!openEditAddressDialog) return
+      if (e.key === 'Enter') {
+        e.preventDefault();
+
+        handleEditAddressUser(onSubmitEditUserAddress)()
+      }
+    }
+    window.addEventListener('keydown', handleEnter)
+    return () => {
+      window.removeEventListener('keydown', handleEnter)
+    }
+
+  }, [openEditAddressDialog, handleEditAddressUser, onSubmitEditUserAddress])
   return (
     <Dialog
       open={openEditAddressDialog}
@@ -171,6 +187,8 @@ function EditAddressDiaolg({
                     field.onChange(selectedOption);
                     handleChangeArea(selectedOption);
                   }}
+                  autoFocus={false}
+                  blurInputOnSelect={true}
                   styles={selectStyles(theme, color)}
                 />
               )}

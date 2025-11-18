@@ -15,10 +15,8 @@ function EditUserDialog({
   registerEdit,
   errorsEdit,
   lodaingEditUserData,
-  setLodaingEditUserData, refetch, selectedAddress, setSelectedAddress, token, apiBaseUrl, setValueEdit
+  setLodaingEditUserData, refetch, selectedAddress, setSelectedAddress, token, apiBaseUrl, setValueEdit, setFocusEdit
 }) {
-  console.log("edit user");
-
   useEffect(() => {
     if (selectedUser?.id) {
       setValueEdit("username", selectedUser.user_name);
@@ -28,6 +26,7 @@ function EditUserDialog({
       setValueEdit("note", selectedUser.user.note || "");
     }
   }, [selectedUser, selectedAddress, setValueEdit]);
+
   const onSubmitEditUserData = async (data) => {
     console.log("data", data);
 
@@ -69,7 +68,30 @@ function EditUserDialog({
     }
   };
 
+  useEffect(() => {
+    function handleEnter(e) {
+      if (!openEditDialog) return
+      if (e.key === 'Enter') {
+        e.preventDefault();
 
+        handleSubmitEdit(onSubmitEditUserData)();
+
+      }
+    }
+    window.addEventListener('keydown', handleEnter)
+    return () => {
+      window.removeEventListener('keydown', handleEnter)
+    }
+
+  }, [openEditDialog, onSubmitEditUserData, handleSubmitEdit])
+
+  useEffect(() => {
+    if (openEditDialog) {
+      setTimeout(() => {
+        setFocusEdit("username");
+      }, 50);
+    }
+  }, [openEditDialog, setFocusEdit]);
   if (!openEditDialog || !selectedUser?.id) return null;
 
   return (

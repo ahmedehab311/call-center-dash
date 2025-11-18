@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import Select from "react-select";
 import { FaSpinner } from "react-icons/fa";
+import { useEffect } from "react";
 
 function CreateOrderDialog(prop) {
   const {
@@ -44,8 +45,33 @@ function CreateOrderDialog(prop) {
     lodaingCreateOrder,
     setSelectedOrderPaymeny,
     setOrderSourceSelected,
-    setSelectedOrderType
+    setSelectedOrderType,
+    setFocusCreateOrder
   } = prop
+
+  useEffect(() => {
+    if (createOrderDialogOpen) {
+      setTimeout(() => {
+        setFocusCreateOrder("notes");
+      }, 50);
+    }
+  }, [createOrderDialogOpen, setFocusCreateOrder]);
+
+  useEffect(() => {
+    function handleEnter(e) {
+      if (!createOrderDialogOpen) return
+      if (e.key === 'Enter') {
+        e.preventDefault();
+
+        handleCreateOrder(onSubmithandleCreateOrder)();
+      }
+    }
+    window.addEventListener('keydown', handleEnter)
+    return () => {
+      window.removeEventListener('keydown', handleEnter)
+    }
+
+  }, [createOrderDialogOpen, handleCreateOrder, onSubmithandleCreateOrder])
 
   if (!createOrderDialogOpen) return null;
 
@@ -101,10 +127,10 @@ function CreateOrderDialog(prop) {
                       styles={selectStyles(theme, color)}
                       autoFocus={false}
                       blurInputOnSelect={true}
-                      controlShouldRenderValue={true}
-                      onMenuOpen={() => {
-                        document.activeElement?.blur();
-                      }}
+                      // controlShouldRenderValue={true}
+                      // onMenuOpen={() => {
+                      //   document.activeElement?.blur();
+                      // }}
                     />
                   )}
                 />
@@ -144,6 +170,8 @@ function CreateOrderDialog(prop) {
                           selectedOption
                         );
                       }}
+                       autoFocus={false}
+                      blurInputOnSelect={true}
                       styles={selectStyles(theme, color)}
                     />
                   )}
@@ -177,6 +205,8 @@ function CreateOrderDialog(prop) {
                         field.onChange(selectedOption.value);
                         setSelectedOrderType(selectedOption);
                       }}
+                       autoFocus={false}
+                      blurInputOnSelect={true}
                       styles={selectStyles(theme, color)}
                     />
                   )}
@@ -255,6 +285,8 @@ function CreateOrderDialog(prop) {
                           branchOptions?.[0] || // اختيار أول عنصر تلقائيًا
                           null
                         }
+                         autoFocus={false}
+                      blurInputOnSelect={true}
                         placeholder="Branches"
                         styles={selectStyles(theme, color)}
                       />
@@ -452,6 +484,8 @@ function CreateOrderDialog(prop) {
                           selectedOption.value
                         );
                       }}
+                       autoFocus={false}
+                      blurInputOnSelect={true}
                       styles={selectStyles(theme, color)}
                     />
                   )}
