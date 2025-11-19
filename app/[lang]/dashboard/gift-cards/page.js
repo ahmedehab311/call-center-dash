@@ -233,7 +233,7 @@ function GiftCards() {
   }
   return (
     <>
-      <div className="flex justify-between gap-4 my- items-center">
+      <div className="flex justify-between gap-4 mb-4 items-center">
         <div className="flex gap-4 items-center">
 
 
@@ -324,9 +324,9 @@ function GiftCards() {
             </DialogContent>
           </Dialog>
 
-          <div className='flex items-end justify-end my-4'>
+          {/* <div className='flex items-end justify-end my-4'> */}
 
-            <Dialog>
+            {/* <Dialog>
               <DialogTrigger asChild>
                 <Button className="capitalize ">Generate card</Button>
               </DialogTrigger>
@@ -336,7 +336,6 @@ function GiftCards() {
                 </DialogHeader>
 
                 <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
-                  {/* Cards Count */}
                   <div>
                     <Label>Cards Count</Label>
                     <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
@@ -345,7 +344,6 @@ function GiftCards() {
                     )}
                   </div>
 
-                  {/* Cards Value */}
                   <div>
                     <Label>Cards Spent</Label>
                     <Input type="number" {...register("cardsspent", { valueAsNumber: true })} />
@@ -354,7 +352,6 @@ function GiftCards() {
                     )}
                   </div>
 
-                  {/* Cards Group */}
                   <div>
                     <Label>Cards Group</Label>
                     <Input type="text" {...register("cardsGroup")} />
@@ -363,7 +360,6 @@ function GiftCards() {
                     )}
                   </div>
 
-                  {/* Expired At */}
                   <div>
                     <Label>Expired At</Label>
                     <Input type="date" {...register("expiredAt")} />
@@ -377,8 +373,8 @@ function GiftCards() {
                   </DialogFooter>
                 </form>
               </DialogContent>
-            </Dialog>
-          </div>
+            </Dialog> */}
+          {/* </div> */}
         </div>
         <div className="flex justify- gap-4 my- items-center">
 
@@ -394,7 +390,7 @@ function GiftCards() {
             isLoading={lodaingFetchCards}
           />
 
-          <Dialog>
+          {/* <Dialog>
             <DialogTrigger asChild>
               <Button className="capitalize">add card</Button>
             </DialogTrigger>
@@ -404,9 +400,7 @@ function GiftCards() {
               </DialogHeader>
 
               <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
-                {/* Cards Count */}
 
-                {/* Cards Value */}
                 <div>
                   <Label>Cards Value</Label>
                   <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
@@ -415,7 +409,6 @@ function GiftCards() {
                   )}
                 </div>
 
-                {/* Cards Group */}
                 <div>
                   <Label>Cards Group</Label>
                   <Input type="text" {...register("cardsGroup")} />
@@ -424,7 +417,6 @@ function GiftCards() {
                   )}
                 </div>
 
-                {/* Expired At */}
                 <div>
                   <Label>Expired At</Label>
                   <Input type="date" {...register("expiredAt")} />
@@ -438,7 +430,7 @@ function GiftCards() {
                 </DialogFooter>
               </form>
             </DialogContent>
-          </Dialog>
+          </Dialog> */}
         </div>
 
 

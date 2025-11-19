@@ -31,7 +31,7 @@ function ItemDialog(prop) {
     newToggleGroup,
     contentRefs,
     heights,
-    handleSelectCondiment
+    handleSelectCondiment,setIsOpenMainOption,setIsOpen,setIsOpenMainExtra
   } = prop
 
   useEffect(() => {

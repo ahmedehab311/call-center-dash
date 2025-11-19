@@ -7,7 +7,6 @@ import { menuSchema } from "../../../create-menu/menuSchema";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import useRestaurantFetch from "../../../[orderType]/apICallCenter/hooksFetch/useRestaurantFetch";
 import {
   NameFields,
   DescriptionFields,
@@ -48,7 +47,7 @@ function ViewAndEditMenu() {
   const { theme, color } = useThemeColor();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
   const fileInputRef = useRef(null);
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(true);
   const labelStatus = 'menu'
   const [imagePreview, setImagePreview] = useState(null);
   const restaurantOptions =
@@ -154,20 +153,20 @@ function ViewAndEditMenu() {
         emptyMessage={`No ${labelStatus} details found`}
         loadingMessage={`Loading ${labelStatus} details`}
         errorMessage={`Error loading ${labelStatus} details`}
-        
+
       >
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="flex  items-center gap-5  ">
+        <form onSubmit={handleSubmit(onSubmit)} >
+          <div className="flex  items-center justify-between   ">
             <NameFields
               register={register}
               errors={errors}
               labelEn="Name En"
               labelAr="Name AR"
               maxLength={20}
-              isEditing={!isEditing}
+              isEditing={isEditing}
             />
             <EditAndViewButton
-              isEditing={!isEditing}
+              isEditing={isEditing}
               onEditChange={onEditChange}
             />
           </div>
@@ -178,7 +177,7 @@ function ViewAndEditMenu() {
               labelEn="description En"
               labelAr="description AR"
               // maxLength={20}
-              isEditing={!isEditing}
+              isEditing={isEditing}
             />
 
           </div>
@@ -188,7 +187,7 @@ function ViewAndEditMenu() {
             control={control}
             register={register}
             errors={errors}
-            isEditing={!isEditing}
+            isEditing={isEditing}
           />
 
           <div className="flex items-center gap-2 my-3">
@@ -196,13 +195,13 @@ function ViewAndEditMenu() {
               control={control}
               register={register}
               name="status"
-              isEditing={!isEditing}
+              isEditing={isEditing}
             />
             <DefaultStatusFields
               control={control}
               register={register}
               name="default"
-              isEditing={!isEditing}
+              isEditing={isEditing}
             />
           </div>
           <ImageUploadField
@@ -212,7 +211,7 @@ function ViewAndEditMenu() {
             handleRemoveImage={handleRemoveImage}
             imagePreview={imagePreview}
             setImagePreview={setImagePreview}
-            isEditing={!isEditing}
+            isEditing={isEditing}
           />
 
           <SubmitButton label="Edit menu" isEditing={isEditing} />

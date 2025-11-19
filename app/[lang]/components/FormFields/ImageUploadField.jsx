@@ -72,7 +72,7 @@ function ImageUploadField({
                   height={150}
                   className="w-40 h-40 object-cover rounded-md border"
                 />
-                {!isEditing && (
+                {/* {!isEditing && (
                   <Button
                     size="icon"
                     variant="ghost"
@@ -84,7 +84,7 @@ function ImageUploadField({
                   >
                     <X className="h-5 w-5 text-red-500" />
                   </Button>
-                )}
+                )} */}
               </div>
             )}
             {errors.image && (

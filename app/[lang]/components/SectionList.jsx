@@ -50,8 +50,9 @@ function SectionList({
   const itemsPerPage =
     pageSize === "all" ? filteredSections.length : parseInt(pageSize);
   useEffect(() => {
-    // reset الصفحة هنا
-    setCurrentPage(0);
+   if (searchTerm) {
+        setCurrentPage(0);
+    }
 
     const updatedSections = applyFiltersAndSort({
       data: sections,
@@ -200,36 +201,6 @@ function SectionList({
     },
   });
 
-  // const handlechangeStatus = async (id) => {
-  //   try {
-  //     setIsSettingDefaultLoading(true);
-
-  //     const res = await changeItemStatus(apiBaseUrl, token, id, apis);
-  //     // console.log("res handlechangeStatus", res);
-
-  //     if (res?.message?.toLowerCase()?.includes("This Item is deleted")) {
-  //       toast.error(res.message);
-  //       return;
-  //     }
-
-  //     if (
-  //       res?.success &&
-  //       Array.isArray(res.data.messages) &&
-  //       res.data.messages.length > 0
-  //     ) {
-  //       refetch();
-  //       toast.success(res.message);
-  //     }
-  //   } catch (error) {
-  //     toast.error("An error occurred while changing status the item.");
-  //     console.error("Error changing status item:", error);
-  //   } finally {
-  //     setIsSettingDefaultLoading(false);
-  //   }
-  // };
-
-
-
   const handleSaveArrange = async () => {
     setIsSettingDefaultLoading(true);
     const ids = filteredSections.map((sections) => sections.id);
@@ -260,6 +231,7 @@ function SectionList({
       setIsSettingDefaultLoading(false);
     }
   };
+
   const pageCount = Math.ceil(filteredSections?.length / itemsPerPage);
   const offset = currentPage * itemsPerPage;
   const currentItems = filteredSections?.slice(offset, offset + itemsPerPage);

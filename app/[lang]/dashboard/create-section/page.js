@@ -32,39 +32,33 @@ function CreateSection() {
   const { theme, color } = useThemeColor();
   const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
-  const [restaurantsSelect, setRestaurantsSelect] = useState(null);
   const { token } = useAuth();
-
   const {
-    data: dataRestaurants,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ["RestaurantsList"],
-    queryFn: () => fetchRestaurantsList(token, apiBaseUrl),
-    enabled: !!token,
-  });
-  //  const { apiBaseUrl, subdomain } = useSubdomin();
-
-  const {
-    data: dataMenus,
+    data: Menus,
     isLoadingMenus,
     errorMenus,
-    refetch,
-  } = useSections(token, apiBaseUrl);
-  const restaurantOptions =
-    Array.isArray(dataRestaurants) && dataRestaurants.length > 0
-      ? dataRestaurants.map((restaurant) => ({
-          value: restaurant.id,
-          label: restaurant.res_name_en,
-        }))
-      : [];
+    refetchMenus,
+  } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "menus");
+  const {
+    data: Sections,
+    isLoadingSections,
+    errorSections,
+    refetchSections,
+  } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "sections");
+
   const menuOptions =
-    Array.isArray(dataMenus) && dataMenus.length > 0
-      ? dataMenus.map((menu) => ({
-          value: menu.id,
-          label: menu.name_en,
-        }))
+    Array.isArray(Menus) && Menus.length > 0
+      ? Menus.map((menu) => ({
+        value: menu.id,
+        label: menu.name_en,
+      }))
+      : [];
+  const sectionsOptions =
+    Array.isArray(Sections) && Sections.length > 0
+      ? Sections.map((Sections) => ({
+        value: Sections.id,
+        label: Sections.name_en,
+      }))
       : [];
 
   const {
@@ -78,8 +72,7 @@ function CreateSection() {
   } = useForm({
     resolver: zodResolver(sectionSchema),
     defaultValues: {
-      restaurant: restaurantOptions?.length === 1 ? restaurantOptions[0] : null,
-      menu: dataMenus?.length === 1 ? dataMenus[0] : null,
+      menu: null,
       status: 1,
       default: 1,
     },
@@ -87,11 +80,6 @@ function CreateSection() {
   useEffect(() => {
     console.log("Errors:", errors);
   }, [errors]);
-  useEffect(() => {
-    if (restaurantOptions?.length === 1) {
-      setValue("restaurant", restaurantOptions[0]);
-    }
-  }, [restaurantOptions, setValue]);
 
 
   const handleRemoveImage = () => {
@@ -120,7 +108,7 @@ function CreateSection() {
 
       const data = await res.json();
       if (data.description) {
-        setValue("enDesc", data.description); 
+        setValue("enDesc", data.description);
       }
     } catch (error) {
       console.error("Error generating description:", error);
@@ -134,22 +122,21 @@ function CreateSection() {
   return (
     <Card>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="flex items-center gap-2 w-full">
-          <NameFields
-            register={register}
-            errors={errors}
-            labelEn="Name En"
-            labelAr="Name AR"
-            maxLength={20}
-          />
-        </div>
+        <NameFields
+          register={register}
+          errors={errors}
+          labelEn="Name En"
+          labelAr="Name AR"
+          maxLength={20}
+          className=''
+        />
         <DescriptionFields
           register={register}
           errors={errors}
           labelEn="description En"
           labelAr="description AR"
           handleGenerateDescription={handleGenerateDescription}
-          // maxLength={20}
+        // maxLength={20}
         />
 
         <MenuField
@@ -160,7 +147,7 @@ function CreateSection() {
         />
 
         <ParentSectionSelect
-          menuOptions={menuOptions}
+          sectionsOptions={sectionsOptions}
           selectStyles={selectStyles(theme, color)}
           control={control}
           errors={errors}
@@ -177,7 +164,7 @@ function CreateSection() {
           setImagePreview={setImagePreview}
         />
 
-        <SubmitButton label="Add section" />
+        <SubmitButton label="Add section" isEditing={false} />
       </form>
     </Card>
   );

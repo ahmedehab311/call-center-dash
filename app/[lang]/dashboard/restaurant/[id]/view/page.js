@@ -42,7 +42,7 @@ export function ViewAndEditRestaurants() {
         refetch,
     } = useOneSectionById(token, apiBaseUrl, "restaurants", id);
     const fileInputRef = useRef(null);
-    const [isEditing, setIsEditing] = useState(false);
+    const [isEditing, setIsEditing] = useState(true);
     const [imagePreview, setImagePreview] = useState(null);
 
     useEffect(() => {
@@ -137,7 +137,8 @@ export function ViewAndEditRestaurants() {
                 errorMessage={`Error loading ${labelStatus} details`}
             >
                 <form onSubmit={handleSubmit(onSubmit)}>
-                    <div className="flex  items-center gap-5 ">
+                    <div className="flex  items-center justify-between gap-5 ">
+                      
                         <NameFields
                             register={register}
                             errors={errors}
@@ -145,12 +146,13 @@ export function ViewAndEditRestaurants() {
                             labelAr="Name AR"
                             maxLength={20}
                             isEditing={isEditing}
-                        />
-                        <EditAndViewButton
+                        /> 
+                         <EditAndViewButton
                             label="edit"
                             isEditing={isEditing}
                             onEditChange={onEditChange}
                         />
+
                     </div>
                     <div className="flex items-center gap-2 my-3 ">
                         <StatusFields

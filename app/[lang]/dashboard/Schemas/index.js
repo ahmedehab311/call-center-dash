@@ -28,12 +28,10 @@ export const restaurantField = {
 };
 // fields/menuField.js
 export const menuField = {
-  menu: z
-    .object({
-      value: z.number(),
-      label: z.string(),
-    })
-    .optional(),
+  menu: z.object({
+    value: z.number(),
+    label: z.string(),
+  }),
 };
 // fields/menuField.js
 export const ParentSectionSelect = {

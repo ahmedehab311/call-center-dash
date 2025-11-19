@@ -583,14 +583,17 @@ export default function OrderViewPage({ params }) {
           {deliveryType === 1 && (
             <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
               <div className="flex justify-between my-2 flex-wrap gap-4">
-                <p>
-                  <span className="font-semibold">Name:</span>{" "}
-                  {OrderDetails?.delivery?.delivery_details?.user_name || "-"}
-                </p>
-                <p>
-                  <span className="font-semibold">Phone:</span>{" "}
-                  {OrderDetails?.delivery?.delivery_details?.phone || "-"}
-                </p>
+                {OrderDetails?.delivery && (
+                  <>
+                    <p>
+                      <span className="font-semibold">Name:</span>{" "}
+                      {OrderDetails?.delivery?.delivery_details?.user_name || "-"}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Phone:</span>{" "}
+                      {OrderDetails?.delivery?.delivery_details?.phone || "-"}
+                    </p></>
+                )}
                 {OrderDetails?.delivery?.delivery_details?.phone2 && (
                   <p>
                     <span className="font-semibold">Phone2:</span>{" "}

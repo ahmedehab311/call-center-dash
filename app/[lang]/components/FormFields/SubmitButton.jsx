@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 function SubmitButton({ label, isEditing }) {
   return (
     <>
-      {isEditing && (
+      {!isEditing && (
         <Button type="submit" color="success" className="capitalize">
           save changes
         </Button>

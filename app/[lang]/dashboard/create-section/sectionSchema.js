@@ -3,7 +3,6 @@ import {
   menuField,
   nameFields,
   descFields,
-  restaurantField,
   imageField,
   statusFields,
   ParentSectionSelect
@@ -11,7 +10,6 @@ import {
 export const sectionSchema = z.object({
   ...nameFields,
   ...descFields,
-  ...restaurantField,
   ...imageField,
   ...statusFields,
   ...menuField,

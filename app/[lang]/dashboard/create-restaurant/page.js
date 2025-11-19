@@ -42,7 +42,7 @@ function CreateRestaurant() {
     return (
         <Card>
 
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form onSubmit={handleSubmit(onSubmit)} >
                 <div className="flex items-center">
                     <NameFields
                         register={register}
@@ -79,7 +79,7 @@ function CreateRestaurant() {
 
                 />
 
-                <SubmitButton />
+                <SubmitButton isEditing={false} />
             </form>
         </Card>
     );

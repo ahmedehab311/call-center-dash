@@ -6,11 +6,11 @@ export default function ParentSectionSelect({
   sectionsOptions,
   control,
   selectStyles,
-  onChangeSection,isEditing
+  onChangeSection, isEditing,item = false
 }) {
   return (
     <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2">
-      <Label className="lg:min-w-[160px]">Parent section:</Label>
+      <Label className="lg:min-w-[160px] text-important">{item ? "section:" :"Parent section:"}</Label>
       <div className="flex flex-col w-full">
         <Controller
           name="section"

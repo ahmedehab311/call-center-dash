@@ -25,9 +25,6 @@ function CreateMenu() {
   const fileInputRef = useRef(null);
   const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
-  const [isEditing, setEditing] = useState(null);
-
-
   const {
     register,
     handleSubmit,
@@ -66,16 +63,16 @@ function CreateMenu() {
         <NameFields
           register={register}
           errors={errors}
-          labelEn="Menu Name En"
-          labelAr="Manu Name AR"
+          labelEn="Name En"
+          labelAr="Name AR"
           maxLength={20}
         />
         <DescriptionFields
           register={register}
           errors={errors}
-          labelEn="Menu description En"
-          labelAr="Manu description AR"
-          // maxLength={20}
+          labelEn="description En"
+          labelAr="description AR"
+        // maxLength={20}
         />
         <RestaurantField
           restaurantOptions={restaurantOptions}
@@ -83,7 +80,7 @@ function CreateMenu() {
           control={control}
           register={register}
           errors={errors}
-          
+
         />
 
         <div className="flex items-center gap-2">
@@ -103,7 +100,7 @@ function CreateMenu() {
           setImagePreview={setImagePreview}
         />
 
-        <SubmitButton label="Add menu" />
+        <SubmitButton label="Add menu" isEditing={false}  />
       </form>
     </Card>
   );

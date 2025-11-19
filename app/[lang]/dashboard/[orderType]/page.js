@@ -1117,9 +1117,9 @@ function CreateOrder({ params }) {
       }
     }
   }, [selectedUser, branchOptions]);
-useEffect(() => {
-  setAddressWasManuallySelected(false);
-}, [selectedUser?.id]);
+  useEffect(() => {
+    setAddressWasManuallySelected(false);
+  }, [selectedUser?.id]);
 
   // console.log("selectedUser", selectedUser)
   const handleKeyPress = (e) => {
@@ -1837,11 +1837,9 @@ useEffect(() => {
         setCartItems([]);
         setIsOpenUserData(true);
         refetch();
-        setTimeout(() => {
-          if (searchInputRef.current) {
-            searchInputRef.current.focus();
-          }
-        }, 50);
+        if (searchInputRef.current) {
+          searchInputRef.current.focus();
+        }
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } catch (error) {
@@ -1986,6 +1984,12 @@ useEffect(() => {
       setCartItems([]);
       setIsOpenUserData(true);
       setSelectedBranchPriceList(1);
+      setTimeout(() => {
+        if (searchInputRef.current) {
+          searchInputRef.current.focus();
+        }
+      }, 100);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       // refetch();
       // queryClient.removeQueries(["userSearch"], { exact: false });
     }
@@ -2175,7 +2179,10 @@ useEffect(() => {
     newToggleGroup,
     contentRefs,
     heights,
-    handleSelectCondiment
+    handleSelectCondiment,
+    setIsOpenMainOption,
+    setIsOpen,
+    setIsOpenMainExtra
   };
 
   return (

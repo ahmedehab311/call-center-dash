@@ -9,15 +9,16 @@ export default function NameFields({
   labelAr,
   maxLength,
   isEditing,
+  className=''
 }) {
   return (
-    <div className="flex items-center gap-8 w-[50%]">
+    <div className="flex items-center gap-8 w-[61%] ">
       <div className="col-span-2 flex flex-col lg:flex-row lg:items-center">
         <Label className="lg:min-w-[160px] capitalize">{labelEn}:</Label>
         <div className="flex flex-col w-full text-important">
           <Input
             {...register("enName")}
-            className="text-important font-bold"
+            className=" w-full text-important font-bold"
             // maxLength={maxLength}
             disabled={isEditing}
           />
@@ -29,7 +30,7 @@ export default function NameFields({
         </div>
       </div>
       <div className="col-span-2 flex flex-col lg:flex-row lg:items-center">
-        <Label className="lg:min-w-[160px] pt-2 capitalize text-important">{labelAr}:</Label>
+        <Label className="lg:min-w-[160px]  capitalize text-important">{labelAr}:</Label>
         <div className="flex flex-col w-full">
           <Input
             {...register("arName")}

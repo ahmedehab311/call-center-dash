@@ -47,7 +47,6 @@ function EditAddressDiaolg({
     mode: "onSubmit",
   });
   const [lodaingEditAddressData, setLodaingEditAddressData] = useState(false);
-  console.log("selectedEditAddress", selectedEditAddress);
 
 
   useEffect(() => {
@@ -80,7 +79,6 @@ function EditAddressDiaolg({
       );
     }
   }, [selectedEditAddress, setValueEditAddressUser]);
-  console.log("seEditAddressType", editAddressType);
   const handleEditAddressTypeChange = (type) => {
     seEditAddressType(type);
 

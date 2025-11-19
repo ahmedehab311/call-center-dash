@@ -49,20 +49,6 @@ function ViewAndEditItem() {
     refetch,
   } = useOneSectionById(token, apiBaseUrl, "items", itemId);
 
-  const {
-    data: Menus,
-    isLoadingMenus,
-    errorMenus,
-    refetchMenus,
-  } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "menus");
-  const menuOptions =
-    Array.isArray(Menus) && Menus.length > 0
-      ? Menus.map((menu) => ({
-        value: menu.id,
-        label: menu.name_en,
-      }))
-      : [];
-
   const sectionsOptions =
     Array.isArray(AllSections) && AllSections.length > 0
       ? AllSections.map((section) => ({
@@ -71,11 +57,6 @@ function ViewAndEditItem() {
       }))
       : [];
   const { theme, color } = useThemeColor();
-  const [formInitialized, setFormInitialized] = useState(false);
-  const selectedMenu = menuOptions?.find(
-    (menu) => menu.value === Item?.menu_id
-  );
-
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
   const [trans, setTrans] = useState(null);
@@ -95,41 +76,27 @@ function ViewAndEditItem() {
     resolver: zodResolver(itemSchema),
     defaultValues: {
       ...Item,
-      // menu: selectedMenu || null,
     },
   });
-  //   const {
-  //   register,
-  //   handleSubmit,
-  //   control,
-  //   formState: { errors },
-  //   setValue,
-  //   watch,
-  //   reset,
-  //   ...rest
-  // } = useForm({
-  //   mode: "onSubmit",
-  //   resolver: zodResolver(itemSchema),
-  // });
 
   useEffect(() => {
     if (Item) {
-      setValue("enName", Item.name_en);
-      setValue("arName", Item.name_ar);
-      setValue("enDesc", Item.description_en);
-      setValue("arDesc", Item.description_ar);
-      setValue("status", Item.status ? 1 : 2);
-      setValue("offer", Item.offer ? 1 : 2);
-      if (Item.section) {
+      setValue("enName", Item?.name_en);
+      setValue("arName", Item?.name_ar);
+      setValue("enDesc", Item?.description_en);
+      setValue("arDesc", Item?.description_ar);
+      setValue("status", Item?.status ? 1 : 2);
+      setValue("offer", Item?.offer ? 1 : 2);
+      if (Item?.section) {
         setValue("section", {
           value: Item.section.id,
           label: Item.section.name_en,
         });
       }
-      if (Item.section.menu) {
+      if (Item?.section?.menu) {
         setValue("menu", {
-          value: Item.section.menu.id,
-          label: Item.section.menu.name_en,
+          value: Item?.section?.menu.id,
+          label: Item.section?.menu?.name_en,
         });
       }
       if (Item.image) {
@@ -145,7 +112,6 @@ function ViewAndEditItem() {
           (item) => item.path === `/en/dashboard/sizes/${itemId}/view`
         );
 
-        // نضيف كلمة "View" مع الاسم في نفس اللابل
         const combinedLabel = `${Item.name_en} View`;
 
         if (index !== -1) {
@@ -206,11 +172,11 @@ function ViewAndEditItem() {
       <Card className="gap-6 p-4 mt-3  w-[50]">
 
         <form onSubmit={handleSubmit(onSubmit)}>
-          <EditAndViewButton
+          {/* <EditAndViewButton
             label="edit"
             isEditing={isEditing}
             onEditChange={onEditChange}
-          />
+          /> */}
           <StatusHandler
             isOnline={isOnline}
             isLoading={isLoading}
@@ -220,7 +186,9 @@ function ViewAndEditItem() {
             loadingMessage={`Loading item details`}
             errorMessage={`Error loading item details`}
           >
-            <div className="flex items-center gap-2 w-full">
+
+            <div className="flex  items-center justify-between gap-5 ">
+
               <NameFields
                 register={register}
                 errors={errors}
@@ -229,7 +197,24 @@ function ViewAndEditItem() {
                 maxLength={20}
                 isEditing={isEditing}
               />
+              <EditAndViewButton
+                isEditing={isEditing}
+                onEditChange={onEditChange}
+              />
+
             </div>
+
+
+            {/* <div className="flex items-center gap-2 w-full">
+              <NameFields
+                register={register}
+                errors={errors}
+                labelEn="Name En"
+                labelAr="Name AR"
+                maxLength={20}
+                isEditing={isEditing}
+              />
+            </div> */}
             <DescriptionFields
               register={register}
               errors={errors}
@@ -239,14 +224,6 @@ function ViewAndEditItem() {
               isEditing={isEditing}
             />
 
-            <MenuField
-              menuOptions={menuOptions}
-              selectStyles={selectStyles(theme, color)}
-              control={control}
-              errors={errors}
-              selectedMenu={selectedMenu}
-              isEditing={isEditing}
-            />
 
             <ParentSectionSelect
               sectionsOptions={sectionsOptions}
@@ -255,6 +232,7 @@ function ViewAndEditItem() {
               errors={errors}
               onChangeSection={handleSectionChange}
               isEditing={isEditing}
+              item={true}
             />
 
             <div className="flex items-center gap-2">
