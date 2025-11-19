@@ -534,51 +534,51 @@ export default function OrderViewPage({ params }) {
               </div>
             </div>
           </Card> */}
-          <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
-            {deliveryType === 2 ? (
-              // حالة Pickup
-              <div className="text-center py-8">
-                <p className="text-2xl font-bold text-important uppercase">pickup</p>
-              </div>
-            ) : (
-              // حالة التوصيل العادي
-              <>
-                <p className="mb-4">
-                  <span className="font-semibold">Address:</span>{" "}
-                  {OrderDetails?.address_info?.address1 || ""}
-                </p>
-
-                {/* صفين، كل صف فيه 3 عناصر */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <span className="font-semibold">Area: </span>
-                    {OrderDetails?.address_info?.area_details?.area_name_en || "-"}
-                  </div>
-                  <div>
-                    <span className="font-semibold">Floor: </span>
-                    {OrderDetails?.address_info?.floor || "-"}
-                  </div>
-                  <div>
-                    <span className="font-semibold">Street: </span>
-                    {OrderDetails?.address_info?.street || "-"}
-                  </div>
-
-                  <div>
-                    <span className="font-semibold">Building: </span>
-                    {OrderDetails?.address_info?.building || "-"}
-                  </div>
-                  <div>
-                    <span className="font-semibold">Apartment: </span>
-                    {OrderDetails?.address_info?.apartment || "-"}
-                  </div>
-                  <div>
-                    <span className="font-semibold">Additional Info: </span>
-                    {OrderDetails?.address_info?.additional || "-"}
-                  </div>
+          {deliveryType && (
+            <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">
+              {deliveryType === 2 ? (
+                <div className="text-center py-8">
+                  <p className="text-2xl font-bold text-important uppercase">pickup</p>
                 </div>
-              </>
-            )}
-          </Card>
+              ) : (
+                <>
+                  <p className="mb-4">
+                    <span className="font-semibold">Address:</span>{" "}
+                    {OrderDetails?.address_info?.address1 || ""}
+                  </p>
+
+                  {/* صفين، كل صف فيه 3 عناصر */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <span className="font-semibold">Area: </span>
+                      {OrderDetails?.address_info?.area_details?.area_name_en || "-"}
+                    </div>
+                    <div>
+                      <span className="font-semibold">Floor: </span>
+                      {OrderDetails?.address_info?.floor || "-"}
+                    </div>
+                    <div>
+                      <span className="font-semibold">Street: </span>
+                      {OrderDetails?.address_info?.street || "-"}
+                    </div>
+
+                    <div>
+                      <span className="font-semibold">Building: </span>
+                      {OrderDetails?.address_info?.building || "-"}
+                    </div>
+                    <div>
+                      <span className="font-semibold">Apartment: </span>
+                      {OrderDetails?.address_info?.apartment || "-"}
+                    </div>
+                    <div>
+                      <span className="font-semibold">Additional Info: </span>
+                      {OrderDetails?.address_info?.additional || "-"}
+                    </div>
+                  </div>
+                </>
+              )}
+            </Card>
+          )}
 
           {deliveryType === 1 && (
             <Card title="Order Details" className="p-4 shadow-sm rounded-2xl">

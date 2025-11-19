@@ -47,10 +47,11 @@ function EditAddressDiaolg({
     mode: "onSubmit",
   });
   const [lodaingEditAddressData, setLodaingEditAddressData] = useState(false);
+  console.log("selectedEditAddress", selectedEditAddress);
+
 
   useEffect(() => {
     if (selectedEditAddress) {
-      // تأكد من أن القيمة موجودة أولاً قبل تعيينها
       const selectedAreaOption = areasOptions?.find(
         (option) => option.value === selectedEditAddress.area
       );
@@ -59,13 +60,14 @@ function EditAddressDiaolg({
         setValueEditAddressUser("area", selectedAreaOption);
       }
 
-      // تحقق من وجود القيم قبل تعيينها
       if (["home", "work"].includes(selectedEditAddress.address_name)) {
         seEditAddressType(selectedEditAddress.address_name);
         setCustomAddressName("");
+        setValueEditAddressUser("name", selectedEditAddress.address_name);
       } else {
         seEditAddressType("other");
         setCustomAddressName(selectedEditAddress.address_name || "");
+        setValueEditAddressUser("name", selectedEditAddress.address_name || "");
       }
 
       setValueEditAddressUser("street", selectedEditAddress.street || "");
@@ -78,7 +80,7 @@ function EditAddressDiaolg({
       );
     }
   }, [selectedEditAddress, setValueEditAddressUser]);
-
+  console.log("seEditAddressType", editAddressType);
   const handleEditAddressTypeChange = (type) => {
     seEditAddressType(type);
 
@@ -91,14 +93,14 @@ function EditAddressDiaolg({
     }
   };
   const onSubmitEditUserAddress = async (data) => {
-    // console.log("apiBaseUrl onSubmitEditUserAddress", data);
+    console.log("data", data);
     setLodaingEditAddressData(true);
     const nameValue =
       typeof data.name === "string" && data.name.trim() !== ""
         ? data.name
         : "home";
     try {
-      // console.log("token onSubmitEditUserAddress:", token);
+      console.log("nameValue onSubmitEditUserAddress:", nameValue);
       // const response = await updateUserAddress(formattedData);
       const response = await updateUserAddress({
         id: selectedEditAddress.id,
@@ -121,6 +123,16 @@ function EditAddressDiaolg({
         if (selectedEditAddress?.id) {
           localStorage.setItem("editedAddressId", selectedEditAddress.id);
         }
+        // reset values
+        setCustomAddressName("");
+        setValueEditAddressUser("area", null);
+        setValueEditAddressUser("street", "");
+        setValueEditAddressUser("building", "");
+        setValueEditAddressUser("floor", "");
+        setValueEditAddressUser("apt", "");
+        setValueEditAddressUser("additionalInfo", "");
+        setValueEditAddressUser("name", "");
+
       } else {
         toast.error("Something went wrong");
       }
@@ -131,6 +143,9 @@ function EditAddressDiaolg({
       toast.error("Failed to update address. Please try again.");
     } finally {
       setLodaingEditAddressData(false);
+
+      // Reset after successful edit
+      seEditAddressType("home");
 
     }
   };
@@ -268,6 +283,7 @@ function EditAddressDiaolg({
             {editAddressType === "other" && (
               <Input
                 type="text"
+                {...registerEditAddressUser("name")}
                 placeholder="Enter address name"
                 value={customAddressName}
                 onChange={(e) => {

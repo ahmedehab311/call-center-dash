@@ -1061,7 +1061,7 @@ function CreateOrder({ params }) {
       setBranchId(null);
       return;
     }
-    setAddressWasManuallySelected(false);
+    // setAddressWasManuallySelected(false);
     const addresses = selectedUser.address || [];
     setSelectedAddressArray(addresses);
     if (isEditMode) return;
@@ -1117,6 +1117,9 @@ function CreateOrder({ params }) {
       }
     }
   }, [selectedUser, branchOptions]);
+useEffect(() => {
+  setAddressWasManuallySelected(false);
+}, [selectedUser?.id]);
 
   // console.log("selectedUser", selectedUser)
   const handleKeyPress = (e) => {
