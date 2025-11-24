@@ -4,11 +4,11 @@ import { Controller } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 export default function ItemField({
     errors,
-    itemOptions,
+    AllItems,
     control,
     selectStyles,
     isEditing,
-    isLoading, AllItems
+    isLoading
 }) {
     const [lazyItemOptions, setLazyItemOptions] = useState([]);
     const [loadingItems, setLoadingItems] = useState(true);

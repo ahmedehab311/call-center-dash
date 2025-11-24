@@ -146,7 +146,7 @@ function ViewAndEditSection() {
 
   useEffect(() => {
     if (
-      !initializedItemsRef.current &&         // ← لأول مرة فقط
+      !initializedItemsRef.current &&
       Section &&
       itemOptions?.length > 0 &&
       Array.isArray(Section.items)
@@ -159,7 +159,7 @@ function ViewAndEditSection() {
       initializedItemsRef.current = true;
     }
   }, [Section, itemOptions, setValue]);
- 
+
 
   useEffect(() => {
     if (Section) {
@@ -294,8 +294,8 @@ function ViewAndEditSection() {
             control={control}
             errors={errors}
             isEditing={isEditing}
-            // itemOptions={lazyItemOptions}
-            // isLoading={loadingItems}
+          // itemOptions={lazyItemOptions}
+          // isLoading={loadingItems}
           />
 
           <div className="flex items-center gap-2">

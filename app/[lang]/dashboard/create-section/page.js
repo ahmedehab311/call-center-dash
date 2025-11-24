@@ -31,8 +31,7 @@ function CreateSection() {
   const fileInputRef = useRef(null);
   const { theme, color } = useThemeColor();
   const [imagePreview, setImagePreview] = useState(null);
-  const [lazyItemOptions, setLazyItemOptions] = useState([]);
-  const [loadingItems, setLoadingItems] = useState(true);
+
 
 
   const { token } = useAuth();
@@ -93,14 +92,6 @@ function CreateSection() {
   useEffect(() => {
     console.log("Errors:", errors);
   }, [errors]);
-  useEffect(() => {
-    if (AllItems) {
-      setLazyItemOptions(
-        AllItems.map(item => ({ value: item.id, label: item.name_en }))
-      );
-      setLoadingItems(false);
-    }
-  }, [AllItems]);
 
   const handleRemoveImage = () => {
     setImagePreview(null);
@@ -111,7 +102,6 @@ function CreateSection() {
   };
 
   const onSubmit = (data) => {
-    console.log(data);
     console.log(data);
     if (data.ParentSection && data.ParentSection.value) {
       data.ParentSection = data.ParentSection.value;
@@ -156,8 +146,7 @@ function CreateSection() {
         />
 
         <ParentSectionSelect
-          // sectionsOptions={lazySectionOptions}
-          // isLoading={loadingSections}
+
           Sections={Sections}
           selectStyles={selectStyles(theme, color)}
           control={control}
@@ -165,12 +154,10 @@ function CreateSection() {
 
         />
         <ItemField
-          itemOptions={lazyItemOptions}
           selectStyles={selectStyles(theme, color)}
           control={control}
           errors={errors}
           isEditing={false}
-          isLoading={loadingItems}
           AllItems={AllItems}
         />
         <div className="flex items-center gap-2">
