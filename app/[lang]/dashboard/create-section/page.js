@@ -25,13 +25,16 @@ import {
 import { useSections } from "../sections/apisSection";
 import { useAuth } from "@/provider/TokenContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import ItemField from "../../components/FormFields/itemField";
 function CreateSection() {
-  const animatedComponents = makeAnimated();
   const { apiBaseUrl } = useSubdomin();
   const fileInputRef = useRef(null);
   const { theme, color } = useThemeColor();
-  const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
+  const [lazyItemOptions, setLazyItemOptions] = useState([]);
+  const [loadingItems, setLoadingItems] = useState(true);
+
+
   const { token } = useAuth();
   const {
     data: Menus,
@@ -45,7 +48,12 @@ function CreateSection() {
     errorSections,
     refetchSections,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "sections");
-
+  const {
+    data: AllItems,
+    isLoadingAllItems,
+    errorAllItems,
+    refetchAllItems,
+  } = useSections(token, apiBaseUrl, "items");
   const menuOptions =
     Array.isArray(Menus) && Menus.length > 0
       ? Menus.map((menu) => ({
@@ -60,7 +68,10 @@ function CreateSection() {
         label: Sections.name_en,
       }))
       : [];
-
+  const itemOptions = AllItems?.map((item) => ({
+    value: item.id,
+    label: item.name_en,
+  }));
   const {
     register,
     handleSubmit,
@@ -75,12 +86,21 @@ function CreateSection() {
       menu: null,
       status: 1,
       default: 1,
+      ParentSection: null,
+      item: []
     },
   });
   useEffect(() => {
     console.log("Errors:", errors);
   }, [errors]);
-
+  useEffect(() => {
+    if (AllItems) {
+      setLazyItemOptions(
+        AllItems.map(item => ({ value: item.id, label: item.name_en }))
+      );
+      setLoadingItems(false);
+    }
+  }, [AllItems]);
 
   const handleRemoveImage = () => {
     setImagePreview(null);
@@ -89,36 +109,26 @@ function CreateSection() {
       fileInputRef.current.value = "";
     }
   };
-  const handleGenerateDescription = async () => {
-    const name = watch("enName");
-
-    if (!name) {
-      alert("Please enter a name first.");
-      return;
-    }
-
-    try {
-      const res = await fetch("/api/generate-description", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name }),
-      });
-
-      const data = await res.json();
-      if (data.description) {
-        setValue("enDesc", data.description);
-      }
-    } catch (error) {
-      console.error("Error generating description:", error);
-    }
-  };
 
   const onSubmit = (data) => {
-    console.log("Form submitted!");
     console.log(data);
+    console.log(data);
+    if (data.ParentSection && data.ParentSection.value) {
+      data.ParentSection = data.ParentSection.value;
+    }
+    if (data.menu && data.menu.value) {
+      data.menu = data.menu.value;
+    }
+    data.item = data.item.map(i => i.value);
+    const cleanedData = Object.fromEntries(
+      Object.entries(data).filter(([_, value]) =>
+        value !== null && value !== undefined && value !== ''
+      )
+    )
+    console.log("cleanedData", cleanedData);
   };
+
+
   return (
     <Card>
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -135,7 +145,6 @@ function CreateSection() {
           errors={errors}
           labelEn="description En"
           labelAr="description AR"
-          handleGenerateDescription={handleGenerateDescription}
         // maxLength={20}
         />
 
@@ -147,10 +156,22 @@ function CreateSection() {
         />
 
         <ParentSectionSelect
-          sectionsOptions={sectionsOptions}
+          // sectionsOptions={lazySectionOptions}
+          // isLoading={loadingSections}
+          Sections={Sections}
           selectStyles={selectStyles(theme, color)}
           control={control}
           errors={errors}
+
+        />
+        <ItemField
+          itemOptions={lazyItemOptions}
+          selectStyles={selectStyles(theme, color)}
+          control={control}
+          errors={errors}
+          isEditing={false}
+          isLoading={loadingItems}
+          AllItems={AllItems}
         />
         <div className="flex items-center gap-2">
           <StatusFields control={control} register={register} name="status" />

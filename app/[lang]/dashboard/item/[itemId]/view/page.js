@@ -104,6 +104,7 @@ function ViewAndEditItem() {
       }
     }
   }, [setValue, Item, subdomain]);
+  
   useEffect(() => {
     if (Item?.name_en) {
       setBreadcrumbsList((prev) => {

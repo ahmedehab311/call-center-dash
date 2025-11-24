@@ -10,7 +10,7 @@ export const menuItemIdields = {
 
 // fields/descFields.js
 export const descFields = {
-  enDesc: z.string().min(3, "English description is required"),
+  enDesc: z.string().optional(),
   arDesc: z.string().optional(),
 };
 
@@ -31,7 +31,7 @@ export const menuField = {
   menu: z.object({
     value: z.number(),
     label: z.string(),
-  }),
+  }).nullable().optional(),
 };
 // fields/menuField.js
 export const ParentSectionSelect = {
@@ -40,8 +40,16 @@ export const ParentSectionSelect = {
       value: z.number(),
       label: z.string(),
     })
-    .optional(),
+    .nullable().optional(),
 };
+export const ItemSelect = {
+  item: z.array(
+    z.object({
+      value: z.number(),
+      label: z.string(),
+    })
+  ).optional().nullable()
+}
 export const itemForSizeSelect = {
   ParentSection: z
     .object({

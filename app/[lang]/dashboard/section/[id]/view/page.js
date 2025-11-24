@@ -32,6 +32,7 @@ function ViewAndEditSection() {
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { token } = useAuth();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
+
   const {
     data: AllSections,
     isLoadingAllSections,
@@ -89,15 +90,13 @@ function ViewAndEditSection() {
 
   const { theme, color } = useThemeColor();
   const [formInitialized, setFormInitialized] = useState(false);
-  const { restaurantOptions } = useRestaurantFetch();
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
-  const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const isOnline = useOnlineStatus();
-  const { handleInvalidToken } = useSession();
   const labelStatus = 'section'
   const [wasOffline, setWasOffline] = useState(false);
+  const initializedItemsRef = useRef(false);
   const {
     register,
     handleSubmit,
@@ -112,7 +111,7 @@ function ViewAndEditSection() {
     defaultValues: {
       ...Section,
       Menu: selectedMenu || null,
-      section: selectedParentSection || null,
+      ParentSection: selectedParentSection || null,
       item: selectedItem || [],
     },
   });
@@ -145,20 +144,22 @@ function ViewAndEditSection() {
     }
   }, [Section, sectionsOptions, reset, formInitialized]);
 
-  console.log("itemOptions", itemOptions);
-
-  // items of section select
   useEffect(() => {
-
-    if (Section && itemOptions?.length > 0 && Array.isArray(Section.items)) {
+    if (
+      !initializedItemsRef.current &&         // ← لأول مرة فقط
+      Section &&
+      itemOptions?.length > 0 &&
+      Array.isArray(Section.items)
+    ) {
       const selectedItems = itemOptions.filter(opt =>
         Section.items.some(si => si.id === opt.value)
       );
 
       setValue("item", selectedItems);
+      initializedItemsRef.current = true;
     }
   }, [Section, itemOptions, setValue]);
-
+ 
 
   useEffect(() => {
     if (Section) {
@@ -213,9 +214,24 @@ function ViewAndEditSection() {
   };
   const onSubmit = (data) => {
     console.log(data);
+    if (data.ParentSection && data.ParentSection.value) {
+      data.ParentSection = data.ParentSection.value;
+    }
+    if (data.menu && data.menu.value) {
+      data.menu = data.menu.value;
+    }
+    data.item = data.item.map(i => i.value);
+    const cleanedData = Object.fromEntries(
+      Object.entries(data).filter(([_, value]) =>
+        value !== null && value !== undefined && value !== ''
+      )
+    )
+    console.log("cleanedData", cleanedData);
   };
   const onEditChange = () => {
+    initializedItemsRef.current = false;
     setIsEditing((prev) => !prev);
+
   };
   return (
     <Card className="gap-6 p-4 mt-3 ">
@@ -229,7 +245,7 @@ function ViewAndEditSection() {
         errorMessage={`Error loading ${labelStatus} details`}
       >
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="flex  items-center gap-5 ">
+          <div className="flex  items-center justify-between  gap-5 ">
             <NameFields
               register={register}
               errors={errors}
@@ -273,11 +289,13 @@ function ViewAndEditSection() {
             isEditing={isEditing}
           />
           <ItemField
-            itemOptions={itemOptions}
+            itemOptions={AllItems}
             selectStyles={selectStyles(theme, color)}
             control={control}
             errors={errors}
             isEditing={isEditing}
+            // itemOptions={lazyItemOptions}
+            // isLoading={loadingItems}
           />
 
           <div className="flex items-center gap-2">

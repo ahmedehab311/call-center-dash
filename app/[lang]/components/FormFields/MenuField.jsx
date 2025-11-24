@@ -20,7 +20,7 @@ export default function MenuField({
               {...field}
               options={menuOptions}
               placeholder="Select Menu"
-              className="w-[50%] z-50"
+              className="w-[50%] z-[110]"
               isDisabled={menuOptions?.length === 1 || isEditing}
               styles={selectStyles}
             />

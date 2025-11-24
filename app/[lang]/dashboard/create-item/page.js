@@ -19,16 +19,14 @@ import { useSections } from "../sections/apisSection";
 import { useAuth } from "@/provider/TokenContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { itemSchema } from "./itemSchema";
+import { object } from "zod";
 
 function CreateItem() {
-  const animatedComponents = makeAnimated();
   const { apiBaseUrl } = useSubdomin();
   const fileInputRef = useRef(null);
   const { theme, color } = useThemeColor();
   const [imagePreview, setImagePreview] = useState(null);
   const { token } = useAuth();
-
-  // Fetch Sections فقط (مش منيو)
   const {
     data: Sections,
     isLoadingSections,
@@ -54,7 +52,7 @@ function CreateItem() {
   } = useForm({
     resolver: zodResolver(itemSchema),
     defaultValues: {
-      section: null,
+      ParentSection: null,
       status: 1,
       default: 1,
     },
@@ -67,54 +65,38 @@ function CreateItem() {
       fileInputRef.current.value = "";
     }
   };
-
-  const handleGenerateDescription = async () => {
-    const name = watch("enName");
-    if (!name) return alert("Please enter a name first.");
-
-    try {
-      const res = await fetch("/api/generate-description", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
-      });
-
-      const data = await res.json();
-      if (data.description) {
-        setValue("enDesc", data.description);
-      }
-    } catch (error) {
-      console.error("Error generating description:", error);
-    }
-  };
-
   const onSubmit = (data) => {
-    console.log("Item Created!");
+
     console.log(data);
+ if (data.ParentSection && data.ParentSection.value) {
+    data.ParentSection = data.ParentSection.value;
+  }
+
+    const cleanedData = Object.fromEntries(
+      Object.entries(data).filter(([_, value]) =>
+        value !== null && value !== undefined && value !== ''
+      )
+    )
+    console.log("cleanedData", cleanedData);
   };
 
   return (
     <Card>
       <form onSubmit={handleSubmit(onSubmit)}>
-        {/* Name EN / AR */}
         <NameFields
           register={register}
           errors={errors}
-          labelEn="Item Name En"
-          labelAr="Item Name AR"
+          labelEn="Name En"
+          labelAr="Name AR"
           maxLength={20}
         />
-
-        {/* Description EN / AR */}
         <DescriptionFields
           register={register}
           errors={errors}
-          labelEn="Item Description En"
-          labelAr="Item Description AR"
-          handleGenerateDescription={handleGenerateDescription}
+          labelEn="Description En"
+          labelAr="Description AR"
         />
 
-        {/* Select Section فقط */}
         <ParentSectionSelect
           sectionsOptions={sectionsOptions}
           selectStyles={selectStyles(theme, color)}
@@ -123,12 +105,10 @@ function CreateItem() {
           item={true}
         />
 
-        {/* Status Switch */}
         <div className="flex items-center gap-2">
           <StatusFields control={control} register={register} name="status" />
         </div>
 
-        {/* Image Upload */}
         <ImageUploadField
           errors={errors}
           control={control}
@@ -138,7 +118,6 @@ function CreateItem() {
           setImagePreview={setImagePreview}
         />
 
-        {/* Submit */}
         <SubmitButton label="Add Item" isEditing={false} />
       </form>
     </Card>

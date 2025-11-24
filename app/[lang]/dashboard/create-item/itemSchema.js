@@ -3,11 +3,10 @@ import {
   menuField,
   nameFields,
   descFields,
-  restaurantField,
   imageField,
   statusFields,
   ParentSectionSelect,
-  offerStatusFields
+  offerStatusFields,ItemSelect
 } from "../Schemas";
 export const itemSchema = z.object({
   ...nameFields,
@@ -17,4 +16,5 @@ export const itemSchema = z.object({
   ...offerStatusFields,
   ...menuField,
   ...ParentSectionSelect,
+  ...ItemSelect
 });
