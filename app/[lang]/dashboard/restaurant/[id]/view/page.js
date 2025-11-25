@@ -10,10 +10,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import useRestaurantFetch from "../../../[orderType]/apICallCenter/hooksFetch/useRestaurantFetch";
 import {
     NameFields,
-    DescriptionFields,
-    RestaurantField,
     StatusFields,
-    DefaultStatusFields,
     ImageUploadField,
     SubmitButton,
     EditAndViewButton,
@@ -33,18 +30,17 @@ export function ViewAndEditRestaurants() {
     const { token } = useAuth();
     const isOnline = useOnlineStatus();
     const { handleInvalidToken } = useSession();
-    const labelStatus = 'restaurant'
     const [wasOffline, setWasOffline] = useState(false);
+    const fileInputRef = useRef(null);
+    const [isEditing, setIsEditing] = useState(true);
+    const [imagePreview, setImagePreview] = useState(null);
+    const labelStatus = 'restaurant'
     const {
         data: Restaurant,
         isLoading,
         error,
         refetch,
     } = useOneSectionById(token, apiBaseUrl, "restaurants", id);
-    const fileInputRef = useRef(null);
-    const [isEditing, setIsEditing] = useState(true);
-    const [imagePreview, setImagePreview] = useState(null);
-
     useEffect(() => {
         if (error?.message === "Invalid token") {
             handleInvalidToken();
@@ -56,8 +52,6 @@ export function ViewAndEditRestaurants() {
         control,
         formState: { errors },
         setValue,
-        watch,
-        ...rest
     } = useForm({
         resolver: zodResolver(menuSchema),
         defaultValues: {
@@ -78,11 +72,7 @@ export function ViewAndEditRestaurants() {
         if (Restaurant) {
             setValue("enName", Restaurant.name_en);
             setValue("arName", Restaurant.name_ar);
-            setValue("enDesc", Restaurant.description_en);
-            setValue("arDesc", Restaurant.description_ar);
-            setValue("restaurant", Restaurant.restaurant_id);
             setValue("status", Restaurant.status ? 1 : 2);
-            setValue("default", Restaurant.default ? 1 : 2);
             if (Restaurant.image) {
                 setImagePreview(`${BASE_URL()}/${subdomain}/${Restaurant.image}`);
             }
@@ -112,6 +102,11 @@ export function ViewAndEditRestaurants() {
             });
         }
     }, [Restaurant?.name_en, id]);
+
+    const onEditChange = () => {
+        setIsEditing((prev) => !prev);
+    };
+
     const handleRemoveImage = () => {
         setImagePreview(null);
         setValue("image", null);
@@ -119,12 +114,18 @@ export function ViewAndEditRestaurants() {
             fileInputRef.current.value = "";
         }
     };
+
     const onSubmit = (data) => {
         console.log(data);
+
+        const cleanedData = Object.fromEntries(
+            Object.entries(data).filter(([_, value]) =>
+                value !== null && value !== undefined && value !== ''
+            )
+        )
+        console.log("cleanedData", cleanedData);
     };
-    const onEditChange = () => {
-        setIsEditing((prev) => !prev);
-    };
+
     return (
         <Card className="gap-6 p-4 mt-3 ">
             <StatusHandler
@@ -138,7 +139,7 @@ export function ViewAndEditRestaurants() {
             >
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <div className="flex  items-center justify-between gap-5 ">
-                      
+
                         <NameFields
                             register={register}
                             errors={errors}
@@ -146,8 +147,8 @@ export function ViewAndEditRestaurants() {
                             labelAr="Name AR"
                             maxLength={20}
                             isEditing={isEditing}
-                        /> 
-                         <EditAndViewButton
+                        />
+                        <EditAndViewButton
                             label="edit"
                             isEditing={isEditing}
                             onEditChange={onEditChange}

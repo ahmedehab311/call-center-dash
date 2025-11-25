@@ -6,10 +6,7 @@ import { useAuth } from "@/provider/TokenContext";
 function useRestaurantFetch() {
   const { apiBaseUrl } = useSubdomin();
    const { token } = useAuth();
- 
-   if (process.env.NODE_ENV === "development") {
-     console.log("token", token);
-   }
+
   const {
     data: dataRestaurants,
     isLoading,
@@ -26,7 +23,7 @@ function useRestaurantFetch() {
       label: res_name_en,
     })) || [];
 
-  return { restaurantOptions };
+  return { restaurantOptions, isLoading, error };
 }
 
 export default useRestaurantFetch;

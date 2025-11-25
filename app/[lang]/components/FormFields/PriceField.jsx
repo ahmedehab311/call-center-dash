@@ -1,12 +1,12 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function PriceField({ PriceLists, prices, isEditing }) {
+export default function PriceField({ PriceLists, prices = [], isEditing, register }) {
   return (
     <div className="flex flex-col gap-2 max-w-md">
       {PriceLists?.map((list) => {
         const priceObj = prices?.find((p) => p.price_list === list.id);
-        const price = priceObj?.price ?? "0.00";
+        const price = priceObj?.price ?? "";
 
         return (
           <div key={list.id} className="flex flex-row gap-2 w-full">
@@ -19,11 +19,17 @@ export default function PriceField({ PriceLists, prices, isEditing }) {
               // className="border p-2 text-sm rounded w-full"
               className="capitalize"
             />
+
             <Input
               disabled={isEditing}
               type="number"
-              value={parseFloat(price).toFixed(2)}
+              step="0.01"
+              min="0"
+              placeholder="Add Price"
+              defaultValue={price}
+              {...register(`prices.${list.id}`, { valueAsNumber: true })}
               className="text-right"
+              // onFocus={(e) => e.target.value = ""}
             />
           </div>
         );

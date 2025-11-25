@@ -7,7 +7,7 @@ import { statusFields } from "../Schemas";
 export const menuSchema = z.object({
   ...nameFields,
   ...descFields,
-  ...restaurantField,
   ...imageField,
   ...statusFields,
+  ...restaurantField,
 });

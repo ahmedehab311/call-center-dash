@@ -77,16 +77,25 @@ function ViewAndEditMenu() {
     }
   }, [restaurantOptions, setValue]);
   useEffect(() => {
+    if (!Menu || restaurantOptions.length === 0) return;
+
+    const selectedRestaurant = restaurantOptions.find(
+      (r) => r.value === Menu.restaurant_id
+    );
+
+    setValue("restaurant", selectedRestaurant || null);
+  }, [Menu, restaurantOptions, setValue]);
+
+  useEffect(() => {
     if (Menu) {
       setValue("enName", Menu.name_en);
       setValue("arName", Menu.name_ar);
       setValue("enDesc", Menu.description_en);
       setValue("arDesc", Menu.description_ar);
-      // setValue("restaurant", Menu.restaurant_id);
-      const selectedRestaurant = restaurantOptions.find(
-        (r) => r.value === Menu.restaurant_id
-      );
-      setValue("restaurant", selectedRestaurant || null);
+      // const selectedRestaurant = restaurantOptions.find(
+      //   (r) => r.value === Menu.restaurant_id
+      // );
+      // setValue("restaurant", selectedRestaurant || null);
       setValue("status", Menu.status ? 1 : 2);
       setValue("default", Menu.default ? 1 : 2);
       if (Menu.image) {
@@ -126,18 +135,16 @@ function ViewAndEditMenu() {
     }
   };
   const onSubmit = (data) => {
-    const formData = new FormData();
-    formData.append("enName", data.enName);
-    formData.append("arName", data.arName);
-    formData.append("restaurant", data.restaurant.value);
-    formData.append("status", data.status);
-    formData.append("default", data.default);
-    // if (data.image) {
-    //   formData.append("image", data.image); // الملف نفسه
-    // }
-
-    console.log("formData", formData);
     console.log("data", data);
+    if (data.restaurant && data.restaurant.value) {
+      data.restaurant = data.restaurant.value;
+    }
+    const cleanedData = Object.fromEntries(
+      Object.entries(data).filter(([_, value]) =>
+        value !== null && value !== undefined && value !== ''
+      )
+    )
+    console.log("cleanedData", cleanedData);
   };
   const onEditChange = () => {
     setIsEditing((prev) => !prev);

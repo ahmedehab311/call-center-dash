@@ -5,7 +5,7 @@ export const nameFields = {
   arName: z.string().optional(),
 };
 export const menuItemIdields = {
-  menuItemId: z.string().optional(),
+  menuItemId: z.number().nullable().optional(),
 };
 
 // fields/descFields.js
@@ -51,7 +51,7 @@ export const ItemSelect = {
   ).optional().nullable()
 }
 export const itemForSizeSelect = {
-  ParentSection: z
+  itemForSize: z
     .object({
       value: z.number(),
       label: z.string(),
@@ -71,4 +71,11 @@ export const statusFields = {
 };
 export const offerStatusFields = {
   offer: z.union([z.literal(1), z.literal(2)]).default(1),
+};
+export const pricesSizes = {
+  prices: z
+    .record(
+      z.number().min(0, "Price must be >= 0").or(z.nan())
+    )
+    .optional(),
 };

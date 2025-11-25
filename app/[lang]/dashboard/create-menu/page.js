@@ -21,7 +21,7 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import useRestaurantFetch from "../[orderType]/apICallCenter/hooksFetch/useRestaurantFetch";
 function CreateMenu() {
   const { theme, color } = useThemeColor();
-  const { restaurantOptions } = useRestaurantFetch();
+  const { restaurantOptions, isLoading, error } = useRestaurantFetch();
   const fileInputRef = useRef(null);
   const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -56,6 +56,16 @@ function CreateMenu() {
   };
   const onSubmit = (data) => {
     console.log(data);
+    if (data.restaurant && data.restaurant.value) {
+      data.restaurant = data.restaurant.value;
+    }
+    
+    const cleanedData = Object.fromEntries(
+      Object.entries(data).filter(([_, value]) =>
+        value !== null && value !== undefined && value !== ''
+      )
+    )
+    console.log("cleanedData", cleanedData);
   };
   return (
     <Card>
@@ -76,6 +86,8 @@ function CreateMenu() {
         />
         <RestaurantField
           restaurantOptions={restaurantOptions}
+          isLoading={isLoading}
+          error={error}
           selectStyles={selectStyles(theme, color)}
           control={control}
           register={register}
@@ -100,7 +112,7 @@ function CreateMenu() {
           setImagePreview={setImagePreview}
         />
 
-        <SubmitButton label="Add menu" isEditing={false}  />
+        <SubmitButton label="Add menu" isEditing={false} />
       </form>
     </Card>
   );

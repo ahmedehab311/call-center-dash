@@ -31,27 +31,24 @@ function CreateSection() {
   const fileInputRef = useRef(null);
   const { theme, color } = useThemeColor();
   const [imagePreview, setImagePreview] = useState(null);
-
-
-
   const { token } = useAuth();
   const {
     data: Menus,
-    isLoadingMenus,
-    errorMenus,
-    refetchMenus,
+    isLoading: isLoadingMenus,
+    error: errorMenus,
+    refetch: refetchMenus,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "menus");
   const {
     data: Sections,
-    isLoadingSections,
-    errorSections,
-    refetchSections,
+    isLoading: isLoadingSections,
+    error: errorSections,
+    refetch: refetchSections,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "sections");
   const {
-    data: AllItems,
-    isLoadingAllItems,
-    errorAllItems,
-    refetchAllItems,
+    data: Items,
+    isLoading: isLoadingItems,
+    error: errorItems,
+    refetch: refetchItems,
   } = useSections(token, apiBaseUrl, "items");
   const menuOptions =
     Array.isArray(Menus) && Menus.length > 0
@@ -67,7 +64,7 @@ function CreateSection() {
         label: Sections.name_en,
       }))
       : [];
-  const itemOptions = AllItems?.map((item) => ({
+  const itemOptions = Items?.map((item) => ({
     value: item.id,
     label: item.name_en,
   }));
@@ -89,17 +86,6 @@ function CreateSection() {
       item: []
     },
   });
-  useEffect(() => {
-    console.log("Errors:", errors);
-  }, [errors]);
-
-  const handleRemoveImage = () => {
-    setImagePreview(null);
-    setValue("image", null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
 
   const onSubmit = (data) => {
     console.log(data);
@@ -117,8 +103,6 @@ function CreateSection() {
     )
     console.log("cleanedData", cleanedData);
   };
-
-
   return (
     <Card>
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -140,25 +124,31 @@ function CreateSection() {
 
         <MenuField
           menuOptions={menuOptions}
+          isLoading={isLoadingMenus}
+          errorMenu={errorMenus}
+          errors={errors}
           selectStyles={selectStyles(theme, color)}
           control={control}
-          errors={errors}
         />
 
         <ParentSectionSelect
-
-          Sections={Sections}
+          sectionsOptions={sectionsOptions}
+          isLoading={isLoadingSections}
+          errorSection={errorSections}
+          errors={errors}
           selectStyles={selectStyles(theme, color)}
           control={control}
-          errors={errors}
-
-        />
+          
+          />
         <ItemField
+          itemOptions={itemOptions}
+          isLoading={isLoadingItems}
+          errorItems={errorItems}
+          errors={errors}
           selectStyles={selectStyles(theme, color)}
           control={control}
-          errors={errors}
           isEditing={false}
-          AllItems={AllItems}
+
         />
         <div className="flex items-center gap-2">
           <StatusFields control={control} register={register} name="status" />
@@ -167,7 +157,6 @@ function CreateSection() {
           errors={errors}
           control={control}
           fileInputRef={fileInputRef}
-          handleRemoveImage={handleRemoveImage}
           imagePreview={imagePreview}
           setImagePreview={setImagePreview}
         />

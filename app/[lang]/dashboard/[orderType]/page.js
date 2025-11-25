@@ -2224,8 +2224,8 @@ function CreateOrder({ params }) {
             {/*  التابات */}
             <div>
               {/* Sections */}
-              <div className={`flex gap-4 flex-wrap
-          ${isOnline && !isLoadingMenu && !errorMenu && filteredSections.length > 0 ? "border-b pb-2 mt-5" : ""}
+              <div className={`flex gap-2 flex-wrap
+          ${isOnline && !isLoadingMenu && !errorMenu && filteredSections.length > 0 ? "border-b pb-1 mt-3" : ""}
              `} >
 
                 <StatusHandler
@@ -2240,7 +2240,12 @@ function CreateOrder({ params }) {
                   {filteredSections.map((section) => (
                     <button
                       key={section.id}
-                      className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 
+                      //         className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 
+                      // ${activeSection === section.id
+                      //             ? "bg-black text-white"
+                      //             : "bg-gray-200 text-gray-600 hover:bg-gray-300 hover:text-black"
+                      //           }`}
+                      className={`px-[12px] py-[6px] mb-1 text-sm font-medium rounded-md transition-all duration-300 
               ${activeSection === section.id
                           ? "bg-black text-white"
                           : "bg-gray-200 text-gray-600 hover:bg-gray-300 hover:text-black"
@@ -2264,7 +2269,8 @@ function CreateOrder({ params }) {
                 hasMore={visibleItems < displayedItems.length}
                 loader={<h4 className="text-center p-4">Loading...</h4>}
               >
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
+                {/* <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"> */}
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2">
                   {displayedItems.slice(0, visibleItems).map((item) => (
                     <CardItem
                       key={item.id}

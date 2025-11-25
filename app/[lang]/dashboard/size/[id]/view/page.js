@@ -36,7 +36,6 @@ export default function SiseForItem({ params: { lang } }) {
     errorPriceLists,
     refetchPriceLists,
   } = useSections(token, apiBaseUrl, "price-lists");
-  console.log("PriceLists", PriceLists);
   const {
     data: Size,
     isLoading,
@@ -58,7 +57,6 @@ export default function SiseForItem({ params: { lang } }) {
   } = useSections(token, apiBaseUrl, "restaurants");
 
   const { theme, color } = useThemeColor();
-  // const { restaurantOptions } = useRestaurantFetch();
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
   const [trans, setTrans] = useState(null);
@@ -77,6 +75,10 @@ export default function SiseForItem({ params: { lang } }) {
         label: item.name_en,
       }))
       : [];
+  const normalizedPrices =
+    Array.isArray(Size?.prices)
+      ? Object.fromEntries(Size.prices.map((p) => [p.price_list, Number(p.price)]))
+      : {};
   const {
     register,
     handleSubmit,
@@ -88,14 +90,11 @@ export default function SiseForItem({ params: { lang } }) {
   } = useForm({
     resolver: zodResolver(sizeShcema),
     defaultValues: {
-      ...Size,
+      ...Size, prices: normalizedPrices
     },
   });
-  useEffect(() => {
-    if (restaurantOptions?.length === 1) {
-      setValue("restaurant", restaurantOptions[0]);
-    }
-  }, [restaurantOptions, setValue]);
+
+  console.log("errors", errors);
   useEffect(() => {
     if (Size) {
       setValue("enName", Size.name_en);
@@ -106,7 +105,7 @@ export default function SiseForItem({ params: { lang } }) {
         setImagePreview(`${BASE_URL()}/${subdomain}/${Size.image}`);
       }
       if (Size.item) {
-        setValue("item", {
+        setValue("itemForSize", {
           value: Size.item.id,
           label: Size.item.name_en,
         });
@@ -121,20 +120,36 @@ export default function SiseForItem({ params: { lang } }) {
       fileInputRef.current.value = "";
     }
   };
+
+  const cleanDataForApi = (data) => {
+    const cleanedPrices = Object.fromEntries(
+      Object.entries(data.prices || {}).filter(
+        ([_, value]) => !isNaN(value) && value !== null && value !== ''
+      )
+    );
+    const cleanedData = Object.fromEntries(
+      Object.entries({
+        ...data,
+        prices: cleanedPrices,
+      }).filter(
+        ([key, value]) =>
+          key !== 'image' && value !== null && value !== undefined && value !== ''
+      )
+    );
+
+    return cleanedData;
+  };
+
   const onSubmit = (data) => {
     console.log(data);
+    const finalData = cleanDataForApi(data);
+    console.log("finalData", finalData);
   };
   const onEditChange = () => {
     setIsEditing((prev) => !prev);
   };
   return (
     <Card className="gap-6 p-4 mt-3 ">
-      <EditAndViewButton
-        label="edit"
-        isEditing={isEditing}
-        onEditChange={onEditChange}
-      />
-
       <StatusHandler
         isOnline={isOnline}
         isLoading={isLoading}
@@ -144,16 +159,24 @@ export default function SiseForItem({ params: { lang } }) {
         loadingMessage={`Loading size details`}
         errorMessage={`Error loading size details`}
       >
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <NameFields
-            register={register}
-            errors={errors}
-            labelEn="Name En"
-            labelAr="Name AR"
-            maxLength={20}
-            isEditing={isEditing}
-          />
 
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="flex  items-center justify-between  gap-5 ">
+            <NameFields
+              register={register}
+              errors={errors}
+              labelEn="Name En"
+              labelAr="Name AR"
+              maxLength={20}
+              isEditing={isEditing}
+            />
+            <div className="my-3">
+              <EditAndViewButton
+                isEditing={isEditing}
+                onEditChange={onEditChange}
+              />
+            </div>
+          </div>
           <ItemForSizeSelect
             control={control}
             AllItemOptions={AllItemOptions}
@@ -163,7 +186,17 @@ export default function SiseForItem({ params: { lang } }) {
             errors={errors}
           />
           <div className="mb-3">
-            <PriceField PriceLists={PriceLists} prices={Size?.prices} isEditing={isEditing} />
+            <PriceField
+              label="Price"
+              name="price"
+              PriceLists={PriceLists}
+              register={register}
+              errors={errors}
+              isEditing={isEditing}
+              prices={Size?.prices}
+              error={errorPriceLists}
+              isLoading={isLoadingPriceLists}
+            />
           </div>
           <MenuItemId register={register} errors={errors} isEditing={isEditing} />
 

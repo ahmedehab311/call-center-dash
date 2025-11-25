@@ -32,31 +32,29 @@ function ViewAndEditSection() {
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { token } = useAuth();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
-
   const {
-    data: AllSections,
-    isLoadingAllSections,
-    errorAllSections,
-    refetchAllSections,
-  } = useSections(token, apiBaseUrl, "sections");
+    data: Sections,
+    isLoading: isLoadingSections,
+    error: errorSections,
+    refetch: refetchSections,
+  } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "sections");
   const {
-    data: AllItems,
-    isLoadingAllItems,
-    errorAllItems,
-    refetchAllItems,
-  } = useSections(token, apiBaseUrl, "items");
+    data: Items,
+    isLoading: isLoadingItems,
+    error: errorItems,
+    refetch: refetchItems,
+  } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "items");
   const {
     data: Section,
     isLoading,
     error,
     refetch,
   } = useOneSectionById(token, apiBaseUrl, "sections", id);
-
   const {
     data: Menus,
-    isLoadingMenus,
-    errorMenus,
-    refetchMenus,
+    isLoading: isLoadingMenus,
+    error: errorMenus,
+    refetch: refetchMenus,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "menus");
   const menuOptions =
     Array.isArray(Menus) && Menus.length > 0
@@ -66,13 +64,13 @@ function ViewAndEditSection() {
       }))
       : [];
   const sectionsOptions =
-    Array.isArray(AllSections) && AllSections.length > 0
-      ? AllSections.map((section) => ({
+    Array.isArray(Sections) && Sections.length > 0
+      ? Sections.map((section) => ({
         value: section.id,
         label: section.name_en,
       }))
       : [];
-  const itemOptions = AllItems?.map((item) => ({
+  const itemOptions = Items?.map((item) => ({
     value: item.id,
     label: item.name_en,
   }));
@@ -274,28 +272,32 @@ function ViewAndEditSection() {
 
           <MenuField
             menuOptions={menuOptions}
+            isLoading={isLoadingMenus}
+            errorMenu={errorMenus}
+            errors={errors}
             selectStyles={selectStyles(theme, color)}
             control={control}
-            errors={errors}
             selectedMenu={selectedMenu}
             isEditing={isEditing}
           />
 
           <ParentSectionSelect
             sectionsOptions={sectionsOptions}
+            isLoading={isLoadingSections}
+            errorSection={errorSections}
             selectStyles={selectStyles(theme, color)}
             control={control}
             errors={errors}
             isEditing={isEditing}
           />
           <ItemField
-            itemOptions={AllItems}
+            itemOptions={itemOptions}
+            isLoading={isLoadingItems}
+            errorItems={errorItems}
             selectStyles={selectStyles(theme, color)}
             control={control}
             errors={errors}
             isEditing={isEditing}
-          // itemOptions={lazyItemOptions}
-          // isLoading={loadingItems}
           />
 
           <div className="flex items-center gap-2">

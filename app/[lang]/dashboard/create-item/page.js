@@ -2,7 +2,6 @@
 import { useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import Card from "@/components/ui/card-snippet";
-import makeAnimated from "react-select/animated";
 import { selectStyles } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,14 +11,12 @@ import {
   StatusFields,
   ImageUploadField,
   SubmitButton,
-  MenuField,
   ParentSectionSelect,
 } from "../../components/FormFields";
 import { useSections } from "../sections/apisSection";
 import { useAuth } from "@/provider/TokenContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { itemSchema } from "./itemSchema";
-import { object } from "zod";
 
 function CreateItem() {
   const { apiBaseUrl } = useSubdomin();
@@ -48,13 +45,11 @@ function CreateItem() {
     control,
     formState: { errors },
     setValue,
-    watch,
   } = useForm({
     resolver: zodResolver(itemSchema),
     defaultValues: {
       ParentSection: null,
       status: 1,
-      default: 1,
     },
   });
 
@@ -68,9 +63,9 @@ function CreateItem() {
   const onSubmit = (data) => {
 
     console.log(data);
- if (data.ParentSection && data.ParentSection.value) {
-    data.ParentSection = data.ParentSection.value;
-  }
+    if (data.ParentSection && data.ParentSection.value) {
+      data.ParentSection = data.ParentSection.value;
+    }
 
     const cleanedData = Object.fromEntries(
       Object.entries(data).filter(([_, value]) =>
@@ -99,6 +94,8 @@ function CreateItem() {
 
         <ParentSectionSelect
           sectionsOptions={sectionsOptions}
+          isLoading={isLoadingSections}
+          errorSection={errorSections}
           selectStyles={selectStyles(theme, color)}
           control={control}
           errors={errors}

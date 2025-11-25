@@ -4,27 +4,37 @@ import Select from "react-select";
 function ItemForSizeSelect({
   control,
   AllItemOptions,
+  errorSize,
+  isLoading,
   selectStyles,
   isEditing,
   errors,
   register,
 }) {
+
+  const displayOptions =
+    isLoading
+      ? [{ value: "", label: "Loading sizes..." }]
+      : errorSize
+        ? [{ value: "", label: "Failed to load sizes" }]
+        : AllItemOptions?.length > 0
+          ? AllItemOptions
+          : [{ value: "", label: "No sizes found" }];
   return (
     <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 mb-2">
       <Label className="lg:min-w-[160px] capitalize">Item:</Label>
       <div className="flex flex-col w-full">
         <Controller
-          name="item"
+          name="itemForSize"
           control={control}
           render={({ field }) => (
             <Select
               {...field}
-              options={AllItemOptions}
-              placeholder="Select Restaurant"
+              options={displayOptions}
+              placeholder="Select item"
               className="w-[50%]"
-              isDisabled={AllItemOptions?.length === 1}
+              isDisabled={AllItemOptions?.length === 1 || isEditing}
               styles={selectStyles}
-              disabled={isEditing}
             />
           )}
         />

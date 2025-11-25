@@ -38,10 +38,16 @@ function CreateRestaurant() {
     };
     const onSubmit = (data) => {
         console.log(data);
+
+        const cleanedData = Object.fromEntries(
+            Object.entries(data).filter(([_, value]) =>
+                value !== null && value !== undefined && value !== ''
+            )
+        )
+        console.log("cleanedData", cleanedData);
     };
     return (
         <Card>
-
             <form onSubmit={handleSubmit(onSubmit)} >
                 <div className="flex items-center">
                     <NameFields
@@ -53,16 +59,16 @@ function CreateRestaurant() {
 
                     />
                 </div>
-              <div className="mt-3">
-                  <DescriptionFields
-                    register={register}
-                    errors={errors}
-                    labelEn="description En"
-                    labelAr="description AR"
-                // maxLength={20}
+                {/* <div className="mt-3">
+                    <DescriptionFields
+                        register={register}
+                        errors={errors}
+                        labelEn="description En"
+                        labelAr="description AR"
+                    // maxLength={20}
 
-                />
-              </div>
+                    />
+                </div> */}
 
 
                 <div className="flex items-center gap-2">

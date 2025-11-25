@@ -10,9 +10,9 @@ import {
 export const sectionSchema = z.object({
   ...nameFields,
   ...descFields,
-  ...imageField,
   ...statusFields,
   ...menuField,
   ...ParentSectionSelect,
   ...ItemSelect,
+  ...imageField,
 });

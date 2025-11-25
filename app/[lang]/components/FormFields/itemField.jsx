@@ -1,29 +1,23 @@
-import { useEffect, useState } from "react";
 import Select from "react-select";
 import { Controller } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 export default function ItemField({
+    itemOptions,
+    isLoading,
+    errorItems,
     errors,
-    AllItems,
     control,
     selectStyles,
     isEditing,
-    isLoading
 }) {
-    const [lazyItemOptions, setLazyItemOptions] = useState([]);
-    const [loadingItems, setLoadingItems] = useState(true);
-
-    useEffect(() => {
-        if (AllItems) {
-            setLazyItemOptions(
-                AllItems.map(item => ({ value: item.id, label: item.name_en }))
-            );
-            setLoadingItems(false);
-        }
-    }, [AllItems]);
-    const displayOptions = isLoading
-        ? [{ value: "", label: "Loading items..." }]
-        : lazyItemOptions;
+    const displayOptions =
+        isLoading
+            ? [{ value: "", label: "Loading items..." }]
+            : errorItems
+                ? [{ value: "", label: "Failed to load items" }]
+                : itemOptions?.length > 0
+                    ? itemOptions
+                    : [{ value: "", label: "No items found" }];
 
     return (
         <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 my-3">
@@ -40,7 +34,7 @@ export default function ItemField({
                             isLoading={isLoading}
                             placeholder="Select Item"
                             className="w-[50%] z-[60]"
-                            isDisabled={isEditing || loadingItems}
+                            isDisabled={isEditing}
                             styles={selectStyles}
                             value={field.value || []}
                             onChange={(selected) => field.onChange(selected)}

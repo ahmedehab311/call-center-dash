@@ -1,8 +1,7 @@
-import Select from "react-select";
-import { useForm, Controller } from "react-hook-form";
+
+import { Controller } from "react-hook-form";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { Upload, X } from "lucide-react";
+import { Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -10,14 +9,15 @@ function ImageUploadField({
   errors,
   control,
   fileInputRef,
-  handleRemoveImage,
   imagePreview,
   setImagePreview,
-  isEditing,
+  isEditing,setValue
 }) {
-  const handleFileChange = (e) => {
+
+  const handleFileChange = (e, fieldOnChange) => {
     const file = e.target.files?.[0];
     if (file) {
+      fieldOnChange(file);
       setImagePreview(URL.createObjectURL(file));
     }
   };
@@ -30,7 +30,13 @@ function ImageUploadField({
       setImagePreview(URL.createObjectURL(file));
     }
   };
-
+  const handleRemoveImage = () => {
+    setImagePreview(null);
+    setValue("image", null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
   return (
 
     <div className="col-span-2 flex items-center justify-between   w-[55%]">
@@ -58,7 +64,7 @@ function ImageUploadField({
                 type="file"
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => handleFileChange(e)}
+                onChange={(e) => handleFileChange(e, field.onChange)}
                 disabled={isEditing}
               />
             </div>
