@@ -74,6 +74,7 @@
     "react-select": "^5.10.2",
     "react-sortablejs": "^6.1.4",
     "react-syntax-highlighter": "^15.6.1",
+    "react-tabs": "^6.1.0",
     "react-window": "^1.8.11",
     "redux-persist": "^6.0.0",
     "sass": "^1.80.1",
@@ -92,6 +93,7 @@
   "devDependencies": {
     "@fullhuman/postcss-purgecss": "^7.0.2",
     "@svgr/webpack": "^8.1.0",
+    "@types/node": "24.10.1",
     "@types/react": "^18.3.16",
     "eslint": "^8.57.1",
     "eslint-config-next": "^14.2.15",

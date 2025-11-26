@@ -46,13 +46,13 @@ const DashBoardLayoutProvider = ({ children, trans }) => {
 
         <div
           className={cn("content-wrapper transition-all duration-150 ", {
-            "ltr:xl:ml-[35px] rtl:xl:mr-[81px]": collapsed,
-            "ltr:xl:ml-[200px] rtl:xl:mr-[259px]": !collapsed,
+            "ltr:xl:ml-[19px] rtl:xl:mr-[50px]": collapsed,
+            "ltr:xl:ml-[190px] rtl:xl:mr-[220px]": !collapsed,
           })}
         >
           <div
             className={cn(
-              "md:pt-6 pb-[37px] pt-[15px] md:px-6 px-4  page-min-height-semibox ",
+              "md:pt-6 pb-[37px] pt-[15px] md:pl-6 pl-6 mr-2  page-min-height-semibox ",
               {}
             )}
           >

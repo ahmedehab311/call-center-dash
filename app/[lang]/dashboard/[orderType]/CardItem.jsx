@@ -24,7 +24,7 @@
 //             }`}
 //         />
 
-   
+
 //         <Image
 //           src={item?.image}
 //           alt={item?.name_en}
@@ -173,12 +173,13 @@ export const CardItem = ({
   placeholderImg,
 }) => {
   const [loaded, setLoaded] = useState(false);
+  const isArabic  = (text) => /[\u0600-\u06FF]/.test(text);
 
   return (
     <Card
       onClick={() => handleItemClick(item)}
       key={item.id}
-      className="p-0 shadow-md rounded-lg overflow-hidden mt-1 text-white cursor-pointer border border-gray-200 hover:border-gray-400 transition-colors relative"
+      className="p-0 shadow-md rounded-lg overflow-hidden  text-white cursor-pointer border border-gray-200 hover:border-gray-400 transition-colors relative"
     >
 
       <div className="w-full h- relative">
@@ -187,9 +188,8 @@ export const CardItem = ({
           alt="placeholder"
           width={150}
           height={100}
-          className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-300 ${
-            loaded ? "opacity-0" : "opacity-100" 
-          }`}
+          className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-300 ${loaded ? "opacity-0" : "opacity-100"
+            }`}
         />
 
         <Image
@@ -197,9 +197,8 @@ export const CardItem = ({
           alt={item?.name_en}
           width={100}
           height={100}
-          className={`w-full h-full object-cover transition-opacity duration-500 border-b-2  ${
-            loaded ? "opacity-100" : "opacity-0" 
-          }`}
+          className={`w-full h-full object-cover transition-opacity duration-500 border-b-2  ${loaded ? "opacity-100" : "opacity-0"
+            }`}
           onLoadingComplete={() => setLoaded(true)}
         />
 
@@ -210,14 +209,21 @@ export const CardItem = ({
 
       <div className="p-2 w-full">
         <h3
-          className="text-sm font-medium text-white overflow-hidden"
-          style={{
-            display: '-webkit-box',
-            WebkitLineClamp: 2,     
-            WebkitBoxOrient: 'vertical',
-            minHeight: '2.25rem',    
-          }}
-          title={language === "en" ? item.name_en : item.name_ar} 
+          // className="text-sm font-medium text-white overflow-hidden"
+          className={`
+      text-sm font-medium text-white overflow-hidden
+      line-clamp-2 min-h-[2.25rem]
+      ${isArabic(language === "en" ? item.name_en : item.name_ar)
+              ? "text-right rtl"
+              : "text-left ltr"}
+    `}
+          // style={{
+          //   display: '-webkit-box',
+          //   WebkitLineClamp: 2,     
+          //   WebkitBoxOrient: 'vertical',
+          //   minHeight: '2.25rem',    
+          // }}
+          title={language === "en" ? item.name_en : item.name_ar}
         >
           {language === "en" ? item.name_en : item.name_ar}
         </h3>

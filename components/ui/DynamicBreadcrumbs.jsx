@@ -20,9 +20,12 @@ const DynamicBreadcrumbs = () => {
 
   };
 
- 
   const isDashboardPage = pathname === "/en/dashboard" || pathname.endsWith("/dashboard");
- 
+
+  const isCreateOrderPage =
+    pathname === "/en/dashboard/create-order";
+
+  if (isCreateOrderPage) return null;
   const normalBreadcrumbs = breadcrumbs.filter(b => b.path !== null);
 
   const customBreadcrumbs = breadcrumbs.filter(b => b.path === null);
@@ -30,59 +33,7 @@ const DynamicBreadcrumbs = () => {
   if (normalBreadcrumbs.length === 0 && customBreadcrumbs.length === 0) return null;
 
   return (
-    // <Card>
-    //   <Breadcrumbs className='my-4 P-4 bg-'>
-    //     {normalBreadcrumbs.map((crumb, i) => {
-    //       const isActive = pathname === crumb.path;
-    //       const isLast = i === normalBreadcrumbs.length - 1 && customBreadcrumbs.length === 0;
 
-    //       // تحديد إذا Dashboard بيكون لينك أو مجرد نص
-    //       const isDashboardLink = crumb.path === "/en/dashboard" || crumb.path.endsWith("/dashboard");
-
-    //       return (
-    //         <BreadcrumbItem
-    //           key={i}
-    //           isCurrent={isLast && customBreadcrumbs.length === 0}
-    //           className={` ${isActive ? "text-primary font-semibold capitalize" : ""}`}
-    //         >
-    //           {isDashboardLink ? (
-    //             isDashboardPage && selectedStatus !== "Total" ? (
-    //               <Link
-    //                 href={crumb.path}
-    //                 onClick={handleDashboardClick}
-    //                 className="text-important font-semibold capitalize"
-    //               >
-
-    //                 {crumb.label}
-    //               </Link>
-    //             ) : (
-
-    //               <Link href={crumb.path} className="text- font-semibold ">
-
-    //                 {crumb.label}
-    //               </Link>
-    //             )
-    //           ) : (
-    //             <Link href={crumb.path} onClick={() => trimBreadcrumbsAfter(crumb.path)} className=" capitalize" >{crumb.label} </Link>
-    //           )}
-    //         </BreadcrumbItem>
-    //       );
-    //     })}
-
-    //     {customBreadcrumbs.map((crumb, i) => (
-    //       <BreadcrumbItem
-    //         key={`custom-${i}`}
-    //         isCurrent={true}
-    //         className="text-primary font-semibold capitalize"
-    //       >
-    //         <span>{crumb.label}</span>
-    //       </BreadcrumbItem>
-    //     ))}
-    //   </Breadcrumbs>
-    // </Card>
-    // <Card className="w-full p-[5px] bg-card shadow-sm rounded-md my-4">
-
-    
     <Card className="w-full bg-card/90 backdrop-blur-lg  px-[15px] py-3 rounded-md my-5  shadow-md border-b">
       <Breadcrumbs className="w-full flex flex-wrap items-center gap-2">
         {normalBreadcrumbs.map((crumb, i) => {

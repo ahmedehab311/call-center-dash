@@ -100,7 +100,7 @@ const MobileSidebar = ({ trans, collapsed, className }) => {
                 {/* single menu  */}
 
                 {!item.child && !item.isHeader && (
-                  <SingleMenuItem item={item} collapsed={collapsed} trans={trans}      // لو محتاج ترجمة
+                  <SingleMenuItem item={item} collapsed={collapsed} trans={trans}     
                     lang={currentLang} />
                 )}
 

@@ -21,11 +21,11 @@ const Footer = ({ handleOpenSearch }) => {
   if (layout === "semibox") {
     return (
       // <div className="xl:mx-20 mx-6 mt-2">
-      <div className="xl:ml-[86px] xl:mr-[25px] xl:px-0 px-4  mt-2">
+      <div className="xl:ml-[86px] xl:mr-[6px] xl:px-0 px-4  mt-2">
         <FooterLayout
           className={cn(" rounded-md border", {
-            "ltr:xl:ml-[35px] rtl:xl:mr-[81px]": collapsed,
-            "ltr:xl:ml-[200px] rtl:xl:mr-[259px]": !collapsed,
+            "ltr:xl:ml-[19px] rtl:xl:mr-[81px]": collapsed,
+            "ltr:xl:ml-[190px] rtl:xl:mr-[220px]": !collapsed,
             "sticky bottom-0": footerType === "sticky",
           })}
         >
