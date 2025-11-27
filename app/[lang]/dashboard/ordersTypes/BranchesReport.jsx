@@ -32,7 +32,7 @@ const BranchesReport = ({
   const branchSeries = Object.values(branchOrdersCount);
 
 
-  const options = { 
+  const options = {
     chart: {
       toolbar: { show: false },
       height: height - 40, // تقليل ارتفاع الشارت نفسه
@@ -87,7 +87,8 @@ const BranchesReport = ({
       },
     },
     legend: {
-      position: "right",
+      // position: "right",
+      position: "bottom",
       offsetY: 30, // تقليل الإزاحة
       horizontalAlign: "center",
       labels: {
@@ -112,7 +113,7 @@ const BranchesReport = ({
     },
     responsive: [
       {
-        breakpoint: 1500, 
+        breakpoint: 1500,
         options: {
           legend: {
             position: "bottom",
@@ -124,7 +125,7 @@ const BranchesReport = ({
         },
       },
       {
-        breakpoint: 1280, 
+        breakpoint: 1280,
         options: {
           legend: {
             position: "bottom",
@@ -136,7 +137,7 @@ const BranchesReport = ({
         },
       },
       {
-        breakpoint: 992, 
+        breakpoint: 992,
         options: {
           chart: { height: 180 },
           legend: {
@@ -149,7 +150,7 @@ const BranchesReport = ({
         },
       },
       {
-        breakpoint: 768, 
+        breakpoint: 768,
         options: {
           legend: {
             position: "bottom",
@@ -166,13 +167,6 @@ const BranchesReport = ({
     !orders.sources ||
     branchLabels.length === 0 ||
     branchSeries.reduce((a, b) => a + b, 0) === 0;
-  // if (isLoadingorders) {
-  //   return (
-  //     <div className="flex justify-center items-center h-[250px] animate-pulse text-[#fff] text-lg">
-  //       Loading...
-  //     </div>
-  //   );
-  // }
 
   if (errororders) {
     return (

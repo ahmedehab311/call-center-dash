@@ -81,7 +81,8 @@ const UserDeviceReport = ({
       },
     },
     legend: {
-      position: "right",
+      // position: "right",
+        position: "bottom",     
       offsetY: 30,
       horizontalAlign: "center",
       labels: {
