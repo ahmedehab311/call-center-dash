@@ -173,7 +173,7 @@ export const CardItem = ({
   placeholderImg,
 }) => {
   const [loaded, setLoaded] = useState(false);
-  const isArabic  = (text) => /[\u0600-\u06FF]/.test(text);
+  const isArabic = (text) => /[\u0600-\u06FF]/.test(text);
 
   return (
     <Card
@@ -209,20 +209,18 @@ export const CardItem = ({
 
       <div className="p-2 w-full">
         <h3
-          // className="text-sm font-medium text-white overflow-hidden"
           className={`
+               max-3xl:text-[17px]
+    max-2xl:text-[14px]
+    max-xl:text-[12px]
+    max-lg:text-[12px]
+    max-md:text-[11px]
+    max-sm:text-[12px]
       text-sm font-medium text-white overflow-hidden
-      line-clamp-2 min-h-[2.25rem]
-      ${isArabic(language === "en" ? item.name_en : item.name_ar)
+      line-clamp-2 min-h-[2.25rem] ${isArabic(language === "en" ? item.name_en : item.name_ar)
               ? "text-right rtl"
-              : "text-left ltr"}
-    `}
-          // style={{
-          //   display: '-webkit-box',
-          //   WebkitLineClamp: 2,     
-          //   WebkitBoxOrient: 'vertical',
-          //   minHeight: '2.25rem',    
-          // }}
+              : "text-left ltr"}`}
+
           title={language === "en" ? item.name_en : item.name_ar}
         >
           {language === "en" ? item.name_en : item.name_ar}

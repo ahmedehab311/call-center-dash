@@ -2223,7 +2223,7 @@ function CreateOrder({ params }) {
               <Input
                 type="text"
                 placeholder="Search"
-                className="pl-7 w-full text-important "
+                className="pl-7  text-important "
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 disabled={errorMenu || isLoadingMenu || !isOnline}
@@ -2258,12 +2258,15 @@ function CreateOrder({ params }) {
                   {filteredSections.map((section) => (
                     <button
                       key={section.id}
-                      //         className={`px-4 py-2 text-sm font-medium rounded-md transition-all duration-300 
-                      // ${activeSection === section.id
-                      //             ? "bg-black text-white"
-                      //             : "bg-gray-200 text-gray-600 hover:bg-gray-300 hover:text-black"
-                      //           }`}
+
                       className={`px-[4px] py-[4px] mb-1 text-sm font-medium rounded-md transition-all duration-300 
+                     text-[18px]        
+    max-3xl:text-[17px]
+    max-2xl:text-[14px]
+    max-xl:text-[13px]
+    max-lg:text-[12px]
+    max-md:text-[11px]
+    max-sm:text-[12px]
               ${activeSection === section.id
                           ? "bg-black text-white"
                           : "bg-gray-200 text-gray-600 hover:bg-gray-300 hover:text-black"
@@ -2428,7 +2431,12 @@ function CreateOrder({ params }) {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     onKeyDown={handleKeyPress}
-                    className="pr-2  pl-4 w-full text-important"
+                    className=" w-full text-important"
+                    // placeholder:text-[2px]
+                    // placeholder:max-2xl:text-[10px] 
+                    // placeholder:max-xl:text-xs
+                    // placeholder:max-lg:text-[11px]
+                    // placeholder:max-md:text-[10px]
                     disabled={isEditMode || !isOnline}
                   />
                 </div>

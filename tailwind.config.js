@@ -8,7 +8,7 @@ module.exports = {
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/**/*.{js,jsx,md,mdx}",
-    './assets/**/*.scss', 
+    './assets/**/*.scss',
   ],
   theme: {
     container: {
@@ -32,14 +32,14 @@ module.exports = {
     extend: {
       colors: {
         // colors scrollbar
-        scrollbarTrack: '#f1f1f1',  
-        scrollbarThumb: '#888',      
-        scrollbarThumbHover: '#555', 
-        
+        scrollbarTrack: '#f1f1f1',
+        scrollbarThumb: '#888',
+        scrollbarThumbHover: '#555',
+
         // colors in dark mode
-        darkScrollbarTrack: '#333',  
-        darkScrollbarThumb: '#aaa', 
-        darkScrollbarThumbHover: '#777', 
+        darkScrollbarTrack: '#333',
+        darkScrollbarThumb: '#aaa',
+        darkScrollbarThumbHover: '#777',
         border: "hsl(var(--border) / <alpha-value>)",
         default: {
           50: "hsl(var(--default-50) / <alpha-value>)",
