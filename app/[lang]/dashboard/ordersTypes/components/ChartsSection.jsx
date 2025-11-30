@@ -13,7 +13,7 @@ function ChartsSection({ orders, isLoadingorders, errororders, selectedStatus, i
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 w-full  mb-5 ">
 
-            <Card className="active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
+            <Card className="active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm  hover:shadow-lg border border-transparent">
                 <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Order Source</CardHeader>
                 <CardContent className={`min-h-[250px] ${errororders ? 'flex items-center justify-center' : ''}`}>
                     {isLoadingorders ? (
@@ -36,7 +36,7 @@ function ChartsSection({ orders, isLoadingorders, errororders, selectedStatus, i
                 </CardContent>
             </Card>
 
-            <Card className="active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
+            <Card className="active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm  hover:shadow-lg border border-transparent">
                 <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Delivery Types</CardHeader>
                 <CardContent className={`min-h-[250px] ${errororders ? 'flex items-center justify-center' : ''}`}>
                     {isLoadingorders ? (
@@ -60,7 +60,7 @@ function ChartsSection({ orders, isLoadingorders, errororders, selectedStatus, i
                 </CardContent>
             </Card>
 
-            <Card className="active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] hover:border-primary/30 border border-transparent">
+            <Card className="active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm  hover:shadow-lg border border-transparent">
                 <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Branches</CardHeader>
                 <CardContent className={`min-h-[250px] ${errororders ? 'flex items-center justify-center' : ''}`}>
                     {isLoadingorders ? (
