@@ -241,7 +241,7 @@ function GiftCards() {
 
           <Dialog>
             <DialogTrigger asChild>
-              <Button className="flex gap-1 items-center capitalize border border-primary" variant="outline" color="orange" disabled={lodaingFetchCards}  >
+              <Button className="flex gap-1 items-center capitalize border border-primary hover:text-black dark:hover:text-white" variant="outline" color="orange" disabled={lodaingFetchCards}  >
                 <img
                   src="https://img.icons8.com/color/48/microsoft-excel-2019--v1.png"
                   alt="Excel"
