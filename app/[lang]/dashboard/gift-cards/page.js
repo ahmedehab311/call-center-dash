@@ -56,6 +56,7 @@ const formSchema = z.object({
     .min(1, "Required"),
   cardsGroup: z.string().min(1, "Cards Group is required"),
   expiredAt: z.string().min(1, "Expired date is required"),
+  cardCode: z.string().optional()
 });
 function GiftCards() {
   const {
@@ -70,6 +71,7 @@ function GiftCards() {
       cardsValue: undefined,
       cardsGroup: "",
       expiredAt: "",
+      cardCode: "",
     },
   });
   const {
@@ -326,54 +328,54 @@ function GiftCards() {
 
           {/* <div className='flex items-end justify-end my-4'> */}
 
-            {/* <Dialog>
-              <DialogTrigger asChild>
-                <Button className="capitalize ">Generate card</Button>
-              </DialogTrigger>
-              <DialogContent size="lg">
-                <DialogHeader>
-                  <DialogTitle className="text-important">Generate Card</DialogTitle>
-                </DialogHeader>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button className="capitalize ">Generate card</Button>
+            </DialogTrigger>
+            <DialogContent size="lg">
+              <DialogHeader>
+                <DialogTitle className="text-important">Generate Card</DialogTitle>
+              </DialogHeader>
 
-                <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
-                  <div>
-                    <Label>Cards Count</Label>
-                    <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
-                    {errors.cardsValue && (
-                      <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
-                    )}
-                  </div>
+              <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
+                <div>
+                  <Label className="text-important">Cards Count</Label>
+                  <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
+                  {errors.cardsValue && (
+                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
+                  )}
+                </div>
 
-                  <div>
-                    <Label>Cards Spent</Label>
-                    <Input type="number" {...register("cardsspent", { valueAsNumber: true })} />
-                    {errors.cardsspent && (
-                      <p className="text-sm text-red-600">{errors.cardsspent.message}</p>
-                    )}
-                  </div>
+                <div>
+                  <Label className="text-important">cards balance</Label>
+                  <Input type="number" {...register("cardsspent", { valueAsNumber: true })} />
+                  {errors.cardsspent && (
+                    <p className="text-sm text-red-600">{errors.cardsspent.message}</p>
+                  )}
+                </div>
 
-                  <div>
-                    <Label>Cards Group</Label>
-                    <Input type="text" {...register("cardsGroup")} />
-                    {errors.cardsGroup && (
-                      <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
-                    )}
-                  </div>
+                <div>
+                  <Label className="text-important">group name</Label>
+                  <Input type="text" {...register("cardsGroup")} />
+                  {errors.cardsGroup && (
+                    <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
+                  )}
+                </div>
 
-                  <div>
-                    <Label>Expired At</Label>
-                    <Input type="date" {...register("expiredAt")} />
-                    {errors.expiredAt && (
-                      <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
-                    )}
-                  </div>
+                <div>
+                  <Label className="text-important">Expired At</Label>
+                  <Input type="date" {...register("expiredAt")} />
+                  {errors.expiredAt && (
+                    <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
+                  )}
+                </div>
 
-                  <DialogFooter>
-                    <Button type="submit" className='capitalize'>Add gift card</Button>
-                  </DialogFooter>
-                </form>
-              </DialogContent>
-            </Dialog> */}
+                <DialogFooter>
+                  <Button type="submit" className='capitalize'>Add gift card</Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
           {/* </div> */}
         </div>
         <div className="flex justify- gap-4 my- items-center">
@@ -390,7 +392,7 @@ function GiftCards() {
             isLoading={lodaingFetchCards}
           />
 
-          {/* <Dialog>
+          <Dialog>
             <DialogTrigger asChild>
               <Button className="capitalize">add card</Button>
             </DialogTrigger>
@@ -402,7 +404,14 @@ function GiftCards() {
               <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
 
                 <div>
-                  <Label>Cards Value</Label>
+                  <Label className="text-important">Card Code</Label>
+                  <Input type="number" {...register("cardCode", { valueAsNumber: true })} />
+                  {errors.cardsValue && (
+                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
+                  )}
+                </div>
+                <div>
+                  <Label className="text-important">card balance</Label>
                   <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
                   {errors.cardsValue && (
                     <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
@@ -410,7 +419,7 @@ function GiftCards() {
                 </div>
 
                 <div>
-                  <Label>Cards Group</Label>
+                  <Label className="text-important">Card Group</Label>
                   <Input type="text" {...register("cardsGroup")} />
                   {errors.cardsGroup && (
                     <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
@@ -418,7 +427,7 @@ function GiftCards() {
                 </div>
 
                 <div>
-                  <Label>Expired At</Label>
+                  <Label className="text-important">Expired At</Label>
                   <Input type="date" {...register("expiredAt")} />
                   {errors.expiredAt && (
                     <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
@@ -430,7 +439,7 @@ function GiftCards() {
                 </DialogFooter>
               </form>
             </DialogContent>
-          </Dialog> */}
+          </Dialog>
         </div>
 
 
