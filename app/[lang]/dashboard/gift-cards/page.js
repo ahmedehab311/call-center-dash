@@ -42,41 +42,9 @@ import PaginationAllItems from "../../components/Pagination";
 import { useAuth } from "@/provider/TokenContext";
 import VisibleColumnsSelector from "../../components/VisibleColumnsSelector";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
-import { addCard } from "./apis";
-// const AddGifCardSchema = useMemo(() => {
-//   z.object({
-//     cardCode: z
-//       .string().min(6, "Card Code must be 6 digits"),
-//     cardsbalance: z.preprocess(
-//       (val) => {
-//         if (val === "" || val === null || val === undefined) {
-//           return undefined;
-//         }
-//         const num = Number(val);
-//         return isNaN(num) ? undefined : num;
-//       },
-//       z
-//         .number({ required_error: "Card Balance is required" })
-//         .min(0.01, "Card Balance must be greater than 0")
-//         .refine(
-//           (val) => /^\d{1,3}(\.\d{1,2})?$/.test(val.toFixed(2)),
-//           { message: "Must be a valid decimal like 123.45" }
-//         )
-//     ),
-//     cardsGroup: z
-//       .string({ required_error: "Cards Group is required" })
-//       .min(1, "Cards Group is required"),
-
-//     expiredAt: z
-//       .string({ required_error: "Expired date is required" })
-//       .min(1, "Expired date is required")
-//       .refine(
-//         (value) => !isNaN(new Date(value).getTime()),
-//         "Invalid date format"
-//       )
-//   });
-// }, [existingCardNumbers])
-const EditGiftCardSchema = z.object({
+import { addCard, addCardsBatch } from "./apis";
+import TransactionsCard from "./components/transactionsCard";
+const addGiftCardsBatchSchema = z.object({
   count: z.preprocess(
     (val) => {
       if (val === "" || val === null || val === undefined) {
@@ -87,7 +55,10 @@ const EditGiftCardSchema = z.object({
     },
     z
       .number({ required_error: "Count is required" })
+      .min(1, "Count must be at least 1")
+      .max(200, "Count cannot exceed 200")
   ),
+
   cardsbalance: z.preprocess(
     (val) => {
       if (val === "" || val === null || val === undefined) {
@@ -168,22 +139,24 @@ function GiftCards() {
     handleSubmit: handleSubmitAddGift,
     formState: { errors },
     setValue: setValueAddGift,
+    watch: watchAddGift,
     reset,
   } = useForm({
     resolver: zodResolver(AddGiftCardSchema),
 
   });
   const {
-    register: registerEdit,
-    handleSubmit: handleSubmitEditGift,
-    formState: { errors: errorsEdit },
-    setValue: setValueEditGift,
-    reset: resetEdit,
+    register: registerAddGiftBatch,
+    handleSubmit: handleSubmitAddGiftBatch,
+    formState: { errors: errorsAddGiftBatch },
+    setValue: setValueAddGiftBatch,
+    reset: resetAddGiftBatch,
+    watch: watchAddGiftBatch
   } = useForm({
-    resolver: zodResolver(EditGiftCardSchema),
+    resolver: zodResolver(addGiftCardsBatchSchema),
   });
   // console.log("errors", errors);
-  // console.log("errorsEdit", errorsEdit);
+  // console.log("errorsAddGiftBatch", errorsAddGiftBatch);
 
   const { token } = useAuth();
   const { apiBaseUrl, subdomain } = useSubdomin();
@@ -223,10 +196,7 @@ function GiftCards() {
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-excel",
   ];
-  const [currentPage, setCurrentPage] = useState(0);
   const [cardCodeValue, setCardCodeValue] = useState("");
-
-
   useEffect(() => {
     if (Cards?.length) {
       setExistingCardNumbers(
@@ -236,13 +206,12 @@ function GiftCards() {
   }, [Cards]);
 
   const itemsPerPage = 10;
+  const [currentPage, setCurrentPage] = useState(0);
 
-  // كل مرة تتغير Card.transactions
-  const currentItems = Card?.transactions?.slice(
+  const currentItems = Cards?.slice(
     currentPage * itemsPerPage,
     (currentPage + 1) * itemsPerPage
   ) || [];
-
 
   const defaultColumns = {
     card_number: true,
@@ -279,14 +248,14 @@ function GiftCards() {
   }, [errorFetchCards, handleInvalidToken]);
   // useEffect(() => {
   //   if (Card) {
-  //     resetEdit({
+  //     resetAddGiftBatch({
   //       cardsbalance: Card.coins,
   //       cardsspent: Card.spent,
   //       cardsGroup: Card.card_group,
   //       expiredAt: Card.expired_at ? Card.expired_at.split(" ")[0] : ""
   //     });
   //   }
-  // }, [Card, resetEdit]);
+  // }, [Card, resetAddGiftBatch]);
 
   useEffect(() => {
     if (cardCodeValue) {
@@ -333,8 +302,11 @@ function GiftCards() {
     setCardCodeValue(code);
     setValueAddGift("cardCode", code, { shouldValidate: true });
   };
-  const [open, setOpen] = useState(false);
+  const [openCreateCard, setOpenCreateCard] = useState(false);
+  const [openCreateCardsBatch, setOpenCreateCardsBatch] = useState(false);
   const [loadingAddGiftCard, setLoadingAddGiftCard] = useState(false);
+  const [loadingAddGiftCardsBatch, setLoadingAddGiftCardsBatch] = useState(false);
+
 
   const handleAddGiftCard = async (data) => {
     setLoadingAddGiftCard(true)
@@ -368,7 +340,7 @@ function GiftCards() {
       const res = await addCard(token, apiBaseUrl, cleaned);
       refetchAllCards()
       toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
-      setOpen(false);
+      setOpenCreateCard(false);
       reset();
     }
     catch (error) {
@@ -385,18 +357,53 @@ function GiftCards() {
     }
   };
 
-  const handleEditGiftCard = (data) => {
-    console.log("Form data:", data);
-    const amount = data.cardsbalance ? parseFloat(data.cardsbalance) : null;
+  const handleAddCardsBatch = async (data) => {
+    setLoadingAddGiftCardsBatch(true)
+    try {
+      console.log("Form data:", data);
+      const formatDate = (value) => {
+        if (!value) return "";
 
-    const cleaned = {
-      ...data,
-      amount
-    };
+        const parts = value.split(":");
 
-    console.log("cleaned", cleaned);
-    toast.success("Edit Successfully!");
-    resetEdit();
+        if (parts.length === 2) {
+          return value + ":00";
+        } else if (parts.length === 3) {
+          return value;
+        } else {
+          return value;
+        }
+      };
+
+      const amount = data.cardsbalance
+        ? parseFloat(data.cardsbalance)
+        : null;
+
+      const cleaned = {
+        count: data.count,
+        amount: amount,
+        card_group: data.cardsGroup,
+        expired_at: formatDate(data.expiredAt),
+      };
+      const res = await addCardsBatch(token, apiBaseUrl, cleaned);
+      refetchAllCards()
+      toast.success(`${res?.data?.messages[0]}` || "Edit Successfully!");
+      setOpenCreateCardsBatch(false);
+      resetAddGiftBatch();
+
+    }
+    catch (error) {
+      console.error("❌ Add Gift Card Error:", error);
+
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Something went wrong";
+
+      toast.error(message);
+    } finally {
+      setLoadingAddGiftCardsBatch(false)
+    }
   };
   const handleRemoveGiftCard = (id) => {
     console.log("Remove gift card with id:", id);
@@ -497,7 +504,7 @@ function GiftCards() {
           </Dialog>
 
           {/* Generate card */}
-          <Dialog>
+          <Dialog open={openCreateCardsBatch} onOpenChange={setOpenCreateCardsBatch}>
             <DialogTrigger asChild>
               <Button className="capitalize ">Generate card</Button>
             </DialogTrigger>
@@ -506,12 +513,20 @@ function GiftCards() {
                 <DialogTitle className="text-important">Generate Card</DialogTitle>
               </DialogHeader>
 
-              <form onSubmit={handleSubmitEditGift(handleEditGiftCard)} className="space-y-4 mt-4">
+              <form onSubmit={handleSubmitAddGiftBatch(handleAddCardsBatch)} className="space-y-4 mt-4">
                 <div>
                   <Label className="text-important">Cards Count</Label>
-                  <Input type="number" {...registerEdit("count")} maxLength={5} />
-                  {errorsEdit.count && (
-                    <p className="text-sm text-red-600 mt-1">{errorsEdit.count.message}</p>
+                  <Input type="number" {...registerAddGiftBatch("count")} min={1}
+                    onInput={(e) => {
+                      const target = e.target;
+                      let value = Number(target.value);
+                      const MAX_COUNT = 200;
+                      if (value > MAX_COUNT) {
+                        target.value = MAX_COUNT.toString();
+                      }
+                    }} />
+                  {errorsAddGiftBatch.count && (
+                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.count.message}</p>
                   )}
                 </div>
 
@@ -520,6 +535,7 @@ function GiftCards() {
                   <Input
                     type="text"
                     placeholder="000.00"
+                    value={watchAddGiftBatch("cardsbalance") || ""}
                     className="font-mono"
                     onChange={(e) => {
                       let value = e.target.value;
@@ -531,23 +547,23 @@ function GiftCards() {
 
                       e.target.value = value;
 
-                      setValueEditGift("cardsbalance", value, { shouldValidate: true });
+                      setValueAddGiftBatch("cardsbalance", value, { shouldValidate: true });
                     }}
                     inputMode="decimal"
                     maxLength={6}
 
                   />
-                  {errorsEdit.cardsbalance && (
-                    <p className="text-sm text-red-600 mt-1">{errorsEdit.cardsbalance.message}</p>
+                  {errorsAddGiftBatch.cardsbalance && (
+                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsbalance.message}</p>
                   )}
                 </div>
 
 
                 <div>
                   <Label className="text-important">Card Group</Label>
-                  <Input type="text" {...registerEdit("cardsGroup")} />
-                  {errorsEdit.cardsGroup && (
-                    <p className="text-sm text-red-600 mt-1">{errorsEdit.cardsGroup.message}</p>
+                  <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
+                  {errorsAddGiftBatch.cardsGroup && (
+                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsGroup.message}</p>
                   )}
                 </div>
 
@@ -557,19 +573,32 @@ function GiftCards() {
                   <Input
                     type="datetime-local"
                     step="1"
-                    {...registerEdit("expiredAt", {
+                    {...registerAddGiftBatch("expiredAt", {
                       setValueAs: (value) => {
                         if (!value) return "";
                         return value.replace("T", " ");
                       }
                     })}
                   />
-                  {errorsEdit.expiredAt && (
-                    <p className="text-sm text-red-600 mt-1">{errorsEdit.expiredAt.message}</p>
+                  {errorsAddGiftBatch.expiredAt && (
+                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.expiredAt.message}</p>
                   )}
                 </div>
                 <DialogFooter>
-                  <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add gift card</Button>
+                  {loadingAddGiftCardsBatch ? (
+                    <Button
+                      type="submit"
+                      disabled
+                      className="w-[150px] flex items-center justify-center"
+                    >
+                      <FaSpinner className="animate-spin mr-2" />
+
+                    </Button>
+                  ) : (
+
+                    <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add gift card</Button>
+                  )}
+
                 </DialogFooter>
               </form>
             </DialogContent>
@@ -589,7 +618,7 @@ function GiftCards() {
             isLoading={lodaingFetchCards}
           />
           {/* add card */}
-          <Dialog open={open} onOpenChange={setOpen}>
+          <Dialog open={openCreateCard} onOpenChange={setOpenCreateCard}>
             <DialogTrigger asChild>
               <Button className="capitalize">add card</Button>
             </DialogTrigger>
@@ -632,6 +661,7 @@ function GiftCards() {
                   <Label className="text-important">Card Balance</Label>
                   <Input
                     type="text"
+                    value={watchAddGift("cardsbalance") || ""}
                     placeholder="000.00"
                     className="font-mono"
                     onChange={(e) => {
@@ -646,7 +676,6 @@ function GiftCards() {
                     }}
                     inputMode="decimal"
                     maxLength={6}
-
                   />
                   {errors.cardsbalance && (
                     <p className="text-sm text-red-600 mt-1">{errors.cardsbalance.message}</p>
@@ -728,7 +757,7 @@ function GiftCards() {
 
 
             <TableBody>
-              {Cards?.map((row) => (
+              {currentItems?.map((row) => (
                 <TableRow key={row.id} >
                   {visibleColumns.card_number && (
                     <TableCell className="text-important">{row.card_number}</TableCell>
@@ -779,36 +808,36 @@ function GiftCards() {
                             emptyMessage={`No ${labelLoadingOneCard} found`}
                             loadingMessage={`Loading ${labelLoadingOneCard}...`}
                             errorMessage={`Error loading ${labelLoadingOneCard}`}>
-                            <form onSubmit={handleSubmitEditGift(handleEditGiftCard)} className="space-y-4 mt-4">
+                            <form onSubmit={handleSubmitAddGiftBatch(handleEditGiftCard)} className="space-y-4 mt-4">
                               <div>
                                 <Label>Cards Value</Label>
-                                <Input type="number" {...registerEdit("cardsbalance", { valueAsNumber: true })} />
-                                {errorsEdit.cardsbalance && (
-                                  <p className="text-sm text-red-600">{errorsEdit.cardsbalance.message}</p>
+                                <Input type="number" {...registerAddGiftBatch("cardsbalance", { valueAsNumber: true })} />
+                                {errorsAddGiftBatch.cardsbalance && (
+                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsbalance.message}</p>
                                 )}
                               </div>
 
                               <div>
                                 <Label>Cards Spent</Label>
-                                <Input type="number" {...registerEdit("cardsspent", { valueAsNumber: true })} />
-                                {errorsEdit.cardsspent && (
-                                  <p className="text-sm text-red-600">{errorsEdit.cardsbalance.message}</p>
+                                <Input type="number" {...registerAddGiftBatch("cardsspent", { valueAsNumber: true })} />
+                                {errorsAddGiftBatch.cardsspent && (
+                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsbalance.message}</p>
                                 )}
                               </div>
 
                               <div>
                                 <Label>Cards Group</Label>
-                                <Input type="text" {...registerEdit("cardsGroup")} />
-                                {errorsEdit.cardsGroup && (
-                                  <p className="text-sm text-red-600">{errorsEdit.cardsGroup.message}</p>
+                                <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
+                                {errorsAddGiftBatch.cardsGroup && (
+                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsGroup.message}</p>
                                 )}
                               </div>
 
                               <div>
                                 <Label>Expired At</Label>
-                                <Input type="date" {...registerEdit("expiredAt")} />
-                                {errorsEdit.expiredAt && (
-                                  <p className="text-sm text-red-600">{errorsEdit.expiredAt.message}</p>
+                                <Input type="date" {...registerAddGiftBatch("expiredAt")} />
+                                {errorsAddGiftBatch.expiredAt && (
+                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.expiredAt.message}</p>
                                 )}
                               </div>
 
@@ -853,47 +882,7 @@ function GiftCards() {
                             errorMessage={`Error loading ${labelLoadingOneCardtransactions}`}
                           >
                             {Card?.transactions && Card.transactions.length > 0 && (
-                              <>
-                                {/* جدول يظهر فقط الصفوف الحالية */}
-                                <Table className="rounded-lg border border-default-200 shadow-sm">
-                                  <TableHeader className="bg-gray-200 dark:bg-gray-900">
-                                    <TableRow>
-                                      <TableHead>Ref</TableHead>
-                                      <TableHead>Amount</TableHead>
-                                      <TableHead>Check</TableHead>
-                                      <TableHead>Agent</TableHead>
-                                      <TableHead>Type</TableHead>
-                                      <TableHead>Created At</TableHead>
-                                      <TableHead>Updated At</TableHead>
-                                    </TableRow>
-                                  </TableHeader>
-
-                                  <TableBody>
-                                    {currentItems.map((txn, index) => (
-                                      <TableRow key={index}>
-                                        <TableCell>{txn.ref}</TableCell>
-                                        <TableCell>{txn.amount}</TableCell>
-                                        <TableCell>{txn.check}</TableCell>
-                                        <TableCell>{txn.agent}</TableCell>
-                                        <TableCell>{txn.type}</TableCell>
-                                        <TableCell>{txn.created_at}</TableCell>
-                                        <TableCell>{txn.updated_at}</TableCell>
-                                      </TableRow>
-                                    ))}
-                                  </TableBody>
-                                </Table>
-
-                                <div className="space-y-1.5 mt-3 mb-1">
-
-                                  <PaginationAllItems
-                                    currentItems={currentItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={Math.ceil(Card.transactions.length / itemsPerPage)}
-                                    isLoading={lodaingFetchCard}
-                                  />
-                                </div>
-                              </>
+                              <TransactionsCard Card={Card} lodaingFetchCard={lodaingFetchCard} />
                             )}
                           </StatusHandler>
                         </DialogContent>
@@ -906,7 +895,13 @@ function GiftCards() {
               ))}
             </TableBody>
           </Table>
-
+          <PaginationAllItems
+            currentItems={currentItems}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            pageCount={Math.ceil(Cards?.length / itemsPerPage)}
+            isLoading={lodaingFetchCards}
+          />
         </StatusHandler>
       </div>
     </ >
