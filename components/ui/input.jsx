@@ -113,52 +113,53 @@ export const inputVariants = cva(
   }
 );
 
-  const Input = React.forwardRef(
-    (
-      {
-        className,
-        type,
-        size,
-        color,
-        radius,
-        variant,
-        shadow,
-        removeWrapper = false,
-        textarea,
-        ...props
-      },
-      ref
-    ) => {
-      return removeWrapper ? (
+const Input = React.forwardRef(
+  (
+    {
+      className,
+      type,
+      size,
+      color,
+      radius,
+      variant,
+      shadow,
+      removeWrapper = false,
+      textarea,
+      ...props
+    },
+    ref
+  ) => {
+    return removeWrapper ? (
+      <input
+        type={type}
+        className={cn(
+          inputVariants({ color, size, radius, variant, shadow }),
+          className
+        )}
+        ref={ref}
+        {...props}
+
+      />
+    ) : (
+      <div
+        className="flex-1 w-full"
+      >
         <input
+
           type={type}
           className={cn(
             inputVariants({ color, size, radius, variant, shadow }),
+            "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]",
             className
           )}
           ref={ref}
           {...props}
-          
+
         />
-      ) : (
-        <div
-          className="flex-1 w-full"
-        >
-          <input
-          
-            type={type}
-            className={cn(
-              inputVariants({ color, size, radius, variant, shadow }),
-              className
-            )}
-            ref={ref}
-            {...props}
-           
-          />
-        </div>
-      );
-    }
-  );
-  Input.displayName = "Input";
+      </div>
+    );
+  }
+);
+Input.displayName = "Input";
 
 export { Input };

@@ -125,18 +125,19 @@ const Textarea = React.forwardRef(
       disabled,
       theme,
       placeholder,
-        error,             
-      errorMessage, 
+      error,
+      errorMessage,
       ...props
     },
     ref
   ) => {
     return (
       <div className=" w-full">
-      
+
         <textarea
           className={cn(
             textareaVariants({ color, radius, variant, shadow }),
+            "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]",
             className
           )}
           ref={ref}
@@ -150,7 +151,7 @@ const Textarea = React.forwardRef(
         >
           {children}
         </textarea>
-        
+
         {error && (
           <p className="text-red-500 text-sm mt-1">{errorMessage}</p> // ✅ رسالة تحت الحقل
         )}

@@ -99,7 +99,7 @@ function GiftCards() {
         .regex(/^\d{6}$/, "Card Code must be exactly 6 digits")
         .refine(
           (val) => !existingCardNumbers.includes(val),
-          "This Card Code already exists"
+          "This Card Number already exists"
         ),
 
       cardsbalance: z.preprocess(
@@ -506,84 +506,87 @@ function GiftCards() {
           {/* Generate card */}
           <Dialog open={openCreateCardsBatch} onOpenChange={setOpenCreateCardsBatch}>
             <DialogTrigger asChild>
-              <Button className="capitalize ">Generate card</Button>
+              <Button className="capitalize ">Generate cards</Button>
             </DialogTrigger>
             <DialogContent size="lg">
               <DialogHeader>
-                <DialogTitle className="text-important">Generate Card</DialogTitle>
+                <DialogTitle className="text-important">Generate Cards</DialogTitle>
               </DialogHeader>
 
               <form onSubmit={handleSubmitAddGiftBatch(handleAddCardsBatch)} className="space-y-4 mt-4">
-                <div>
-                  <Label className="text-important">Cards Count</Label>
-                  <Input type="number" {...registerAddGiftBatch("count")} min={1}
-                    onInput={(e) => {
-                      const target = e.target;
-                      let value = Number(target.value);
-                      const MAX_COUNT = 200;
-                      if (value > MAX_COUNT) {
-                        target.value = MAX_COUNT.toString();
-                      }
-                    }} />
-                  {errorsAddGiftBatch.count && (
-                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.count.message}</p>
-                  )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-important mb-1">Cards Count</Label>
+                    <Input type="number" {...registerAddGiftBatch("count")} min={1}
+                      onInput={(e) => {
+                        const target = e.target;
+                        let value = Number(target.value);
+                        const MAX_COUNT = 200;
+                        if (value > MAX_COUNT) {
+                          target.value = MAX_COUNT.toString();
+                        }
+                      }} />
+                    {errorsAddGiftBatch.count && (
+                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.count.message}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label className="text-important mb-1">Cards Balance</Label>
+                    <Input
+                      type="text"
+                      placeholder="000.00"
+                      value={watchAddGiftBatch("cardsbalance") || ""}
+                      className="font-mono"
+                      onChange={(e) => {
+                        let value = e.target.value;
+
+                        value = value.replace(/[^0-9.]/g, "");
+                        if ((value.match(/\./g) || []).length > 1) {
+                          value = value.replace(/\.(?=.*\.)/, "");
+                        }
+
+                        e.target.value = value;
+
+                        setValueAddGiftBatch("cardsbalance", value, { shouldValidate: true });
+                      }}
+                      inputMode="decimal"
+                      maxLength={6}
+
+                    />
+                    {errorsAddGiftBatch.cardsbalance && (
+                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsbalance.message}</p>
+                    )}
+                  </div>
+
+
+                  <div>
+                    <Label className="text-important mb-1">Cards Group</Label>
+                    <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
+                    {errorsAddGiftBatch.cardsGroup && (
+                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsGroup.message}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label className="text-important mb-1">Expired At</Label>
+
+                    <Input
+                      type="datetime-local"
+                      step="1"
+                      {...registerAddGiftBatch("expiredAt", {
+                        setValueAs: (value) => {
+                          if (!value) return "";
+                          return value.replace("T", " ");
+                        }
+                      })}
+                    />
+                    {errorsAddGiftBatch.expiredAt && (
+                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.expiredAt.message}</p>
+                    )}
+                  </div>
                 </div>
 
-                <div>
-                  <Label className="text-important">Card Balance</Label>
-                  <Input
-                    type="text"
-                    placeholder="000.00"
-                    value={watchAddGiftBatch("cardsbalance") || ""}
-                    className="font-mono"
-                    onChange={(e) => {
-                      let value = e.target.value;
-
-                      value = value.replace(/[^0-9.]/g, "");
-                      if ((value.match(/\./g) || []).length > 1) {
-                        value = value.replace(/\.(?=.*\.)/, "");
-                      }
-
-                      e.target.value = value;
-
-                      setValueAddGiftBatch("cardsbalance", value, { shouldValidate: true });
-                    }}
-                    inputMode="decimal"
-                    maxLength={6}
-
-                  />
-                  {errorsAddGiftBatch.cardsbalance && (
-                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsbalance.message}</p>
-                  )}
-                </div>
-
-
-                <div>
-                  <Label className="text-important">Card Group</Label>
-                  <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
-                  {errorsAddGiftBatch.cardsGroup && (
-                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsGroup.message}</p>
-                  )}
-                </div>
-
-                <div>
-                  <Label className="text-important">Expired At</Label>
-
-                  <Input
-                    type="datetime-local"
-                    step="1"
-                    {...registerAddGiftBatch("expiredAt", {
-                      setValueAs: (value) => {
-                        if (!value) return "";
-                        return value.replace("T", " ");
-                      }
-                    })}
-                  />
-                  {errorsAddGiftBatch.expiredAt && (
-                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.expiredAt.message}</p>
-                  )}
-                </div>
                 <DialogFooter>
                   {loadingAddGiftCardsBatch ? (
                     <Button
@@ -601,6 +604,8 @@ function GiftCards() {
 
                 </DialogFooter>
               </form>
+
+
             </DialogContent>
           </Dialog>
         </div>
@@ -628,86 +633,88 @@ function GiftCards() {
               </DialogHeader>
 
               <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-important  mb-1">Card Code</Label>
+                    <div className="relative">
+                      <Input
+                        {...register("cardCode")}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="\d*"
+                        maxLength={6}
+                        value={cardCodeValue}
 
-                <div>
-                  <Label className="text-important">Card Code</Label>
-                  <div className="relative">
-                    <Input
-                      {...register("cardCode")}
-                      type="text"
-                      inputMode="numeric"
-                      pattern="\d*"
-                      maxLength={6}
-                      value={cardCodeValue}
-                      onChange={(e) => {
-                        const v = e.target.value.replace(/\D/g, "");
-                        if (v.length <= 6) setCardCodeValue(v);
-                        setValueAddGift("cardCode", v, { shouldValidate: true });
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={generateDigitsNumber}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-orange-600"
-                    >
-                      <RefreshCcw className="w-5 h-5" />
-                    </button>
+                        onChange={(e) => {
+                          const v = e.target.value.replace(/\D/g, "");
+                          if (v.length <= 6) setCardCodeValue(v);
+                          setValueAddGift("cardCode", v, { shouldValidate: true });
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={generateDigitsNumber}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-orange-600"
+                      >
+                        <RefreshCcw className="w-5 h-5" />
+                      </button>
+                    </div>
+                    {errors.cardCode && (
+                      <p className="text-sm text-red-600 mt-1">{errors.cardCode.message}</p>
+                    )}
                   </div>
-                  {errors.cardCode && (
-                    <p className="text-sm text-red-600 mt-1">{errors.cardCode.message}</p>
-                  )}
+                  <div>
+                    <Label className="text-important  mb-1">Card Balance</Label>
+                    <Input
+
+                      type="text"
+                      value={watchAddGift("cardsbalance") || ""}
+                      placeholder="000.00"
+                      className="font-mono"
+                      onChange={(e) => {
+                        let value = e.target.value;
+                        value = value.replace(/[^0-9.]/g, "");
+
+                        if ((value.match(/\./g) || []).length > 1) {
+                          value = value.replace(/\.(?=.*\.)/, "");
+                        }
+                        e.target.value = value;
+                        setValueAddGift("cardsbalance", value, { shouldValidate: true })
+                      }}
+                      inputMode="decimal"
+                      maxLength={6}
+                    />
+                    {errors.cardsbalance && (
+                      <p className="text-sm text-red-600 mt-1">{errors.cardsbalance.message}</p>
+                    )}
+                  </div>
+
+
+                  <div>
+                    <Label className="text-important  mb-1">Card Group</Label>
+                    <Input type="text" className="text-important" {...register("cardsGroup")} />
+                    {errors.cardsGroup && (
+                      <p className="text-sm text-red-600 mt-1">{errors.cardsGroup.message}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <Label className="text-important  mb-1">Expired At</Label>
+                    <Input
+                      type="datetime-local"
+                      step="1"
+                      {...register("expiredAt", {
+                        setValueAs: (value) => {
+                          if (!value) return "";
+                          return value.replace("T", " ");
+                        }
+                      })}
+                    />
+                    {errors.expiredAt && (
+                      <p className="text-sm text-red-600 mt-1">{errors.expiredAt.message}</p>
+                    )}
+                  </div>
                 </div>
-                <div>
-                  <Label className="text-important">Card Balance</Label>
-                  <Input
-                    type="text"
-                    value={watchAddGift("cardsbalance") || ""}
-                    placeholder="000.00"
-                    className="font-mono"
-                    onChange={(e) => {
-                      let value = e.target.value;
-                      value = value.replace(/[^0-9.]/g, "");
-
-                      if ((value.match(/\./g) || []).length > 1) {
-                        value = value.replace(/\.(?=.*\.)/, "");
-                      }
-                      e.target.value = value;
-                      setValueAddGift("cardsbalance", value, { shouldValidate: true })
-                    }}
-                    inputMode="decimal"
-                    maxLength={6}
-                  />
-                  {errors.cardsbalance && (
-                    <p className="text-sm text-red-600 mt-1">{errors.cardsbalance.message}</p>
-                  )}
-                </div>
-
-
-                <div>
-                  <Label className="text-important">Card Group</Label>
-                  <Input type="text" {...register("cardsGroup")} />
-                  {errors.cardsGroup && (
-                    <p className="text-sm text-red-600 mt-1">{errors.cardsGroup.message}</p>
-                  )}
-                </div>
-
-                <div>
-                  <Label className="text-important">Expired At</Label>
-                  <Input
-                    type="datetime-local"
-                    step="1"
-                    {...register("expiredAt", {
-                      setValueAs: (value) => {
-                        if (!value) return "";
-                        return value.replace("T", " ");
-                      }
-                    })}
-                  />
-                  {errors.expiredAt && (
-                    <p className="text-sm text-red-600 mt-1">{errors.expiredAt.message}</p>
-                  )}
-                </div>
-
                 <DialogFooter>
                   {loadingAddGiftCard ? (
                     <Button
@@ -749,8 +756,8 @@ function GiftCards() {
                 {visibleColumns.card_group && <TableHead>Card Group</TableHead>}
                 {visibleColumns.spent && <TableHead>spent</TableHead>}
                 {visibleColumns.used && <TableHead>Used</TableHead>}
-                {visibleColumns.expired_at && <TableHead>Expired At</TableHead>}
                 {visibleColumns.created_at && <TableHead>Created At</TableHead>}
+                {visibleColumns.expired_at && <TableHead>Expired At</TableHead>}
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -780,9 +787,6 @@ function GiftCards() {
                   {visibleColumns.created_at && (
                     <TableCell className="text-important">{row.created_at}</TableCell>
                   )}
-                  {/* {visibleColumns.updated_at && (
-                    <TableCell className="text-important">{row.updated_at}</TableCell>
-                  )} */}
                   {visibleColumns.expired_at && (
                     <TableCell className="text-important">{row.expired_at}</TableCell>
                   )}
