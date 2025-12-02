@@ -145,6 +145,7 @@ export const inputVariants = cva(
           className="flex-1 w-full"
         >
           <input
+          
             type={type}
             className={cn(
               inputVariants({ color, size, radius, variant, shadow }),

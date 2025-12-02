@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { fetchGiftCards } from './giftCardsApis';
 import {
@@ -13,13 +13,8 @@ import {
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ChevronDown, Columns3 } from "lucide-react";
+
+import { ChevronDown, Columns3, RefreshCcw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
@@ -38,7 +33,7 @@ import { Card } from "@/components/ui/card";
 import toast from "react-hot-toast";
 import { Label } from "@/components/ui/label";
 import { useSections, useOneSectionById } from "../sections/apisSection";
-import { FaFileExcel } from "react-icons/fa";
+import { FaFileExcel, FaSpinner } from "react-icons/fa";
 import { SiMicrosoftexcel } from "react-icons/si";
 import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
@@ -47,47 +42,149 @@ import PaginationAllItems from "../../components/Pagination";
 import { useAuth } from "@/provider/TokenContext";
 import VisibleColumnsSelector from "../../components/VisibleColumnsSelector";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
-const formSchema = z.object({
-  cardsCount: z
-    .number({ invalid_type_error: "Cards Count must be a number" })
-    .min(1, "Required"),
-  cardsValue: z
-    .number({ invalid_type_error: "Cards Value must be a number" })
-    .min(1, "Required"),
-  cardsGroup: z.string().min(1, "Cards Group is required"),
-  expiredAt: z.string().min(1, "Expired date is required"),
-  cardCode: z.string().optional()
+import { addCard } from "./apis";
+// const AddGifCardSchema = useMemo(() => {
+//   z.object({
+//     cardCode: z
+//       .string().min(6, "Card Code must be 6 digits"),
+//     cardsbalance: z.preprocess(
+//       (val) => {
+//         if (val === "" || val === null || val === undefined) {
+//           return undefined;
+//         }
+//         const num = Number(val);
+//         return isNaN(num) ? undefined : num;
+//       },
+//       z
+//         .number({ required_error: "Card Balance is required" })
+//         .min(0.01, "Card Balance must be greater than 0")
+//         .refine(
+//           (val) => /^\d{1,3}(\.\d{1,2})?$/.test(val.toFixed(2)),
+//           { message: "Must be a valid decimal like 123.45" }
+//         )
+//     ),
+//     cardsGroup: z
+//       .string({ required_error: "Cards Group is required" })
+//       .min(1, "Cards Group is required"),
+
+//     expiredAt: z
+//       .string({ required_error: "Expired date is required" })
+//       .min(1, "Expired date is required")
+//       .refine(
+//         (value) => !isNaN(new Date(value).getTime()),
+//         "Invalid date format"
+//       )
+//   });
+// }, [existingCardNumbers])
+const EditGiftCardSchema = z.object({
+  count: z.preprocess(
+    (val) => {
+      if (val === "" || val === null || val === undefined) {
+        return undefined;
+      }
+      const num = Number(val);
+      return isNaN(num) ? undefined : num;
+    },
+    z
+      .number({ required_error: "Count is required" })
+  ),
+  cardsbalance: z.preprocess(
+    (val) => {
+      if (val === "" || val === null || val === undefined) {
+        return undefined;
+      }
+      const num = Number(val);
+      return isNaN(num) ? undefined : num;
+    },
+    z
+      .number({ required_error: "Card Balance is required" })
+      .min(0.01, "Card Balance must be greater than 0")
+      .refine(
+        (val) => /^\d{1,3}(\.\d{1,2})?$/.test(val.toFixed(2)),
+        { message: "Must be a valid decimal like 123.45" }
+      )
+  ),
+  cardsGroup: z
+    .string({ required_error: "Cards Group is required" })
+    .min(1, "Cards Group is required"),
+
+  expiredAt: z
+    .string({ required_error: "Expired date is required" })
+    .min(1, "Expired date is required")
+    .refine(
+      (value) => !isNaN(new Date(value).getTime()),
+      "Invalid date format"
+    )
 });
+
+
 function GiftCards() {
+  const [existingCardNumbers, setExistingCardNumbers] = useState([]);
+
+  const AddGiftCardSchema = useMemo(() => {
+    return z.object({
+      cardCode: z
+        .string()
+        .regex(/^\d{6}$/, "Card Code must be exactly 6 digits")
+        .refine(
+          (val) => !existingCardNumbers.includes(val),
+          "This Card Code already exists"
+        ),
+
+      cardsbalance: z.preprocess(
+        (val) => {
+          if (val === "" || val === null || val === undefined) {
+            return undefined;
+          }
+          const num = Number(val);
+          return isNaN(num) ? undefined : num;
+        },
+        z
+          .number({ required_error: "Card Balance is required" })
+          .min(0.01, "Card Balance must be greater than 0")
+          .refine(
+            (val) => /^\d{1,3}(\.\d{1,2})?$/.test(val.toFixed(2)),
+            { message: "Must be a valid decimal like 123.45" }
+          )
+      ),
+
+      cardsGroup: z
+        .string({ required_error: "Cards Group is required" })
+        .min(1, "Cards Group is required"),
+      expiredAt: z
+        .string({ required_error: "Expired date is required" })
+        .min(1, "Expired date is required")
+        .refine((value) => {
+          // نحول التاريخ اللي داخل input إلى Date object
+          const date = new Date(value);
+          // التحقق إنه تاريخ صالح و بعد اليوم الحالي
+          return !isNaN(date.getTime()) && date > new Date();
+        }, "Expired date must be a future date"),
+    });
+  }, [existingCardNumbers]);
+
   const {
     register,
     handleSubmit: handleSubmitAddGift,
     formState: { errors },
+    setValue: setValueAddGift,
     reset,
   } = useForm({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      cardsCount: undefined,
-      cardsValue: undefined,
-      cardsGroup: "",
-      expiredAt: "",
-      cardCode: "",
-    },
+    resolver: zodResolver(AddGiftCardSchema),
+
   });
   const {
     register: registerEdit,
     handleSubmit: handleSubmitEditGift,
     formState: { errors: errorsEdit },
+    setValue: setValueEditGift,
     reset: resetEdit,
   } = useForm({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      cardsspent: undefined,
-      cardsValue: undefined,
-      cardsGroup: "",
-      expiredAt: "",
-    },
+    resolver: zodResolver(EditGiftCardSchema),
   });
+  // console.log("errors", errors);
+  // console.log("errorsEdit", errorsEdit);
+
   const { token } = useAuth();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const isOnline = useOnlineStatus();
@@ -98,7 +195,7 @@ function GiftCards() {
     data: Cards,
     isLoading: lodaingFetchCards,
     error: errorFetchCards,
-    refetch,
+    refetch: refetchAllCards,
   } = useSections(token, apiBaseUrl, "gift-cards");
   const [selectedCardId, setSelectedCardId] = useState(null);
 
@@ -127,6 +224,17 @@ function GiftCards() {
     "application/vnd.ms-excel",
   ];
   const [currentPage, setCurrentPage] = useState(0);
+  const [cardCodeValue, setCardCodeValue] = useState("");
+
+
+  useEffect(() => {
+    if (Cards?.length) {
+      setExistingCardNumbers(
+        Cards.map((c) => c.card_number?.toString())
+      );
+    }
+  }, [Cards]);
+
   const itemsPerPage = 10;
 
   // كل مرة تتغير Card.transactions
@@ -135,16 +243,6 @@ function GiftCards() {
     (currentPage + 1) * itemsPerPage
   ) || [];
 
-  // const [visibleColumns, setVisibleColumns] = useState({
-  //   card_number: true,
-  //   coins: true,
-  //   card_group: true,
-  //   used: true,
-  //   spent: true,
-  //   created_at: true,
-  //   updated_at: true,
-  //   expired_at: true,
-  // });
 
   const defaultColumns = {
     card_number: true,
@@ -179,17 +277,22 @@ function GiftCards() {
       handleInvalidToken();
     }
   }, [errorFetchCards, handleInvalidToken]);
-  useEffect(() => {
-    if (Card) {
-      resetEdit({
-        cardsValue: Card.coins,
-        cardsspent: Card.spent,
-        cardsGroup: Card.card_group,
-        expiredAt: Card.expired_at ? Card.expired_at.split(" ")[0] : ""
-      });
-    }
-  }, [Card, resetEdit]);
+  // useEffect(() => {
+  //   if (Card) {
+  //     resetEdit({
+  //       cardsbalance: Card.coins,
+  //       cardsspent: Card.spent,
+  //       cardsGroup: Card.card_group,
+  //       expiredAt: Card.expired_at ? Card.expired_at.split(" ")[0] : ""
+  //     });
+  //   }
+  // }, [Card, resetEdit]);
 
+  useEffect(() => {
+    if (cardCodeValue) {
+      setValueAddGift("cardCode", cardCodeValue);
+    }
+  }, [cardCodeValue]);
   const validateFile = (file) => {
     if (!file) return;
     if (validTypes.includes(file.type)) {
@@ -218,14 +321,81 @@ function GiftCards() {
     validateFile(droppedFile);
   };
 
-  const handleAddGiftCard = (data) => {
-    console.log("Form data:", data);
-    toast.success("Added Successfully!");
-    reset();
+  const generateDigitsNumber = () => {
+    const number = Math.floor(100000 + Math.random() * 900000);
+    const code = number.toString();
+
+    if (existingCardNumbers.includes(code)) {
+      toast.error("Card number already exists, generating new one...");
+      return generateDigitsNumber();
+    }
+
+    setCardCodeValue(code);
+    setValueAddGift("cardCode", code, { shouldValidate: true });
   };
+  const [open, setOpen] = useState(false);
+  const [loadingAddGiftCard, setLoadingAddGiftCard] = useState(false);
+
+  const handleAddGiftCard = async (data) => {
+    setLoadingAddGiftCard(true)
+    try {
+      console.log("Form data:", data);
+      const formatDate = (value) => {
+        if (!value) return "";
+
+        const parts = value.split(":");
+
+        if (parts.length === 2) {
+          return value + ":00";
+        } else if (parts.length === 3) {
+          return value;
+        } else {
+          return value;
+        }
+      };
+
+      const amount = data.cardsbalance
+        ? parseFloat(data.cardsbalance)
+        : null;
+
+      const cleaned = {
+        card_number: data.cardCode,
+        amount: amount,
+        card_group: data.cardsGroup,
+        expired_at: formatDate(data.expiredAt),
+      };
+      setCardCodeValue('')
+      const res = await addCard(token, apiBaseUrl, cleaned);
+      refetchAllCards()
+      toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
+      setOpen(false);
+      reset();
+    }
+    catch (error) {
+      console.error("❌ Add Gift Card Error:", error);
+
+      const message =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Something went wrong";
+
+      toast.error(message);
+    } finally {
+      setLoadingAddGiftCard(false)
+    }
+  };
+
   const handleEditGiftCard = (data) => {
     console.log("Form data:", data);
-    toast.success("edtit Successfully!");
+    const amount = data.cardsbalance ? parseFloat(data.cardsbalance) : null;
+
+    const cleaned = {
+      ...data,
+      amount
+    };
+
+    console.log("cleaned", cleaned);
+    toast.success("Edit Successfully!");
     resetEdit();
   };
   const handleRemoveGiftCard = (id) => {
@@ -326,8 +496,7 @@ function GiftCards() {
             </DialogContent>
           </Dialog>
 
-          {/* <div className='flex items-end justify-end my-4'> */}
-
+          {/* Generate card */}
           <Dialog>
             <DialogTrigger asChild>
               <Button className="capitalize ">Generate card</Button>
@@ -337,46 +506,74 @@ function GiftCards() {
                 <DialogTitle className="text-important">Generate Card</DialogTitle>
               </DialogHeader>
 
-              <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
+              <form onSubmit={handleSubmitEditGift(handleEditGiftCard)} className="space-y-4 mt-4">
                 <div>
                   <Label className="text-important">Cards Count</Label>
-                  <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
-                  {errors.cardsValue && (
-                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
+                  <Input type="number" {...registerEdit("count")} maxLength={5} />
+                  {errorsEdit.count && (
+                    <p className="text-sm text-red-600 mt-1">{errorsEdit.count.message}</p>
                   )}
                 </div>
 
                 <div>
-                  <Label className="text-important">cards balance</Label>
-                  <Input type="number" {...register("cardsspent", { valueAsNumber: true })} />
-                  {errors.cardsspent && (
-                    <p className="text-sm text-red-600">{errors.cardsspent.message}</p>
+                  <Label className="text-important">Card Balance</Label>
+                  <Input
+                    type="text"
+                    placeholder="000.00"
+                    className="font-mono"
+                    onChange={(e) => {
+                      let value = e.target.value;
+
+                      value = value.replace(/[^0-9.]/g, "");
+                      if ((value.match(/\./g) || []).length > 1) {
+                        value = value.replace(/\.(?=.*\.)/, "");
+                      }
+
+                      e.target.value = value;
+
+                      setValueEditGift("cardsbalance", value, { shouldValidate: true });
+                    }}
+                    inputMode="decimal"
+                    maxLength={6}
+
+                  />
+                  {errorsEdit.cardsbalance && (
+                    <p className="text-sm text-red-600 mt-1">{errorsEdit.cardsbalance.message}</p>
                   )}
                 </div>
 
+
                 <div>
-                  <Label className="text-important">group name</Label>
-                  <Input type="text" {...register("cardsGroup")} />
-                  {errors.cardsGroup && (
-                    <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
+                  <Label className="text-important">Card Group</Label>
+                  <Input type="text" {...registerEdit("cardsGroup")} />
+                  {errorsEdit.cardsGroup && (
+                    <p className="text-sm text-red-600 mt-1">{errorsEdit.cardsGroup.message}</p>
                   )}
                 </div>
 
                 <div>
                   <Label className="text-important">Expired At</Label>
-                  <Input type="date" {...register("expiredAt")} />
-                  {errors.expiredAt && (
-                    <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
+
+                  <Input
+                    type="datetime-local"
+                    step="1"
+                    {...registerEdit("expiredAt", {
+                      setValueAs: (value) => {
+                        if (!value) return "";
+                        return value.replace("T", " ");
+                      }
+                    })}
+                  />
+                  {errorsEdit.expiredAt && (
+                    <p className="text-sm text-red-600 mt-1">{errorsEdit.expiredAt.message}</p>
                   )}
                 </div>
-
                 <DialogFooter>
-                  <Button type="submit" className='capitalize'>Add gift card</Button>
+                  <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add gift card</Button>
                 </DialogFooter>
               </form>
             </DialogContent>
           </Dialog>
-          {/* </div> */}
         </div>
         <div className="flex justify- gap-4 my- items-center">
 
@@ -391,8 +588,8 @@ function GiftCards() {
             excluded={["card_number"]}
             isLoading={lodaingFetchCards}
           />
-
-          <Dialog>
+          {/* add card */}
+          <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button className="capitalize">add card</Button>
             </DialogTrigger>
@@ -405,37 +602,97 @@ function GiftCards() {
 
                 <div>
                   <Label className="text-important">Card Code</Label>
-                  <Input type="number" {...register("cardCode", { valueAsNumber: true })} />
-                  {errors.cardsValue && (
-                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
+                  <div className="relative">
+                    <Input
+                      {...register("cardCode")}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="\d*"
+                      maxLength={6}
+                      value={cardCodeValue}
+                      onChange={(e) => {
+                        const v = e.target.value.replace(/\D/g, "");
+                        if (v.length <= 6) setCardCodeValue(v);
+                        setValueAddGift("cardCode", v, { shouldValidate: true });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={generateDigitsNumber}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-orange-600"
+                    >
+                      <RefreshCcw className="w-5 h-5" />
+                    </button>
+                  </div>
+                  {errors.cardCode && (
+                    <p className="text-sm text-red-600 mt-1">{errors.cardCode.message}</p>
                   )}
                 </div>
                 <div>
-                  <Label className="text-important">card balance</Label>
-                  <Input type="number" {...register("cardsValue", { valueAsNumber: true })} />
-                  {errors.cardsValue && (
-                    <p className="text-sm text-red-600">{errors.cardsValue.message}</p>
+                  <Label className="text-important">Card Balance</Label>
+                  <Input
+                    type="text"
+                    placeholder="000.00"
+                    className="font-mono"
+                    onChange={(e) => {
+                      let value = e.target.value;
+                      value = value.replace(/[^0-9.]/g, "");
+
+                      if ((value.match(/\./g) || []).length > 1) {
+                        value = value.replace(/\.(?=.*\.)/, "");
+                      }
+                      e.target.value = value;
+                      setValueAddGift("cardsbalance", value, { shouldValidate: true })
+                    }}
+                    inputMode="decimal"
+                    maxLength={6}
+
+                  />
+                  {errors.cardsbalance && (
+                    <p className="text-sm text-red-600 mt-1">{errors.cardsbalance.message}</p>
                   )}
                 </div>
+
 
                 <div>
                   <Label className="text-important">Card Group</Label>
                   <Input type="text" {...register("cardsGroup")} />
                   {errors.cardsGroup && (
-                    <p className="text-sm text-red-600">{errors.cardsGroup.message}</p>
+                    <p className="text-sm text-red-600 mt-1">{errors.cardsGroup.message}</p>
                   )}
                 </div>
 
                 <div>
                   <Label className="text-important">Expired At</Label>
-                  <Input type="date" {...register("expiredAt")} />
+                  <Input
+                    type="datetime-local"
+                    step="1"
+                    {...register("expiredAt", {
+                      setValueAs: (value) => {
+                        if (!value) return "";
+                        return value.replace("T", " ");
+                      }
+                    })}
+                  />
                   {errors.expiredAt && (
-                    <p className="text-sm text-red-600">{errors.expiredAt.message}</p>
+                    <p className="text-sm text-red-600 mt-1">{errors.expiredAt.message}</p>
                   )}
                 </div>
 
                 <DialogFooter>
-                  <Button type="submit" className='capitalize'>Add gift card</Button>
+                  {loadingAddGiftCard ? (
+                    <Button
+                      type="submit"
+                      disabled
+                      className="w-[150px] flex items-center justify-center"
+                    >
+                      <FaSpinner className="animate-spin mr-2" />
+
+                    </Button>
+                  ) : (
+
+                    <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add gift card</Button>
+                  )}
                 </DialogFooter>
               </form>
             </DialogContent>
@@ -443,7 +700,7 @@ function GiftCards() {
         </div>
 
 
-      </div>
+      </div >
       <div className="rounded-md bg-card text-card-foreground shadow-sm p-4">
         <StatusHandler
           refetch
@@ -525,9 +782,9 @@ function GiftCards() {
                             <form onSubmit={handleSubmitEditGift(handleEditGiftCard)} className="space-y-4 mt-4">
                               <div>
                                 <Label>Cards Value</Label>
-                                <Input type="number" {...registerEdit("cardsValue", { valueAsNumber: true })} />
-                                {errorsEdit.cardsValue && (
-                                  <p className="text-sm text-red-600">{errorsEdit.cardsValue.message}</p>
+                                <Input type="number" {...registerEdit("cardsbalance", { valueAsNumber: true })} />
+                                {errorsEdit.cardsbalance && (
+                                  <p className="text-sm text-red-600">{errorsEdit.cardsbalance.message}</p>
                                 )}
                               </div>
 
@@ -535,7 +792,7 @@ function GiftCards() {
                                 <Label>Cards Spent</Label>
                                 <Input type="number" {...registerEdit("cardsspent", { valueAsNumber: true })} />
                                 {errorsEdit.cardsspent && (
-                                  <p className="text-sm text-red-600">{errorsEdit.cardsValue.message}</p>
+                                  <p className="text-sm text-red-600">{errorsEdit.cardsbalance.message}</p>
                                 )}
                               </div>
 
