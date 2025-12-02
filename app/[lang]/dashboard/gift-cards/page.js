@@ -510,7 +510,7 @@ function GiftCards() {
             </DialogTrigger>
             <DialogContent size="lg">
               <DialogHeader>
-                <DialogTitle className="text-important">Generate Cards</DialogTitle>
+                <DialogTitle className="text-important">Generate new Cards</DialogTitle>
               </DialogHeader>
 
               <form onSubmit={handleSubmitAddGiftBatch(handleAddCardsBatch)} className="space-y-4 mt-4">
