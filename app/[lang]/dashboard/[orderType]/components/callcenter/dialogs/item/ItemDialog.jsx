@@ -31,7 +31,7 @@ function ItemDialog(prop) {
     newToggleGroup,
     contentRefs,
     heights,
-    handleSelectCondiment,setIsOpenMainOption,setIsOpen,setIsOpenMainExtra
+    handleSelectCondiment, setIsOpenMainOption, setIsOpen, setIsOpenMainExtra
   } = prop
 
   useEffect(() => {
@@ -189,7 +189,7 @@ function ItemDialog(prop) {
                   }}
                 />
                 <span>
-                  {size?.size_en} ({selectedItem?.availability})
+                  {size?.size_en}   {selectedItem?.availability && (<div>( {selectedItem.availability} )</div>)}
                 </span>
               </label>
             ))}
