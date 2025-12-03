@@ -49,6 +49,9 @@ import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { renderTimeViewClock } from '@mui/x-date-pickers/timeViewRenderers';
 import dayjs from 'dayjs'; import { inputVariants } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { useTheme } from "next-themes";
+import TransactionsCard from "./components/transactionsCard";
 const addGiftCardsBatchSchema = z.object({
   count: z.preprocess(
     (val) => {
@@ -327,7 +330,12 @@ function GiftCards() {
   const [openCreateCardsBatch, setOpenCreateCardsBatch] = useState(false);
   const [loadingAddGiftCard, setLoadingAddGiftCard] = useState(false);
   const [loadingAddGiftCardsBatch, setLoadingAddGiftCardsBatch] = useState(false);
-
+  const { theme } = useTheme();
+  const muiDarkTheme = createTheme({
+    palette: {
+      mode: theme === "dark" ? "dark" : "light",
+    },
+  });
 
   const handleAddGiftCard = async (data) => {
     setLoadingAddGiftCard(true)
@@ -515,7 +523,6 @@ function GiftCards() {
                   disabled={!file}
                   onClick={() => {
                     alert("Upload: " + file.name);
-                    // هنا تقدر تبعت الملف للـ API
                   }}
                 >
                   import
@@ -527,7 +534,7 @@ function GiftCards() {
           {/* Generate card */}
           <Dialog open={openCreateCardsBatch} onOpenChange={setOpenCreateCardsBatch}>
             <DialogTrigger asChild>
-              <Button className="capitalize ">Generate cards</Button>
+              <Button className="capitalize" disabled={lodaingFetchCards}>Generate cards</Button>
             </DialogTrigger>
             <DialogContent size="lg" className="overflow-visible">
               <DialogHeader>
@@ -535,125 +542,162 @@ function GiftCards() {
               </DialogHeader>
 
               <form onSubmit={handleSubmitAddGiftBatch(handleAddCardsBatch)} className="space-y-4 mt-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <div>
-                  <Label className="text-important mb-1">Cards Count</Label>
-                  <Input type="number" {...registerAddGiftBatch("count")} min={1}
-                    onInput={(e) => {
-                      const target = e.target;
-                      let value = Number(target.value);
-                      const MAX_COUNT = 500;
-                      if (value > MAX_COUNT) {
-                        target.value = MAX_COUNT.toString();
-                      }
-                    }} />
-                  {errorsAddGiftBatch.count && (
-                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.count.message}</p>
-                  )}
-                </div>
+                  <div>
+                    <Label className="text-important mb-1">Cards Count</Label>
+                    <Input type="number" {...registerAddGiftBatch("count")} min={1}
+                      onInput={(e) => {
+                        const target = e.target;
+                        let value = Number(target.value);
+                        const MAX_COUNT = 500;
+                        if (value > MAX_COUNT) {
+                          target.value = MAX_COUNT.toString();
+                        }
+                      }} />
+                    {errorsAddGiftBatch.count && (
+                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.count.message}</p>
+                    )}
+                  </div>
 
-                <div>
-                  <Label className="text-important mb-1">Cards Balance</Label>
-                  <Input
-                    type="text"
-                    placeholder="000.00"
-                    value={watchAddGiftBatch("cardsbalance") || ""}
-                    onChange={(e) => {
-                      let value = e.target.value;
+                  <div>
+                    <Label className="text-important mb-1">Cards Balance</Label>
+                    <Input
+                      type="text"
+                      placeholder="000.00"
+                      value={watchAddGiftBatch("cardsbalance") || ""}
+                      onChange={(e) => {
+                        let value = e.target.value;
 
-                      value = value.replace(/[^0-9.]/g, "");
-                      if ((value.match(/\./g) || []).length > 1) {
-                        value = value.replace(/\.(?=.*\.)/, "");
-                      }
+                        value = value.replace(/[^0-9.]/g, "");
+                        if ((value.match(/\./g) || []).length > 1) {
+                          value = value.replace(/\.(?=.*\.)/, "");
+                        }
 
-                      e.target.value = value;
+                        e.target.value = value;
 
-                      setValueAddGiftBatch("cardsbalance", value, { shouldValidate: true });
-                    }}
-                    inputMode="decimal"
-                    maxLength={6}
-
-                  />
-                  {errorsAddGiftBatch.cardsbalance && (
-                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsbalance.message}</p>
-                  )}
-                </div>
-
-
-                <div>
-                  <Label className="text-important mb-1">Cards Group</Label>
-                  <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
-                  {errorsAddGiftBatch.cardsGroup && (
-                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsGroup.message}</p>
-                  )}
-                </div>
-
-
-
-
-                <div>
-                  <Label className="text-important mb-1">Expired At</Label>
-
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <Controller
-                      name="expiredAt"
-                      control={controlAddGiftBatch}
-                      render={({ field }) => {
-                        const value = field.value ? dayjs(field.value) : null;
-                        return (
-                          <DateTimePicker
-                            {...field}
-                            value={value}
-                            onChange={(val) => field.onChange(val?.format("YYYY-MM-DD HH:mm:ss") || "")}
-                            viewRenderers={{
-                              hours: renderTimeViewClock,
-                              minutes: renderTimeViewClock,
-                              seconds: renderTimeViewClock,
-                            }}
-                            slotProps={{
-                              textField: {
-                                variant: "outlined",
-                                label: "",
-                                size: "small",
-                                className: "p-0",
-                                sx: {
-                                  "& .MuiFormControl-root": {
-                                    paddingLeft: 0,
-                                    paddingRight: 0,
-
-                                  },
-                                  "& .MuiOutlinedInput-input": {
-                                    paddingLeft: 0,
-                                    paddingRight: 0,
-                                  },
-                                },
-                                className: cn(
-                                  inputVariants({
-                                    color: "default",
-                                    size: "md",
-                                    variant: "bordered",
-                                    radius: "md",
-                                  }),
-                                  "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]  px-0"
-                                )
-                              },
-                              popper: {
-                                container: document.body,
-                                style: { zIndex: 9999, pointerEvents: "auto" }
-                              }
-                            }}
-                          // className="w-full"
-                          />
-                        );
+                        setValueAddGiftBatch("cardsbalance", value, { shouldValidate: true });
                       }}
+                      inputMode="decimal"
+                      maxLength={6}
+
                     />
-                  </LocalizationProvider>
+                    {errorsAddGiftBatch.cardsbalance && (
+                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsbalance.message}</p>
+                    )}
+                  </div>
 
-                  {errorsAddGiftBatch.expiredAt && (
-                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.expiredAt.message}</p>
-                  )}
+
+                  <div>
+                    <Label className="text-important mb-1">Cards Group</Label>
+                    <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
+                    {errorsAddGiftBatch.cardsGroup && (
+                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsGroup.message}</p>
+                    )}
+                  </div>
+                  <div>
+
+
+                    <Label className="text-important mb-1">Expired At</Label>
+                    <ThemeProvider theme={muiDarkTheme}>
+                      <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <Controller
+                          name="expiredAt"
+                          control={controlAddGiftBatch}
+                          render={({ field }) => {
+                            const value = field.value ? dayjs(field.value) : null;
+                            return (
+                              <DateTimePicker
+                                {...field}
+                                value={value}
+                                onChange={(val) => field.onChange(val?.format("YYYY-MM-DD HH:mm:ss") || "")}
+                                viewRenderers={{
+                                  hours: renderTimeViewClock,
+                                  minutes: renderTimeViewClock,
+                                  seconds: renderTimeViewClock,
+                                }}
+                                slotProps={{
+                                  textField: {
+                                    variant: "outlined",
+                                    label: "",
+                                    size: "small",
+                                    sx: (theme) => ({
+                                      '& .MuiPickersSectionList-root': {
+                                        fontSize: '15px',
+                                      },
+                                      '& .MuiOutlinedInput-input': {
+                                        color: theme.palette.text.primary,
+                                        fontSize: "10px",
+                                      },
+                                      '& .MuiInputBase-input::placeholder': {
+                                        fontSize: "4px",
+                                        color: theme.palette.text.secondary,
+                                        opacity: 0.7,
+                                      },
+                                      '& .MuiOutlinedInput-notchedOutline': {
+                                        borderColor: theme.palette.divider,
+                                      },
+                                      ...(theme.palette.mode === 'dark' && {
+                                        '& .MuiOutlinedInput-input': {
+                                          color: '#ffffff',
+                                          fontSize: "10px",
+                                        },
+                                        '& .MuiInputBase-input::placeholder': {
+                                          color: 'rgba(255, 255, 255, 0.7)',
+                                          fontSize: "4px",
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          borderColor: 'rgba(255, 255, 255, 0.5)',
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline': {
+                                          borderColor: 'rgba(255, 255, 255, 0.8)',
+                                        },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                                          borderColor: '#ff9800',
+                                        },
+                                      }),
+                                      ...(theme.palette.mode === 'light' && {
+                                        '& .MuiOutlinedInput-input': {
+                                          color: '#000000',
+                                          fontSize: "10px",
+                                        },
+                                        '& .MuiInputBase-input::placeholder': {
+                                          color: 'rgba(0, 0, 0, 0.7)',
+                                          fontSize: "4px",
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          borderColor: 'rgba(0, 0, 0, 0.23)',
+                                        },
+                                        className: cn(
+                                          inputVariants({
+                                            color: "default",
+                                            size: "md",
+                                            variant: "bordered",
+                                            radius: "md",
+                                          }),
+                                          "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]  px-0"
+                                        )
+                                      }),
+                                    })
+                                  },
+                                  popper: {
+                                    container: document.body,
+                                    style: { zIndex: 9999, pointerEvents: "auto" }
+                                  }
+                                }}
+                              />
+                            );
+                          }}
+                        />
+                      </LocalizationProvider>
+                    </ThemeProvider>
+                    {errorsAddGiftBatch.expiredAt && (
+                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.expiredAt.message}</p>
+                    )}
+                  </div>
+
+
                 </div>
-
 
 
                 <DialogFooter>
@@ -668,7 +712,7 @@ function GiftCards() {
                     </Button>
                   ) : (
 
-                    <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add cards</Button>
+                    <Button type="submit" className='capitalize' >Add cards</Button>
                   )}
 
                 </DialogFooter>
@@ -694,7 +738,7 @@ function GiftCards() {
           {/* add card */}
           <Dialog open={openCreateCard} onOpenChange={setOpenCreateCard}>
             <DialogTrigger asChild>
-              <Button className="capitalize">add card</Button>
+              <Button className="capitalize" disabled={lodaingFetchCards}>add card</Button>
             </DialogTrigger>
             <DialogContent size="lg">
               <DialogHeader>
@@ -702,132 +746,164 @@ function GiftCards() {
               </DialogHeader>
 
               <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-important  mb-1">Card Code</Label>
+                    <div className="relative">
+                      <Input
+                        {...register("cardCode")}
+                        type="text"
+                        inputMode="numeric"
+                        pattern="\d*"
+                        maxLength={6}
+                        value={cardCodeValue}
 
-                <div>
-                  <Label className="text-important  mb-1">Card Code</Label>
-                  <div className="relative">
-                    <Input
-                      {...register("cardCode")}
-                      type="text"
-                      inputMode="numeric"
-                      pattern="\d*"
-                      maxLength={6}
-                      value={cardCodeValue}
-
-                      onChange={(e) => {
-                        const v = e.target.value.replace(/\D/g, "");
-                        if (v.length <= 6) setCardCodeValue(v);
-                        setValueAddGift("cardCode", v, { shouldValidate: true });
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={generateDigitsNumber}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-orange-600"
-                    >
-                      <RefreshCcw className="w-5 h-5" />
-                    </button>
+                        onChange={(e) => {
+                          const v = e.target.value.replace(/\D/g, "");
+                          if (v.length <= 6) setCardCodeValue(v);
+                          setValueAddGift("cardCode", v, { shouldValidate: true });
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={generateDigitsNumber}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-orange-600"
+                      >
+                        <RefreshCcw className="w-5 h-5" />
+                      </button>
+                    </div>
+                    {errors.cardCode && (
+                      <p className="text-sm text-red-600 mt-1">{errors.cardCode.message}</p>
+                    )}
                   </div>
-                  {errors.cardCode && (
-                    <p className="text-sm text-red-600 mt-1">{errors.cardCode.message}</p>
-                  )}
-                </div>
-                <div>
-                  <Label className="text-important  mb-1">Card Balance</Label>
-                  <Input
-                    type="text"
-                    value={watchAddGift("cardsbalance") || ""}
-                    placeholder="000.00"
-                    onChange={(e) => {
-                      let value = e.target.value;
-                      value = value.replace(/[^0-9.]/g, "");
+                  <div>
+                    <Label className="text-important  mb-1">Card Balance</Label>
+                    <Input
+                      type="text"
+                      value={watchAddGift("cardsbalance") || ""}
+                      placeholder="000.00"
+                      onChange={(e) => {
+                        let value = e.target.value;
+                        value = value.replace(/[^0-9.]/g, "");
 
-                      if ((value.match(/\./g) || []).length > 1) {
-                        value = value.replace(/\.(?=.*\.)/, "");
-                      }
-                      e.target.value = value;
-                      setValueAddGift("cardsbalance", value, { shouldValidate: true })
-                    }}
-                    inputMode="decimal"
-                    maxLength={6}
-                  />
-                  {errors.cardsbalance && (
-                    <p className="text-sm text-red-600 mt-1">{errors.cardsbalance.message}</p>
-                  )}
-                </div>
-
-
-                <div>
-                  <Label className="text-important  mb-1">Card Group</Label>
-                  <Input type="text"  {...register("cardsGroup")} />
-                  {errors.cardsGroup && (
-                    <p className="text-sm text-red-600 mt-1">{errors.cardsGroup.message}</p>
-                  )}
-                </div>
-
-                <div>
-                  <Label className="text-important mb-1">Expired At</Label>
-
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <Controller
-                      name="expiredAt"
-                      control={controlAddGift}
-                      render={({ field }) => {
-                        const value = field.value ? dayjs(field.value) : null;
-                        return (
-                          <DateTimePicker
-                            {...field}
-                            value={value}
-                            onChange={(val) => field.onChange(val?.format("YYYY-MM-DD HH:mm:ss") || "")}
-                            viewRenderers={{
-                              hours: renderTimeViewClock,
-                              minutes: renderTimeViewClock,
-                              seconds: renderTimeViewClock,
-                            }}
-                            slotProps={{
-                              textField: {
-                                variant: "outlined",
-                                label: "",
-                                size: "small",
-                                className: "p-0",
-                                sx: {
-                                  "& .MuiFormControl-root": {
-                                    paddingLeft: 0,
-                                    paddingRight: 0,
-
-                                  },
-                                  "& .MuiOutlinedInput-input": {
-                                    paddingLeft: 0,
-                                    paddingRight: 0,
-                                  },
-                                },
-                                className: cn(
-                                  inputVariants({
-                                    color: "default",
-                                    size: "md",
-                                    variant: "bordered",
-                                    radius: "md",
-                                  }),
-                                  "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]  px-0"
-                                )
-                              },
-                              popper: {
-                                container: document.body,
-                                style: { zIndex: 9999, pointerEvents: "auto" }
-                              }
-                            }}
-                          // className="w-full"
-                          />
-                        );
+                        if ((value.match(/\./g) || []).length > 1) {
+                          value = value.replace(/\.(?=.*\.)/, "");
+                        }
+                        e.target.value = value;
+                        setValueAddGift("cardsbalance", value, { shouldValidate: true })
                       }}
+                      inputMode="decimal"
+                      maxLength={6}
                     />
-                  </LocalizationProvider>
+                    {errors.cardsbalance && (
+                      <p className="text-sm text-red-600 mt-1">{errors.cardsbalance.message}</p>
+                    )}
+                  </div>
 
-                  {errors.expiredAt && (
-                    <p className="text-sm text-red-600 mt-1">{errors.expiredAt.message}</p>
-                  )}
+
+                  <div>
+                    <Label className="text-important  mb-1">Card Group</Label>
+                    <Input type="text"  {...register("cardsGroup")} />
+                    {errors.cardsGroup && (
+                      <p className="text-sm text-red-600 mt-1">{errors.cardsGroup.message}</p>
+                    )}
+                  </div>
+                  <div>
+                    <Label className="text-important mb-1">Expired At</Label>
+
+
+                    <ThemeProvider theme={muiDarkTheme}>
+                      <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <Controller
+                          name="expiredAt"
+                          control={controlAddGift}
+                          render={({ field }) => {
+                            const value = field.value ? dayjs(field.value) : null;
+                            return (
+                              <DateTimePicker
+                                {...field}
+                                value={value}
+                                onChange={(val) => field.onChange(val?.format("YYYY-MM-DD HH:mm:ss") || "")}
+                                viewRenderers={{
+                                  hours: renderTimeViewClock,
+                                  minutes: renderTimeViewClock,
+                                  seconds: renderTimeViewClock,
+                                }}
+                                slotProps={{
+                                  textField: {
+                                    variant: "outlined",
+                                    label: "",
+                                    size: "small",
+                                    sx: (theme) => ({
+                                      '& .MuiPickersSectionList-root': {
+                                        fontSize: '15px',
+                                      },
+                                      '& .MuiOutlinedInput-input': {
+                                        color: theme.palette.text.primary,
+                                      },
+                                      '& .MuiInputBase-input::placeholder': {
+                                        color: theme.palette.text.secondary,
+                                        opacity: 0.7,
+                                      },
+                                      '& .MuiOutlinedInput-notchedOutline': {
+                                        borderColor: theme.palette.divider,
+                                      },
+                                      ...(theme.palette.mode === 'dark' && {
+                                        '& .MuiOutlinedInput-input': {
+                                          color: '#ffffff', 
+                                        },
+                                        '& .MuiInputBase-input::placeholder': {
+                                          color: 'rgba(255, 255, 255, 0.7)', 
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          borderColor: 'rgba(255, 255, 255, 0.5)', 
+                                        },
+                                        '&:hover .MuiOutlinedInput-notchedOutline': {
+                                          borderColor: 'rgba(255, 255, 255, 0.8)',
+                                        },
+                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                                          borderColor: '#ff9800', 
+                                        },
+                                      }),
+                                      ...(theme.palette.mode === 'light' && {
+                                        '& .MuiOutlinedInput-input': {
+                                          color: '#000000',
+                                        },
+                                        '& .MuiInputBase-input::placeholder': {
+                                          color: 'rgba(0, 0, 0, 0.7)',
+                                        },
+                                        '& .MuiOutlinedInput-notchedOutline': {
+                                          borderColor: 'rgba(0, 0, 0, 0.23)',
+                                        },
+                                        className: cn(
+                                          inputVariants({
+                                            color: "default",
+                                            size: "md",
+                                            variant: "bordered",
+                                            radius: "md",
+                                          }),
+                                          "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]  px-0"
+                                        )
+                                      }),
+                                    })
+                                  },
+                                  popper: {
+                                    container: document.body,
+                                    style: { zIndex: 9999, pointerEvents: "auto" }
+                                  }
+                                }}
+                              // className="w-full"
+                              />
+                            );
+                          }}
+                        />
+                      </LocalizationProvider>
+                    </ThemeProvider>
+                    {errors.expiredAt && (
+                      <p className="text-sm text-red-600 mt-1">{errors.expiredAt.message}</p>
+                    )}
+                  </div>
                 </div>
-
                 <DialogFooter>
                   {loadingAddGiftCard ? (
                     <Button
