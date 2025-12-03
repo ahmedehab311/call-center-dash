@@ -216,7 +216,7 @@ export const CardItem = ({
     max-lg:text-[12px]
     max-md:text-[11px]
     max-sm:text-[12px]
-      text-sm font-medium text-white overflow-hidden
+      text-sm font-medium text-important overflow-hidden
       line-clamp-2 min-h-[2.25rem] ${isArabic(language === "en" ? item.name_en : item.name_ar)
               ? "text-right rtl"
               : "text-left ltr"}`}

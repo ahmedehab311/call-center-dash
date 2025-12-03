@@ -10,7 +10,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -43,7 +43,12 @@ import { useAuth } from "@/provider/TokenContext";
 import VisibleColumnsSelector from "../../components/VisibleColumnsSelector";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
 import { addCard, addCardsBatch } from "./apis";
-import TransactionsCard from "./components/transactionsCard";
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { renderTimeViewClock } from '@mui/x-date-pickers/timeViewRenderers';
+import dayjs from 'dayjs'; import { inputVariants } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 const addGiftCardsBatchSchema = z.object({
   count: z.preprocess(
     (val) => {
@@ -56,7 +61,7 @@ const addGiftCardsBatchSchema = z.object({
     z
       .number({ required_error: "Count is required" })
       .min(1, "Count must be at least 1")
-      .max(200, "Count cannot exceed 200")
+      .max(200, "Count cannot exceed 500")
   ),
 
   cardsbalance: z.preprocess(
@@ -79,12 +84,23 @@ const addGiftCardsBatchSchema = z.object({
     .string({ required_error: "Cards Group is required" })
     .min(1, "Cards Group is required"),
 
+  // expiredAt: z
+  //   .string({ required_error: "Expired date is required" })
+  //   .min(1, "Expired date is required")
+  //   .refine(
+  //     (value) => !isNaN(new Date(value).getTime()),
+  //     "Invalid date format"
+  //   )
   expiredAt: z
     .string({ required_error: "Expired date is required" })
     .min(1, "Expired date is required")
     .refine(
       (value) => !isNaN(new Date(value).getTime()),
       "Invalid date format"
+    )
+    .refine(
+      (value) => new Date(value).getTime() > Date.now(),
+      "Expired date must be a future date"
     )
 });
 
@@ -122,21 +138,25 @@ function GiftCards() {
       cardsGroup: z
         .string({ required_error: "Cards Group is required" })
         .min(1, "Cards Group is required"),
+
       expiredAt: z
         .string({ required_error: "Expired date is required" })
         .min(1, "Expired date is required")
-        .refine((value) => {
-          // نحول التاريخ اللي داخل input إلى Date object
-          const date = new Date(value);
-          // التحقق إنه تاريخ صالح و بعد اليوم الحالي
-          return !isNaN(date.getTime()) && date > new Date();
-        }, "Expired date must be a future date"),
+        .refine(
+          (value) => !isNaN(new Date(value).getTime()),
+          "Invalid date format"
+        )
+        .refine(
+          (value) => new Date(value).getTime() > Date.now(),
+          "Expired date must be a future date"
+        )
     });
   }, [existingCardNumbers]);
 
   const {
     register,
     handleSubmit: handleSubmitAddGift,
+    control: controlAddGift,
     formState: { errors },
     setValue: setValueAddGift,
     watch: watchAddGift,
@@ -148,6 +168,7 @@ function GiftCards() {
   const {
     register: registerAddGiftBatch,
     handleSubmit: handleSubmitAddGiftBatch,
+    control: controlAddGiftBatch,
     formState: { errors: errorsAddGiftBatch },
     setValue: setValueAddGiftBatch,
     reset: resetAddGiftBatch,
@@ -390,7 +411,7 @@ function GiftCards() {
       toast.success(`${res?.data?.messages[0]}` || "Edit Successfully!");
       setOpenCreateCardsBatch(false);
       resetAddGiftBatch();
-
+      // expiredAt "2025-12-18 13:30:00"
     }
     catch (error) {
       console.error("❌ Add Gift Card Error:", error);
@@ -508,84 +529,132 @@ function GiftCards() {
             <DialogTrigger asChild>
               <Button className="capitalize ">Generate cards</Button>
             </DialogTrigger>
-            <DialogContent size="lg">
+            <DialogContent size="lg" className="overflow-visible">
               <DialogHeader>
                 <DialogTitle className="text-important">Generate new Cards</DialogTitle>
               </DialogHeader>
 
               <form onSubmit={handleSubmitAddGiftBatch(handleAddCardsBatch)} className="space-y-4 mt-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-important mb-1">Cards Count</Label>
-                    <Input type="number" {...registerAddGiftBatch("count")} min={1}
-                      onInput={(e) => {
-                        const target = e.target;
-                        let value = Number(target.value);
-                        const MAX_COUNT = 200;
-                        if (value > MAX_COUNT) {
-                          target.value = MAX_COUNT.toString();
-                        }
-                      }} />
-                    {errorsAddGiftBatch.count && (
-                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.count.message}</p>
-                    )}
-                  </div>
 
-                  <div>
-                    <Label className="text-important mb-1">Cards Balance</Label>
-                    <Input
-                      type="text"
-                      placeholder="000.00"
-                      value={watchAddGiftBatch("cardsbalance") || ""}
-                      className="font-mono"
-                      onChange={(e) => {
-                        let value = e.target.value;
-
-                        value = value.replace(/[^0-9.]/g, "");
-                        if ((value.match(/\./g) || []).length > 1) {
-                          value = value.replace(/\.(?=.*\.)/, "");
-                        }
-
-                        e.target.value = value;
-
-                        setValueAddGiftBatch("cardsbalance", value, { shouldValidate: true });
-                      }}
-                      inputMode="decimal"
-                      maxLength={6}
-
-                    />
-                    {errorsAddGiftBatch.cardsbalance && (
-                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsbalance.message}</p>
-                    )}
-                  </div>
-
-
-                  <div>
-                    <Label className="text-important mb-1">Cards Group</Label>
-                    <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
-                    {errorsAddGiftBatch.cardsGroup && (
-                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsGroup.message}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label className="text-important mb-1">Expired At</Label>
-
-                    <Input
-                      type="datetime-local"
-                      step="1"
-                      {...registerAddGiftBatch("expiredAt", {
-                        setValueAs: (value) => {
-                          if (!value) return "";
-                          return value.replace("T", " ");
-                        }
-                      })}
-                    />
-                    {errorsAddGiftBatch.expiredAt && (
-                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.expiredAt.message}</p>
-                    )}
-                  </div>
+                <div>
+                  <Label className="text-important mb-1">Cards Count</Label>
+                  <Input type="number" {...registerAddGiftBatch("count")} min={1}
+                    onInput={(e) => {
+                      const target = e.target;
+                      let value = Number(target.value);
+                      const MAX_COUNT = 500;
+                      if (value > MAX_COUNT) {
+                        target.value = MAX_COUNT.toString();
+                      }
+                    }} />
+                  {errorsAddGiftBatch.count && (
+                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.count.message}</p>
+                  )}
                 </div>
+
+                <div>
+                  <Label className="text-important mb-1">Cards Balance</Label>
+                  <Input
+                    type="text"
+                    placeholder="000.00"
+                    value={watchAddGiftBatch("cardsbalance") || ""}
+                    onChange={(e) => {
+                      let value = e.target.value;
+
+                      value = value.replace(/[^0-9.]/g, "");
+                      if ((value.match(/\./g) || []).length > 1) {
+                        value = value.replace(/\.(?=.*\.)/, "");
+                      }
+
+                      e.target.value = value;
+
+                      setValueAddGiftBatch("cardsbalance", value, { shouldValidate: true });
+                    }}
+                    inputMode="decimal"
+                    maxLength={6}
+
+                  />
+                  {errorsAddGiftBatch.cardsbalance && (
+                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsbalance.message}</p>
+                  )}
+                </div>
+
+
+                <div>
+                  <Label className="text-important mb-1">Cards Group</Label>
+                  <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
+                  {errorsAddGiftBatch.cardsGroup && (
+                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsGroup.message}</p>
+                  )}
+                </div>
+
+
+
+
+                <div>
+                  <Label className="text-important mb-1">Expired At</Label>
+
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <Controller
+                      name="expiredAt"
+                      control={controlAddGiftBatch}
+                      render={({ field }) => {
+                        const value = field.value ? dayjs(field.value) : null;
+                        return (
+                          <DateTimePicker
+                            {...field}
+                            value={value}
+                            onChange={(val) => field.onChange(val?.format("YYYY-MM-DD HH:mm:ss") || "")}
+                            viewRenderers={{
+                              hours: renderTimeViewClock,
+                              minutes: renderTimeViewClock,
+                              seconds: renderTimeViewClock,
+                            }}
+                            slotProps={{
+                              textField: {
+                                variant: "outlined",
+                                label: "",
+                                size: "small",
+                                className: "p-0",
+                                sx: {
+                                  "& .MuiFormControl-root": {
+                                    paddingLeft: 0,
+                                    paddingRight: 0,
+
+                                  },
+                                  "& .MuiOutlinedInput-input": {
+                                    paddingLeft: 0,
+                                    paddingRight: 0,
+                                  },
+                                },
+                                className: cn(
+                                  inputVariants({
+                                    color: "default",
+                                    size: "md",
+                                    variant: "bordered",
+                                    radius: "md",
+                                  }),
+                                  "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]  px-0"
+                                )
+                              },
+                              popper: {
+                                container: document.body,
+                                style: { zIndex: 9999, pointerEvents: "auto" }
+                              }
+                            }}
+                          // className="w-full"
+                          />
+                        );
+                      }}
+                    />
+                  </LocalizationProvider>
+
+                  {errorsAddGiftBatch.expiredAt && (
+                    <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.expiredAt.message}</p>
+                  )}
+                </div>
+
+
 
                 <DialogFooter>
                   {loadingAddGiftCardsBatch ? (
@@ -599,7 +668,7 @@ function GiftCards() {
                     </Button>
                   ) : (
 
-                    <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add gift card</Button>
+                    <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add cards</Button>
                   )}
 
                 </DialogFooter>
@@ -633,88 +702,132 @@ function GiftCards() {
               </DialogHeader>
 
               <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-important  mb-1">Card Code</Label>
-                    <div className="relative">
-                      <Input
-                        {...register("cardCode")}
-                        type="text"
-                        inputMode="numeric"
-                        pattern="\d*"
-                        maxLength={6}
-                        value={cardCodeValue}
 
-                        onChange={(e) => {
-                          const v = e.target.value.replace(/\D/g, "");
-                          if (v.length <= 6) setCardCodeValue(v);
-                          setValueAddGift("cardCode", v, { shouldValidate: true });
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={generateDigitsNumber}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-orange-600"
-                      >
-                        <RefreshCcw className="w-5 h-5" />
-                      </button>
-                    </div>
-                    {errors.cardCode && (
-                      <p className="text-sm text-red-600 mt-1">{errors.cardCode.message}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label className="text-important  mb-1">Card Balance</Label>
+                <div>
+                  <Label className="text-important  mb-1">Card Code</Label>
+                  <div className="relative">
                     <Input
-
+                      {...register("cardCode")}
                       type="text"
-                      value={watchAddGift("cardsbalance") || ""}
-                      placeholder="000.00"
-                      className="font-mono"
-                      onChange={(e) => {
-                        let value = e.target.value;
-                        value = value.replace(/[^0-9.]/g, "");
-
-                        if ((value.match(/\./g) || []).length > 1) {
-                          value = value.replace(/\.(?=.*\.)/, "");
-                        }
-                        e.target.value = value;
-                        setValueAddGift("cardsbalance", value, { shouldValidate: true })
-                      }}
-                      inputMode="decimal"
+                      inputMode="numeric"
+                      pattern="\d*"
                       maxLength={6}
+                      value={cardCodeValue}
+
+                      onChange={(e) => {
+                        const v = e.target.value.replace(/\D/g, "");
+                        if (v.length <= 6) setCardCodeValue(v);
+                        setValueAddGift("cardCode", v, { shouldValidate: true });
+                      }}
                     />
-                    {errors.cardsbalance && (
-                      <p className="text-sm text-red-600 mt-1">{errors.cardsbalance.message}</p>
-                    )}
+                    <button
+                      type="button"
+                      onClick={generateDigitsNumber}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-orange-600"
+                    >
+                      <RefreshCcw className="w-5 h-5" />
+                    </button>
                   </div>
-
-
-                  <div>
-                    <Label className="text-important  mb-1">Card Group</Label>
-                    <Input type="text" className="text-important" {...register("cardsGroup")} />
-                    {errors.cardsGroup && (
-                      <p className="text-sm text-red-600 mt-1">{errors.cardsGroup.message}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label className="text-important  mb-1">Expired At</Label>
-                    <Input
-                      type="datetime-local"
-                      step="1"
-                      {...register("expiredAt", {
-                        setValueAs: (value) => {
-                          if (!value) return "";
-                          return value.replace("T", " ");
-                        }
-                      })}
-                    />
-                    {errors.expiredAt && (
-                      <p className="text-sm text-red-600 mt-1">{errors.expiredAt.message}</p>
-                    )}
-                  </div>
+                  {errors.cardCode && (
+                    <p className="text-sm text-red-600 mt-1">{errors.cardCode.message}</p>
+                  )}
                 </div>
+                <div>
+                  <Label className="text-important  mb-1">Card Balance</Label>
+                  <Input
+                    type="text"
+                    value={watchAddGift("cardsbalance") || ""}
+                    placeholder="000.00"
+                    onChange={(e) => {
+                      let value = e.target.value;
+                      value = value.replace(/[^0-9.]/g, "");
+
+                      if ((value.match(/\./g) || []).length > 1) {
+                        value = value.replace(/\.(?=.*\.)/, "");
+                      }
+                      e.target.value = value;
+                      setValueAddGift("cardsbalance", value, { shouldValidate: true })
+                    }}
+                    inputMode="decimal"
+                    maxLength={6}
+                  />
+                  {errors.cardsbalance && (
+                    <p className="text-sm text-red-600 mt-1">{errors.cardsbalance.message}</p>
+                  )}
+                </div>
+
+
+                <div>
+                  <Label className="text-important  mb-1">Card Group</Label>
+                  <Input type="text"  {...register("cardsGroup")} />
+                  {errors.cardsGroup && (
+                    <p className="text-sm text-red-600 mt-1">{errors.cardsGroup.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <Label className="text-important mb-1">Expired At</Label>
+
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <Controller
+                      name="expiredAt"
+                      control={controlAddGift}
+                      render={({ field }) => {
+                        const value = field.value ? dayjs(field.value) : null;
+                        return (
+                          <DateTimePicker
+                            {...field}
+                            value={value}
+                            onChange={(val) => field.onChange(val?.format("YYYY-MM-DD HH:mm:ss") || "")}
+                            viewRenderers={{
+                              hours: renderTimeViewClock,
+                              minutes: renderTimeViewClock,
+                              seconds: renderTimeViewClock,
+                            }}
+                            slotProps={{
+                              textField: {
+                                variant: "outlined",
+                                label: "",
+                                size: "small",
+                                className: "p-0",
+                                sx: {
+                                  "& .MuiFormControl-root": {
+                                    paddingLeft: 0,
+                                    paddingRight: 0,
+
+                                  },
+                                  "& .MuiOutlinedInput-input": {
+                                    paddingLeft: 0,
+                                    paddingRight: 0,
+                                  },
+                                },
+                                className: cn(
+                                  inputVariants({
+                                    color: "default",
+                                    size: "md",
+                                    variant: "bordered",
+                                    radius: "md",
+                                  }),
+                                  "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]  px-0"
+                                )
+                              },
+                              popper: {
+                                container: document.body,
+                                style: { zIndex: 9999, pointerEvents: "auto" }
+                              }
+                            }}
+                          // className="w-full"
+                          />
+                        );
+                      }}
+                    />
+                  </LocalizationProvider>
+
+                  {errors.expiredAt && (
+                    <p className="text-sm text-red-600 mt-1">{errors.expiredAt.message}</p>
+                  )}
+                </div>
+
                 <DialogFooter>
                   {loadingAddGiftCard ? (
                     <Button
@@ -727,7 +840,7 @@ function GiftCards() {
                     </Button>
                   ) : (
 
-                    <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add gift card</Button>
+                    <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add card</Button>
                   )}
                 </DialogFooter>
               </form>
