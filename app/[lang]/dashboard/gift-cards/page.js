@@ -1,7 +1,6 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import { fetchGiftCards } from './giftCardsApis';
 import {
   Table,
   TableHeader,
@@ -10,12 +9,9 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table";
-import { useForm, Controller } from "react-hook-form";
-import { z } from "zod";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { ChevronDown, Columns3, RefreshCcw } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
@@ -29,12 +25,8 @@ import {
 } from "@/components/ui/dialog";
 import { Edit2, Trash2, Eye, Upload, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 import toast from "react-hot-toast";
-import { Label } from "@/components/ui/label";
 import { useSections, useOneSectionById } from "../sections/apisSection";
-import { FaFileExcel, FaSpinner } from "react-icons/fa";
-import { SiMicrosoftexcel } from "react-icons/si";
 import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
@@ -43,119 +35,15 @@ import { useAuth } from "@/provider/TokenContext";
 import VisibleColumnsSelector from "../../components/VisibleColumnsSelector";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
 import { addCard, addCardsBatch } from "./apis";
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
-import { renderTimeViewClock } from '@mui/x-date-pickers/timeViewRenderers';
-import dayjs from 'dayjs'; import { inputVariants } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { useTheme } from "next-themes";
 import TransactionsCard from "./components/transactionsCard";
-const addGiftCardsBatchSchema = z.object({
-  count: z.preprocess(
-    (val) => {
-      if (val === "" || val === null || val === undefined) {
-        return undefined;
-      }
-      const num = Number(val);
-      return isNaN(num) ? undefined : num;
-    },
-    z
-      .number({ required_error: "Count is required" })
-      .min(1, "Count must be at least 1")
-      .max(200, "Count cannot exceed 500")
-  ),
-
-  cardsbalance: z.preprocess(
-    (val) => {
-      if (val === "" || val === null || val === undefined) {
-        return undefined;
-      }
-      const num = Number(val);
-      return isNaN(num) ? undefined : num;
-    },
-    z
-      .number({ required_error: "Card Balance is required" })
-      .min(0.01, "Card Balance must be greater than 0")
-      .refine(
-        (val) => /^\d{1,3}(\.\d{1,2})?$/.test(val.toFixed(2)),
-        { message: "Must be a valid decimal like 123.45" }
-      )
-  ),
-  cardsGroup: z
-    .string({ required_error: "Cards Group is required" })
-    .min(1, "Cards Group is required"),
-
-  // expiredAt: z
-  //   .string({ required_error: "Expired date is required" })
-  //   .min(1, "Expired date is required")
-  //   .refine(
-  //     (value) => !isNaN(new Date(value).getTime()),
-  //     "Invalid date format"
-  //   )
-  expiredAt: z
-    .string({ required_error: "Expired date is required" })
-    .min(1, "Expired date is required")
-    .refine(
-      (value) => !isNaN(new Date(value).getTime()),
-      "Invalid date format"
-    )
-    .refine(
-      (value) => new Date(value).getTime() > Date.now(),
-      "Expired date must be a future date"
-    )
-});
-
-
+import { AddGiftCardSchema, addGiftCardsBatchSchema } from "./shcemas/giftCardSchemas";
+import AddCardsBatchDialog from "../../components/giftCards/dialogs/addCardsBatchDialog";
+import AddCardDialog from "../../components/giftCards/dialogs/AddCardDialog";
 function GiftCards() {
   const [existingCardNumbers, setExistingCardNumbers] = useState([]);
-
-  const AddGiftCardSchema = useMemo(() => {
-    return z.object({
-      cardCode: z
-        .string()
-        .regex(/^\d{6}$/, "Card Code must be exactly 6 digits")
-        .refine(
-          (val) => !existingCardNumbers.includes(val),
-          "This Card Number already exists"
-        ),
-
-      cardsbalance: z.preprocess(
-        (val) => {
-          if (val === "" || val === null || val === undefined) {
-            return undefined;
-          }
-          const num = Number(val);
-          return isNaN(num) ? undefined : num;
-        },
-        z
-          .number({ required_error: "Card Balance is required" })
-          .min(0.01, "Card Balance must be greater than 0")
-          .refine(
-            (val) => /^\d{1,3}(\.\d{1,2})?$/.test(val.toFixed(2)),
-            { message: "Must be a valid decimal like 123.45" }
-          )
-      ),
-
-      cardsGroup: z
-        .string({ required_error: "Cards Group is required" })
-        .min(1, "Cards Group is required"),
-
-      expiredAt: z
-        .string({ required_error: "Expired date is required" })
-        .min(1, "Expired date is required")
-        .refine(
-          (value) => !isNaN(new Date(value).getTime()),
-          "Invalid date format"
-        )
-        .refine(
-          (value) => new Date(value).getTime() > Date.now(),
-          "Expired date must be a future date"
-        )
-    });
-  }, [existingCardNumbers]);
-
+  const addCardSchema = AddGiftCardSchema(existingCardNumbers);
   const {
     register,
     handleSubmit: handleSubmitAddGift,
@@ -165,7 +53,7 @@ function GiftCards() {
     watch: watchAddGift,
     reset,
   } = useForm({
-    resolver: zodResolver(AddGiftCardSchema),
+    resolver: zodResolver(addCardSchema),
 
   });
   const {
@@ -179,11 +67,9 @@ function GiftCards() {
   } = useForm({
     resolver: zodResolver(addGiftCardsBatchSchema),
   });
-  // console.log("errors", errors);
-  // console.log("errorsAddGiftBatch", errorsAddGiftBatch);
 
   const { token } = useAuth();
-  const { apiBaseUrl, subdomain } = useSubdomin();
+  const { apiBaseUrl } = useSubdomin();
   const isOnline = useOnlineStatus();
   const { handleInvalidToken } = useSession();
   const [wasOffline, setWasOffline] = useState(false);
@@ -204,33 +90,26 @@ function GiftCards() {
     refetch: refCard,
   } = useOneSectionById(token, apiBaseUrl, "gift-cards", selectedCardId);
 
-  const labelLoadingCards = 'gift Cards'
-  const labelLoadingOneCard = 'Card Details'
-  const labelLoadingOneCardtransactions = 'Card transactions '
-  // if (process.env.NODE_ENV === "development") {
-  //   // console.log("apiBaseUrl", apiBaseUrl);
-  //   console.log("cards  ", Cards);
-  //   console.log("card one", Card);
-  //   console.log("selectedCardId", selectedCardId);
-  // }
   const inputRef = useRef(null);
   const [file, setFile] = useState(null)
   const [error, setError] = useState('')
+  const [cardCodeValue, setCardCodeValue] = useState("");
+  const [currentPage, setCurrentPage] = useState(0);
+  const [openCreateCard, setOpenCreateCard] = useState(false);
+  const [openCreateCardsBatch, setOpenCreateCardsBatch] = useState(false);
+  const [loadingAddGiftCard, setLoadingAddGiftCard] = useState(false);
+  const [loadingAddGiftCardsBatch, setLoadingAddGiftCardsBatch] = useState(false);
+  const { theme } = useTheme();
   const validTypes = [
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-excel",
   ];
-  const [cardCodeValue, setCardCodeValue] = useState("");
-  useEffect(() => {
-    if (Cards?.length) {
-      setExistingCardNumbers(
-        Cards.map((c) => c.card_number?.toString())
-      );
-    }
-  }, [Cards]);
-
   const itemsPerPage = 10;
-  const [currentPage, setCurrentPage] = useState(0);
+  const muiDarkTheme = createTheme({
+    palette: {
+      mode: theme === "dark" ? "dark" : "light",
+    },
+  });
 
   const currentItems = Cards?.slice(
     currentPage * itemsPerPage,
@@ -255,6 +134,14 @@ function GiftCards() {
   // refCard();
   //   }
   // }, [selectedCardId]);
+
+  useEffect(() => {
+    if (Cards?.length) {
+      setExistingCardNumbers(
+        Cards.map((c) => c.card_number?.toString())
+      );
+    }
+  }, [Cards]);
 
   useEffect(() => {
     if (!isOnline) {
@@ -326,16 +213,6 @@ function GiftCards() {
     setCardCodeValue(code);
     setValueAddGift("cardCode", code, { shouldValidate: true });
   };
-  const [openCreateCard, setOpenCreateCard] = useState(false);
-  const [openCreateCardsBatch, setOpenCreateCardsBatch] = useState(false);
-  const [loadingAddGiftCard, setLoadingAddGiftCard] = useState(false);
-  const [loadingAddGiftCardsBatch, setLoadingAddGiftCardsBatch] = useState(false);
-  const { theme } = useTheme();
-  const muiDarkTheme = createTheme({
-    palette: {
-      mode: theme === "dark" ? "dark" : "light",
-    },
-  });
 
   const handleAddGiftCard = async (data) => {
     setLoadingAddGiftCard(true)
@@ -434,6 +311,40 @@ function GiftCards() {
       setLoadingAddGiftCardsBatch(false)
     }
   };
+
+  const addCardProps = {
+    openCreateCard,
+    setOpenCreateCard,
+    errors,
+    register,
+    watchAddGift,
+    controlAddGift,
+    setValueAddGift,
+    handleSubmitAddGift,
+    handleAddGiftCard,
+    muiDarkTheme,
+    loadingAddGiftCard,
+    lodaingFetchCards,
+    cardCodeValue,
+    setCardCodeValue,
+    generateDigitsNumber
+  };
+
+  const addCardsBatchProps = {
+    openCreateCardsBatch,
+    setOpenCreateCardsBatch,
+    errorsAddGiftBatch,
+    registerAddGiftBatch,
+    watchAddGiftBatch,
+    controlAddGiftBatch,
+    setValueAddGiftBatch,
+    handleSubmitAddGiftBatch,
+    handleAddCardsBatch,
+    muiDarkTheme,
+    loadingAddGiftCardsBatch,
+    lodaingFetchCards,
+  };
+
   const handleRemoveGiftCard = (id) => {
     console.log("Remove gift card with id:", id);
     toast.success("Removed Successfully!");
@@ -443,8 +354,6 @@ function GiftCards() {
     <>
       <div className="flex justify-between gap-4 mb-4 items-center">
         <div className="flex gap-4 items-center">
-
-
           <Dialog>
             <DialogTrigger asChild>
               <Button className="flex gap-1 items-center capitalize border border-primary hover:text-black dark:hover:text-white" variant="outline" color="orange" disabled={lodaingFetchCards}  >
@@ -531,203 +440,19 @@ function GiftCards() {
             </DialogContent>
           </Dialog>
 
-          {/* Generate card */}
-          <Dialog open={openCreateCardsBatch} onOpenChange={setOpenCreateCardsBatch}>
-            <DialogTrigger asChild>
-              <Button className="capitalize" disabled={lodaingFetchCards}>Generate cards</Button>
-            </DialogTrigger>
-            <DialogContent size="lg" className="overflow-visible">
-              <DialogHeader>
-                <DialogTitle className="text-important">Generate new Cards</DialogTitle>
-              </DialogHeader>
-
-              <form onSubmit={handleSubmitAddGiftBatch(handleAddCardsBatch)} className="space-y-4 mt-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                  <div>
-                    <Label className="text-important mb-1">Cards Count</Label>
-                    <Input type="number" {...registerAddGiftBatch("count")} min={1}
-                      onInput={(e) => {
-                        const target = e.target;
-                        let value = Number(target.value);
-                        const MAX_COUNT = 500;
-                        if (value > MAX_COUNT) {
-                          target.value = MAX_COUNT.toString();
-                        }
-                      }} />
-                    {errorsAddGiftBatch.count && (
-                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.count.message}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label className="text-important mb-1">Cards Balance</Label>
-                    <Input
-                      type="text"
-                      placeholder="000.00"
-                      value={watchAddGiftBatch("cardsbalance") || ""}
-                      onChange={(e) => {
-                        let value = e.target.value;
-
-                        value = value.replace(/[^0-9.]/g, "");
-                        if ((value.match(/\./g) || []).length > 1) {
-                          value = value.replace(/\.(?=.*\.)/, "");
-                        }
-
-                        e.target.value = value;
-
-                        setValueAddGiftBatch("cardsbalance", value, { shouldValidate: true });
-                      }}
-                      inputMode="decimal"
-                      maxLength={6}
-
-                    />
-                    {errorsAddGiftBatch.cardsbalance && (
-                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsbalance.message}</p>
-                    )}
-                  </div>
-
-
-                  <div>
-                    <Label className="text-important mb-1">Cards Group</Label>
-                    <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
-                    {errorsAddGiftBatch.cardsGroup && (
-                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.cardsGroup.message}</p>
-                    )}
-                  </div>
-                  <div>
-
-
-                    <Label className="text-important mb-1">Expired At</Label>
-                    <ThemeProvider theme={muiDarkTheme}>
-                      <LocalizationProvider dateAdapter={AdapterDayjs}>
-                        <Controller
-                          name="expiredAt"
-                          control={controlAddGiftBatch}
-                          render={({ field }) => {
-                            const value = field.value ? dayjs(field.value) : null;
-                            return (
-                              <DateTimePicker
-                                {...field}
-                                value={value}
-                                onChange={(val) => field.onChange(val?.format("YYYY-MM-DD HH:mm:ss") || "")}
-                                viewRenderers={{
-                                  hours: renderTimeViewClock,
-                                  minutes: renderTimeViewClock,
-                                  seconds: renderTimeViewClock,
-                                }}
-                                slotProps={{
-                                  textField: {
-                                    variant: "outlined",
-                                    label: "",
-                                    size: "small",
-                                    sx: (theme) => ({
-                                      '& .MuiPickersSectionList-root': {
-                                        fontSize: '15px',
-                                      },
-                                      '& .MuiOutlinedInput-input': {
-                                        color: theme.palette.text.primary,
-                                        fontSize: "10px",
-                                      },
-                                      '& .MuiInputBase-input::placeholder': {
-                                        fontSize: "4px",
-                                        color: theme.palette.text.secondary,
-                                        opacity: 0.7,
-                                      },
-                                      '& .MuiOutlinedInput-notchedOutline': {
-                                        borderColor: theme.palette.divider,
-                                      },
-                                      ...(theme.palette.mode === 'dark' && {
-                                        '& .MuiOutlinedInput-input': {
-                                          color: '#ffffff',
-                                          fontSize: "10px",
-                                        },
-                                        '& .MuiInputBase-input::placeholder': {
-                                          color: 'rgba(255, 255, 255, 0.7)',
-                                          fontSize: "4px",
-                                        },
-                                        '& .MuiOutlinedInput-notchedOutline': {
-                                          borderColor: 'rgba(255, 255, 255, 0.5)',
-                                        },
-                                        '&:hover .MuiOutlinedInput-notchedOutline': {
-                                          borderColor: 'rgba(255, 255, 255, 0.8)',
-                                        },
-                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                          borderColor: '#ff9800',
-                                        },
-                                      }),
-                                      ...(theme.palette.mode === 'light' && {
-                                        '& .MuiOutlinedInput-input': {
-                                          color: '#000000',
-                                          fontSize: "10px",
-                                        },
-                                        '& .MuiInputBase-input::placeholder': {
-                                          color: 'rgba(0, 0, 0, 0.7)',
-                                          fontSize: "4px",
-                                        },
-                                        '& .MuiOutlinedInput-notchedOutline': {
-                                          borderColor: 'rgba(0, 0, 0, 0.23)',
-                                        },
-                                        className: cn(
-                                          inputVariants({
-                                            color: "default",
-                                            size: "md",
-                                            variant: "bordered",
-                                            radius: "md",
-                                          }),
-                                          "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]  px-0"
-                                        )
-                                      }),
-                                    })
-                                  },
-                                  popper: {
-                                    container: document.body,
-                                    style: { zIndex: 9999, pointerEvents: "auto" }
-                                  }
-                                }}
-                              />
-                            );
-                          }}
-                        />
-                      </LocalizationProvider>
-                    </ThemeProvider>
-                    {errorsAddGiftBatch.expiredAt && (
-                      <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.expiredAt.message}</p>
-                    )}
-                  </div>
-
-
-                </div>
-
-
-                <DialogFooter>
-                  {loadingAddGiftCardsBatch ? (
-                    <Button
-                      type="submit"
-                      disabled
-                      className="w-[150px] flex items-center justify-center"
-                    >
-                      <FaSpinner className="animate-spin mr-2" />
-
-                    </Button>
-                  ) : (
-
-                    <Button type="submit" className='capitalize' >Add cards</Button>
-                  )}
-
-                </DialogFooter>
-              </form>
-
-
-            </DialogContent>
-          </Dialog>
+          {/* add  cards  batch */}
+          <Button
+            className="capitalize"
+            disabled={lodaingFetchCards}
+            onClick={() => setOpenCreateCardsBatch(true)}
+          >
+            Generate cards
+          </Button>
+          {openCreateCardsBatch && (
+            <AddCardsBatchDialog  {...addCardsBatchProps} />
+          )}
         </div>
         <div className="flex justify- gap-4 my- items-center">
-
-
-
-
-
 
           <VisibleColumnsSelector
             visibleColumns={visibleColumns}
@@ -736,195 +461,17 @@ function GiftCards() {
             isLoading={lodaingFetchCards}
           />
           {/* add card */}
-          <Dialog open={openCreateCard} onOpenChange={setOpenCreateCard}>
-            <DialogTrigger asChild>
-              <Button className="capitalize" disabled={lodaingFetchCards}>add card</Button>
-            </DialogTrigger>
-            <DialogContent size="lg">
-              <DialogHeader>
-                <DialogTitle className="text-important">Add New Card</DialogTitle>
-              </DialogHeader>
-
-              <form onSubmit={handleSubmitAddGift(handleAddGiftCard)} className="space-y-4 mt-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-important  mb-1">Card Code</Label>
-                    <div className="relative">
-                      <Input
-                        {...register("cardCode")}
-                        type="text"
-                        inputMode="numeric"
-                        pattern="\d*"
-                        maxLength={6}
-                        value={cardCodeValue}
-
-                        onChange={(e) => {
-                          const v = e.target.value.replace(/\D/g, "");
-                          if (v.length <= 6) setCardCodeValue(v);
-                          setValueAddGift("cardCode", v, { shouldValidate: true });
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={generateDigitsNumber}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-primary hover:text-orange-600"
-                      >
-                        <RefreshCcw className="w-5 h-5" />
-                      </button>
-                    </div>
-                    {errors.cardCode && (
-                      <p className="text-sm text-red-600 mt-1">{errors.cardCode.message}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label className="text-important  mb-1">Card Balance</Label>
-                    <Input
-                      type="text"
-                      value={watchAddGift("cardsbalance") || ""}
-                      placeholder="000.00"
-                      onChange={(e) => {
-                        let value = e.target.value;
-                        value = value.replace(/[^0-9.]/g, "");
-
-                        if ((value.match(/\./g) || []).length > 1) {
-                          value = value.replace(/\.(?=.*\.)/, "");
-                        }
-                        e.target.value = value;
-                        setValueAddGift("cardsbalance", value, { shouldValidate: true })
-                      }}
-                      inputMode="decimal"
-                      maxLength={6}
-                    />
-                    {errors.cardsbalance && (
-                      <p className="text-sm text-red-600 mt-1">{errors.cardsbalance.message}</p>
-                    )}
-                  </div>
-
-
-                  <div>
-                    <Label className="text-important  mb-1">Card Group</Label>
-                    <Input type="text"  {...register("cardsGroup")} />
-                    {errors.cardsGroup && (
-                      <p className="text-sm text-red-600 mt-1">{errors.cardsGroup.message}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label className="text-important mb-1">Expired At</Label>
-
-
-                    <ThemeProvider theme={muiDarkTheme}>
-                      <LocalizationProvider dateAdapter={AdapterDayjs}>
-                        <Controller
-                          name="expiredAt"
-                          control={controlAddGift}
-                          render={({ field }) => {
-                            const value = field.value ? dayjs(field.value) : null;
-                            return (
-                              <DateTimePicker
-                                {...field}
-                                value={value}
-                                onChange={(val) => field.onChange(val?.format("YYYY-MM-DD HH:mm:ss") || "")}
-                                viewRenderers={{
-                                  hours: renderTimeViewClock,
-                                  minutes: renderTimeViewClock,
-                                  seconds: renderTimeViewClock,
-                                }}
-                                slotProps={{
-                                  textField: {
-                                    variant: "outlined",
-                                    label: "",
-                                    size: "small",
-                                    sx: (theme) => ({
-                                      '& .MuiPickersSectionList-root': {
-                                        fontSize: '15px',
-                                      },
-                                      '& .MuiOutlinedInput-input': {
-                                        color: theme.palette.text.primary,
-                                      },
-                                      '& .MuiInputBase-input::placeholder': {
-                                        color: theme.palette.text.secondary,
-                                        opacity: 0.7,
-                                      },
-                                      '& .MuiOutlinedInput-notchedOutline': {
-                                        borderColor: theme.palette.divider,
-                                      },
-                                      ...(theme.palette.mode === 'dark' && {
-                                        '& .MuiOutlinedInput-input': {
-                                          color: '#ffffff', 
-                                        },
-                                        '& .MuiInputBase-input::placeholder': {
-                                          color: 'rgba(255, 255, 255, 0.7)', 
-                                        },
-                                        '& .MuiOutlinedInput-notchedOutline': {
-                                          borderColor: 'rgba(255, 255, 255, 0.5)', 
-                                        },
-                                        '&:hover .MuiOutlinedInput-notchedOutline': {
-                                          borderColor: 'rgba(255, 255, 255, 0.8)',
-                                        },
-                                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                          borderColor: '#ff9800', 
-                                        },
-                                      }),
-                                      ...(theme.palette.mode === 'light' && {
-                                        '& .MuiOutlinedInput-input': {
-                                          color: '#000000',
-                                        },
-                                        '& .MuiInputBase-input::placeholder': {
-                                          color: 'rgba(0, 0, 0, 0.7)',
-                                        },
-                                        '& .MuiOutlinedInput-notchedOutline': {
-                                          borderColor: 'rgba(0, 0, 0, 0.23)',
-                                        },
-                                        className: cn(
-                                          inputVariants({
-                                            color: "default",
-                                            size: "md",
-                                            variant: "bordered",
-                                            radius: "md",
-                                          }),
-                                          "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]  px-0"
-                                        )
-                                      }),
-                                    })
-                                  },
-                                  popper: {
-                                    container: document.body,
-                                    style: { zIndex: 9999, pointerEvents: "auto" }
-                                  }
-                                }}
-                              // className="w-full"
-                              />
-                            );
-                          }}
-                        />
-                      </LocalizationProvider>
-                    </ThemeProvider>
-                    {errors.expiredAt && (
-                      <p className="text-sm text-red-600 mt-1">{errors.expiredAt.message}</p>
-                    )}
-                  </div>
-                </div>
-                <DialogFooter>
-                  {loadingAddGiftCard ? (
-                    <Button
-                      type="submit"
-                      disabled
-                      className="w-[150px] flex items-center justify-center"
-                    >
-                      <FaSpinner className="animate-spin mr-2" />
-
-                    </Button>
-                  ) : (
-
-                    <Button type="submit" className='capitalize' disabled={lodaingFetchCards}>Add card</Button>
-                  )}
-                </DialogFooter>
-              </form>
-            </DialogContent>
-          </Dialog>
+          <Button
+            className="capitalize"
+            disabled={lodaingFetchCards}
+            onClick={() => setOpenCreateCard(true)}
+          >
+            add card
+          </Button>
+          {openCreateCard && (
+            <AddCardDialog {...addCardProps} />
+          )}
         </div>
-
-
       </div >
       <div className="rounded-md bg-card text-card-foreground shadow-sm p-4">
         <StatusHandler
@@ -933,11 +480,10 @@ function GiftCards() {
           isLoading={lodaingFetchCards}
           error={errorFetchCards}
           isEmpty={Cards?.length === 0}
-          emptyMessage={`No ${labelLoadingCards} found`}
-          loadingMessage={`Loading ${labelLoadingCards}`}
-          errorMessage={`Error loading ${labelLoadingCards}`}>
+          emptyMessage={`No gift Cards found`}
+          loadingMessage={`Loading gift Cards`}
+          errorMessage={`Error loading gift Cards`}>
           <Table className="rounded-lg border border-default-200 shadow-sm">
-
             <TableHeader className="bg-gray-200 dark:bg-gray-900">
               <TableRow>
                 {visibleColumns.card_number && <TableHead>Card Number</TableHead>}
@@ -1070,9 +616,9 @@ function GiftCards() {
                             isLoading={lodaingFetchCard || isFetchingCard}
                             error={errorFetchCard}
                             isEmpty={Card?.transactions?.length === 0}
-                            emptyMessage={`No ${labelLoadingOneCardtransactions} found`}
-                            loadingMessage={`Loading ${labelLoadingOneCardtransactions}`}
-                            errorMessage={`Error loading ${labelLoadingOneCardtransactions}`}
+                            emptyMessage={`No Card transactions found`}
+                            loadingMessage={`Loading Card transactions`}
+                            errorMessage={`Error loading Card transactions`}
                           >
                             {Card?.transactions && Card.transactions.length > 0 && (
                               <TransactionsCard Card={Card} lodaingFetchCard={lodaingFetchCard} />
