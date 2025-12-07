@@ -2209,7 +2209,7 @@ function CreateOrder({ params }) {
       />
       <div className="order-2 lg:order-1 lg:col-span lg:-4 rounded-lg">
 
-        <Card className="p-4 shadow-md rounded-lg">
+        <Card className="p-2 shadow-md rounded-lg">
           <div className="relative min-w-[240px] mb-2">
             <span className="absolute top-1/2 -translate-y-1/2 left-2">
               <Search className="w-4 h-4 text-gray-500" />
@@ -2396,8 +2396,8 @@ function CreateOrder({ params }) {
           </>
         )}
 
-
-        <Card className="p-3 shadow-m rounded-lg w-full">
+        <Card
+          className={`  shadow-m rounded-lg w-full ${selectedUser?.user_name ? "pt-2 px-3" : "py-2 px-3"} `}>
           <div className="flex gap-1 items-center justify-between ">
             <>
               <div className="relative flex-grow">
@@ -2483,11 +2483,11 @@ function CreateOrder({ params }) {
           {showUserWarningDialog && (
             <div
               className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center"
-              onClick={() => setShowUserWarningDialog(false)} //  يقفل المودال لو ضغط برا
+              onClick={() => setShowUserWarningDialog(false)}
             >
               <div
                 className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm text-center"
-                onClick={(e) => e.stopPropagation()} // يمنع إغلاق المودال لو ضغط جوه
+                onClick={(e) => e.stopPropagation()}
               >
                 <div className="text-yellow-500 text-5xl mb-4">⚠️</div>
                 <p className="mb-4 text-gray-700">
@@ -2539,7 +2539,7 @@ function CreateOrder({ params }) {
               {selectedUser && hasSearched && (
                 <div className="mt-2 py-2 rounded-md">
 
-                  <div className="flex justify-between items-center gap-3">
+                  <div className="flex justify-between items-center">
                     <h3 className="text-lg font-semibold">{selectedUser?.user_name}</h3>
                     <Button
                       disabled={isEditMode}
@@ -2554,14 +2554,14 @@ function CreateOrder({ params }) {
                   </div>
 
 
-                  <div className="mt-2 flex flex-col gap-4">
+                  <div className=" flex flex-col gap-2">
                     <p className="text-important">Phone: {selectedUser?.phone}</p>
                     {selectedUser?.phone2 && (
                       <p className="text-important">Phone2: {selectedUser?.phone2}</p>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-4 my-2">
+                  <div className="flex items-center gap-2 my-2">
                     <p className="text-important">
                       Orders Count: {selectedUser?.orders_count}
                     </p>
@@ -2578,7 +2578,7 @@ function CreateOrder({ params }) {
                       Last Order: {lastOrder?.created_at?.split(" ")[0] || "No orders found"}
                     </p>
 
-                    <div className="flex space-x-3">
+                    <div className="flex ">
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -2604,13 +2604,11 @@ function CreateOrder({ params }) {
               )}
             </StatusHandler>
           ) : null}
-
-          <h3 className="text-lg font-semibold "></h3>
         </Card>
 
         {selectedUser?.id && !(isLoadingUserDataForSerach || showManualLoading) && isOnline && (
           <>
-            <Card className="p-3 s w-full mt-0">
+            <Card className={`w-full mt-0 ${isOpenAddress ? "pt-3 px-3" : "py-3 px-3"} `}>
               <div
                 className="flex justify-between items-center cursor-pointer"
                 onClick={() => setIsOpenAddress(!isOpenAddress)}
@@ -2634,17 +2632,18 @@ function CreateOrder({ params }) {
               </div>
 
               {isOpenAddress && selectedUser?.id && (
-                <div className="mt-2 p-2  rounded-md">
-                  <div className="flex items-center justify-between gap-4 mb-4">
+                <div className="mt-2 rounded-md">
+                  <div className="flex items-center justify-between gap-4 ">
                     <div className="flex items-center gap-2">
                       <div className="flex items-center gap-1">
                         <input
                           type="radio"
                           id="delivery"
+                        
                           checked={deliveryMethod === "delivery"}
                           onChange={() => setDeliveryMethod("delivery")}
                         />
-                        <label htmlFor="delivery">Delivery</label>
+                        <label htmlFor="delivery"   className="cursor-pointer">Delivery</label>
                       </div>
                       <div className="flex items-center gap-1">
                         <input
@@ -2653,7 +2652,7 @@ function CreateOrder({ params }) {
                           checked={deliveryMethod === "pickup"}
                           onChange={() => setDeliveryMethod("pickup")}
                         />
-                        <label htmlFor="pickup">Pickup</label>
+                        <label htmlFor="pickup"   className="cursor-pointer">Pickup</label>
                       </div>
                     </div>
 
@@ -2667,17 +2666,17 @@ function CreateOrder({ params }) {
                     </Button>
                   </div>
 
-                  {deliveryMethod === "delivery" && (
-                    <div className="my-3">
+                  {deliveryMethod === "delivery" ? (
+                    <div className="my-2">
                       {selectedAddressArray?.length > 0 && (
-                        <h4 className="font-medium my-3">Address:</h4>
+                        <h4 className="font-medium my-2">Address:</h4>
                       )}
                       {selectedAddressArray?.map((address) => (
                         <div
                           key={address.id}
                           className="flex items-center justify-between gap-2"
                         >
-                          <div className="flex items-center gap-2 mb-3">
+                          <div className="flex items-center gap-2 mb-3 last:mb-0">
                             <input
                               type="radio"
                               id={address.id}
@@ -2687,12 +2686,12 @@ function CreateOrder({ params }) {
                                 setAddressWasManuallySelected(true);
                               }}
                             />
-                            <label htmlFor={address.id}>
+                            <label htmlFor={address.id} className="cursor-pointer">
                               {address.address_name}
                             </label>
                           </div>
 
-                          <div className="flex gap-3 ml-auto mb-3">
+                          <div className="flex gap-2 ml-auto mb-3">
                             <button
                               size="icon"
                               onClick={() => handleEditAddress(address)}
@@ -2701,21 +2700,17 @@ function CreateOrder({ params }) {
                             >
                               <FiEdit className="mr-1 text-s h-4 w-4" />
                             </button>
-                            <Suspense fallback={null}>
-                              <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
-                                lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} setOpenDeleteAddress={setOpenDeleteAddress} openDeleteAddress={openDeleteAddress} />
-
-                            </Suspense>
+                            <button className={`flex items-center text-red-500 gap-[2px]  ${isEditMode ? "opacity-[0.5]" : ""}  `} disabled={isEditMode}>
+                              <FiTrash2 className="text-x h-4 w-4" />
+                            </button>
                           </div>
                         </div>
                       ))}
                     </div>
-                  )}
-
-                  {deliveryMethod === "pickup" && (
-                    <div className="flex flex-col lg:flex-row lg:items-center gap-2">
+                  ) : (
+                    <div className="flex flex-col lg:flex-row lg:items-center gap-2 ">
                       <Select
-                        className="react-select w-full"
+                        className="react-select w-full my-2"
                         classNamePrefix="select"
                         options={branchOptions}
                         onChange={handleSelectChangeBranches}
@@ -2732,6 +2727,12 @@ function CreateOrder({ params }) {
                       )}
                     </div>
                   )}
+
+                  {openDeleteAddress && (
+                    <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
+                      lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} setOpenDeleteAddress={setOpenDeleteAddress} openDeleteAddress={openDeleteAddress} />
+                  )}
+
                 </div>
               )}
             </Card>
@@ -2739,7 +2740,7 @@ function CreateOrder({ params }) {
         )}
 
 
-        <>
+      
           {filteredCartItems.length > 0 && cartItems.length > 0 && isOnline && (
             <>
               <Card className="w-full p-2  mt-0">
@@ -2759,8 +2760,8 @@ function CreateOrder({ params }) {
                   const itemTotal = total + extrasTotal;
 
                   return (
-                    <div key={item.cartId} className="p-2 mb-4">
-                      <div className="flex justify-between gap-2 pb-2 mb-1">
+                    <div key={item.cartId} className="p-2 ">
+                      <div className="flex justify-between gap-2  mb-1">
                         <span className="text-center break-words whitespace-nowrap overflow-hidden text-[14px] font-semibold">
                           {item.selectedInfo || item.name}
                         </span>
@@ -2841,7 +2842,7 @@ function CreateOrder({ params }) {
                       </div>
 
                       <div className="flex items-center justify-between gap-2">
-                        <div className="my-3 w-full">
+                        <div className="my-2 w-full">
                           <Input
                             type="text"
                             value={item.note || ""}
@@ -2972,7 +2973,7 @@ function CreateOrder({ params }) {
               </Card>
             </>
           )}
-        </>
+    
 
         {cartItems.length > 0 && isOnline && (
           <>

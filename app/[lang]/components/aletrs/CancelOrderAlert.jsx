@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 function CancelOrderAlert({ handleCacelOrder, setCreateOrderDialogOpen, handleVoidItems, isEditMode, loadingVoid }) {
     return (
         <>
-            <div className="flex flex-col gap-3 my-5">
+            <div className="flex flex-col gap-3 mt-2">
                 <Button
                     className="w-full"
                     color="success"

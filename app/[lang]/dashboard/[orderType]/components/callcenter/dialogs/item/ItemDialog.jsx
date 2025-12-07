@@ -55,7 +55,7 @@ function ItemDialog(prop) {
       onOpenChange={setIsItemDialogOpen}
     >
       <DialogContent size="3xl" hiddenCloseIcon={true}>
-        <div className=" flex justify-between items-center space-y-4">
+        <div className=" flex justify-between items-center space-">
           <p className="text-xl">{selectedItem?.name}</p>
 
           <div className="flex items-center">
@@ -123,12 +123,12 @@ function ItemDialog(prop) {
           </h3>
         </div>
         <hr className="my-2" />
-        <div className="mt-4">
+        <div className="m">
           <div className="flex flex-c gap-5">
             {selectedItem?.info?.map((size, index) => (
               <label
                 key={index}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 cursor-pointer"
               >
                 <input
                   type="radio"
@@ -409,7 +409,7 @@ function ItemDialog(prop) {
             className="w-full text-important"
           />
         </div>
-        <div className="sticky bottom-[-23px] bg-white dark:bg-black p-4 border-t border-gray-300 dark:border-gray-700 shadow-md z-50 mt-4">
+        <div className="sticky bottom-[-23px] bg-white dark:bg-black p-4 border-t border-gray-300 dark:border-gray-700 shadow-md z-50 m">
           <div className="flex items-center justify-between">
             <div>
               {selectedItem?.selectedInfo && (
