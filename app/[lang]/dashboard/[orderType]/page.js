@@ -2201,65 +2201,59 @@ function CreateOrder({ params }) {
   };
 
   return (
-    <div className="flex flex-col gap-4 mt-5">
-
-
-
+    <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] gap-2 mt-5">
       <RestaurantChangeAlert
         showRestaurantChangeAlert={showRestaurantChangeAlert}
         setShowRestaurantChangeAlert={setShowRestaurantChangeAlert}
         confirmRestaurantChange={confirmRestaurantChange}
       />
+      <div className="order-2 lg:order-1 lg:col-span lg:-4 rounded-lg">
 
-      <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] gap-4 ">
-
-        <div className=" order-2 lg:order-1 lg:col-span lg:-4 shadow- rounded-lg m  ">
-
-          <Card className="p-4 shadow-md rounded-lg  -ml-[]  ">
-            <div className="relative min-w-[240px] mb-2">
-              <span className="absolute top-1/2 -translate-y-1/2 left-2">
-                <Search className="w-4 h-4 text-gray-500" />
-              </span>
-              <Input
-                type="text"
-                placeholder="Search"
-                className="pl-7  text-important "
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                disabled={errorMenu || isLoadingMenu || !isOnline}
-              />
+        <Card className="p-4 shadow-md rounded-lg">
+          <div className="relative min-w-[240px] mb-2">
+            <span className="absolute top-1/2 -translate-y-1/2 left-2">
+              <Search className="w-4 h-4 text-gray-500" />
+            </span>
+            <Input
+              type="text"
+              placeholder="Search"
+              className="pl-7  text-important "
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              disabled={errorMenu || isLoadingMenu || !isOnline}
+            />
 
 
-              {searchQuery && (
-                <button
-                  onClick={handleClearSearch}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 text-important text-xs font-bold"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
+            {searchQuery && (
+              <button
+                onClick={handleClearSearch}
+                className="absolute top-1/2 right-2 -translate-y-1/2 text-important text-xs font-bold"
+              >
+                ✕
+              </button>
+            )}
+          </div>
 
 
-            <div>
-              <div className={`flex gap-2 flex-wrap
+          <div>
+            <div className={`flex gap-2 flex-wrap
           ${isOnline && !isLoadingMenu && !errorMenu && filteredSections.length > 0 ? "border-b pb-1 mt-3" : ""}
              `} >
 
-                <StatusHandler
-                  isOnline={isOnline}
-                  isLoading={isLoadingMenu}
-                  error={errorMenu}
-                  isEmpty={menu?.empty === true}
-                  emptyMessage={menu?.messageRes || "No menu found"}
-                  loadingMessage="Loading menu"
-                  errorMessage="Error loading menu "
-                >
-                  {filteredSections.map((section) => (
-                    <button
-                      key={section.id}
+              <StatusHandler
+                isOnline={isOnline}
+                isLoading={isLoadingMenu}
+                error={errorMenu}
+                isEmpty={menu?.empty === true}
+                emptyMessage={menu?.messageRes || "No menu found"}
+                loadingMessage="Loading menu"
+                errorMessage="Error loading menu "
+              >
+                {filteredSections.map((section) => (
+                  <button
+                    key={section.id}
 
-                      className={`px-[4px] py-[4px] mb-1 text-sm font-medium rounded-md transition-all duration-300 
+                    className={`px-[4px] py-[4px] mb-1 text-sm font-medium rounded-md transition-all duration-300 
                      text-[18px]        
     max-3xl:text-[17px]
     max-2xl:text-[14px]
@@ -2268,852 +2262,849 @@ function CreateOrder({ params }) {
     max-md:text-[11px]
     max-sm:text-[12px]
               ${activeSection === section.id
-                          ? "bg-black text-white"
-                          : "bg-gray-200 text-gray-600 hover:bg-gray-300 hover:text-black"
-                        }`}
-                      onClick={() => setActiveSection(section.id)}
-                    >
-                      {language === "en" ? section.name_en : section.name_ar}
-                    </button>
-                  )
-                  )}
-                </StatusHandler>
-
-              </div>
-            </div>
-            {isOnline && (
-              <InfiniteScroll
-                dataLength={visibleItems}
-                next={fetchMoreData}
-                hasMore={visibleItems < displayedItems.length}
-                loader={<h4 className="text-center p-4">Loading...</h4>}
-              >
-                {/* <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"> */}
-                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2 mt-[6px]">
-                  {displayedItems.slice(0, visibleItems).map((item) => (
-                    <CardItem
-                      key={item.id}
-                      item={item}
-                      language={language}
-                      handleItemClick={handleItemClick}
-                      placeholderImg={placeholderImg}
-                      items={items}
-                      errorMenu={errorMenu}
-                    />
-                  ))}
-                </div>
-              </InfiniteScroll>
-            )}
-            {isItemDialogOpen && (
-              <ItemDialog {...itemProps}
-              />
-            )}
-            <>
-              {isNewUserDialogOpen && (
-                <NewUserDialog
-                  isNewUserDialogOpen={isNewUserDialogOpen}
-                  setIsNewUserDialogOpen={setIsNewUserDialogOpen}
-                  selectedAddressType={selectedAddressType}
-                  areasOptions={areasOptions}
-                  handleChangeArea={handleChangeArea}
-                  theme={theme}
-                  color={color}
-                  setLoading={setLoading}
-                  token={token}
-                  apiBaseUrl={apiBaseUrl}
-                  editAddressType={editAddressType}
-                  setCustomAddressName={setCustomAddressName}
-                  setSelectedAddressType={setSelectedAddressType}
-                />
-              )}
-
-              {isNewAddressDialogOpen && (
-                <NewAddressDialog
-                  isNewAddressDialogOpen={isNewAddressDialogOpen}
-                  setIsNewAddressDialogOpen={setIsNewAddressDialogOpen}
-                  setIsNewUserDialogOpen={setIsNewUserDialogOpen}
-                  addAddressType={addAddressType}
-                  areasOptions={areasOptions}
-                  handleChangeArea={handleChangeArea}
-                  theme={theme}
-                  color={color}
-                  setLoading={setLoading}
-                  selectedUser={selectedUser}
-                  token={token}
-                  phone={phone}
-                  setaddAddressType={setaddAddressType}
-                  QueryClient={queryClient}
-                  selectedAddressType={selectedAddressType}
-                  apiBaseUrl={apiBaseUrl}
-                  refetch={refetch}
-                />
-              )}
-              <LastOrdersDialog selectedUser={selectedUser}
-                iSLastOrderDialogOpen={iSLastOrderDialogOpen}
-                setLastOrderDialogOpen={setLastOrderDialogOpen}
-                handleReorder={handleReorder}
-                isLoading={isLoading}
-                error={error}
-                isOnline={isOnline}
-              />
-
-            </>
-          </Card>
-        </div>
-
-        <div className="flex flex-col gap-4 order-1 lg:order-2">
-
-          {restaurantsSelect?.length > 1 && !isEditMode && (
-            <>
-              {restaurantsSelect.length === 2 ? (
-                <div className="flex justify-center w-full">
-                  <div className="flex gap-3 w-full max-w-md">
-                    {restaurantsSelect.map((restaurant) => (
-                      <Button
-                        key={restaurant.value}
-                        onClick={() => handleRestaurantChange(restaurant)}
-                        className={`flex-1 mb-0 border-[1.5px] text-center transition-colors 
-    ${selectedRestaurantId === restaurant.value
-                            ? "border-primary text-white bg-primary bg hover:text-  "
-                            : ` border-black text-black  hover:border-primary hover:text-black dark:text-gray-300  dark:border-white dark:hover:border-primary`
-                          }`}
-                        variant="outline" color="orange"
-                        size="md"
-                      >
-                        {restaurant.label}
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-
-              ) : (
-                <Select
-                  placeholder="Select Restaurant"
-                  className="react-select  mb-0"
-                  classNamePrefix="select"
-                  options={restaurantsSelect}
-                  value={restaurantsSelect.find(
-                    (option) => option.value === selectedRestaurantId
-                  )}
-                  onChange={handleRestaurantChange}
-                  styles={selectStyles(theme, color)}
-                />
-              )}
-            </>
-          )}
-
-
-          <Card className="p-3 shadow-m rounded-lg w-full">
-            <div className="flex gap-1 items-center justify-between mb-3">
-              <>
-                <div className="relative flex-grow">
-                  <span className="absolute top-1/2 right-2 -translate-y-1/2 flex items-center space-x-2">
-                    <Search
-                      className="w-4 h-4 text-important cursor-pointer"
-                      disabled={!isOnline || isEditMode}
-                      onClick={handleSearch}
-                    />
-                    {search && (
-                      <button
-                        onClick={handleClear}
-                        disabled={isEditMode}
-                        className="text-important text-xs font-bold"
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </span>
-
-                  <Input
-                    type="text"
-                    ref={searchInputRef}
-                    placeholder="Enter phone number"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    onKeyDown={handleKeyPress}
-                    className=" w-full text-important"
-                    // placeholder:text-[2px]
-                    // placeholder:max-2xl:text-[10px] 
-                    // placeholder:max-xl:text-xs
-                    // placeholder:max-lg:text-[11px]
-                    // placeholder:max-md:text-[10px]
-                    disabled={isEditMode || !isOnline}
-                  />
-                </div>
-
-                <div className="flex gap-1">
-                  <Button
-                    onClick={handleNewUserClick}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      padding: "8px 16px",
-                      borderRadius: "4px",
-                      border: "none",
-                      backgroundColor: "#007bff",
-                      color: "#fff",
-                      cursor: "pointer",
-                      transition: "background-color 0.3s",
-                    }}
-                    onMouseOver={(e) =>
-                      (e.currentTarget.style.backgroundColor = "#0056b3")
-                    }
-                    onMouseOut={(e) =>
-                      (e.currentTarget.style.backgroundColor = "#007bff")
-                    }
-                    disabled={isEditMode || !isOnline}
+                        ? "bg-black text-white"
+                        : "bg-gray-200 text-gray-600 hover:bg-gray-300 hover:text-black"
+                      }`}
+                    onClick={() => setActiveSection(section.id)}
                   >
-                    {/* <Admin /> <FaPlus className="m text-xs" /> */}
-                    <UserPlus className="w-5 h-5" />
-                  </Button>
-                  <Button
-                    //  className="bg-transparent"
-                    onClick={handleAutoSearch}
-                    disabled={isEditMode || !isOnline || isAutoSearching || isFetchingUserDataForSerach || (search === "1012" && selectedUser)}
-                    onMouseOver={(e) =>
-                      (e.currentTarget.style.backgroundColor = "#1e7e34")
-                    }
-                    onMouseOut={(e) =>
-                      (e.currentTarget.style.backgroundColor = "#28a745")
-                    }
-                  >
-
-                    {isAutoSearching ? "Talabat" : "Talabat"}
-
-                  </Button>
-                </div>
-              </>
-            </div>
-
-            {showUserWarningDialog && (
-              <div
-                className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center"
-                onClick={() => setShowUserWarningDialog(false)} //  يقفل المودال لو ضغط برا
-              >
-                <div
-                  className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm text-center"
-                  onClick={(e) => e.stopPropagation()} // يمنع إغلاق المودال لو ضغط جوه
-                >
-                  <div className="text-yellow-500 text-5xl mb-4">⚠️</div>
-                  <p className="mb-4 text-gray-700">
-                    Please select a user before choosing an item.
-                  </p>
-                  <Button
-                    onClick={() => setShowUserWarningDialog(false)}
-                    className=" px-4 py-2 rounded text-important"
-                  >
-                    OK
-                  </Button>
-                </div>
-              </div>
-            )}
-            {showBranchWarningDialog && (
-              <div
-                className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center"
-                onClick={() => setShowBranchWarningDialog(false)}
-              >
-                <div
-                  className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm text-center"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className="text-yellow-500 text-5xl mb-4">⚠️</div>
-                  <p className="mb-4 text-gray-700">
-                    Please select a branch before choosing an item.
-                  </p>
-                  <Button
-                    onClick={() => setShowBranchWarningDialog(false)}
-                    className=" px-4 py-2 rounded text-important"
-                  >
-                    OK
-                  </Button>
-                </div>
-              </div>
-            )}
-
-
-            {isOpenUserData && hasSearched && isOnline ? (
-              <StatusHandler
-                isOnline={isOnline}
-                isLoading={isLoadingUserDataForSerach || showManualLoading}
-                isEmpty={selectedUser?.success === false && selectedUser?.message}
-                error={errorUserDataForSearch}
-                emptyMessage={selectedUser?.message}
-                loadingMessage={`Loading user`}
-                errorMessage={`Error loading user`}
-              >
-                {selectedUser && hasSearched && (
-                  <div className="mt-2 py-2 rounded-md">
-
-                    <div className="flex justify-between items-center gap-3">
-                      <h3 className="text-lg font-semibold">{selectedUser?.user_name}</h3>
-                      <Button
-                        disabled={isEditMode}
-                        className="border border-primary"
-                        onClick={() => setOpenEditDialog(true)}
-                        variant="outline"
-                        color="orange"
-                        size="md"
-                      >
-                        <FiEdit className="w-4 h-4 text-important" />
-                      </Button>
-                    </div>
-
-
-                    <div className="mt-2 flex flex-col gap-4">
-                      <p className="text-important">Phone: {selectedUser?.phone}</p>
-                      {selectedUser?.phone2 && (
-                        <p className="text-important">Phone2: {selectedUser?.phone2}</p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-4 my-2">
-                      <p className="text-important">
-                        Orders Count: {selectedUser?.orders_count}
-                      </p>
-                      <p className="text-important">Points: {selectedUser?.user?.points}</p>
-                    </div>
-                    {selectedUser?.user?.note && (
-                      <p className="text-important">
-                        comment: {selectedUser?.user?.note}
-                      </p>
-                    )}
-
-                    <div className="flex gap-2 justify-between text-important items-center">
-                      <p>
-                        Last Order: {lastOrder?.created_at?.split(" ")[0] || "No orders found"}
-                      </p>
-
-                      <div className="flex space-x-3">
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                disabled={isEditMode}
-                                onClick={() => setLastOrderDialogOpen(true)}
-                                className="border border-primary"
-                                variant="outline"
-                                color="orange"
-                                size="md"
-                              >
-                                <FaHistory className="w-4 h-4 text-important" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent side="top">
-                              <p className="text-important">Last orders</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                      </div>
-                    </div>
-                  </div>
+                    {language === "en" ? section.name_en : section.name_ar}
+                  </button>
+                )
                 )}
               </StatusHandler>
-            ) : null}
 
-            <h3 className="text-lg font-semibold "></h3>
-          </Card>
-
-          {selectedUser?.id && !(isLoadingUserDataForSerach || showManualLoading) && isOnline && (
-            <>
-              <Card className="p-4 s w-full mt-0">
-                <div
-                  className="flex justify-between items-center cursor-pointer"
-                  onClick={() => setIsOpenAddress(!isOpenAddress)}
-                >
-                  {deliveryMethod === "delivery" && selectedAddress && (
-                    <div className="mt- ">
-                      <p className="text-sm">{selectedAddress?.address1}</p>
-                    </div>
-                  )}
-                  {deliveryMethod === "pickup" && (
-                    <div>
-                      <p className="text-sm">
-                        Pickup
-                        {selectedBranchName ? `- ${selectedBranchName}` : ""}
-                      </p>
-                    </div>
-                  )}
-                  <span className="ml-auto">
-                    {isOpenAddress ? <FaChevronUp /> : <FaChevronDown />}
-                  </span>
-                </div>
-
-                {isOpenAddress && selectedUser?.id && (
-                  <div className="mt-2 p-2  rounded-md">
-                    <div className="flex items-center justify-between gap-4 mb-4">
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center gap-1">
-                          <input
-                            type="radio"
-                            id="delivery"
-                            checked={deliveryMethod === "delivery"}
-                            onChange={() => setDeliveryMethod("delivery")}
-                          />
-                          <label htmlFor="delivery">Delivery</label>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <input
-                            type="radio"
-                            id="pickup"
-                            checked={deliveryMethod === "pickup"}
-                            onChange={() => setDeliveryMethod("pickup")}
-                          />
-                          <label htmlFor="pickup">Pickup</label>
-                        </div>
-                      </div>
-
-                      <Button
-                        size='sm'
-                        className="my3"
-                        onClick={() => setIsNewAddressDialogOpen(true)}
-                        disabled={isEditMode}
-                      >
-                        <FaPlus className="m text-xs" />
-                      </Button>
-                    </div>
-
-                    {deliveryMethod === "delivery" && (
-                      <div className="my-3">
-                        {selectedAddressArray?.length > 0 && (
-                          <h4 className="font-medium my-3">Address:</h4>
-                        )}
-                        {selectedAddressArray?.map((address) => (
-                          <div
-                            key={address.id}
-                            className="flex items-center justify-between gap-2"
-                          >
-                            <div className="flex items-center gap-2 mb-3">
-                              <input
-                                type="radio"
-                                id={address.id}
-                                checked={selectedAddress?.id === address.id}
-                                onChange={() => {
-                                  setSelectedAddress(address);
-                                  setAddressWasManuallySelected(true);
-                                }}
-                              />
-                              <label htmlFor={address.id}>
-                                {address.address_name}
-                              </label>
-                            </div>
-
-                            <div className="flex gap-3 ml-auto mb-3">
-                              <button
-                                size="icon"
-                                onClick={() => handleEditAddress(address)}
-                                disabled={isEditMode}
-                                className={` ${isEditMode ? "opacity-[0.5]" : ""} `}
-                              >
-                                <FiEdit className="mr-1 text-s h-4 w-4" />
-                              </button>
-                              <Suspense fallback={null}>
-                                <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
-                                  lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} setOpenDeleteAddress={setOpenDeleteAddress} openDeleteAddress={openDeleteAddress} />
-
-                              </Suspense>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {deliveryMethod === "pickup" && (
-                      <div className="flex flex-col lg:flex-row lg:items-center gap-2">
-                        <Select
-                          className="react-select w-full"
-                          classNamePrefix="select"
-                          options={branchOptions}
-                          onChange={handleSelectChangeBranches}
-                          placeholder="Branches"
-                          styles={selectStyles(theme, color)}
-                          value={selectedBranchInSelected}
-                        />
-                        {showAlertBranch && (
-                          <ShowAlertBranchAlert
-                            showAlertBranch={showAlertBranch}
-                            setShowAlertBranch={setShowAlertBranch}
-                            handleCancelChange={handleCancelChange}
-                            handleConfirmChange={handleConfirmChange} />
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </Card>
-            </>
+            </div>
+          </div>
+          {isOnline && (
+            <InfiniteScroll
+              dataLength={visibleItems}
+              next={fetchMoreData}
+              hasMore={visibleItems < displayedItems.length}
+              loader={<h4 className="text-center p-4">Loading...</h4>}
+            >
+              {/* <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"> */}
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2 mt-[6px]">
+                {displayedItems.slice(0, visibleItems).map((item) => (
+                  <CardItem
+                    key={item.id}
+                    item={item}
+                    language={language}
+                    handleItemClick={handleItemClick}
+                    placeholderImg={placeholderImg}
+                    items={items}
+                    errorMenu={errorMenu}
+                  />
+                ))}
+              </div>
+            </InfiniteScroll>
           )}
-
-
-          <>
-            {filteredCartItems.length > 0 && cartItems.length > 0 && isOnline && (
-              <>
-                <Card className="w-full p-2  mt-0">
-                  {cartItems.filter(item => !(item.isOld && item.quantity === 0)).map((item, index) => {
-                    const extrasTotal =
-                      item.selectedMainExtras?.reduce(
-                        (sum, extra) =>
-                          sum + parseFloat(extra?.price_en || 0),
-                        0
-                      ) || 0;
-
-                    const itemPrice = parseFloat(item?.price || 0);
-                    const itemQuantity = parseFloat(
-                      item?.quantity || 0
-                    );
-                    const total = itemPrice * itemQuantity;
-                    const itemTotal = total + extrasTotal;
-
-                    return (
-                      <div key={item.cartId} className="p-2 mb-4">
-                        <div className="flex justify-between gap-2 pb-2 mb-1">
-                          <span className="text-center break-words whitespace-nowrap overflow-hidden text-[14px] font-semibold">
-                            {item.selectedInfo || item.name}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            {item.price.toFixed(2)}
-                            <span>EGP</span>
-                          </span>
-                        </div>
-                        <div className="mt-1 flex flex-col gap-1 text-xs text-gray-700 dark:text-gray-300">
-                          {/* Option */}
-                          {Array.isArray(item?.selectedoption) && item.selectedoption.length > 0 && (
-                            <div>
-                              <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
-                                {item?.selectedoption?.map((opt, i) => (
-                                  <React.Fragment key={i}>
-                                    <span className="truncate">
-                                      {opt.name}
-                                    </span>
-                                    <span className="text-center">
-                                      ×1
-                                    </span>
-                                    <span className="text-end">
-                                      {(
-                                        Number(opt?.price) || 0
-                                      ).toFixed(2)}{" "}
-                                      EGP
-                                    </span>
-                                  </React.Fragment>
-                                ))}
-                              </div>
-                              {/* <span className="text-end">{(extra.price * extra.quantity)?.toFixed(2)} EGP</span> */}
-                            </div>
-                          )}
-
-                          {Object.values(item.selectedCondiments || {}).flat().map((condiment) => (
-                            <div key={item.id} className="flex justify-between items-center">
-                              <span>{condiment.name}</span>
-                              <span>
-                                {condiment.quantity > 1 && `x${condiment.quantity} `}
-                                {Number(condiment.price).toFixed(2)} EGP
-                              </span>
-                            </div>
-                          ))}
-
-
-                          {/* If selectedExtras exist, show them. Else, fallback to size_condiments */}
-                          {isEditMode &&
-                            item.selectedExtras?.length === 0 &&
-                            item.selectedMainExtras?.length === 0 &&
-                            item.size_condiments?.length > 0 && (
-                              <div>
-                                <div className="grid grid-cols-3 gap-x-2 text-[12px] mt-2 mb-2">
-                                  {item.size_condiments.map(
-                                    (extra, i) => (
-                                      <React.Fragment key={i}>
-                                        <span className="whitespace-normal break-words">
-                                          {
-                                            extra?.condiment_info
-                                              ?.name_en
-                                          }
-                                        </span>
-                                        <span className="text-center">
-                                          ×{extra.count || 1}
-                                        </span>
-                                        <span className="text-end">
-                                          {(
-                                            Number(extra.price) *
-                                            (extra.count || 1)
-                                          ).toFixed(2)}{" "}
-                                          EGP
-                                        </span>
-                                      </React.Fragment>
-                                    )
-                                  )}
-                                </div>
-                              </div>
-                            )}
-                        </div>
-
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="my-3 w-full">
-                            <Input
-                              type="text"
-                              value={item.note || ""}
-                              onChange={(e) =>
-                                handleNoteChange(e, item.cartId)
-                              }
-                              placeholder="No note added"
-                              className="w-full px-3 py- border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700"
-                            //  className="w-16 text-center border border-gray-300 rounded-[6px] focus:outline-none focus:ring-2 focus:-blue-500 focus:border-transparent "
-                            />
-                          </div>
-                          <div className="flex items-center">
-                            <button
-                              onClick={() =>
-                                handleDecreaseTable(item.cartId)
-                              }
-                              className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
-                            >
-                              -
-                            </button>
-
-                            <input
-                              type="number"
-                              step="0.001"
-                              value={item.quantity}
-                              onChange={(e) => {
-                                const value = parseFloat(
-                                  e.target.value
-                                );
-                                setCartItems((prevItems) =>
-                                  prevItems.map((i) =>
-                                    i.cartId === item.cartId
-                                      ? {
-                                        ...i,
-                                        quantity: value,
-                                        total: value * i.price,
-                                      }
-                                      : i
-                                  )
-                                );
-                                // if (!isNaN(value) && value >= 0.1) {
-                                // }
-                              }}
-                              className="w-12 text-center border border-gray-300 rounded-[6px] mx-1"
-                            />
-
-                            <button
-                              onClick={() =>
-                                handleIncreaseTable(item.cartId)
-                              }
-                              className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
-                            >
-                              +
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex justify-between items-center">
-                          <div className="flex ml-1  items-center">
-                            <button
-                              size="icon"
-                              onClick={() => handleEditItem(item)}
-                              className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
-                            >
-                              <FiEdit className="mr-3 text-l" />
-                            </button>
-                            <DeleteItemFromCartAlert handleRemoveItem={handleRemoveItem} item={item} />
-                          </div>
-
-
-                          <span>
-                            {(() => {
-                              const noExtras =
-                                (item.selectedExtras?.length || 0) === 0 &&
-                                (item.selectedMainExtras?.length || 0) === 0 &&
-                                (item.selectedoption?.length || 0) === 0;
-
-                              const basePrice = Number(item.price) || 0;
-                              const quantity = Number(item.quantity) || 0;
-
-                              if (noExtras) {
-                                // اضرب السعر × الكمية
-                                return `${(basePrice * quantity).toFixed(2)} EGP`;
-                              }
-
-                              // const optionsTotal = (item.selectedoption || []).reduce(
-                              //   (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                              //   0
-                              // );
-                              const optionsTotal = (Array.isArray(item.selectedoption) ? item.selectedoption : [])
-                                .reduce(
-                                  (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                                  0
-                                );
-                              const extrasTotal = (Array.isArray(item.selectedExtras) ? item.selectedExtras : [])
-                                .reduce(
-                                  (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                                  0
-                                );
-                              const mainExtrasTotal = (Array.isArray(item.selectedMainExtras) ? item.selectedMainExtras : [])
-                                .reduce(
-                                  (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                                  0
-                                );
-                              // const extrasTotal = (item.selectedExtras || []).reduce(
-                              //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                              //   0
-                              // );
-
-                              // const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
-                              //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                              //   0
-                              // );
-
-                              const total = (basePrice + optionsTotal + extrasTotal + mainExtrasTotal) * quantity;
-
-                              return `${total.toFixed(2)} EGP`;
-                            })()}
-                          </span>
-
-                        </div>
-                        {index !== cartItems.length - 1 && cartItems.length > 1 && filteredCartItems.length > 1 && (
-                          <div className="border-b border-gray-500 -mx-4 mt-4"></div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </Card>
-              </>
-            )}
-          </>
-
-          {cartItems.length > 0 && isOnline && (
-            <>
-              <h3 className="text-lg font-semibold"></h3>
-              <Card className="w-full p-2 shadow-md rounded-lg mt-0">
-                {cartItems.length > 0 && (
-                  <>
-                    <Card title="Bordered Tables">
-                      <Table>
-                        <TableBody>
-                          <TableRow>
-                            <TableCell className="text-important">
-                              subtotal
-                            </TableCell>
-                            <TableCell className="text-important ml-">
-                              {/* {cartItems?.length || 0} */}
-                              {cartItems.filter(item => item.quantity > 0).length}
-                            </TableCell>
-                            <TableCell className="text-important">
-                              {grandTotal.toFixed(2)} EGP
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell className="text-important">
-                              Discount
-                            </TableCell>
-                            <TableCell className="text-important">
-                              0%
-                            </TableCell>
-                            <TableCell className="text-important">
-                              0
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell className="text-important">
-                              Delivery
-                            </TableCell>
-                            <TableCell></TableCell>
-                            <TableCell className="text-important">
-                              {cartItems.some(item => item.quantity > 0) ? (Delivery || 0) : 0} EGP
-
-                            </TableCell>
-                          </TableRow>
-                          <TableRow>
-                            <TableCell className="text-important">
-                              VAT
-                            </TableCell>
-                            <TableCell className="text-important">
-                              {cartItems.some(item => item.quantity > 0) ? `${Tax || 0}%` : "0%"}
-
-                            </TableCell>
-                            <TableCell className="text-important">
-                              {cartItems.some(item => item.quantity > 0) && Tax > 0
-                                ? ((grandTotal + Delivery) * taxCalc).toFixed(2)
-                                : 0}
-
-                            </TableCell>
-                          </TableRow>
-                        </TableBody>
-                        <TableFooter className="bg-default-100 border-t border-default-300">
-                          <TableRow>
-                            <TableCell
-                              colSpan="2"
-                              className="text-sm  font-semibold text-important"
-                            >
-                              Total
-                            </TableCell>
-                            <TableCell className="text-sm  font-semibold text-right text-important">
-                              {cartItems.some(item => item.quantity > 0) ? `${totalAmount?.toFixed(2) || 0}` : "0"} EGP
-                            </TableCell>
-                          </TableRow>
-                        </TableFooter>
-                      </Table>
-                    </Card>
-
-                    <CreateOrderDialog {...orderProps} />
-
-                    <CancelOrderAlert
-                      handleCacelOrder={handleCacelOrder}
-                      setCreateOrderDialogOpen={setCreateOrderDialogOpen}
-                      handleVoidItems={handleVoidItems}
-                      isEditMode={isEditMode}
-                      loadingVoid={loadingVoid}
-
-                    />
-
-                  </>
-                )}
-              </Card>
-            </>
-          )}
-        </div>
-        <>
-          {openEditDialog && (
-            <EditUserDialog
-              openEditDialog={openEditDialog}
-              setOpenEditDialog={setOpenEditDialog}
-              selectedUser={selectedUser}
-              selectedAddress={selectedAddress}
-              setSelectedAddress={setSelectedAddress}
-              setValueEdit={setValueEdit}
-              setFocusEdit={setFocusEdit}
-              handleSubmitEdit={handleSubmitEdit}
-              registerEdit={registerEdit}
-              errorsEdit={errorsEdit}
-              lodaingEditUserData={lodaingEditUserData}
-              setLodaingEditUserData={setLodaingEditUserData}
-              token={token}
-              apiBaseUrl={apiBaseUrl}
-              refetch={refetch}
+          {isItemDialogOpen && (
+            <ItemDialog {...itemProps}
             />
           )}
+          <>
+            {isNewUserDialogOpen && (
+              <NewUserDialog
+                isNewUserDialogOpen={isNewUserDialogOpen}
+                setIsNewUserDialogOpen={setIsNewUserDialogOpen}
+                selectedAddressType={selectedAddressType}
+                areasOptions={areasOptions}
+                handleChangeArea={handleChangeArea}
+                theme={theme}
+                color={color}
+                setLoading={setLoading}
+                token={token}
+                apiBaseUrl={apiBaseUrl}
+                editAddressType={editAddressType}
+                setCustomAddressName={setCustomAddressName}
+                setSelectedAddressType={setSelectedAddressType}
+              />
+            )}
+
+            {isNewAddressDialogOpen && (
+              <NewAddressDialog
+                isNewAddressDialogOpen={isNewAddressDialogOpen}
+                setIsNewAddressDialogOpen={setIsNewAddressDialogOpen}
+                setIsNewUserDialogOpen={setIsNewUserDialogOpen}
+                addAddressType={addAddressType}
+                areasOptions={areasOptions}
+                handleChangeArea={handleChangeArea}
+                theme={theme}
+                color={color}
+                setLoading={setLoading}
+                selectedUser={selectedUser}
+                token={token}
+                phone={phone}
+                setaddAddressType={setaddAddressType}
+                QueryClient={queryClient}
+                selectedAddressType={selectedAddressType}
+                apiBaseUrl={apiBaseUrl}
+                refetch={refetch}
+              />
+            )}
+            <LastOrdersDialog selectedUser={selectedUser}
+              iSLastOrderDialogOpen={iSLastOrderDialogOpen}
+              setLastOrderDialogOpen={setLastOrderDialogOpen}
+              handleReorder={handleReorder}
+              isLoading={isLoading}
+              error={error}
+              isOnline={isOnline}
+            />
+
+          </>
+        </Card>
+      </div>
+
+      <div className="flex flex-col gap-2 order-1 lg:order-2">
+
+        {restaurantsSelect?.length > 1 && !isEditMode && (
+          <>
+            {restaurantsSelect.length === 2 ? (
+              <div className="flex justify-center w-full">
+                <div className="flex gap-3 w-full max-w-md">
+                  {restaurantsSelect.map((restaurant) => (
+                    <Button
+                      key={restaurant.value}
+                      onClick={() => handleRestaurantChange(restaurant)}
+                      className={`flex-1 mb-0 border-[1.5px] text-center transition-colors 
+    ${selectedRestaurantId === restaurant.value
+                          ? "border-primary text-white bg-primary bg hover:text-  "
+                          : ` border-black text-black  hover:border-primary hover:text-black dark:text-gray-300  dark:border-white dark:hover:border-primary`
+                        }`}
+                      variant="outline" color="orange"
+                      size="md"
+                    >
+                      {restaurant.label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+            ) : (
+              <Select
+                placeholder="Select Restaurant"
+                className="react-select  mb-0"
+                classNamePrefix="select"
+                options={restaurantsSelect}
+                value={restaurantsSelect.find(
+                  (option) => option.value === selectedRestaurantId
+                )}
+                onChange={handleRestaurantChange}
+                styles={selectStyles(theme, color)}
+              />
+            )}
+          </>
+        )}
 
 
-          <EditAddressDialog
-            openEditAddressDialog={openEditAddressDialog}
-            setOpenEditAddressDialog={setOpenEditAddressDialog}
-            color={color}
-            theme={theme}
-            areasOptions={areasOptions}
-            handleChangeArea={handleChangeArea}
+        <Card className="p-3 shadow-m rounded-lg w-full">
+          <div className="flex gap-1 items-center justify-between ">
+            <>
+              <div className="relative flex-grow">
+                <span className="absolute top-1/2 right-2 -translate-y-1/2 flex items-center space-x-2">
+                  <Search
+                    className="w-4 h-4 text-important cursor-pointer"
+                    disabled={!isOnline || isEditMode}
+                    onClick={handleSearch}
+                  />
+                  {search && (
+                    <button
+                      onClick={handleClear}
+                      disabled={isEditMode}
+                      className="text-important text-xs font-bold"
+                    >
+                      ✕
+                    </button>
+                  )}
+                </span>
+
+                <Input
+                  type="text"
+                  ref={searchInputRef}
+                  placeholder="Enter phone number"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={handleKeyPress}
+                  className=" w-full text-important"
+                  // placeholder:text-[2px]
+                  // placeholder:max-2xl:text-[10px] 
+                  // placeholder:max-xl:text-xs
+                  // placeholder:max-lg:text-[11px]
+                  // placeholder:max-md:text-[10px]
+                  disabled={isEditMode || !isOnline}
+                />
+              </div>
+
+              <div className="flex gap-1">
+                <Button
+                  onClick={handleNewUserClick}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: "8px 16px",
+                    borderRadius: "4px",
+                    border: "none",
+                    backgroundColor: "#007bff",
+                    color: "#fff",
+                    cursor: "pointer",
+                    transition: "background-color 0.3s",
+                  }}
+                  onMouseOver={(e) =>
+                    (e.currentTarget.style.backgroundColor = "#0056b3")
+                  }
+                  onMouseOut={(e) =>
+                    (e.currentTarget.style.backgroundColor = "#007bff")
+                  }
+                  disabled={isEditMode || !isOnline}
+                >
+                  {/* <Admin /> <FaPlus className="m text-xs" /> */}
+                  <UserPlus className="w-5 h-5" />
+                </Button>
+                <Button
+                  //  className="bg-transparent"
+                  onClick={handleAutoSearch}
+                  disabled={isEditMode || !isOnline || isAutoSearching || isFetchingUserDataForSerach || (search === "1012" && selectedUser)}
+                  onMouseOver={(e) =>
+                    (e.currentTarget.style.backgroundColor = "#1e7e34")
+                  }
+                  onMouseOut={(e) =>
+                    (e.currentTarget.style.backgroundColor = "#28a745")
+                  }
+                >
+
+                  {isAutoSearching ? "Talabat" : "Talabat"}
+
+                </Button>
+              </div>
+            </>
+          </div>
+
+          {showUserWarningDialog && (
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center"
+              onClick={() => setShowUserWarningDialog(false)} //  يقفل المودال لو ضغط برا
+            >
+              <div
+                className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm text-center"
+                onClick={(e) => e.stopPropagation()} // يمنع إغلاق المودال لو ضغط جوه
+              >
+                <div className="text-yellow-500 text-5xl mb-4">⚠️</div>
+                <p className="mb-4 text-gray-700">
+                  Please select a user before choosing an item.
+                </p>
+                <Button
+                  onClick={() => setShowUserWarningDialog(false)}
+                  className=" px-4 py-2 rounded text-important"
+                >
+                  OK
+                </Button>
+              </div>
+            </div>
+          )}
+          {showBranchWarningDialog && (
+            <div
+              className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center"
+              onClick={() => setShowBranchWarningDialog(false)}
+            >
+              <div
+                className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm text-center"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="text-yellow-500 text-5xl mb-4">⚠️</div>
+                <p className="mb-4 text-gray-700">
+                  Please select a branch before choosing an item.
+                </p>
+                <Button
+                  onClick={() => setShowBranchWarningDialog(false)}
+                  className=" px-4 py-2 rounded text-important"
+                >
+                  OK
+                </Button>
+              </div>
+            </div>
+          )}
+
+
+          {isOpenUserData && hasSearched && isOnline ? (
+            <StatusHandler
+              isOnline={isOnline}
+              isLoading={isLoadingUserDataForSerach || showManualLoading}
+              isEmpty={selectedUser?.success === false && selectedUser?.message}
+              error={errorUserDataForSearch}
+              emptyMessage={selectedUser?.message}
+              loadingMessage={`Loading user`}
+              errorMessage={`Error loading user`}
+            >
+              {selectedUser && hasSearched && (
+                <div className="mt-2 py-2 rounded-md">
+
+                  <div className="flex justify-between items-center gap-3">
+                    <h3 className="text-lg font-semibold">{selectedUser?.user_name}</h3>
+                    <Button
+                      disabled={isEditMode}
+                      className="border border-primary"
+                      onClick={() => setOpenEditDialog(true)}
+                      variant="outline"
+                      color="orange"
+                      size="md"
+                    >
+                      <FiEdit className="w-4 h-4 text-important" />
+                    </Button>
+                  </div>
+
+
+                  <div className="mt-2 flex flex-col gap-4">
+                    <p className="text-important">Phone: {selectedUser?.phone}</p>
+                    {selectedUser?.phone2 && (
+                      <p className="text-important">Phone2: {selectedUser?.phone2}</p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-4 my-2">
+                    <p className="text-important">
+                      Orders Count: {selectedUser?.orders_count}
+                    </p>
+                    <p className="text-important">Points: {selectedUser?.user?.points}</p>
+                  </div>
+                  {selectedUser?.user?.note && (
+                    <p className="text-important">
+                      comment: {selectedUser?.user?.note}
+                    </p>
+                  )}
+
+                  <div className="flex gap-2 justify-between text-important items-center">
+                    <p>
+                      Last Order: {lastOrder?.created_at?.split(" ")[0] || "No orders found"}
+                    </p>
+
+                    <div className="flex space-x-3">
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              disabled={isEditMode}
+                              onClick={() => setLastOrderDialogOpen(true)}
+                              className="border border-primary"
+                              variant="outline"
+                              color="orange"
+                              size="md"
+                            >
+                              <FaHistory className="w-4 h-4 text-important" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top">
+                            <p className="text-important">Last orders</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </StatusHandler>
+          ) : null}
+
+          <h3 className="text-lg font-semibold "></h3>
+        </Card>
+
+        {selectedUser?.id && !(isLoadingUserDataForSerach || showManualLoading) && isOnline && (
+          <>
+            <Card className="p-3 s w-full mt-0">
+              <div
+                className="flex justify-between items-center cursor-pointer"
+                onClick={() => setIsOpenAddress(!isOpenAddress)}
+              >
+                {deliveryMethod === "delivery" && selectedAddress && (
+                  <div className="mt- ">
+                    <p className="text-sm">{selectedAddress?.address1}</p>
+                  </div>
+                )}
+                {deliveryMethod === "pickup" && (
+                  <div>
+                    <p className="text-sm">
+                      Pickup
+                      {selectedBranchName ? `- ${selectedBranchName}` : ""}
+                    </p>
+                  </div>
+                )}
+                <span className="ml-auto">
+                  {isOpenAddress ? <FaChevronUp /> : <FaChevronDown />}
+                </span>
+              </div>
+
+              {isOpenAddress && selectedUser?.id && (
+                <div className="mt-2 p-2  rounded-md">
+                  <div className="flex items-center justify-between gap-4 mb-4">
+                    <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="radio"
+                          id="delivery"
+                          checked={deliveryMethod === "delivery"}
+                          onChange={() => setDeliveryMethod("delivery")}
+                        />
+                        <label htmlFor="delivery">Delivery</label>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <input
+                          type="radio"
+                          id="pickup"
+                          checked={deliveryMethod === "pickup"}
+                          onChange={() => setDeliveryMethod("pickup")}
+                        />
+                        <label htmlFor="pickup">Pickup</label>
+                      </div>
+                    </div>
+
+                    <Button
+                      size='sm'
+                      className="my3"
+                      onClick={() => setIsNewAddressDialogOpen(true)}
+                      disabled={isEditMode}
+                    >
+                      <FaPlus className="m text-xs" />
+                    </Button>
+                  </div>
+
+                  {deliveryMethod === "delivery" && (
+                    <div className="my-3">
+                      {selectedAddressArray?.length > 0 && (
+                        <h4 className="font-medium my-3">Address:</h4>
+                      )}
+                      {selectedAddressArray?.map((address) => (
+                        <div
+                          key={address.id}
+                          className="flex items-center justify-between gap-2"
+                        >
+                          <div className="flex items-center gap-2 mb-3">
+                            <input
+                              type="radio"
+                              id={address.id}
+                              checked={selectedAddress?.id === address.id}
+                              onChange={() => {
+                                setSelectedAddress(address);
+                                setAddressWasManuallySelected(true);
+                              }}
+                            />
+                            <label htmlFor={address.id}>
+                              {address.address_name}
+                            </label>
+                          </div>
+
+                          <div className="flex gap-3 ml-auto mb-3">
+                            <button
+                              size="icon"
+                              onClick={() => handleEditAddress(address)}
+                              disabled={isEditMode}
+                              className={` ${isEditMode ? "opacity-[0.5]" : ""} `}
+                            >
+                              <FiEdit className="mr-1 text-s h-4 w-4" />
+                            </button>
+                            <Suspense fallback={null}>
+                              <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
+                                lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} setOpenDeleteAddress={setOpenDeleteAddress} openDeleteAddress={openDeleteAddress} />
+
+                            </Suspense>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {deliveryMethod === "pickup" && (
+                    <div className="flex flex-col lg:flex-row lg:items-center gap-2">
+                      <Select
+                        className="react-select w-full"
+                        classNamePrefix="select"
+                        options={branchOptions}
+                        onChange={handleSelectChangeBranches}
+                        placeholder="Branches"
+                        styles={selectStyles(theme, color)}
+                        value={selectedBranchInSelected}
+                      />
+                      {showAlertBranch && (
+                        <ShowAlertBranchAlert
+                          showAlertBranch={showAlertBranch}
+                          setShowAlertBranch={setShowAlertBranch}
+                          handleCancelChange={handleCancelChange}
+                          handleConfirmChange={handleConfirmChange} />
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </Card>
+          </>
+        )}
+
+
+        <>
+          {filteredCartItems.length > 0 && cartItems.length > 0 && isOnline && (
+            <>
+              <Card className="w-full p-2  mt-0">
+                {cartItems.filter(item => !(item.isOld && item.quantity === 0)).map((item, index) => {
+                  const extrasTotal =
+                    item.selectedMainExtras?.reduce(
+                      (sum, extra) =>
+                        sum + parseFloat(extra?.price_en || 0),
+                      0
+                    ) || 0;
+
+                  const itemPrice = parseFloat(item?.price || 0);
+                  const itemQuantity = parseFloat(
+                    item?.quantity || 0
+                  );
+                  const total = itemPrice * itemQuantity;
+                  const itemTotal = total + extrasTotal;
+
+                  return (
+                    <div key={item.cartId} className="p-2 mb-4">
+                      <div className="flex justify-between gap-2 pb-2 mb-1">
+                        <span className="text-center break-words whitespace-nowrap overflow-hidden text-[14px] font-semibold">
+                          {item.selectedInfo || item.name}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          {item.price.toFixed(2)}
+                          <span>EGP</span>
+                        </span>
+                      </div>
+                      <div className="mt-1 flex flex-col gap-1 text-xs text-gray-700 dark:text-gray-300">
+                        {/* Option */}
+                        {Array.isArray(item?.selectedoption) && item.selectedoption.length > 0 && (
+                          <div>
+                            <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
+                              {item?.selectedoption?.map((opt, i) => (
+                                <React.Fragment key={i}>
+                                  <span className="truncate">
+                                    {opt.name}
+                                  </span>
+                                  <span className="text-center">
+                                    ×1
+                                  </span>
+                                  <span className="text-end">
+                                    {(
+                                      Number(opt?.price) || 0
+                                    ).toFixed(2)}{" "}
+                                    EGP
+                                  </span>
+                                </React.Fragment>
+                              ))}
+                            </div>
+                            {/* <span className="text-end">{(extra.price * extra.quantity)?.toFixed(2)} EGP</span> */}
+                          </div>
+                        )}
+
+                        {Object.values(item.selectedCondiments || {}).flat().map((condiment) => (
+                          <div key={item.id} className="flex justify-between items-center">
+                            <span>{condiment.name}</span>
+                            <span>
+                              {condiment.quantity > 1 && `x${condiment.quantity} `}
+                              {Number(condiment.price).toFixed(2)} EGP
+                            </span>
+                          </div>
+                        ))}
+
+
+                        {/* If selectedExtras exist, show them. Else, fallback to size_condiments */}
+                        {isEditMode &&
+                          item.selectedExtras?.length === 0 &&
+                          item.selectedMainExtras?.length === 0 &&
+                          item.size_condiments?.length > 0 && (
+                            <div>
+                              <div className="grid grid-cols-3 gap-x-2 text-[12px] mt-2 mb-2">
+                                {item.size_condiments.map(
+                                  (extra, i) => (
+                                    <React.Fragment key={i}>
+                                      <span className="whitespace-normal break-words">
+                                        {
+                                          extra?.condiment_info
+                                            ?.name_en
+                                        }
+                                      </span>
+                                      <span className="text-center">
+                                        ×{extra.count || 1}
+                                      </span>
+                                      <span className="text-end">
+                                        {(
+                                          Number(extra.price) *
+                                          (extra.count || 1)
+                                        ).toFixed(2)}{" "}
+                                        EGP
+                                      </span>
+                                    </React.Fragment>
+                                  )
+                                )}
+                              </div>
+                            </div>
+                          )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="my-3 w-full">
+                          <Input
+                            type="text"
+                            value={item.note || ""}
+                            onChange={(e) =>
+                              handleNoteChange(e, item.cartId)
+                            }
+                            placeholder="No note added"
+                            className="w-full px-3 py- border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-700"
+                          //  className="w-16 text-center border border-gray-300 rounded-[6px] focus:outline-none focus:ring-2 focus:-blue-500 focus:border-transparent "
+                          />
+                        </div>
+                        <div className="flex items-center">
+                          <button
+                            onClick={() =>
+                              handleDecreaseTable(item.cartId)
+                            }
+                            className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
+                          >
+                            -
+                          </button>
+
+                          <input
+                            type="number"
+                            step="0.001"
+                            value={item.quantity}
+                            onChange={(e) => {
+                              const value = parseFloat(
+                                e.target.value
+                              );
+                              setCartItems((prevItems) =>
+                                prevItems.map((i) =>
+                                  i.cartId === item.cartId
+                                    ? {
+                                      ...i,
+                                      quantity: value,
+                                      total: value * i.price,
+                                    }
+                                    : i
+                                )
+                              );
+                              // if (!isNaN(value) && value >= 0.1) {
+                              // }
+                            }}
+                            className="w-12 text-center border border-gray-300 rounded-[6px] mx-1"
+                          />
+
+                          <button
+                            onClick={() =>
+                              handleIncreaseTable(item.cartId)
+                            }
+                            className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex justify-between items-center">
+                        <div className="flex ml-1  items-center">
+                          <button
+                            size="icon"
+                            onClick={() => handleEditItem(item)}
+                            className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
+                          >
+                            <FiEdit className="mr-3 text-l" />
+                          </button>
+                          <DeleteItemFromCartAlert handleRemoveItem={handleRemoveItem} item={item} />
+                        </div>
+
+
+                        <span>
+                          {(() => {
+                            const noExtras =
+                              (item.selectedExtras?.length || 0) === 0 &&
+                              (item.selectedMainExtras?.length || 0) === 0 &&
+                              (item.selectedoption?.length || 0) === 0;
+
+                            const basePrice = Number(item.price) || 0;
+                            const quantity = Number(item.quantity) || 0;
+
+                            if (noExtras) {
+                              // اضرب السعر × الكمية
+                              return `${(basePrice * quantity).toFixed(2)} EGP`;
+                            }
+
+                            // const optionsTotal = (item.selectedoption || []).reduce(
+                            //   (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+                            //   0
+                            // );
+                            const optionsTotal = (Array.isArray(item.selectedoption) ? item.selectedoption : [])
+                              .reduce(
+                                (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+                                0
+                              );
+                            const extrasTotal = (Array.isArray(item.selectedExtras) ? item.selectedExtras : [])
+                              .reduce(
+                                (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+                                0
+                              );
+                            const mainExtrasTotal = (Array.isArray(item.selectedMainExtras) ? item.selectedMainExtras : [])
+                              .reduce(
+                                (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
+                                0
+                              );
+                            // const extrasTotal = (item.selectedExtras || []).reduce(
+                            //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+                            //   0
+                            // );
+
+                            // const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
+                            //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
+                            //   0
+                            // );
+
+                            const total = (basePrice + optionsTotal + extrasTotal + mainExtrasTotal) * quantity;
+
+                            return `${total.toFixed(2)} EGP`;
+                          })()}
+                        </span>
+
+                      </div>
+                      {index !== cartItems.length - 1 && cartItems.length > 1 && filteredCartItems.length > 1 && (
+                        <div className="border-b border-gray-500 -mx-4 mt-4"></div>
+                      )}
+                    </div>
+                  );
+                })}
+              </Card>
+            </>
+          )}
+        </>
+
+        {cartItems.length > 0 && isOnline && (
+          <>
+            <Card className="w-full p-2 shadow-md rounded-lg">
+              {cartItems.length > 0 && (
+                <>
+                  <Card title="Bordered Tables">
+                    <Table>
+                      <TableBody>
+                        <TableRow>
+                          <TableCell className="text-important">
+                            subtotal
+                          </TableCell>
+                          <TableCell className="text-important">
+                            {/* {cartItems?.length || 0} */}
+                            {cartItems.filter(item => item.quantity > 0).length}
+                          </TableCell>
+                          <TableCell className="text-important">
+                            {grandTotal.toFixed(2)} EGP
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-important">
+                            Discount
+                          </TableCell>
+                          <TableCell className="text-important">
+                            0%
+                          </TableCell>
+                          <TableCell className="text-important">
+                            0
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-important">
+                            Delivery
+                          </TableCell>
+                          <TableCell></TableCell>
+                          <TableCell className="text-important">
+                            {cartItems.some(item => item.quantity > 0) ? (Delivery || 0) : 0} EGP
+
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell className="text-important">
+                            VAT
+                          </TableCell>
+                          <TableCell className="text-important">
+                            {cartItems.some(item => item.quantity > 0) ? `${Tax || 0}%` : "0%"}
+
+                          </TableCell>
+                          <TableCell className="text-important">
+                            {cartItems.some(item => item.quantity > 0) && Tax > 0
+                              ? ((grandTotal + Delivery) * taxCalc).toFixed(2)
+                              : 0}
+
+                          </TableCell>
+                        </TableRow>
+                      </TableBody>
+                      <TableFooter className="bg-default-100 border-t border-default-300">
+                        <TableRow>
+                          <TableCell
+                            colSpan="2"
+                            className="text-sm  font-semibold text-important"
+                          >
+                            Total
+                          </TableCell>
+                          <TableCell className="text-sm  font-semibold text-right text-important">
+                            {cartItems.some(item => item.quantity > 0) ? `${totalAmount?.toFixed(2) || 0}` : "0"} EGP
+                          </TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    </Table>
+                  </Card>
+
+                  <CreateOrderDialog {...orderProps} />
+
+                  <CancelOrderAlert
+                    handleCacelOrder={handleCacelOrder}
+                    setCreateOrderDialogOpen={setCreateOrderDialogOpen}
+                    handleVoidItems={handleVoidItems}
+                    isEditMode={isEditMode}
+                    loadingVoid={loadingVoid}
+
+                  />
+
+                </>
+              )}
+            </Card>
+          </>
+        )}
+      </div>
+      <>
+        {openEditDialog && (
+          <EditUserDialog
+            openEditDialog={openEditDialog}
+            setOpenEditDialog={setOpenEditDialog}
+            selectedUser={selectedUser}
+            selectedAddress={selectedAddress}
+            setSelectedAddress={setSelectedAddress}
+            setValueEdit={setValueEdit}
+            setFocusEdit={setFocusEdit}
+            handleSubmitEdit={handleSubmitEdit}
+            registerEdit={registerEdit}
+            errorsEdit={errorsEdit}
+            lodaingEditUserData={lodaingEditUserData}
+            setLodaingEditUserData={setLodaingEditUserData}
             token={token}
-            phone={phone}
-            queryClient={queryClient}
-            setCustomAddressName={setCustomAddressName}
-            seEditAddressType={seEditAddressType}
-            selectedEditAddress={selectedEditAddress}
-            editAddressType={editAddressType}
-            customAddressName={customAddressName}
             apiBaseUrl={apiBaseUrl}
             refetch={refetch}
           />
-        </>
-      </div>
+        )}
 
+
+        <EditAddressDialog
+          openEditAddressDialog={openEditAddressDialog}
+          setOpenEditAddressDialog={setOpenEditAddressDialog}
+          color={color}
+          theme={theme}
+          areasOptions={areasOptions}
+          handleChangeArea={handleChangeArea}
+          token={token}
+          phone={phone}
+          queryClient={queryClient}
+          setCustomAddressName={setCustomAddressName}
+          seEditAddressType={seEditAddressType}
+          selectedEditAddress={selectedEditAddress}
+          editAddressType={editAddressType}
+          customAddressName={customAddressName}
+          apiBaseUrl={apiBaseUrl}
+          refetch={refetch}
+        />
+      </>
     </div>
 
   );
