@@ -11,7 +11,7 @@ import React from 'react'
 function ChartsSection({ orders, isLoadingorders, errororders, selectedStatus, isOnline }) {
     if (selectedStatus !== "Total") return null;
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 w-full  mb-5 ">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-1 w-full  mb-2 ">
 
             <Card className="active:scale-95 active:shadow-md rounded-xl bg-card text-card-foreground shadow-sm  hover:shadow-lg border border-transparent">
                 <CardHeader className="border-none p-4 pb-1 text-primary font-semibold">Order Source</CardHeader>

@@ -34,7 +34,7 @@ const DynamicBreadcrumbs = () => {
 
   return (
 
-    <Card className="w-full bg-card/90 backdrop-blur-lg  px-[15px] py-3 rounded-md my-5  shadow-md border-b">
+    <Card className="w-full bg-card/90 backdrop-blur-lg  px-[15px] py-3 rounded-md mt-5 mb-2  shadow-md border-b">
       <Breadcrumbs className="w-full flex flex-wrap items-center gap-2">
         {normalBreadcrumbs.map((crumb, i) => {
           const isActive = pathname === crumb.path;

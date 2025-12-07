@@ -9,11 +9,6 @@ export async function PATCH(req) {
     const AGENT = process.env.NEXT_PUBLIC_AGENT;
     const body = await req.json();
     const { reply } = body;
-    console.log("body", body);
-    console.log("reply", reply);
-    console.log("complainId", complainId);
-    console.log(JSON.stringify({ reply }));
-
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/complaints/reply/${complainId}?api_token=${api_token}`;
 
     const response = await fetch(url, {
@@ -34,9 +29,6 @@ export async function PATCH(req) {
       console.error("JSON parse error:", parseError);
       data = { rawResponse: responseText };
     }
-
-    console.log("Response status:", response.status);
-    console.log("Response data:", data);
 
     return new Response(JSON.stringify(data), {
       status: response.status,

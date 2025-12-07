@@ -19,9 +19,6 @@ export async function POST(req) {
     if (body.otherReason) {
       payload.otherReason = body.otherReason;
     }
-    // console.log("body", body);
-    // console.log(JSON.stringify(payload));
-
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/complaints?api_token=${api_token}`;
         console.log("url", url);
 
@@ -43,9 +40,6 @@ export async function POST(req) {
       console.error("JSON parse error:", parseError);
       data = { rawResponse: responseText };
     }
-
-    console.log("Response status:", response.status);
-    console.log("Response data:", data);
 
     return new Response(JSON.stringify(data), {
       status: response.status,

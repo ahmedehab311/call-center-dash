@@ -391,7 +391,7 @@ export function BasicDataTable({
 
   return (
     <>
-      <div className="flex items-center flex-wrap gap-2 px-2 pt-4  justify-between">
+      <div className="flex items-center flex-wrap gap-2    justify-between">
         <div className="relative max-w-sm min-w-[200px]">
           <Input
             placeholder="Search by order id or phone"
@@ -465,8 +465,6 @@ export function BasicDataTable({
         </div>
       </div>
 
-      <div>
-
         <Table className="min-w-[800px] mt-2  rounded-xl rounded- border border-default-200 shadow-sm">
           <TableHeader className="bg-gray-200 dark:bg-gray-900 md:text-[13px] lg:text-[12px] ">
             {table.getHeaderGroups().map(headerGroup => (
@@ -512,9 +510,8 @@ export function BasicDataTable({
           </TableBody>
         </Table>
 
-      </div >
 
-      <div className="flex items-center flex-wrap  justify-center gap-4 px-4 py-4">
+      <div className="flex items-center flex-wrap  justify-center  py-3">
         <div className="flex gap-2 items-center">
           <Button
             variant="outline"

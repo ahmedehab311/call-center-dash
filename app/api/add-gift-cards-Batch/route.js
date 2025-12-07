@@ -14,11 +14,8 @@ export async function POST(req) {
             ...body
         }
 
-        console.log("body", body);
-        console.log(JSON.stringify(payload));
 
         const url = `${apiBaseUrl}/${VERSION}/${AGENT}/gift-cards/create-batch?api_token=${api_token}`;
-        console.log("url", url);
 
         const response = await fetch(url, {
             method: "POST",
@@ -38,9 +35,6 @@ export async function POST(req) {
             console.error("JSON parse error:", parseError);
             data = { rawResponse: responseText };
         }
-
-        console.log("Response status:", response.status);
-        console.log("Response data:", data);
 
         return new Response(JSON.stringify(data), {
             status: response.status,

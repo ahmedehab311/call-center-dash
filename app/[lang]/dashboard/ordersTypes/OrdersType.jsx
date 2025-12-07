@@ -109,12 +109,12 @@ function OrdersType() {
       )}
 
       {isOnline ? (
-        <div className="w-full mb-5">
+        <div className="w-full mb-2">
           <div
             className={
               selectedStatus === "Total"
-                ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
-                : "flex flex-wrap gap-4"
+                ? "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-1"
+                : "flex flex-wrap gap-1"
             }
           >
             {isLoadingorders
@@ -174,7 +174,7 @@ function OrdersType() {
       }
 
       <div>
-        <Card className="h-full p-3">
+        <Card className="h-full px-2 pt-2 rounded-xl">
           <TableOrder
             orders={orders}
             stats={stats}

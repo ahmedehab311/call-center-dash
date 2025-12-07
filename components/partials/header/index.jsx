@@ -52,15 +52,16 @@ const Header = ({ handleOpenSearch, trans }) => {
     return (
       <ClassicHeader
         className={cn("has-sticky-header rounded-md   ", {
-          "ltr:xl:ml-[19px] rtl:xl:mr-[60px] ": collapsed,
+          "ltr:xl:ml-[14px] rtl:xl:mr-[60px] ": collapsed,
           "ltr:xl:ml-[190px] rtl:xl:mr-[220px] ": !collapsed,
 
           "sticky top-6": navbarType === "sticky",
         })}
       >
         {/* <div className="xl:mx-20 mx-4"> */}
-        <div className="xl:ml-[86px]  xl:mr-[6px] xl:px-0 px-4 ">
-          <div className="w-full bg-card/90 backdrop-blur-lg md:px-6 px-[15px] py-3 rounded-md my-5 mb-[0px] shadow-md border-b">
+        <div className="pl-5 pr-2 xl:ml-[86px]  xl:mr-[6px] xl:px-0 ">
+          {/* <div className="xl:ml-[86px]  xl:mr-[6px] xl:px- px-4 "> */}
+          <div className="w-full bg-card/90 backdrop-blur-lg md:px-6 px-[15px] py-3 rounded-md mt-3 shadow-md border-b">
             <div className="flex justify-between items-center h-full">
               <VerticalHeader
                 sidebarType={sidebarType}
