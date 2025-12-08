@@ -182,27 +182,42 @@ export const CardItem = ({
       className="p-0 shadow-md rounded-lg overflow-hidden  text-white cursor-pointer border border-gray-200 hover:border-gray-400 transition-colors relative"
     >
 
-      <div className="w-full h- relative">
-        <Image
+      <div className="w-full h-[180px] relative">
+        {/* <Image
           src={placeholderImg}
           alt="placeholder"
           width={150}
-          height={100}
-          className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-300 ${loaded ? "opacity-0" : "opacity-100"
+          height={150}
+          className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-300 ${loaded ? "opacity-0" : "opacity-150"
             }`}
-        />
-
+        /> */}
         <Image
+          src={placeholderImg}
+          alt="placeholder"
+          fill
+          className={`object-cover transition-opacity duration-300 ${loaded ? "opacity-0" : "opacity-100"
+            }`}
+          sizes="(max-width: 768px) 100vw, 300px"
+        />
+        {/* <Image
           src={item?.image}
           alt={item?.name_en}
-          width={100}
-          height={100}
+          width={150}
+          height={150}
           className={`w-full h-full object-cover transition-opacity duration-500 border-b-2  ${loaded ? "opacity-100" : "opacity-0"
             }`}
           onLoadingComplete={() => setLoaded(true)}
+        /> */}
+        <Image
+          src={item?.image}
+          alt={item?.name_en}
+          fill
+          className={`object-cover transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"
+            }`}
+          sizes="(max-width: 768px) 100vw, 300px"
+          onLoadingComplete={() => setLoaded(true)}
         />
-
-        <div className="absolute top-2 right-2 bg-black bg-opacity-70 text-white text-xs font-semibold px-2 py-1 rounded-full shadow-md truncate">
+        <div className="absolute top-2 right-2 bg-black bg-opacity-70  text-white text-xs font-semibold px-2 py-1 rounded-full shadow-md truncate">
           {item?.price?.toFixed(2)} EGP
         </div>
       </div>
