@@ -14,6 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown, Columns3, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Card  as CardTable} from "@/components/ui/card";
 import {
   Dialog,
   DialogTrigger,
@@ -352,7 +353,7 @@ function GiftCards() {
   }
   return (
     <>
-      <div className="flex justify-between gap-4 mb-4 items-center">
+      <div className="flex justify-between mb-2 items-center">
         <div className="flex gap-4 items-center">
           <Dialog>
             <DialogTrigger asChild>
@@ -452,7 +453,7 @@ function GiftCards() {
             <AddCardsBatchDialog  {...addCardsBatchProps} />
           )}
         </div>
-        <div className="flex justify- gap-4 my- items-center">
+        <div className="flex gap-4 items-center">
 
           <VisibleColumnsSelector
             visibleColumns={visibleColumns}
@@ -473,7 +474,7 @@ function GiftCards() {
           )}
         </div>
       </div >
-      <div className="rounded-md bg-card text-card-foreground shadow-sm p-4">
+       <CardTable className="p-2">
         <StatusHandler
           refetch
           isOnline={isOnline}
@@ -642,7 +643,7 @@ function GiftCards() {
             isLoading={lodaingFetchCards}
           />
         </StatusHandler>
-      </div>
+      </CardTable>
     </ >
   )
 }

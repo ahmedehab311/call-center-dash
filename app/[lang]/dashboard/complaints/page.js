@@ -9,7 +9,6 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import Select from "react-select";
-import { Button } from "@/components/ui/button";
 import StatusHandler from "@/lib/StatusHandler";
 import {
   Dialog,
@@ -20,7 +19,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Info } from "../order/view/[orderId]/components/info";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
@@ -31,13 +29,7 @@ import { updateComplain } from "../order/view/[orderId]/components/ComplainOrder
 import { Input } from "@/components/ui/input";
 import { FaSpinner } from "react-icons/fa";
 import IsDataComplaint from "../order/view/[orderId]/components/ComplainOrder/isDataComplaint";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Columns3, ChevronDown, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import PaginationAllItems from "../../components/Pagination";
 import { selectStyles } from "@/lib/utils";
 import { useThemeColor } from "@/hooks/useThemeColor";
@@ -172,7 +164,7 @@ function Complaints() {
         />
 
       </div>
-      <Card className='mt-5'>
+      <Card className='mt-2 p-2'>
         <StatusHandler
           refetchcomplaintsData
           isOnline={isOnline}
