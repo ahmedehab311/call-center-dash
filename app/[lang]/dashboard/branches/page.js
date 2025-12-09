@@ -1,11 +1,8 @@
 'use client';
-import React, { useEffect, useState } from "react";
-import { Card } from "@/components/ui/card";
+import React, { useState } from "react";
 import { useSections } from "../sections/apisSection";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
-import VisibleColumnsSelector from "../../components/VisibleColumnsSelector";
-import { Eye, Trash, Trash2 } from "lucide-react";
-import PaginationAllItems from "../../components/Pagination";
+import { Eye, Trash2 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useMutation } from "@tanstack/react-query";
 import BaseTable from "../../components/BaseTable";
