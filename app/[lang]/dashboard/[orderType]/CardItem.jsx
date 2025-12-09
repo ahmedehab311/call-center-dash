@@ -172,6 +172,7 @@ export const CardItem = ({
   handleItemClick,
   placeholderImg,
 }) => {
+  
   const [loaded, setLoaded] = useState(false);
   const isArabic = (text) => /[\u0600-\u06FF]/.test(text);
 

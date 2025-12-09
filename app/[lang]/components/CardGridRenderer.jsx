@@ -81,7 +81,7 @@ function CardGridRenderer({
             animation={500}
             delayOnTouchStart={true}
             delay={3}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-4 "
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-4 "
           >
 
             {currentItems.map((section) => (

@@ -128,7 +128,8 @@ const TaskHeader = ({
         {/* Sort */}
         <div className="relative">
           <Selected onValueChange={onSort}>
-            <SelectTrigger className="min-w-[120px] whitespace-nowrap">
+            <SelectTrigger className="min-w-[120px] whitespace-nowrap [&_[data-placeholder]]:text-gray-900
+    dark:[&_[data-placeholder]]:text-white" >
               <SelectValue placeholder={trans?.sectionsItems?.sortBy} />
             </SelectTrigger>
             <SelectContent>

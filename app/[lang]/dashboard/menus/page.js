@@ -44,7 +44,7 @@ const Menu = ({ params: { lang } }) => {
   const isOnline = useOnlineStatus();
   const [wasOffline, setWasOffline] = useState(false);
   const [filteredMenus, setFilteredMenus] = useState();
-  const [pageSize, setPageSize] = useState("10");
+  const [pageSize, setPageSize] = useState("16");
   const [viewMode, setViewMode] = useState("card");
   const {
     data: Menus,

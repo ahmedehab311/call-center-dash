@@ -38,7 +38,7 @@ function SectionList({
   const [sortOption, setSortOption] = useState("");
   const [arrangement, setArrangement] = useState([]);
   const [filterOption, setFilterOption] = useState("");
-  const [pageSize, setPageSize] = useState("15");
+  const [pageSize, setPageSize] = useState("16");
   const [draggedIndex, setDraggedIndex] = useState(null);
   const [isSettingLoading, setIsSettingDefaultLoading] = useState(false);
   const itemsCount = filteredSections?.length;
