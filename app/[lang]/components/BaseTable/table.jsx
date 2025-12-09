@@ -16,7 +16,7 @@ function TableCard({
     return (
         <Card className="p-2">
             <Table>
-                <TableHeader className="bg-gray-200 dark:bg-gray-900">
+                {/* <TableHeader className="bg-gray-200 dark:bg-gray-900">
                     <TableRow>
                         {visibleColumns.name && <TableHead>Name</TableHead>}
                         {visibleColumns.servedAreas && <TableHead>Served Areas</TableHead>}
@@ -29,8 +29,22 @@ function TableCard({
                         {visibleColumns.createdAt && <TableHead>Created At</TableHead>}
                         {visibleColumns.action && <TableHead className="text-right">Action</TableHead>}
                     </TableRow>
+                </TableHeader> */}
+                <TableHeader className="bg-gray-200 dark:bg-gray-900">
+                    <TableRow>
+                        {columns.map(
+                            (col) =>
+                                visibleColumns[col.key] && (
+                                    <TableHead
+                                        key={col.key}
+                                        className={col.center ? "text-center" : ""}
+                                    >
+                                        {col.label}
+                                    </TableHead>
+                                )
+                        )}
+                    </TableRow>
                 </TableHeader>
-
                 <TableBody>
                     {currentItems.map((row) => (
                         <TableRow key={row.id}>

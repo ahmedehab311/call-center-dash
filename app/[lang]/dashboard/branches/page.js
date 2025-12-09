@@ -115,8 +115,6 @@ export default function Branches() {
     //     },
     // });
 
-
-
     const handlechangeStatus = (branchId, checked) => {
         setBranches((prev) =>
             prev.map((branch) =>
@@ -210,8 +208,6 @@ export default function Branches() {
         currentPage * itemsPerPage,
         (currentPage + 1) * itemsPerPage
     ) || [];
-
-
 
     return (
         <>
