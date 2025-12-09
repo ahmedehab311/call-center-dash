@@ -24,6 +24,7 @@ import { Eye, Trash, Trash2 } from "lucide-react";
 import PaginationAllItems from "../../components/Pagination";
 import { Switch } from "@/components/ui/switch";
 import { useMutation } from "@tanstack/react-query";
+import BaseTable from "../../components/BaseTable";
 
 // const {
 //     data: Branches,
@@ -113,6 +114,9 @@ export default function Branches() {
     //         setIsSettingDefaultLoading(false);
     //     },
     // });
+
+
+
     const handlechangeStatus = (branchId, checked) => {
         setBranches((prev) =>
             prev.map((branch) =>
@@ -122,101 +126,107 @@ export default function Branches() {
             )
         );
     };
+
+    const branchesColumns = (handleChangeStatus) => [
+        {
+            key: "name",
+            label: "Name",
+            render: (branch) => branch.name.en,
+        },
+        {
+            key: "servedAreas",
+            label: "Served Areas",
+            render: (branch) => (
+                <div className="flex flex-wrap gap-1">
+                    {branch.served_areas.map((area) => (
+                        <span
+                            key={area}
+                            className="px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary"
+                        >
+                            {area}
+                        </span>
+                    ))}
+                </div>
+            ),
+        },
+        {
+            key: "propertyId",
+            label: "Property ID",
+            center: true,
+            render: (branch) => branch.property_id,
+        },
+        {
+            key: "restaurant",
+            label: "Restaurant",
+            render: (branch) => branch.restaurant,
+        },
+        {
+            key: "priceList",
+            label: "Price List",
+            render: (branch) => branch.price_list,
+        },
+        {
+            key: "preparationTime",
+            label: "Prep Time",
+            render: (branch) => `${branch.preparation_time} min`,
+        },
+        {
+            key: "maxOrderCapacity",
+            label: "Max Capacity",
+            center: true,
+            render: (branch) => branch.max_order_capacity,
+        },
+        {
+            key: "status",
+            label: "Status",
+            render: (branch) => (
+                <Switch
+                    checked={branch.status}
+                    onCheckedChange={(checked) =>
+                        handleChangeStatus(branch.id, checked)
+                    }
+                />
+            ),
+        },
+        {
+            key: "createdAt",
+            label: "Created At",
+            render: (branch) => branch.created_at,
+        },
+        {
+            key: "action",
+            label: "Actions",
+            center: true,
+            render: () => (
+                <div className="flex justify-center gap-2">
+                    <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
+                    <Trash2 className="h-5 w-5 cursor-pointer hover:text-primary" />
+                </div>
+            ),
+        },
+    ];
+
     const currentItems = Branches?.slice(
         currentPage * itemsPerPage,
         (currentPage + 1) * itemsPerPage
     ) || [];
+
+
+
     return (
         <>
-            <div className="flex  gap-4 justify-end items-center my-2">
-                <VisibleColumnsSelector
-                    visibleColumns={visibleColumns}
-                    setVisibleColumns={setVisibleColumns}
-                    excluded={["id"]}
-                // isLoading={isLoadingComplaintsData}
-                />
-            </div>
-            <Card className="p-2">
-                <StatusHandler
-                    refetch
-                    // isOnline={isOnline}
-                    isLoading={false}
-                    error={false}
-                    isEmpty={Branches?.length === 0 || currentItems?.length === 0}
-                    emptyMessage="No branches found"
-                    loadingMessage="Loading branches"
-                    errorMessage="Error loading branches"
-                >
-                    <Table className="rounded-lg border border-default-200 shadow-sm">
-                        <TableHeader className="bg-gray-200 dark:bg-gray-900">
-                            <TableRow>
-                                {visibleColumns.name && <TableHead>Name</TableHead>}
-                                {visibleColumns.servedAreas && <TableHead>Served Areas</TableHead>}
-                                {visibleColumns.propertyId && <TableHead>Property ID</TableHead>}
-                                {visibleColumns.restaurant && <TableHead>Restaurant</TableHead>}
-                                {visibleColumns.priceList && <TableHead>Price List</TableHead>}
-                                {visibleColumns.preparationTime && <TableHead>Prep Time</TableHead>}
-                                {visibleColumns.maxOrderCapacity && <TableHead>Max Capacity</TableHead>}
-                                {visibleColumns.status && <TableHead>Status</TableHead>}
-                                {visibleColumns.createdAt && <TableHead>Created At</TableHead>}
-                                {visibleColumns.action && <TableHead className="text-right">Action</TableHead>}
-                            </TableRow>
-                        </TableHeader>
-
-
-
-                        <TableBody>
-                            {currentItems.map((branch) => (
-                                <TableRow key={branch.id}>
-                                    {visibleColumns.name && <TableCell>{branch.name.en}</TableCell>}
-                                    {visibleColumns.servedAreas && (
-                                        <TableCell>
-                                            <div className="flex flex-wrap gap-1">
-                                                {branch.served_areas.map(area => (
-                                                    <span key={area} className="px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary">
-                                                        {area}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        </TableCell>
-                                    )}
-                                    {visibleColumns.propertyId && <TableCell className='text-center'>{branch.property_id}</TableCell>}
-                                    {visibleColumns.restaurant && <TableCell>{branch.restaurant}</TableCell>}
-                                    {visibleColumns.priceList && <TableCell>{branch.price_list}</TableCell>}
-                                    {visibleColumns.preparationTime && <TableCell>{branch.preparation_time} min</TableCell>}
-                                    {visibleColumns.maxOrderCapacity && <TableCell className='text-center'>{branch.max_order_capacity}</TableCell>}
-                                    {visibleColumns.status && (
-                                        <TableCell>
-                                            <Switch
-                                                checked={branch.status}
-                                                onCheckedChange={(checked) => handlechangeStatus(branch.id, checked)}
-                                            />
-                                        </TableCell>
-                                    )}
-                                    {visibleColumns.createdAt && <TableCell>{branch.created_at}</TableCell>}
-                                    {visibleColumns.action && (
-                                        <TableCell className="flex items-center justify-center gap-2">
-                                            <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
-                                            <Trash2 className="h-5 w-5 cursor-pointer hover:text-primary" />
-                                        </TableCell>
-                                    )}
-                                </TableRow>
-
-                            ))}
-                        </TableBody>
-
-
-                    </Table>
-
-                </StatusHandler>
-                <PaginationAllItems
-                    currentItems={currentItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={Math.ceil(Branches?.length / itemsPerPage)}
-                // isLoading={isLoadingComplaintsData}
-                />
-            </Card>
+            <BaseTable
+                currentItems={currentItems}
+                columns={branchesColumns(handlechangeStatus)}
+                visibleColumns={visibleColumns}
+                setVisibleColumns={setVisibleColumns}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                pageCount={Math.ceil(branches.length / itemsPerPage)}
+                emptyMessage="No branches found"
+                errorMessage="Something went wrong"
+                label="Branch"
+            />
         </>
     )
 }

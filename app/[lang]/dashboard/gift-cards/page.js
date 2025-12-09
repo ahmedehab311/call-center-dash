@@ -14,7 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronDown, Columns3, RefreshCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Card  as CardTable} from "@/components/ui/card";
+import { Card as CardTable } from "@/components/ui/card";
 import {
   Dialog,
   DialogTrigger,
@@ -42,6 +42,7 @@ import TransactionsCard from "./components/transactionsCard";
 import { AddGiftCardSchema, addGiftCardsBatchSchema } from "./shcemas/giftCardSchemas";
 import AddCardsBatchDialog from "../../components/giftCards/dialogs/addCardsBatchDialog";
 import AddCardDialog from "../../components/giftCards/dialogs/AddCardDialog";
+import AddNavigationButton from "../../components/BaseTable/addNavigationButton";
 function GiftCards() {
   const [existingCardNumbers, setExistingCardNumbers] = useState([]);
   const addCardSchema = AddGiftCardSchema(existingCardNumbers);
@@ -453,6 +454,7 @@ function GiftCards() {
             <AddCardsBatchDialog  {...addCardsBatchProps} />
           )}
         </div>
+
         <div className="flex gap-4 items-center">
 
           <VisibleColumnsSelector
@@ -462,19 +464,14 @@ function GiftCards() {
             isLoading={lodaingFetchCards}
           />
           {/* add card */}
-          <Button
-            className="capitalize"
-            disabled={lodaingFetchCards}
-            onClick={() => setOpenCreateCard(true)}
-          >
-            add card
-          </Button>
+
+          <AddNavigationButton setOpen={setOpenCreateCard} isLoading={lodaingFetchCards} label='card' />
           {openCreateCard && (
             <AddCardDialog {...addCardProps} />
           )}
         </div>
       </div >
-       <CardTable className="p-2">
+      <CardTable className="p-2">
         <StatusHandler
           refetch
           isOnline={isOnline}
