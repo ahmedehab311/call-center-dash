@@ -1,24 +1,8 @@
 'use client';
 import React, { useEffect, useState } from "react";
-import {
-    Table,
-    TableHeader,
-    TableBody,
-    TableRow,
-    TableHead,
-    TableCell,
-} from "@/components/ui/table";
-import {
-    Tooltip,
-    TooltipArrow,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { Card } from "@/components/ui/card";
 import { useSections } from "../sections/apisSection";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
-import StatusHandler from "@/lib/StatusHandler";
 import VisibleColumnsSelector from "../../components/VisibleColumnsSelector";
 import { Eye, Trash, Trash2 } from "lucide-react";
 import PaginationAllItems from "../../components/Pagination";
@@ -32,6 +16,7 @@ import BaseTable from "../../components/BaseTable";
 //     error,
 //     refetch,
 // } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "branches");
+
 export default function Branches() {
     const [currentPage, setCurrentPage] = useState(0);
     const Branches = [
@@ -66,9 +51,9 @@ export default function Branches() {
             created_at: "2025-02-01",
         },
     ];
+
     const [branches, setBranches] = useState(Branches);
     const itemsPerPage = 10;
-
 
     const defaultColumns = {
         name: true,
