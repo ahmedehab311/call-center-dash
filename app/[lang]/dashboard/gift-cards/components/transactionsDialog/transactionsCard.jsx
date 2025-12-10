@@ -9,7 +9,9 @@ import {
     TableCell,
 } from "@/components/ui/table";
 import { useState } from "react";
+
 function TransactionsCard({ Card, lodaingFetchCard }) {
+   
     const itemsPerPage = 10;
     const [currentPage, setCurrentPage] = useState(0);
 

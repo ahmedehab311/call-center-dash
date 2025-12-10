@@ -8,7 +8,7 @@ export const getSubdomain = () => {
   const host = window.location.hostname;
   const parts = host.split(".");
 
-  if (host === "localhost") return "valencia";
+  if (host === "localhost") return "demo";
   return parts.length > 2 ? parts[0] : "";
 };
 

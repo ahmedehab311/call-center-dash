@@ -13,23 +13,39 @@ function TableCard({
     visibleColumns = {},
     currentItems,
 }) {
+    // const { mutate: handlechangeStatus } = useMutation({
+    //     mutationFn: async (id) => {
+    //         setIsSettingDefaultLoading(true);
+    //         const res = await changeItemStatus(apiBaseUrl, token, id, api)
+    //         if (res?.success && res?.message?.toLowerCase()?.includes("This Item is deleted")) {
+    //             throw new Error(res.message);
+    //         }
+
+    //         if (res?.success && Array.isArray(res.data.messages) && res.data.messages.length > 0) {
+    //             toast.success(res.message || `${api} status changed successfully`);
+    //             return res;
+    //         } else {
+    //             toast.error(res.message || `Error changing ${api}`);
+    //             throw new Error(res.message);
+    //         }
+    //     },
+    //     onSuccess: () => {
+    //         refetch();
+    //     },
+
+    //     onError: (error) => {
+    //         toast.error(error.message);
+    //         console.error("Error Restoring section:", error);
+    //     },
+
+    //     onSettled: () => {
+    //         setIsSettingDefaultLoading(false);
+    //     },
+    // });
+
     return (
         <Card className="p-2">
             <Table>
-                {/* <TableHeader className="bg-gray-200 dark:bg-gray-900">
-                    <TableRow>
-                        {visibleColumns.name && <TableHead>Name</TableHead>}
-                        {visibleColumns.servedAreas && <TableHead>Served Areas</TableHead>}
-                        {visibleColumns.propertyId && <TableHead>Property ID</TableHead>}
-                        {visibleColumns.restaurant && <TableHead>Restaurant</TableHead>}
-                        {visibleColumns.priceList && <TableHead>Price List</TableHead>}
-                        {visibleColumns.preparationTime && <TableHead>Prep Time</TableHead>}
-                        {visibleColumns.maxOrderCapacity && <TableHead>Max Capacity</TableHead>}
-                        {visibleColumns.status && <TableHead>Status</TableHead>}
-                        {visibleColumns.createdAt && <TableHead>Created At</TableHead>}
-                        {visibleColumns.action && <TableHead className="text-right">Action</TableHead>}
-                    </TableRow>
-                </TableHeader> */}
                 <TableHeader className="bg-gray-200 dark:bg-gray-900">
                     <TableRow>
                         {columns.map(

@@ -38,7 +38,7 @@ import useVisibleColumns from "@/hooks/useVisibleColumns";
 import { addCard, addCardsBatch } from "./apis";
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { useTheme } from "next-themes";
-import TransactionsCard from "./components/transactionsCard";
+import TransactionsCard from "./components/transactionsDialog/transactionsCard";
 import { AddGiftCardSchema, addGiftCardsBatchSchema } from "./shcemas/giftCardSchemas";
 import AddCardsBatchDialog from "../../components/giftCards/dialogs/addCardsBatchDialog";
 import AddCardDialog from "../../components/giftCards/dialogs/AddCardDialog";
@@ -346,7 +346,91 @@ function GiftCards() {
     loadingAddGiftCardsBatch,
     lodaingFetchCards,
   };
+  const giftCardsColumns = [
+    {
+      key: "card_number",
+      label: "Card Number",
+      render: (row) => row.card_number,
+    },
+    {
+      key: "coins",
+      label: "Coins",
+      render: (row) => row.coins,
+    },
+    {
+      key: "card_group",
+      label: "Card Group",
+      render: (row) => row.card_group,
+    },
+    {
+      key: "spent",
+      label: "Spent",
+      render: (row) => row.spent,
+    },
+    {
+      key: "used",
+      label: "Used",
+      render: (row) => (row.used ? "true" : "false"),
+    },
+    {
+      key: "created_at",
+      label: "Created At",
+      render: (row) => row.created_at,
+    },
+    {
+      key: "expired_at",
+      label: "Expired At",
+      render: (row) => row.expired_at,
+    },
+    {
+      key: "action",
+      label: "Actions",
+      center: true,
+      render: (row) => (
+        <div className="flex justify-end gap-3">
+          <button
+            onClick={() => {
+              setSelectedCardId(row.id);
+              refCard();
+            }}
+          >
+            <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
+          </button>
+          <Dialog>
+            <DialogTrigger asChild>
+            </DialogTrigger>
 
+            <DialogContent hiddenCloseIcon size="4xl">
+              <DialogHeader className="flex items-center justify-between mb-3">
+                <DialogTitle className="text-important">
+                  Transactions
+                </DialogTitle>
+
+                <DialogPrimitive.Close>
+                  <X className="h-4 w-4 cursor-pointer" />
+                </DialogPrimitive.Close>
+              </DialogHeader>
+
+              <StatusHandler
+                refetch={refCard}
+                isOnline={isOnline}
+                isLoading={lodaingFetchCard || isFetchingCard}
+                error={errorFetchCard}
+                isEmpty={Card?.transactions?.length === 0}
+                emptyMessage={`No Card transactions found`}
+                loadingMessage={`Loading Card transactions`}
+                errorMessage={`Error loading Card transactions`}
+              >
+                {Card?.transactions && Card.transactions.length > 0 && (
+                  <TransactionsCard Card={Card} lodaingFetchCard={lodaingFetchCard} />
+                )}
+              </StatusHandler>
+            </DialogContent>
+          </Dialog>
+        </div>
+      ),
+    },
+  ];
   const handleRemoveGiftCard = (id) => {
     console.log("Remove gift card with id:", id);
     toast.success("Removed Successfully!");

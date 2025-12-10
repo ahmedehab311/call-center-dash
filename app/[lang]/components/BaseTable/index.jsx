@@ -42,7 +42,7 @@ function BaseTable({
                 loadingMessage={loadingMessage}
                 errorMessage={errorMessage}
             >
-                <TableCard columns={columns} visibleColumns={visibleColumns} currentItems={currentItems} />
+                <TableCard columns={columns} visibleColumns={visibleColumns} currentItems={currentItems} api={api}/>
 
             </StatusHandler>
             <PaginationAllItems

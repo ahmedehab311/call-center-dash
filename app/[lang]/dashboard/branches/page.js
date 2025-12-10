@@ -67,47 +67,9 @@ export default function Branches() {
 
     const { visibleColumns, setVisibleColumns } = useVisibleColumns('branches-col', defaultColumns)
 
-    // const { mutate: handlechangeStatus } = useMutation({
-    //     mutationFn: async (id) => {
-    //         setIsSettingDefaultLoading(true);
-    //         const res = await changeItemStatus(apiBaseUrl, token, id, apis)
-    //         if (res?.success && res?.message?.toLowerCase()?.includes("This Item is deleted")) {
-    //             throw new Error(res.message);
-    //         }
+ 
 
-    //         if (res?.success && Array.isArray(res.data.messages) && res.data.messages.length > 0) {
-    //             toast.success(res.message || `${apis} status changed successfully`);
-    //             return res;
-    //         } else {
-    //             toast.error(res.message || `Error changing ${apis}`);
-    //             throw new Error(res.message);
-    //         }
-    //     },
-    //     onSuccess: () => {
-    //         refetch();
-    //     },
-
-    //     onError: (error) => {
-    //         toast.error(error.message);
-    //         console.error("Error Restoring section:", error);
-    //     },
-
-    //     onSettled: () => {
-    //         setIsSettingDefaultLoading(false);
-    //     },
-    // });
-
-    const handlechangeStatus = (branchId, checked) => {
-        setBranches((prev) =>
-            prev.map((branch) =>
-                branch.id === branchId
-                    ? { ...branch, status: checked }
-                    : branch
-            )
-        );
-    };
-
-    const branchesColumns = (handleChangeStatus) => [
+    const branchesColumns = () => [
         {
             key: "name",
             label: "Name",
@@ -195,7 +157,7 @@ export default function Branches() {
         <>
             <BaseTable
                 currentItems={currentItems}
-                columns={branchesColumns(handlechangeStatus)}
+                columns={branchesColumns}
                 visibleColumns={visibleColumns}
                 setVisibleColumns={setVisibleColumns}
                 currentPage={currentPage}
@@ -204,6 +166,7 @@ export default function Branches() {
                 emptyMessage="No branches found"
                 errorMessage="Something went wrong"
                 label="Branch"
+                api="Branches"
             />
         </>
     )
