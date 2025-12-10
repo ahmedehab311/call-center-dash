@@ -123,8 +123,8 @@ function ItemDialog(prop) {
           </h3>
         </div>
         <hr className="my-2" />
-        <div className="m">
-          <div className="flex flex-c gap-5">
+
+        {/* <div className="flex flex-c gap-5">
             {selectedItem?.info?.map((size, index) => (
               <label
                 key={index}
@@ -193,8 +193,101 @@ function ItemDialog(prop) {
                 </span>
               </label>
             ))}
-          </div>
+          </div> */}
+        <div className="flex flex-wrap gap-3">
+          {selectedItem?.info?.map((size, index) => {
+            const isActive = selectedItem?.selectedInfo === size?.size_en;
+
+            return (
+              <label
+                key={index}
+                className={`
+          relative cursor-pointer rounded-lg border px-[6px] py-1 min-w-[90px]
+          transition-all
+              ${selectedItem?.info?.length === 1 ? "hidden" : ""}
+          ${isActive
+                    ? "border-primary bg-primary/5 ring-2 ring-primary/30"
+                    : "border-gray-300 hover:border-gray-400"
+                  }
+        `}
+
+              >
+
+                <input
+                  type="radio"
+                  name="size"
+                  value={size?.size_en}
+                  className="hidden"
+                  checked={isActive}
+                  onChange={() => {
+                    setIsOpenMainOption(true);
+                    setIsOpen(true);
+                    setIsOpenMainExtra(true);
+                    const newItemExtras =
+                      size?.size_condiments || [];
+
+                    const newExtraGroup = newItemExtras.find(
+                      (g) => g?.type === "extra"
+                    );
+                    const newOptionGroup = newItemExtras.find(
+                      (g) => g?.type === "option"
+                    );
+                    const newGroupRules = newExtraGroup
+                      ? {
+                        min: newExtraGroup?.min ?? 0,
+                        max: newExtraGroup?.max ?? 0,
+                      }
+                      : { min: 0, max: 0 };
+                    return setSelectedItem((prev) => ({
+                      ...prev,
+                      selectedInfo: size?.size_en,
+                      selectedIdSize: size?.id,
+                      price: size?.price?.price,
+                      availability:
+                        size?.availability?.availability,
+                      itemExtras: newItemExtras,
+                      extrasData: newExtraGroup?.condiments || [],
+                      optionSize:
+                        newOptionGroup?.condiments || [],
+                      groupNameSizes:
+                        newOptionGroup?.group_name || "",
+
+                      groupNameExtrasData:
+                        newExtraGroup?.group_name || "",
+                      selectedoption:
+                        newOptionGroup?.condiments?.length > 0
+                          ? [newOptionGroup.condiments[0]]
+                          : [],
+                      selectedoptionId:
+                        newOptionGroup?.condiments?.length > 0
+                          ? [newOptionGroup.condiments[0].id]
+                          : [],
+
+                      selectedItemExtras: [],
+                      selectedExtras: [],
+                      selectedExtrasIds: [],
+                      groupExtrasRules: newGroupRules,
+                    }));
+                  }}
+                />
+
+                {isActive && (
+                  <div className="absolute -top-2 -left-2 w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-xs">
+                    ✓
+                  </div>
+                )}
+
+                <div className="text-sm font-medium text-center">
+                  {size?.size_en}
+                  <span>
+                    {selectedItem?.availability && (<div>( {selectedItem.availability} )</div>)}
+                  </span>
+                </div>
+              </label>
+            );
+          })}
         </div>
+
 
         {selectedItem?.itemGroups?.map((group) => {
           const groupMax = group?.max || 0;

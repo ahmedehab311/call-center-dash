@@ -346,6 +346,8 @@ function GiftCards() {
     loadingAddGiftCardsBatch,
     lodaingFetchCards,
   };
+
+
   const giftCardsColumns = [
     {
       key: "card_number",
@@ -431,6 +433,8 @@ function GiftCards() {
       ),
     },
   ];
+
+  
   const handleRemoveGiftCard = (id) => {
     console.log("Remove gift card with id:", id);
     toast.success("Removed Successfully!");
@@ -611,65 +615,7 @@ function GiftCards() {
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-3">
 
-                      {/* <Dialog>
-                        <DialogTrigger asChild>
-                          <Edit2 className="h-5 w-5 cursor-pointer hover:text-primary" onClick={() => setSelectedCardId(row.id)} />
-                        </DialogTrigger>
-                        <DialogContent size="lg">
-                          <DialogHeader>
-                            <DialogTitle className="text-important">Edit New Card</DialogTitle>
-                          </DialogHeader>
-
-                          <StatusHandler
-                            refetch
-                            isOnline={isOnline}
-                            isLoading={lodaingFetchCard}
-                            error={errorFetchCard}
-                            isEmpty={Cards?.length === 0}
-                            emptyMessage={`No ${labelLoadingOneCard} found`}
-                            loadingMessage={`Loading ${labelLoadingOneCard}...`}
-                            errorMessage={`Error loading ${labelLoadingOneCard}`}>
-                            <form onSubmit={handleSubmitAddGiftBatch(handleEditGiftCard)} className="space-y-4 mt-4">
-                              <div>
-                                <Label>Cards Value</Label>
-                                <Input type="number" {...registerAddGiftBatch("cardsbalance", { valueAsNumber: true })} />
-                                {errorsAddGiftBatch.cardsbalance && (
-                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsbalance.message}</p>
-                                )}
-                              </div>
-
-                              <div>
-                                <Label>Cards Spent</Label>
-                                <Input type="number" {...registerAddGiftBatch("cardsspent", { valueAsNumber: true })} />
-                                {errorsAddGiftBatch.cardsspent && (
-                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsbalance.message}</p>
-                                )}
-                              </div>
-
-                              <div>
-                                <Label>Cards Group</Label>
-                                <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
-                                {errorsAddGiftBatch.cardsGroup && (
-                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsGroup.message}</p>
-                                )}
-                              </div>
-
-                              <div>
-                                <Label>Expired At</Label>
-                                <Input type="date" {...registerAddGiftBatch("expiredAt")} />
-                                {errorsAddGiftBatch.expiredAt && (
-                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.expiredAt.message}</p>
-                                )}
-                              </div>
-
-                              <DialogFooter>
-                                <Button type="submit" className="capitalize">edit card</Button>
-                              </DialogFooter>
-                            </form>
-
-                          </StatusHandler>
-                        </DialogContent>
-                      </Dialog> */}
+                  
                       <Dialog>
                         <DialogTrigger asChild>
                           <button
@@ -730,3 +676,65 @@ function GiftCards() {
 }
 
 export default GiftCards
+
+
+
+    {/* <Dialog>
+                        <DialogTrigger asChild>
+                          <Edit2 className="h-5 w-5 cursor-pointer hover:text-primary" onClick={() => setSelectedCardId(row.id)} />
+                        </DialogTrigger>
+                        <DialogContent size="lg">
+                          <DialogHeader>
+                            <DialogTitle className="text-important">Edit New Card</DialogTitle>
+                          </DialogHeader>
+
+                          <StatusHandler
+                            refetch
+                            isOnline={isOnline}
+                            isLoading={lodaingFetchCard}
+                            error={errorFetchCard}
+                            isEmpty={Cards?.length === 0}
+                            emptyMessage={`No ${labelLoadingOneCard} found`}
+                            loadingMessage={`Loading ${labelLoadingOneCard}...`}
+                            errorMessage={`Error loading ${labelLoadingOneCard}`}>
+                            <form onSubmit={handleSubmitAddGiftBatch(handleEditGiftCard)} className="space-y-4 mt-4">
+                              <div>
+                                <Label>Cards Value</Label>
+                                <Input type="number" {...registerAddGiftBatch("cardsbalance", { valueAsNumber: true })} />
+                                {errorsAddGiftBatch.cardsbalance && (
+                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsbalance.message}</p>
+                                )}
+                              </div>
+
+                              <div>
+                                <Label>Cards Spent</Label>
+                                <Input type="number" {...registerAddGiftBatch("cardsspent", { valueAsNumber: true })} />
+                                {errorsAddGiftBatch.cardsspent && (
+                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsbalance.message}</p>
+                                )}
+                              </div>
+
+                              <div>
+                                <Label>Cards Group</Label>
+                                <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
+                                {errorsAddGiftBatch.cardsGroup && (
+                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsGroup.message}</p>
+                                )}
+                              </div>
+
+                              <div>
+                                <Label>Expired At</Label>
+                                <Input type="date" {...registerAddGiftBatch("expiredAt")} />
+                                {errorsAddGiftBatch.expiredAt && (
+                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.expiredAt.message}</p>
+                                )}
+                              </div>
+
+                              <DialogFooter>
+                                <Button type="submit" className="capitalize">edit card</Button>
+                              </DialogFooter>
+                            </form>
+
+                          </StatusHandler>
+                        </DialogContent>
+                      </Dialog> */}
