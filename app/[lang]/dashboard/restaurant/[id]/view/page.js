@@ -2,10 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { Card } from "@/components/ui/CardSections";
-import { selectStyles } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useThemeColor } from "@/hooks/useThemeColor";
 import {
     NameFields,
     StatusFields,
@@ -142,13 +140,9 @@ export function ViewAndEditRestaurants({ params: { lang } }) {
 
         try {
             const res = await updateResource(token, apiBaseUrl, "restaurants", id, payload);
-            console.log("res", res);
-
             router.push(`/${lang}/dashboard/restaurants`);
             toast.success(`${res?.data?.messages[0]}` || "updated Successfully!");
-            console.log("cleanedData", cleanedData);
-            console.log("payload", payload);
-
+   
         } catch (err) {
             const message = err?.response?.data?.message || err?.message || "Something went wrong";
 
@@ -157,7 +151,7 @@ export function ViewAndEditRestaurants({ params: { lang } }) {
             setLoadingUpdateRes(false)
         }
 
-        console.log("cleanedData", cleanedData);
+
     };
 
     return (

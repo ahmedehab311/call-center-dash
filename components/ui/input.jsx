@@ -149,7 +149,7 @@ const Input = React.forwardRef(
           type={type}
           className={cn(
             inputVariants({ color, size, radius, variant, shadow }),
-            "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]   ",
+            "text-[#000] dark:text-[#fff] placeholder:text-[#000] dark:placeholder:text-[#fff]",
         className
           )}
         ref={ref}

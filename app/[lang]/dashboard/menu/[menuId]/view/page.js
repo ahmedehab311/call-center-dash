@@ -17,17 +17,19 @@ import {
   SubmitButton,
   EditAndViewButton,
 } from "@/app/[lang]/components/FormFields";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
-import { useOneSectionById, useSections } from "../../../sections/apisSection";
+import { updateResource, useOneSectionById, useSections } from "../../../sections/apisSection";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import toast from "react-hot-toast";
 
-function ViewAndEditMenu() {
+function ViewAndEditMenu({ params: { lang } }) {
   const { menuId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
+  const router = useRouter();
   const { token } = useAuth();
   const isOnline = useOnlineStatus();
   const {
@@ -50,6 +52,7 @@ function ViewAndEditMenu() {
   const [isEditing, setIsEditing] = useState(true);
   const labelStatus = 'menu'
   const [imagePreview, setImagePreview] = useState(null);
+  const [loadingUpdate, setLoadingUpdate] = useState(false);
   const restaurantOptions =
     Array.isArray(Restaurant) && Restaurant.length > 0
       ? Restaurant.map((res) => ({
@@ -64,7 +67,7 @@ function ViewAndEditMenu() {
     formState: { errors },
     setValue,
     watch,
-    ...rest
+    rest
   } = useForm({
     resolver: zodResolver(menuSchema),
     defaultValues: {
@@ -73,7 +76,7 @@ function ViewAndEditMenu() {
   });
   useEffect(() => {
     if (restaurantOptions?.length === 1) {
-      setValue("restaurant", restaurantOptions[0]);
+      setValue("restaurant_id", restaurantOptions[0]);
     }
   }, [restaurantOptions, setValue]);
   useEffect(() => {
@@ -83,7 +86,7 @@ function ViewAndEditMenu() {
       (r) => r.value === Menu.restaurant_id
     );
 
-    setValue("restaurant", selectedRestaurant || null);
+    setValue("restaurant_id", selectedRestaurant || null);
   }, [Menu, restaurantOptions, setValue]);
 
   useEffect(() => {
@@ -96,8 +99,8 @@ function ViewAndEditMenu() {
       //   (r) => r.value === Menu.restaurant_id
       // );
       // setValue("restaurant", selectedRestaurant || null);
-      setValue("status", Menu.status ? 1 : 2);
-      setValue("default", Menu.default ? 1 : 2);
+      setValue("status", Menu.status ? 1 : 0);
+      setValue("default", Menu.default ? 1 : 0);
       if (Menu.image) {
         setImagePreview(`${BASE_URL()}/${subdomain}/${Menu.image}`);
       }
@@ -134,17 +137,53 @@ function ViewAndEditMenu() {
       fileInputRef.current.value = "";
     }
   };
-  const onSubmit = (data) => {
+
+
+  const onSubmit = async (data) => {
+    setLoadingUpdate(true)
     console.log("data", data);
-    if (data.restaurant && data.restaurant.value) {
-      data.restaurant = data.restaurant.value;
+    if (data.restaurant_id && data.restaurant_id.value) {
+      data.restaurant_id = data.restaurant_id.value;
     }
+
     const cleanedData = Object.fromEntries(
-      Object.entries(data).filter(([_, value]) =>
-        value !== null && value !== undefined && value !== ''
-      )
-    )
-    console.log("cleanedData", cleanedData);
+      Object.entries(data)
+        .filter(([key, value]) => value !== null && value !== undefined && value !== '' && key !== "image"));
+    const {
+      enName,
+      arName,
+      enDesc, 
+      arDesc,
+      description,
+      ...rest
+    } = cleanedData;
+
+    const payload = {
+      ...rest,
+      name: {
+        en: enName,
+        ar: arName,
+      },
+      description: {
+        en: enDesc,
+        ar: arDesc,
+      },
+    };
+
+    try {
+      const res = await updateResource(token, apiBaseUrl, "menus", menuId, payload);
+
+      router.push(`/${lang}/dashboard/menus`);
+      toast.success(`${res?.data?.messages[0]}` || "updated Successfully!");
+ 
+
+    } catch (err) {
+      const message = err?.response?.data?.message || err?.message || "Something went wrong";
+      toast.error(message);
+    } finally {
+      setLoadingUpdate(false)
+    }
+
   };
   const onEditChange = () => {
     setIsEditing((prev) => !prev);
@@ -221,7 +260,7 @@ function ViewAndEditMenu() {
             isEditing={isEditing}
           />
 
-          <SubmitButton label="Edit menu" isEditing={isEditing} />
+          <SubmitButton label="Edit menu" isEditing={isEditing} loading={loadingUpdate} />
         </form>
       </StatusHandler>
     </Card>

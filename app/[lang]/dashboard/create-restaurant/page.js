@@ -6,7 +6,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
     NameFields,
-    DescriptionFields,
     StatusFields,
     ImageUploadField,
     SubmitButton,
@@ -23,7 +22,7 @@ function CreateRestaurant({ params: { lang } }) {
 
     const { apiBaseUrl } = useSubdomin();
     const [imagePreview, setImagePreview] = useState(null);
-    const [loadingCreateRes, setLoadingCreateRes] = useState(false);
+    const [loadingCreate, setLoadingCreate] = useState(false);
     const {
         register,
         handleSubmit,
@@ -47,7 +46,7 @@ function CreateRestaurant({ params: { lang } }) {
         }
     };
     const onSubmit = async (data) => {
-        setLoadingCreateRes(true)
+        setLoadingCreate(true)
         console.log(data);
         const cleanedData = Object.fromEntries(
             Object.entries(data).filter(([_, value]) =>
@@ -82,7 +81,7 @@ function CreateRestaurant({ params: { lang } }) {
 
             toast.error(message);
         } finally {
-            setLoadingCreateRes(false)
+            setLoadingCreate(false)
         }
 
     };
@@ -114,7 +113,7 @@ function CreateRestaurant({ params: { lang } }) {
 
                 />
 
-                <SubmitButton loading={loadingCreateRes} isEditing={false} />
+                <SubmitButton loading={loadingCreate} isEditing={false} />
             </form>
         </Card>
     );

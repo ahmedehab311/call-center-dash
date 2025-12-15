@@ -94,35 +94,7 @@ export default function ItemsList({
   const handleViewEdit = (itemId) => {
     router.push(`/${lang}/dashboard/${edit}/${itemId}/view`);
   };
-  // const handleDelete = async (id) => {
-  //   try {
-  //     setIsSettingDefaultLoading(true);
-  //     const res = await deleteItem(apiBaseUrl, token, id, apis);
-  //     if (
-  //       res.messages?.[0]?.includes("so you can't delete") ||
-  //       res.messages?.[0]?.includes("is deleted")
-  //     ) {
-  //       toast.error(res.message);
-  //       return;
-  //     }
-  //     // if (res.messages?.[0]?.includes("is deleted")) {
-  //     //   toast.error(res.messages[0]);
-  //     //   return;
-  //     // }
-  //     if (
-  //       res?.data?.responseStatus &&
-  //       res?.data?.messages.length > 0
-  //     ) {
-  //       refetch();
-  //       toast.success(res.message);
-  //     }
-  //   } catch (error) {
-  //     toast.error("An error occurred while deleting the item.");
-  //     console.error("Error default item:", error);
-  //   } finally {
-  //     setIsSettingDefaultLoading(false);
-  //   }
-  // };
+
   const { mutate: handleDelete } = useMutation({
     mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
@@ -157,25 +129,7 @@ export default function ItemsList({
     },
   });
 
-  // const handleRestore = async (id) => {
-  //   try {
-  //     setIsSettingDefaultLoading(true);
-  //     const res = await restoreItem(token, apiBaseUrl, id, apis);
-
-  //     if (
-  //       res?.data?.responseStatus &&
-  //       res?.data?.messages.length > 0
-  //     ) {
-  //       refetch();
-  //       toast.success(res.message);
-  //     }
-  //   } catch (error) {
-  //     toast.error("An error occurred while restoring the item.");
-  //     console.error("Error default item:", error);
-  //   } finally {
-  //     setIsSettingDefaultLoading(false);
-  //   }
-  // };
+ 
   const { mutate: handleRestore } = useMutation({
     mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
@@ -198,27 +152,6 @@ export default function ItemsList({
       setIsSettingDefaultLoading(false);
     },
   });
-  // const handlechangeStatus = async (id) => {
-  //   try {
-  //     setIsSettingDefaultLoading(true);
-  //     const res = await changeItemStatus(apiBaseUrl, token, id, apis);
-
-
-  //     if (
-  //       res?.data?.responseStatus &&
-  //       res?.data?.messages.length > 0
-  //     ) {
-
-  //       refetch();
-  //       toast.success(res?.message);
-  //     }
-  //   } catch (error) {
-  //     toast.error("An error occurred while changing status the item.");
-  //     console.error("Error changing status item:", error);
-  //   } finally {
-  //     setIsSettingDefaultLoading(false);
-  //   }
-  // };
 
   const { mutate: handlechangeStatus } = useMutation({
     mutationFn: async (id) => {
@@ -275,6 +208,7 @@ export default function ItemsList({
     }
     setIsSettingDefaultLoading(false);
   };
+  
   const offset = currentPage * itemsPerPage;
   const currentItems = filteredItem.slice(offset, offset + itemsPerPage);
   const pageCount = Math.ceil(filteredItem.length / itemsPerPage);

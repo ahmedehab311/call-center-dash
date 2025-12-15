@@ -25,7 +25,7 @@ function RestaurantField({
       <Label className="lg:min-w-[160px]">Restaurant:</Label>
       <div className="flex flex-col w-full">
         <Controller
-          name="restaurant"
+          name="restaurant_id"
           control={control}
           render={({ field }) => (
             <Select
@@ -40,9 +40,9 @@ function RestaurantField({
           )}
         />
 
-        {errors.restaurant && (
+        {errors.restaurant_id && (
           <span className="text-red-500 text-sm mt-1">
-            {errors.restaurant.message}
+            {errors.restaurant_id.message}
           </span>
         )}
       </div>

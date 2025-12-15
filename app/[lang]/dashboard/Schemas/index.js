@@ -16,7 +16,7 @@ export const descFields = {
 
 // fields/restaurantField.js
 export const restaurantField = {
-  restaurant: z
+  restaurant_id: z
     .object({
       value: z.number(),
       label: z.string(),
