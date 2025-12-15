@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { nameFields } from "../Schemas";
+import { defaultFields, nameFields } from "../Schemas";
 import { descFields } from "../Schemas";
 import { restaurantField } from "../Schemas";
 import { imageField } from "../Schemas";
@@ -10,4 +10,5 @@ export const menuSchema = z.object({
   ...imageField,
   ...statusFields,
   ...restaurantField,
+  ...defaultFields
 });

@@ -126,7 +126,7 @@ export default function ItemsList({
   const { mutate: handleDelete } = useMutation({
     mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
-      const res = await deleteItem(apiBaseUrl, token, id, "items");
+      const res = await deleteItem(apiBaseUrl, token, id, apis);
 
 
       if (res.message?.includes("so you can't delete")) {
@@ -140,9 +140,6 @@ export default function ItemsList({
       if (res.success) {
         toast.success(res.message || "Deleted successfully");
         return res;
-      } else {
-        toast.error(res.message || "Error deleting menu");
-        throw new Error(res.message);
       }
     },
 
@@ -186,10 +183,7 @@ export default function ItemsList({
       if (res?.success && Array.isArray(res.data.messages) && res.data.messages.length > 0) {
         toast.success(res.message || "Restored successfully");
         return res;
-      } else {
-        toast.error(res.message || `Error Restoring ${apis}`);
-        throw new Error(res.message);
-      }
+      } 
     },
     onSuccess: () => {
       refetch();
@@ -237,10 +231,7 @@ export default function ItemsList({
       if (res?.success && Array.isArray(res.data.messages) && res.data.messages.length > 0) {
         toast.success(res.message || `${apis} status changed successfully`);
         return res;
-      } else {
-        toast.error(res.message || `Error changing ${apis}`);
-        throw new Error(res.message);
-      }
+      } 
     },
     onSuccess: () => {
       refetch();

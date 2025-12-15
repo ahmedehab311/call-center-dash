@@ -66,9 +66,12 @@ export const imageField = {
 
 // fields/statusField.js
 export const statusFields = {
-  status: z.union([z.literal(1), z.literal(2)]).default(1),
-  default: z.union([z.literal(1), z.literal(2)]).default(1),
+  status: z.union([z.literal(1), z.literal(0)]).default(1),
 };
+export const defaultFields = {
+  default: z.union([z.literal(1), z.literal(0)]).default(1),
+};
+
 export const offerStatusFields = {
   offer: z.union([z.literal(1), z.literal(2)]).default(1),
 };

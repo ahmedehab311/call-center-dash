@@ -10,13 +10,13 @@ function StatusFields({ control, name, isEditing }) {
 
       <div className="flex flex-col w-full">
         <Controller
-          name={name}
+          name="status"
           control={control}
           render={({ field }) => (
             <Switch
               checked={field.value === 1}
               onCheckedChange={(checked) => {
-                field.onChange(checked ? 1 : 2);
+                field.onChange(checked ? 1 : 0);
               }}
               className="mr-5"
               disabled={isEditing}

@@ -5,29 +5,6 @@ import Cookies from "js-cookie"
 const systemName = Cookies.get("system_name") || ""
 
 
-// console.log("systemName client", systemName);
-
-// export const fetchAllSections = async (token, apiBaseUrl, name) => {
-//   try {
-//     let url = `${apiBaseUrl}/v1.1.0/admin/${name}?api_token=${token}`
-//     const response = await axios.get(url, {
-//       headers: {
-//         "System-Name": systemName,
-//       },
-//     });
-//     const message = response?.data?.message;
-//     if (
-//       typeof message === "string" &&
-//       message.toLowerCase().includes("invalid token")
-//     ) {
-//       throw new Error("Invalid token");
-//     }
-//     return response.data.response.data;
-//   } catch (error) {
-//     console.error("Error fetching menu:", error);
-//     throw error;
-//   }
-// };
 export const fetchAllSections = async (token, apiBaseUrl, name) => {
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
@@ -183,6 +160,35 @@ export const useOneSectionById = (token, apiBaseUrl, name, id) =>
     refetchOnReconnect: true,
   });
 
+
+export const createResource = async (token, apiBaseUrl, resource, body) => {
+  try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+    const res = await axios.post(
+      `/api/create/${resource}?api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`,
+      body
+    );
+
+    return res;
+  } catch (error) {
+    console.error("Error fetching Cards:", error);
+    throw error;
+  }
+};
+export const updateResource = async (token, apiBaseUrl, resource, id, body) => {
+  try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+    const res = await axios.put(
+      `/api/update/${resource}/${id}?api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`,
+      body
+    );
+
+    return res;
+  } catch (error) {
+    console.error("Error fetching Cards:", error);
+    throw error;
+  }
+};
 export const AssignItemToSection = async (token, apiBaseUrl, Itemid, body) => {
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
@@ -256,6 +262,7 @@ export const restoreItem = async (token, apiBaseUrl, id, name) => {
     throw error;
   }
 };
+
 export const deleteItem = async (apiBaseUrl, token, id, name) => {
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");

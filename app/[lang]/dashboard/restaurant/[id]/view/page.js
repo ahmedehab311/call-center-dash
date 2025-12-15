@@ -3,11 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { Card } from "@/components/ui/CardSections";
 import { selectStyles } from "@/lib/utils";
-import { menuSchema } from "../../../create-menu/menuSchema";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import useRestaurantFetch from "../../../[orderType]/apICallCenter/hooksFetch/useRestaurantFetch";
 import {
     NameFields,
     StatusFields,
@@ -15,25 +13,29 @@ import {
     SubmitButton,
     EditAndViewButton,
 } from "@/app/[lang]/components/FormFields";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
-import { useOneSectionById } from "../../../sections/apisSection";
+import { updateResource, useOneSectionById } from "../../../sections/apisSection";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
-export function ViewAndEditRestaurants() {
+import toast from "react-hot-toast";
+import { restaurantSchema } from "../../../create-restaurant/restaurantSchema";
+export function ViewAndEditRestaurants({ params: { lang } }) {
     const { id } = useParams();
     const { apiBaseUrl, subdomain } = useSubdomin();
     const { setBreadcrumbsList } = useBreadcrumbHistory();
     const { token } = useAuth();
+    const router = useRouter();
     const isOnline = useOnlineStatus();
     const { handleInvalidToken } = useSession();
     const [wasOffline, setWasOffline] = useState(false);
     const fileInputRef = useRef(null);
     const [isEditing, setIsEditing] = useState(true);
     const [imagePreview, setImagePreview] = useState(null);
+    const [loadingUpdateRes, setLoadingUpdateRes] = useState(false);
     const labelStatus = 'restaurant'
     const {
         data: Restaurant,
@@ -52,8 +54,9 @@ export function ViewAndEditRestaurants() {
         control,
         formState: { errors },
         setValue,
+
     } = useForm({
-        resolver: zodResolver(menuSchema),
+        resolver: zodResolver(restaurantSchema),
         defaultValues: {
             ...Restaurant,
         },
@@ -68,6 +71,7 @@ export function ViewAndEditRestaurants() {
             setWasOffline(false);
         }
     }, [isOnline, wasOffline]);
+
     useEffect(() => {
         if (Restaurant) {
             setValue("enName", Restaurant.name_en);
@@ -78,6 +82,7 @@ export function ViewAndEditRestaurants() {
             }
         }
     }, [setValue, Restaurant, subdomain]);
+
     useEffect(() => {
         if (Restaurant?.name_en) {
             setBreadcrumbsList((prev) => {
@@ -115,14 +120,43 @@ export function ViewAndEditRestaurants() {
         }
     };
 
-    const onSubmit = (data) => {
+    const onSubmit = async (data) => {
+        setLoadingUpdateRes(true)
         console.log(data);
-
         const cleanedData = Object.fromEntries(
-            Object.entries(data).filter(([_, value]) =>
-                value !== null && value !== undefined && value !== ''
-            )
-        )
+            Object.entries(data)
+                .filter(([key, value]) => value !== null && value !== undefined && value !== '' && key !== "image"));
+        const {
+            enName,
+            arName,
+            ...rest
+        } = cleanedData;
+
+        const payload = {
+            ...rest,
+            name: {
+                en: enName,
+                ar: arName,
+            },
+        };
+
+        try {
+            const res = await updateResource(token, apiBaseUrl, "restaurants", id, payload);
+            console.log("res", res);
+
+            router.push(`/${lang}/dashboard/restaurants`);
+            toast.success(`${res?.data?.messages[0]}` || "updated Successfully!");
+            console.log("cleanedData", cleanedData);
+            console.log("payload", payload);
+
+        } catch (err) {
+            const message = err?.response?.data?.message || err?.message || "Something went wrong";
+
+            toast.error(message);
+        } finally {
+            setLoadingUpdateRes(false)
+        }
+
         console.log("cleanedData", cleanedData);
     };
 
@@ -173,7 +207,7 @@ export function ViewAndEditRestaurants() {
                         isEditing={isEditing}
                     />
 
-                    <SubmitButton label="Edit Restaurant" isEditing={isEditing} />
+                    <SubmitButton label="Edit Restaurant" isEditing={isEditing} loading={loadingUpdateRes} />
                 </form>
             </StatusHandler>
         </Card>

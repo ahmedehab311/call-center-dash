@@ -157,7 +157,7 @@ export default function Branches() {
         <>
             <BaseTable
                 currentItems={currentItems}
-                columns={branchesColumns}
+                columns={branchesColumns()}
                 visibleColumns={visibleColumns}
                 setVisibleColumns={setVisibleColumns}
                 currentPage={currentPage}

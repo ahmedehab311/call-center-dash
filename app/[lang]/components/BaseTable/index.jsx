@@ -19,7 +19,7 @@ function BaseTable({
     setCurrentPage,
     pageCount,
     setOpen,
-    label
+    label, api
 }) {
     return (
         <>
@@ -42,7 +42,7 @@ function BaseTable({
                 loadingMessage={loadingMessage}
                 errorMessage={errorMessage}
             >
-                <TableCard columns={columns} visibleColumns={visibleColumns} currentItems={currentItems} api={api}/>
+                <TableCard columns={columns} visibleColumns={visibleColumns} currentItems={currentItems} api={api} />
 
             </StatusHandler>
             <PaginationAllItems

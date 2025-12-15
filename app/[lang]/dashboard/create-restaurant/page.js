@@ -11,9 +11,19 @@ import {
     ImageUploadField,
     SubmitButton,
 } from "../../components/FormFields";
-function CreateRestaurant() {
+import { createResource } from "../sections/apisSection";
+import { useRouter } from "next/navigation";
+import { useSubdomin } from "@/provider/SubdomainContext";
+import { useAuth } from "@/provider/TokenContext";
+import toast from "react-hot-toast";
+function CreateRestaurant({ params: { lang } }) {
     const fileInputRef = useRef(null);
+    const router = useRouter();
+    const { token } = useAuth();
+
+    const { apiBaseUrl } = useSubdomin();
     const [imagePreview, setImagePreview] = useState(null);
+    const [loadingCreateRes, setLoadingCreateRes] = useState(false);
     const {
         register,
         handleSubmit,
@@ -21,7 +31,7 @@ function CreateRestaurant() {
         formState: { errors },
         setValue,
         watch,
-        ...rest
+        reset
     } = useForm({
         resolver: zodResolver(restaurantSchema),
         defaultValues: {
@@ -36,15 +46,45 @@ function CreateRestaurant() {
             fileInputRef.current.value = "";
         }
     };
-    const onSubmit = (data) => {
+    const onSubmit = async (data) => {
+        setLoadingCreateRes(true)
         console.log(data);
-
         const cleanedData = Object.fromEntries(
             Object.entries(data).filter(([_, value]) =>
                 value !== null && value !== undefined && value !== ''
             )
         )
-        console.log("cleanedData", cleanedData);
+        const {
+            enName,
+            arName,
+            ...rest
+        } = cleanedData;
+        const payload = {
+            ...rest,
+            name: {
+                en: enName,
+                ar: arName,
+            },
+        };
+
+        try {
+            const res = await createResource(token, apiBaseUrl, "restaurants", payload);
+            console.log("res", res);
+
+            router.push(`/${lang}/dashboard/restaurants`);
+            toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
+            reset()
+            console.log("cleanedData", cleanedData);
+            console.log("payload", payload);
+
+        } catch (err) {
+            const message = err?.response?.data?.message || err?.message || "Something went wrong";
+
+            toast.error(message);
+        } finally {
+            setLoadingCreateRes(false)
+        }
+
     };
     return (
         <Card>
@@ -59,17 +99,6 @@ function CreateRestaurant() {
 
                     />
                 </div>
-                {/* <div className="mt-3">
-                    <DescriptionFields
-                        register={register}
-                        errors={errors}
-                        labelEn="description En"
-                        labelAr="description AR"
-                    // maxLength={20}
-
-                    />
-                </div> */}
-
 
                 <div className="flex items-center gap-2">
                     <StatusFields control={control} register={register} name="status" />
@@ -85,7 +114,7 @@ function CreateRestaurant() {
 
                 />
 
-                <SubmitButton isEditing={false} />
+                <SubmitButton loading={loadingCreateRes} isEditing={false} />
             </form>
         </Card>
     );
