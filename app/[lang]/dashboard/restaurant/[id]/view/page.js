@@ -142,7 +142,7 @@ export function ViewAndEditRestaurants({ params: { lang } }) {
             const res = await updateResource(token, apiBaseUrl, "restaurants", id, payload);
             router.push(`/${lang}/dashboard/restaurants`);
             toast.success(`${res?.data?.messages[0]}` || "updated Successfully!");
-   
+            refetch()
         } catch (err) {
             const message = err?.response?.data?.message || err?.message || "Something went wrong";
 

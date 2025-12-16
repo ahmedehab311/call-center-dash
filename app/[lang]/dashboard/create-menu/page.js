@@ -23,7 +23,7 @@ import { createResource } from "../sections/apisSection";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/provider/TokenContext";
-function CreateMenu() {
+function CreateMenu({ params: { lang } }) {
   const { theme, color } = useThemeColor();
   const router = useRouter();
   const { token } = useAuth();

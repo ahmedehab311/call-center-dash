@@ -27,7 +27,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import toast from "react-hot-toast";
 
 function ViewAndEditMenu({ params: { lang } }) {
-  const { menuId } = useParams();
+  const { id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const router = useRouter();
   const { token } = useAuth();
@@ -37,7 +37,7 @@ function ViewAndEditMenu({ params: { lang } }) {
     isLoading,
     error,
     refetch,
-  } = useOneSectionById(token, apiBaseUrl, "menus", menuId);
+  } = useOneSectionById(token, apiBaseUrl, "menus", id);
 
   const {
     data: Restaurant,
@@ -70,9 +70,6 @@ function ViewAndEditMenu({ params: { lang } }) {
     rest
   } = useForm({
     resolver: zodResolver(menuSchema),
-    defaultValues: {
-      ...Menu,
-    },
   });
   useEffect(() => {
     if (restaurantOptions?.length === 1) {
@@ -112,7 +109,7 @@ function ViewAndEditMenu({ params: { lang } }) {
       setBreadcrumbsList((prev) => {
         const updated = [...prev];
         const index = updated.findIndex(
-          (item) => item.path === `/en/dashboard/sizes/${menuId}/view`
+          (item) => item.path === `/en/dashboard/sizes/${id}/view`
         );
         const combinedLabel = `${Menu.name_en} View`;
 
@@ -121,14 +118,14 @@ function ViewAndEditMenu({ params: { lang } }) {
         } else {
           updated.push({
             label: combinedLabel,
-            path: `/en/dashboard/sizes/${menuId}/view`,
+            path: `/en/dashboard/sizes/${id}/view`,
           });
         }
 
         return updated;
       });
     }
-  }, [Menu?.name_en, menuId]);
+  }, [Menu?.name_en, id]);
 
   const handleRemoveImage = () => {
     setImagePreview(null);
@@ -152,7 +149,7 @@ function ViewAndEditMenu({ params: { lang } }) {
     const {
       enName,
       arName,
-      enDesc, 
+      enDesc,
       arDesc,
       description,
       ...rest
@@ -171,12 +168,12 @@ function ViewAndEditMenu({ params: { lang } }) {
     };
 
     try {
-      const res = await updateResource(token, apiBaseUrl, "menus", menuId, payload);
+      const res = await updateResource(token, apiBaseUrl, "menus", id, payload);
 
       router.push(`/${lang}/dashboard/menus`);
       toast.success(`${res?.data?.messages[0]}` || "updated Successfully!");
- 
 
+      refetch()
     } catch (err) {
       const message = err?.response?.data?.message || err?.message || "Something went wrong";
       toast.error(message);

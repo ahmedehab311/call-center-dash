@@ -5,7 +5,8 @@ import {
   descFields,
   imageField,
   statusFields,
-  ParentSectionSelect, ItemSelect
+  ParentSectionSelect,
+  posSectionId
 } from "../Schemas";
 export const sectionSchema = z.object({
   ...nameFields,
@@ -13,6 +14,6 @@ export const sectionSchema = z.object({
   ...statusFields,
   ...menuField,
   ...ParentSectionSelect,
-  ...ItemSelect,
+  ...posSectionId,
   ...imageField,
 });

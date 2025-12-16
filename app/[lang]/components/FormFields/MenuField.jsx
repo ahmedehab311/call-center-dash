@@ -24,7 +24,7 @@ export default function MenuField({
       <Label className="lg:min-w-[160px]">Menu:</Label>
       <div className="flex flex-col w-full">
         <Controller
-          name="menu"
+          name="menu_id"
           control={control}
           render={({ field }) => (
             <Select
@@ -42,9 +42,9 @@ export default function MenuField({
           )}
         />
 
-        {errors.menu && (
+        {errors.menu_id && (
           <span className="text-red-500 text-sm mt-1">
-            {errors.menu.message}
+            {errors.menu_id.message}
           </span>
         )}
       </div>

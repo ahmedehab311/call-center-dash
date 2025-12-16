@@ -24,7 +24,7 @@ export default function ParentSectionSelect({
       <Label className="lg:min-w-[160px] text-important">{item ? "section:" : "Parent section:"}</Label>
       <div className="flex flex-col w-full">
         <Controller
-          name="ParentSection"
+          name="parent"
           control={control}
           render={({ field }) => (
             <Select
@@ -41,9 +41,9 @@ export default function ParentSectionSelect({
             />
           )}
         />
-        {errors.ParentSectionSelect && (
+        {errors.parent && (
           <span className="text-red-500 text-sm mt-1">
-            {errors.ParentSectionSelect.message}
+            {errors.parent.message}
           </span>
         )}
       </div>

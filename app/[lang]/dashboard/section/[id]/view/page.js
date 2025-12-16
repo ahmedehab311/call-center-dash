@@ -113,6 +113,7 @@ function ViewAndEditSection() {
       item: selectedItem || [],
     },
   });
+  console.log("menuOptions", menuOptions);
 
   // menuOptions select
   useEffect(() => {

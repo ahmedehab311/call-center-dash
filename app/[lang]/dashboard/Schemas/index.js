@@ -27,15 +27,21 @@ export const restaurantField = {
     }),
 };
 // fields/menuField.js
+
 export const menuField = {
-  menu: z.object({
-    value: z.number(),
-    label: z.string(),
-  }).nullable().optional(),
+  menu_id: z
+    .object({
+      value: z.number(),
+      label: z.string(),
+    })
+    .nullable()
+    .refine((val) => val !== null, {
+      message: "Menu is required",
+    }),
 };
 // fields/menuField.js
 export const ParentSectionSelect = {
-  ParentSection: z
+  parent: z
     .object({
       value: z.number(),
       label: z.string(),
@@ -57,6 +63,14 @@ export const itemForSizeSelect = {
       label: z.string(),
     })
     .nullable(),
+};
+
+export const posSectionId = {
+  pos_section_id: z
+    .preprocess(
+      (val) => val === "" || val === null ? undefined : Number(val),
+      z.number().optional()
+    ),
 };
 
 // fields/imageField.js

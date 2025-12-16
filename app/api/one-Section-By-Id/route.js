@@ -14,7 +14,7 @@ export async function GET(req) {
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/${name}/${id}?api_token=${token}`;
 
     console.log("➡️ Fetching:", url);
-    // console.log("systemName", systemName);
+  
 
     const response = await fetch(url, {
       method: "GET",

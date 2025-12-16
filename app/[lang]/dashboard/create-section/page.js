@@ -1,18 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import Card from "@/components/ui/card-snippet";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import makeAnimated from "react-select/animated";
 import { selectStyles } from "@/lib/utils";
-import { useTheme } from "next-themes";
 import { sectionSchema } from "./sectionSchema";
-import Select from "react-select";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { fetchRestaurantsList } from "../[orderType]/apICallCenter/ApisCallCenter";
-import { useQuery } from "@tanstack/react-query";
 import {
   NameFields,
   DescriptionFields,
@@ -22,15 +15,19 @@ import {
   MenuField,
   ParentSectionSelect,
 } from "../../components/FormFields";
-import { useSections } from "../sections/apisSection";
+import { createResource, useSections } from "../sections/apisSection";
 import { useAuth } from "@/provider/TokenContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import ItemField from "../../components/FormFields/itemField";
-function CreateSection() {
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import PosSectionId from "../../components/FormFields/PosSectionId";
+function CreateSection({ params: { lang } }) {
+  const router = useRouter();
   const { apiBaseUrl } = useSubdomin();
   const fileInputRef = useRef(null);
   const { theme, color } = useThemeColor();
   const [imagePreview, setImagePreview] = useState(null);
+  const [loadingCreate, setLoadingCreate] = useState(false);
   const { token } = useAuth();
   const {
     data: Menus,
@@ -50,6 +47,7 @@ function CreateSection() {
     error: errorItems,
     refetch: refetchItems,
   } = useSections(token, apiBaseUrl, "items");
+
   const menuOptions =
     Array.isArray(Menus) && Menus.length > 0
       ? Menus.map((menu) => ({
@@ -64,10 +62,7 @@ function CreateSection() {
         label: Sections.name_en,
       }))
       : [];
-  const itemOptions = Items?.map((item) => ({
-    value: item.id,
-    label: item.name_en,
-  }));
+
   const {
     register,
     handleSubmit,
@@ -75,32 +70,69 @@ function CreateSection() {
     formState: { errors },
     setValue,
     watch,
-    ...rest
+    reset
   } = useForm({
     resolver: zodResolver(sectionSchema),
     defaultValues: {
-      menu: null,
+      menu_id: null,
       status: 1,
       default: 1,
-      ParentSection: null,
-      item: []
+      parent: null,
+
     },
   });
 
-  const onSubmit = (data) => {
-    console.log(data);
-    if (data.ParentSection && data.ParentSection.value) {
-      data.ParentSection = data.ParentSection.value;
+  const onSubmit = async (data) => {
+    setLoadingCreate(true)
+    console.log("data", data);
+    if (data.parent && data.parent.value) {
+      data.parent = data.parent.value;
     }
-    if (data.menu && data.menu.value) {
-      data.menu = data.menu.value;
+    if (data.menu_id && data.menu_id.value) {
+      data.menu_id = data.menu_id.value;
     }
-    data.item = data.item.map(i => i.value);
     const cleanedData = Object.fromEntries(
-      Object.entries(data).filter(([_, value]) =>
-        value !== null && value !== undefined && value !== ''
+      Object.entries(data).filter(([key, value]) =>
+        value !== null && value !== undefined && value !== '' && key !== 'image'
       )
     )
+
+    const {
+      enName,
+      arName,
+      enDesc, arDesc, ...rest
+    } = cleanedData;
+
+    const name = {};
+    if (enName) name.en = enName;
+    if (arName) name.ar = arName;
+
+    const description = {};
+    if (enDesc) description.en = enDesc;
+    if (arDesc) description.ar = arDesc;
+
+    const payload = {
+      ...rest,
+      ...(Object.keys(name).length && { name }),
+      ...(Object.keys(description).length && { description }),
+    };
+
+    console.log("payload", payload);
+    try {
+      const res = await createResource(token, apiBaseUrl, "sections", payload);
+
+      console.log("res", res);
+      router.push(`/${lang}/dashboard/sections`);
+      toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
+      reset()
+
+    } catch (err) {
+      const message = err?.response?.data?.message || err?.message || "Something went wrong";
+
+      toast.error(message);
+    } finally {
+      setLoadingCreate(false)
+    }
     console.log("cleanedData", cleanedData);
   };
   return (
@@ -113,7 +145,9 @@ function CreateSection() {
           labelAr="Name AR"
           maxLength={20}
           className=''
+
         />
+
         <DescriptionFields
           register={register}
           errors={errors}
@@ -121,6 +155,7 @@ function CreateSection() {
           labelAr="description AR"
         // maxLength={20}
         />
+        <PosSectionId registerName="pos_section_id" register={register} errors={errors} label="pos section id" type="number" />
 
         <MenuField
           menuOptions={menuOptions}
@@ -138,18 +173,9 @@ function CreateSection() {
           errors={errors}
           selectStyles={selectStyles(theme, color)}
           control={control}
-          
-          />
-        <ItemField
-          itemOptions={itemOptions}
-          isLoading={isLoadingItems}
-          errorItems={errorItems}
-          errors={errors}
-          selectStyles={selectStyles(theme, color)}
-          control={control}
-          isEditing={false}
 
         />
+
         <div className="flex items-center gap-2">
           <StatusFields control={control} register={register} name="status" />
         </div>
@@ -161,7 +187,7 @@ function CreateSection() {
           setImagePreview={setImagePreview}
         />
 
-        <SubmitButton label="Add section" isEditing={false} />
+        <SubmitButton label="Add section" isEditing={false} loading={loadingCreate} />
       </form>
     </Card>
   );

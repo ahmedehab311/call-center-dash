@@ -31,7 +31,7 @@ import { useAuth } from "@/provider/TokenContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 function ViewAndEditItem() {
-  const { itemId } = useParams();
+  const { id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
   const isOnline = useOnlineStatus();
@@ -47,7 +47,7 @@ function ViewAndEditItem() {
     isLoading,
     error,
     refetch,
-  } = useOneSectionById(token, apiBaseUrl, "items", itemId);
+  } = useOneSectionById(token, apiBaseUrl, "items", id);
 
   const sectionsOptions =
     Array.isArray(AllSections) && AllSections.length > 0
@@ -110,7 +110,7 @@ function ViewAndEditItem() {
       setBreadcrumbsList((prev) => {
         const updated = [...prev];
         const index = updated.findIndex(
-          (item) => item.path === `/en/dashboard/sizes/${itemId}/view`
+          (item) => item.path === `/en/dashboard/sizes/${id}/view`
         );
 
         const combinedLabel = `${Item.name_en} View`;
@@ -120,14 +120,14 @@ function ViewAndEditItem() {
         } else {
           updated.push({
             label: combinedLabel,
-            path: `/en/dashboard/sizes/${itemId}/view`,
+            path: `/en/dashboard/sizes/${id}/view`,
           });
         }
 
         return updated;
       });
     }
-  }, [Item?.name_en, itemId]);
+  }, [Item?.name_en, id]);
 
   const handleSectionChange = async (selctedOption, fieldOnchange) => {
     const newSectionId = selctedOption.value;
@@ -136,7 +136,7 @@ function ViewAndEditItem() {
 
     if (newSectionId !== currentSectionId) {
       try {
-        const res = await AssignItemToSection(token, apiBaseUrl, itemId, {
+        const res = await AssignItemToSection(token, apiBaseUrl, id, {
           sectionId: newSectionId,
         });
         if (
