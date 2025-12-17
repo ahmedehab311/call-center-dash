@@ -20,8 +20,8 @@ import { itemSchema } from "./itemSchema";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import InputType from "../../components/FormFields/InputNumberType";
-
-function CreateItem({ params: { lang } }) {
+function CreateItem() {
+  const { lang } = useParams();
   const { apiBaseUrl } = useSubdomin();
   const fileInputRef = useRef(null);
   const { theme, color } = useThemeColor();
@@ -56,7 +56,6 @@ function CreateItem({ params: { lang } }) {
       status: 1
     }
   });
-  console.log(":errors", errors)
   const handleRemoveImage = () => {
     setImagePreview(null);
     setValue("image", null);
@@ -97,12 +96,10 @@ function CreateItem({ params: { lang } }) {
       ...(Object.keys(description).length && { description }),
     };
 
-    console.log("payload", payload);
     try {
       const res = await createResource(token, apiBaseUrl, "items", payload);
 
-      console.log("res", res);
-      // router.push(`/${lang}/dashboard/items`);
+      router.push(`/${lang}/dashboard/items`);
       toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
       reset()
 
@@ -113,7 +110,6 @@ function CreateItem({ params: { lang } }) {
     } finally {
       setLoadingCreate(false)
     }
-    console.log("cleanedData", cleanedData);
   };
 
   return (
@@ -126,15 +122,15 @@ function CreateItem({ params: { lang } }) {
           labelAr="Name AR"
           maxLength={20}
         />
-        
-        
+
+
         <DescriptionFields
           register={register}
           errors={errors}
           labelEn="Description En"
           labelAr="Description AR"
         />
-        
+
         <InputType registerName="menu_item_id" register={register} errors={errors} label="menu item id" type="number" isEditing={false} />
 
         <ParentSectionSelect

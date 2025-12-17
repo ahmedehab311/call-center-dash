@@ -21,8 +21,8 @@ import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
 import toast from "react-hot-toast";
 import { restaurantSchema } from "../../../create-restaurant/restaurantSchema";
-export function ViewAndEditRestaurants({ params: { lang } }) {
-    const { id } = useParams();
+export function ViewAndEditRestaurants() {
+    const { lang, id } = useParams();
     const { apiBaseUrl, subdomain } = useSubdomin();
     const { setBreadcrumbsList } = useBreadcrumbHistory();
     const { token } = useAuth();
@@ -188,7 +188,7 @@ export function ViewAndEditRestaurants({ params: { lang } }) {
                             control={control}
                             register={register}
                             name="status"
-                            isEditing={isEditing} 
+                            isEditing={isEditing}
                             label="status"
                         />
                     </div>

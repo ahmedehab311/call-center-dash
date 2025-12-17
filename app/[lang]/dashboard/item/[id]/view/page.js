@@ -6,7 +6,6 @@ import { Card } from "@/components/ui/CardSections";
 import { selectStyles } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useThemeColor } from "@/hooks/useThemeColor";
 import {
   NameFields,
   DescriptionFields,
@@ -17,10 +16,11 @@ import {
   MenuField,
   ParentSectionSelect,
 } from "@/app/[lang]/components/FormFields";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
 import {
   AssignItemToSection,
+  updateResource,
   useOneSectionById,
   useSections,
 } from "../../../sections/apisSection";
@@ -30,11 +30,13 @@ import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import InputType from "@/app/[lang]/components/FormFields/InputNumberType";
 function ViewAndEditItem() {
-  const { id } = useParams();
+  const { lang, id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
   const isOnline = useOnlineStatus();
+  const router = useRouter()
   const { token } = useAuth();
   const {
     data: AllSections,
@@ -56,12 +58,12 @@ function ViewAndEditItem() {
         label: section.name_en,
       }))
       : [];
-  const { theme, color } = useThemeColor();
+
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
-  const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
-
+  const [loadingUpdate, setLoadingUpdate] = useState(false);
+  const [loadingAssignItemToSection, setLoadingAssignItemToSection] = useState(false);
   const {
     register,
     handleSubmit,
@@ -74,10 +76,11 @@ function ViewAndEditItem() {
   } = useForm({
     mode: "onSubmit",
     resolver: zodResolver(itemSchema),
-    defaultValues: {
-      ...Item,
-    },
+    // defaultValues: {
+    //   offer: 0
+    // },
   });
+  console.log("errors", errors);
 
   useEffect(() => {
     if (Item) {
@@ -85,14 +88,16 @@ function ViewAndEditItem() {
       setValue("arName", Item?.name_ar);
       setValue("enDesc", Item?.description_en);
       setValue("arDesc", Item?.description_ar);
-      setValue("status", Item?.status ? 1 : 2);
-      setValue("offer", Item?.offer ? 1 : 2);
+      setValue("status", Item?.status ? 1 : 0);
+      setValue("offer", Item?.offer ? 1 : 0);
+      setValue("menu_item_id", Item?.menu_item_id);
       if (Item?.section) {
-        setValue("section", {
+        setValue("section_id", {
           value: Item.section.id,
           label: Item.section.name_en,
         });
       }
+
       if (Item?.section?.menu) {
         setValue("menu", {
           value: Item?.section?.menu.id,
@@ -130,6 +135,7 @@ function ViewAndEditItem() {
   }, [Item?.name_en, id]);
 
   const handleSectionChange = async (selctedOption, fieldOnchange) => {
+    setLoadingAssignItemToSection(true)
     const newSectionId = selctedOption.value;
     const currentSectionId = Item.section.id;
     fieldOnchange(selctedOption);
@@ -151,6 +157,9 @@ function ViewAndEditItem() {
         toast.error("Failed to assign item to section");
         console.error(error);
       }
+      finally {
+        setLoadingAssignItemToSection(false)
+      }
     }
   };
   const handleRemoveImage = () => {
@@ -161,12 +170,53 @@ function ViewAndEditItem() {
     }
   };
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
+    setLoadingUpdate(true)
     console.log(data);
+    if (data.section_id && data.section_id.value) {
+      data.section_id = data.section_id.value;
+    }
+    const cleanedData = Object.fromEntries(
+      Object.entries(data)
+        .filter(([key, value]) => value !== null && value !== undefined && value !== '' && key !== "image"));
+
+    const {
+      enName,
+      arName,
+      enDesc,
+      arDesc,
+      description,
+      ...rest
+    } = cleanedData;
+
+    const payload = {
+      ...rest,
+      name: {
+        en: enName,
+        ar: arName,
+      },
+      description: {
+        en: enDesc,
+        ar: arDesc,
+      },
+    };
+    console.log("payload", payload)
+
+    try {
+      const res = await updateResource(token, apiBaseUrl, "items", id, payload);
+      router.push(`/${lang}/dashboard/items`);
+      toast.success(`${res?.data?.messages[0]}` || "updated Successfully!");
+
+      refetch()
+    } catch (err) {
+      const message = err?.response?.data?.message || err?.message || "Something went wrong";
+      toast.error(message);
+    } finally {
+      setLoadingUpdate(false)
+    }
+
   };
-  const onEditChange = () => {
-    setIsEditing((prev) => !prev);
-  };
+  const onEditChange = () => setIsEditing((prev) => !prev)
   return (
     <>
 
@@ -205,17 +255,6 @@ function ViewAndEditItem() {
 
             </div>
 
-
-            {/* <div className="flex items-center gap-2 w-full">
-              <NameFields
-                register={register}
-                errors={errors}
-                labelEn="Name En"
-                labelAr="Name AR"
-                maxLength={20}
-                isEditing={isEditing}
-              />
-            </div> */}
             <DescriptionFields
               register={register}
               errors={errors}
@@ -225,16 +264,18 @@ function ViewAndEditItem() {
               isEditing={isEditing}
             />
 
-
+            <InputType registerName="menu_item_id" register={register} errors={errors} label="menu item id" type="string" isEditing={isEditing} />
             <ParentSectionSelect
               sectionsOptions={sectionsOptions}
-              selectStyles={selectStyles(theme, color)}
+              isLoading={isLoadingAllSections}
+              errorSection={errorAllSections}
+              isEditing={isEditing}
               control={control}
               errors={errors}
-              onChangeSection={handleSectionChange}
-              isEditing={isEditing}
               item={true}
               name="section_id"
+              loadingAssignItemToSection={loadingAssignItemToSection}
+              onChangeSection={handleSectionChange}
             />
 
             <div className="flex items-center gap-2">
@@ -243,14 +284,10 @@ function ViewAndEditItem() {
                 register={register}
                 isEditing={isEditing}
                 name="status"
-                
+
               />
               <StatusFields
-                control={control}
-                register={register}
-                isEditing={isEditing}
-                name="offer"
-              />
+                control={control} register={register} name="offer" isEditing={isEditing} />
             </div>
 
             <ImageUploadField
@@ -263,7 +300,7 @@ function ViewAndEditItem() {
               isEditing={isEditing}
             />
             {!isEditing && (
-              <SubmitButton label="s" isEditing={isEditing} />
+              <SubmitButton label="s" isEditing={isEditing} loading={loadingUpdate} />
             )}
           </StatusHandler>
         </form>

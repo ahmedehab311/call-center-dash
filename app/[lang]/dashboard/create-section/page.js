@@ -21,7 +21,8 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import InputNumberType from "../../components/FormFields/InputNumberType";
-function CreateSection({ params: { lang } }) {
+function CreateSection() {
+  const { lang } = useParams();
   const router = useRouter();
   const { apiBaseUrl } = useSubdomin();
   const fileInputRef = useRef(null);

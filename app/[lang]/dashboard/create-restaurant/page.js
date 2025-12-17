@@ -15,7 +15,8 @@ import { useRouter } from "next/navigation";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
 import toast from "react-hot-toast";
-function CreateRestaurant({ params: { lang } }) {
+function CreateRestaurant() {
+    const { lang } = useParams();
     const fileInputRef = useRef(null);
     const router = useRouter();
     const { token } = useAuth();
@@ -100,7 +101,7 @@ function CreateRestaurant({ params: { lang } }) {
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <StatusFields control={control} register={register} name="status" label="status"/>
+                    <StatusFields control={control} register={register} name="status" label="status" />
 
                 </div>
                 <ImageUploadField

@@ -26,8 +26,8 @@ import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import toast from "react-hot-toast";
 
-function ViewAndEditMenu({ params: { lang } }) {
-  const { id } = useParams();
+function ViewAndEditMenu() {
+  const { lang, id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const router = useRouter();
   const { token } = useAuth();

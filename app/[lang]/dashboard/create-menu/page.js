@@ -23,7 +23,8 @@ import { createResource } from "../sections/apisSection";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/provider/TokenContext";
-function CreateMenu({ params: { lang } }) {
+function CreateMenu() {
+  const { lang } = useParams();
   const { theme, color } = useThemeColor();
   const router = useRouter();
   const { token } = useAuth();
@@ -142,8 +143,8 @@ function CreateMenu({ params: { lang } }) {
         />
 
         <div className="flex items-center gap-2">
-          <StatusFields control={control} register={register} name="status" label="status"  />
-          <StatusFields control={control} register={register} name="default" label="default"  />
+          <StatusFields control={control} register={register} name="status" label="status" />
+          <StatusFields control={control} register={register} name="default" label="default" />
           {/* <DefaultStatusFields
             control={control}
             register={register}

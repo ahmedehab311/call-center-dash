@@ -29,8 +29,8 @@ import StatusHandler from "@/lib/StatusHandler";
 import ItemField from "@/app/[lang]/components/FormFields/itemField";
 import toast from "react-hot-toast";
 import InputNumberType from "@/app/[lang]/components/FormFields/InputNumberType";
-function ViewAndEditSection({ params: { lang } }) {
-  const { id: id } = useParams();
+  function ViewAndEditSection() {
+    const { lang, id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { token } = useAuth();
   const { setBreadcrumbsList } = useBreadcrumbHistory();

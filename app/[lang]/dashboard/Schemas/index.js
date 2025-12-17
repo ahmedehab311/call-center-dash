@@ -84,11 +84,14 @@ export const posSectionId = {
   )
 };
 
+// export const menuItemId = {
+//   menu_item_id: z.preprocess(
+//     (val) => (val === "" || val == null ? undefined : Number(val)),
+//     z.string().optional()
+//   )
+// };
 export const menuItemId = {
-  menu_item_id: z.preprocess(
-    (val) => (val === "" || val == null ? undefined : Number(val)),
-    z.number().optional()
-  )
+  menu_item_id: z.string().optional()
 };
 
 export const imageField = {
