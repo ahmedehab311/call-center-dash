@@ -5,8 +5,10 @@ import {
   descFields,
   imageField,
   statusFields,
-  ParentSectionSelect,
-  offerStatusFields,ItemSelect
+  sectionIdSelect,
+  offerStatusFields,
+  menuItemId,
+  itemForSizeSelect
 } from "../Schemas";
 
 export const itemSchema = z.object({
@@ -15,7 +17,7 @@ export const itemSchema = z.object({
   ...imageField,
   ...statusFields,
   ...offerStatusFields,
-  ...menuField,
-  ...ParentSectionSelect,
-  ...ItemSelect
+  // ...itemForSizeSelect,
+  ...menuItemId,
+  ...sectionIdSelect,
 });

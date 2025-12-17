@@ -4,6 +4,7 @@ export const nameFields = {
   enName: z.string().min(3, "English name is required"),
   arName: z.string().optional(),
 };
+
 export const menuItemIdields = {
   menuItemId: z.number().nullable().optional(),
 };
@@ -27,7 +28,6 @@ export const restaurantField = {
     }),
 };
 // fields/menuField.js
-
 export const menuField = {
   menu_id: z
     .object({
@@ -39,23 +39,35 @@ export const menuField = {
       message: "Menu is required",
     }),
 };
-// fields/menuField.js
+
 export const ParentSectionSelect = {
   parent: z
     .object({
       value: z.number(),
       label: z.string(),
     })
-    .nullable().optional(),
+    .optional()
+    .nullable(),
 };
-export const ItemSelect = {
-  item: z.array(
-    z.object({
+
+
+export const sectionIdSelect = {
+  section_id: z.object(
+    {
       value: z.number(),
       label: z.string(),
-    })
-  ).optional().nullable()
-}
+    },
+    {
+      required_error: "Section is required",
+      invalid_type_error: "Section is required",
+    }
+  ),
+};
+export const ItemSelect = {
+  item: z.number({
+    required_error: "Section is required",
+  }),
+};
 export const itemForSizeSelect = {
   itemForSize: z
     .object({
@@ -66,19 +78,23 @@ export const itemForSizeSelect = {
 };
 
 export const posSectionId = {
-  pos_section_id: z
-    .preprocess(
-      (val) => val === "" || val === null ? undefined : Number(val),
-      z.number().optional()
-    ),
+  pos_section_id: z.preprocess(
+    (val) => (val === "" || val == null ? undefined : Number(val)),
+    z.number().optional()
+  )
 };
 
-// fields/imageField.js
+export const menuItemId = {
+  menu_item_id: z.preprocess(
+    (val) => (val === "" || val == null ? undefined : Number(val)),
+    z.number().optional()
+  )
+};
+
 export const imageField = {
   image: z.union([z.instanceof(File), z.string()]).optional(),
 };
 
-// fields/statusField.js
 export const statusFields = {
   status: z.union([z.literal(1), z.literal(0)]).default(1),
 };
@@ -87,7 +103,7 @@ export const defaultFields = {
 };
 
 export const offerStatusFields = {
-  offer: z.union([z.literal(1), z.literal(2)]).default(1),
+  offer: z.union([z.literal(1), z.literal(0)]).default(0),
 };
 export const pricesSizes = {
   prices: z

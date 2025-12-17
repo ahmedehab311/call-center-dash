@@ -100,7 +100,7 @@ function CreateRestaurant({ params: { lang } }) {
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <StatusFields control={control} register={register} name="status" />
+                    <StatusFields control={control} register={register} name="status" label="status"/>
 
                 </div>
                 <ImageUploadField

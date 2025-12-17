@@ -142,11 +142,13 @@ function CreateMenu({ params: { lang } }) {
         />
 
         <div className="flex items-center gap-2">
-          <StatusFields control={control} register={register}  />
-          <DefaultStatusFields
+          <StatusFields control={control} register={register} name="status" label="status"  />
+          <StatusFields control={control} register={register} name="default" label="default"  />
+          {/* <DefaultStatusFields
             control={control}
             register={register}
-          />
+            name="defaul" label="status" 
+          /> */}
         </div>
         <ImageUploadField
           errors={errors}

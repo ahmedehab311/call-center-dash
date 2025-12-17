@@ -46,6 +46,22 @@ export async function POST(req, { params }) {
             console.error("JSON parse error:", parseError);
             data = { rawResponse: responseText };
         }
+        if (!response.ok) {
+            return new Response(
+                JSON.stringify({
+                    success: false,
+                    message:
+                        data?.error?.errorMessage ||
+                        data?.messages?.[0] ||
+                        "Server error",
+                    raw: data,
+                }),
+                {
+                    status: response.status,
+                    headers: { "Content-Type": "application/json" },
+                }
+            );
+        }
 
         return new Response(JSON.stringify(data), {
             status: response.status,
@@ -55,7 +71,7 @@ export async function POST(req, { params }) {
         });
     } catch (err) {
         console.error("Server error:", err);
-        return new Response(JSON.stringify({ error: err.message }), {
+        return new Response(JSON.stringify({ error: err }), {
             status: 500,
             headers: {
                 "Content-Type": "application/json",

@@ -7,7 +7,7 @@ export default function ParentSectionSelect({
   sectionsOptions,
   control,
   selectStyles, isLoading, errorSection,
-  isEditing, item = false
+  isEditing, item = false, name, handleSectionChange
 }) {
 
   const displayOptions =
@@ -24,7 +24,7 @@ export default function ParentSectionSelect({
       <Label className="lg:min-w-[160px] text-important">{item ? "section:" : "Parent section:"}</Label>
       <div className="flex flex-col w-full">
         <Controller
-          name="parent"
+          name={name}
           control={control}
           render={({ field }) => (
             <Select
@@ -35,15 +35,21 @@ export default function ParentSectionSelect({
               isDisabled={sectionsOptions?.length === 1 || isEditing}
               styles={selectStyles}
               value={field.value}
-              onChange={(selected) => field.onChange(selected)}
+              onChange={(selected) => {
+                if (handleSectionChange) {
+                  handleSectionChange(selected, field.onChange);
+                } else {
+                  field.onChange(selected);
+                }
+              }}
               isLoading={isLoading}
 
             />
           )}
         />
-        {errors.parent && (
+        {errors[name] && (
           <span className="text-red-500 text-sm mt-1">
-            {errors.parent.message}
+            {errors[name]?.message}
           </span>
         )}
       </div>

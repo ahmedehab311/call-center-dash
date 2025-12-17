@@ -17,9 +17,9 @@ import {
   MenuField,
   ParentSectionSelect,
 } from "@/app/[lang]/components/FormFields";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { BASE_URL } from "/api/BaseUrl";
-import { useOneSectionById, useSections } from "../../../sections/apisSection";
+import { updateResource, useOneSectionById, useSections } from "../../../sections/apisSection";
 import { sectionSchema } from "../../../create-section/sectionSchema";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
@@ -27,11 +27,14 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
 import ItemField from "@/app/[lang]/components/FormFields/itemField";
-function ViewAndEditSection() {
+import toast from "react-hot-toast";
+import InputNumberType from "@/app/[lang]/components/FormFields/InputNumberType";
+function ViewAndEditSection({ params: { lang } }) {
   const { id: id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { token } = useAuth();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
+  const router = useRouter()
   const {
     data: Sections,
     isLoading: isLoadingSections,
@@ -94,6 +97,7 @@ function ViewAndEditSection() {
   const isOnline = useOnlineStatus();
   const labelStatus = 'section'
   const [wasOffline, setWasOffline] = useState(false);
+  const [loadingUpdate, setLoadingUpdate] = useState(false);
   const initializedItemsRef = useRef(false);
   const {
     register,
@@ -108,12 +112,12 @@ function ViewAndEditSection() {
     resolver: zodResolver(sectionSchema),
     defaultValues: {
       ...Section,
-      Menu: selectedMenu || null,
-      ParentSection: selectedParentSection || null,
+      menu_id: selectedMenu || null,
+      parent: selectedParentSection || null,
       item: selectedItem || [],
+
     },
   });
-  console.log("menuOptions", menuOptions);
 
   // menuOptions select
   useEffect(() => {
@@ -133,7 +137,7 @@ function ViewAndEditSection() {
   useEffect(() => {
     if (Section && sectionsOptions.length > 0 && !formInitialized) {
       const selectedParentSection = sectionsOptions.find(
-        (section) => section.value === Section.menu_id
+        (section) => section.value === Section.parent
       );
       reset({
         ...Section,
@@ -143,21 +147,6 @@ function ViewAndEditSection() {
     }
   }, [Section, sectionsOptions, reset, formInitialized]);
 
-  useEffect(() => {
-    if (
-      !initializedItemsRef.current &&
-      Section &&
-      itemOptions?.length > 0 &&
-      Array.isArray(Section.items)
-    ) {
-      const selectedItems = itemOptions.filter(opt =>
-        Section.items.some(si => si.id === opt.value)
-      );
-
-      setValue("item", selectedItems);
-      initializedItemsRef.current = true;
-    }
-  }, [Section, itemOptions, setValue]);
 
 
   useEffect(() => {
@@ -167,12 +156,13 @@ function ViewAndEditSection() {
       setValue("enDesc", Section.description_en);
       setValue("arDesc", Section.description_ar);
       setValue("restaurant", Section.restaurant_id);
+      setValue("pos_section_id", Section.pos_section_id);
       setValue("status", Section.status ? 1 : 2);
       if (Section.image) {
         setImagePreview(`${BASE_URL()}/${subdomain}/${Section.image}`);
       }
       if (Section.menu) {
-        setValue("menu", {
+        setValue("menu_id", {
           value: Section.menu.id,
           label: Section.menu.name_en,
         });
@@ -205,27 +195,58 @@ function ViewAndEditSection() {
     }
   }, [Section?.name_en, id]);
   const handleRemoveImage = () => {
+    setLoadingUpdate(true)
     setImagePreview(null);
     setValue("image", null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
   };
-  const onSubmit = (data) => {
-    console.log(data);
-    if (data.ParentSection && data.ParentSection.value) {
-      data.ParentSection = data.ParentSection.value;
+  const onSubmit = async (data) => {
+    setLoadingUpdate(true)
+    if (data.parent && data.parent.value) {
+      data.parent = data.parent.value;
     }
-    if (data.menu && data.menu.value) {
-      data.menu = data.menu.value;
+    if (data.menu_id && data.menu_id.value) {
+      data.menu_id = data.menu_id.value;
     }
-    data.item = data.item.map(i => i.value);
     const cleanedData = Object.fromEntries(
-      Object.entries(data).filter(([_, value]) =>
-        value !== null && value !== undefined && value !== ''
-      )
-    )
-    console.log("cleanedData", cleanedData);
+      Object.entries(data)
+        .filter(([key, value]) => value !== null && value !== undefined && value !== '' && key !== "image"));
+    const {
+      enName,
+      arName,
+      enDesc,
+      arDesc,
+      description,
+      ...rest
+    } = cleanedData;
+
+    const payload = {
+      ...rest,
+      name: {
+        en: enName,
+        ar: arName,
+      },
+      description: {
+        en: enDesc,
+        ar: arDesc,
+      },
+    };
+
+    try {
+      const res = await updateResource(token, apiBaseUrl, "sections", id, payload);
+      router.push(`/${lang}/dashboard/sections`);
+      toast.success(`${res?.data?.messages[0]}` || "updated Successfully!");
+
+      refetch()
+    } catch (err) {
+      const message = err?.response?.data?.message || err?.message || "Something went wrong";
+      toast.error(message);
+    } finally {
+      setLoadingUpdate(false)
+    }
+
   };
   const onEditChange = () => {
     initializedItemsRef.current = false;
@@ -271,6 +292,8 @@ function ViewAndEditSection() {
             />
           </div>
 
+          <InputNumberType registerName="pos_section_id" register={register} errors={errors} label="pos section id" type="number" isEditing={isEditing} />
+
           <MenuField
             menuOptions={menuOptions}
             isLoading={isLoadingMenus}
@@ -291,15 +314,6 @@ function ViewAndEditSection() {
             errors={errors}
             isEditing={isEditing}
           />
-          <ItemField
-            itemOptions={itemOptions}
-            isLoading={isLoadingItems}
-            errorItems={errorItems}
-            selectStyles={selectStyles(theme, color)}
-            control={control}
-            errors={errors}
-            isEditing={isEditing}
-          />
 
           <div className="flex items-center gap-2">
             <StatusFields
@@ -307,6 +321,7 @@ function ViewAndEditSection() {
               control={control}
               register={register}
               name="status"
+              label="status"
             />
           </div>
           <ImageUploadField
@@ -320,7 +335,7 @@ function ViewAndEditSection() {
           />
 
           {!isEditing && (
-            <SubmitButton label="Add section" isEditing={isEditing} />
+            <SubmitButton label="Add section" isEditing={isEditing} loading={loadingUpdate} />
           )}
         </form>
       </StatusHandler>

@@ -1,11 +1,10 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-function PosSectionId({ label, registerName, isEditing, register, errors, type }) {
-    console.log("registerName",registerName);
-    
+function InputType({ label, registerName, isEditing, register, errors, type }) {
+
     return (
-        
+
         <div className="col-span-2 flex flex-col lg:flex-row lg:items-center">
             <Label className="lg:min-w-[160px] capitalize">{label}:</Label>
             <div className="flex flex-col w-full text-important">
@@ -26,4 +25,4 @@ function PosSectionId({ label, registerName, isEditing, register, errors, type }
     )
 }
 
-export default PosSectionId
+export default InputType

@@ -104,7 +104,7 @@ function ViewAndEditItem() {
       }
     }
   }, [setValue, Item, subdomain]);
-  
+
   useEffect(() => {
     if (Item?.name_en) {
       setBreadcrumbsList((prev) => {
@@ -234,6 +234,7 @@ function ViewAndEditItem() {
               onChangeSection={handleSectionChange}
               isEditing={isEditing}
               item={true}
+              name="section_id"
             />
 
             <div className="flex items-center gap-2">
@@ -242,6 +243,7 @@ function ViewAndEditItem() {
                 register={register}
                 isEditing={isEditing}
                 name="status"
+                
               />
               <StatusFields
                 control={control}

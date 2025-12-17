@@ -188,7 +188,8 @@ export function ViewAndEditRestaurants({ params: { lang } }) {
                             control={control}
                             register={register}
                             name="status"
-                            isEditing={isEditing}
+                            isEditing={isEditing} 
+                            label="status"
                         />
                     </div>
                     <ImageUploadField

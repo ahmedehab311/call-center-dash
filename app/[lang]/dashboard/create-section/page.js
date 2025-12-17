@@ -20,7 +20,7 @@ import { useAuth } from "@/provider/TokenContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import PosSectionId from "../../components/FormFields/PosSectionId";
+import InputNumberType from "../../components/FormFields/InputNumberType";
 function CreateSection({ params: { lang } }) {
   const router = useRouter();
   const { apiBaseUrl } = useSubdomin();
@@ -117,10 +117,8 @@ function CreateSection({ params: { lang } }) {
       ...(Object.keys(description).length && { description }),
     };
 
-    console.log("payload", payload);
     try {
       const res = await createResource(token, apiBaseUrl, "sections", payload);
-
       console.log("res", res);
       router.push(`/${lang}/dashboard/sections`);
       toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
@@ -133,7 +131,6 @@ function CreateSection({ params: { lang } }) {
     } finally {
       setLoadingCreate(false)
     }
-    console.log("cleanedData", cleanedData);
   };
   return (
     <Card>
@@ -144,8 +141,6 @@ function CreateSection({ params: { lang } }) {
           labelEn="Name En"
           labelAr="Name AR"
           maxLength={20}
-          className=''
-
         />
 
         <DescriptionFields
@@ -155,7 +150,8 @@ function CreateSection({ params: { lang } }) {
           labelAr="description AR"
         // maxLength={20}
         />
-        <PosSectionId registerName="pos_section_id" register={register} errors={errors} label="pos section id" type="number" />
+
+        <InputNumberType registerName="pos_section_id" register={register} errors={errors} label="pos section id" type="number" />
 
         <MenuField
           menuOptions={menuOptions}
@@ -173,11 +169,11 @@ function CreateSection({ params: { lang } }) {
           errors={errors}
           selectStyles={selectStyles(theme, color)}
           control={control}
-
+          name="parent"
         />
 
         <div className="flex items-center gap-2">
-          <StatusFields control={control} register={register} name="status" />
+          <StatusFields control={control} register={register} name="status" label="status" />
         </div>
         <ImageUploadField
           errors={errors}
