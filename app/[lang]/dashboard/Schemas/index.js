@@ -69,12 +69,16 @@ export const ItemSelect = {
   }),
 };
 export const itemForSizeSelect = {
-  itemForSize: z
-    .object({
+  item_id: z.object(
+    {
       value: z.number(),
       label: z.string(),
-    })
-    .nullable(),
+    },
+    {
+      required_error: "Item is required",
+      invalid_type_error: "Item is required",
+    }
+  ),
 };
 
 export const posSectionId = {

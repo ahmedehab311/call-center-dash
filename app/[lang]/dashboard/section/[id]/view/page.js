@@ -20,7 +20,7 @@ import {
 import { useParams, useRouter } from "next/navigation";
 import { BASE_URL } from "/api/BaseUrl";
 import { updateResource, useOneSectionById, useSections } from "../../../sections/apisSection";
-import { sectionSchema } from "../../../create-section/sectionSchema";
+import { sectionSchema } from "../../../(createResources)/create-section/sectionSchema";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";

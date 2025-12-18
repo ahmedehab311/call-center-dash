@@ -7,16 +7,15 @@ function DescriptionFields({
   labelAr,
   maxLength,
   isEditing,
-  handleGenerateDescription,
 }) {
   return (
     <>
-      <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 my-3">
+      <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 my-2">
         <Label className="lg:min-w-[160px] capitalize">{labelEn}:</Label>
         <div className="flex flex-col w-full">
           <Textarea
             {...register("enDesc")}
-            className="w-[50%] text-important font-bold"    
+            className=" text-important font-bold"
             disabled={isEditing}
           />
           {errors.enDesc && (
@@ -26,19 +25,12 @@ function DescriptionFields({
           )}
         </div>
       </div>
-      {/* <button
-  type="button"
-  className="bg-blue-500 text-white px-4 py-1 rounded ml-2"
-  onClick={handleGenerateDescription}
->
-  Generate Description
-</button> */}
 
-      <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 mb-3">
+      <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 my-2">
         <Label className="lg:min-w-[160px] capitalize">{labelAr}:</Label>
         <Textarea
           {...register("arDesc")}
-          className="w-[50%] text-important font-bold"
+          className=" text-important font-bold"
           disabled={isEditing}
         />
       </div>

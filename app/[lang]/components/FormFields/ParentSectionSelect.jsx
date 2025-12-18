@@ -32,7 +32,7 @@ export default function ParentSectionSelect({
               {...field}
               options={displayOptions}
               placeholder="Select section"
-              className="w-[50%] z-[100]"
+              className="z-[100]"
               isDisabled={sectionsOptions?.length === 1 || isEditing || loadingAssignItemToSection}
               styles={selectStyles(theme, color)}
               value={field.value}

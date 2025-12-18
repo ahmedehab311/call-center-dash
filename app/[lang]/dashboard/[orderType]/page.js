@@ -2247,7 +2247,7 @@ function CreateOrder({ params }) {
                 isEmpty={menu?.empty === true}
                 emptyMessage={menu?.messageRes || "No menu found"}
                 loadingMessage="Loading menu"
-                errorMessage="Error loading menu "
+                errorMessage="Error loading menu"
               >
                 {filteredSections.map((section) => (
                   <button

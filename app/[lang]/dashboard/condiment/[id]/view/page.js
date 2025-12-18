@@ -21,7 +21,7 @@ import { useParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { BASE_URL } from "/api/BaseUrl";
 import { useSections } from "../../../sections/apisSection";
-import { sectionSchema } from "../../../create-section/sectionSchema";
+import { sectionSchema } from "../../../(createResources)/create-section/sectionSchema";
 import { useAuth } from "@/provider/TokenContext";
 function CondimentViewEdit() {
   const { id: id } = useParams();

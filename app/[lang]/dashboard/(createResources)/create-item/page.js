@@ -12,28 +12,27 @@ import {
   ImageUploadField,
   SubmitButton,
   ParentSectionSelect,
-} from "../../components/FormFields";
-import { createResource, useSections } from "../sections/apisSection";
+} from "../../../components/FormFields";
+import { useSections } from "../../sections/apisSection";
 import { useAuth } from "@/provider/TokenContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { itemSchema } from "./itemSchema";
-import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
-import InputType from "../../components/FormFields/InputNumberType";
+import { useParams } from "next/navigation";
+import InputType from "../../../components/FormFields/InputNumberType";
+import useCreateResource from "@/hooks/useCreateResource";
+import { buildLangObject } from "../buildLangObjectSubmitFun";
 function CreateItem() {
   const { lang } = useParams();
   const { apiBaseUrl } = useSubdomin();
   const fileInputRef = useRef(null);
   const { theme, color } = useThemeColor();
-  const [imagePreview, setImagePreview] = useState(null);
-  const [loadingCreate, setLoadingCreate] = useState(false);
   const { token } = useAuth();
-  const router = useRouter();
+  const [imagePreview, setImagePreview] = useState(null);
+
   const {
     data: Sections,
-    isLoadingSections,
-    errorSections,
-    refetchSections,
+    isLoading: isLoadingSections,
+    isError: errorSections,
   } = useSections(token && apiBaseUrl ? token : null, apiBaseUrl, "sections");
 
   const sectionsOptions =
@@ -56,6 +55,7 @@ function CreateItem() {
       status: 1
     }
   });
+  
   const handleRemoveImage = () => {
     setImagePreview(null);
     setValue("image", null);
@@ -63,58 +63,38 @@ function CreateItem() {
       fileInputRef.current.value = "";
     }
   };
-  const onSubmit = async (data) => {
-    setLoadingCreate(true)
-    console.log(data);
-    if (data.section_id && data.section_id.value) {
-      data.section_id = data.section_id.value;
+
+  const { submit, loading } = useCreateResource({
+    resource: "items",
+    redirectTo: `/${lang}/dashboard/items`,
+    reset: reset,
+    transformPayload: (data) => {
+      const sectionId = data.section_id?.value;
+      const cleanedData = Object.fromEntries(
+        Object.entries({
+          ...data,
+          ...(sectionId && { section_id: sectionId }),
+        }).filter(([key, value]) =>
+          value !== null &&
+          value !== undefined &&
+          value !== '' &&
+          key !== 'image'
+        )
+      );
+      const { enName, arName, enDesc, arDesc, ...rest } = cleanedData;
+      const name = buildLangObject(enName, arName)
+      const description = buildLangObject(enDesc, arDesc)
+      return {
+        ...rest,
+        ...(name && { name }),
+        ...(description && { description }),
+      };
     }
-
-    const cleanedData = Object.fromEntries(
-      Object.entries(data).filter(([key, value]) =>
-        value !== null && value !== undefined && value !== '' && key !== 'image'
-      )
-    )
-
-    const {
-      enName,
-      arName,
-      enDesc, arDesc, ...rest
-    } = cleanedData;
-
-    const name = {};
-    if (enName) name.en = enName;
-    if (arName) name.ar = arName;
-
-    const description = {};
-    if (enDesc) description.en = enDesc;
-    if (arDesc) description.ar = arDesc;
-
-    const payload = {
-      ...rest,
-      ...(Object.keys(name).length && { name }),
-      ...(Object.keys(description).length && { description }),
-    };
-
-    try {
-      const res = await createResource(token, apiBaseUrl, "items", payload);
-
-      router.push(`/${lang}/dashboard/items`);
-      toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
-      reset()
-
-    } catch (err) {
-      const message = err?.response?.data?.message || err?.message || "Something went wrong";
-
-      toast.error(message);
-    } finally {
-      setLoadingCreate(false)
-    }
-  };
+  })
 
   return (
     <Card>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(submit)} className=" w-[50%]">
         <NameFields
           register={register}
           errors={errors}
@@ -144,7 +124,7 @@ function CreateItem() {
           name="section_id"
         />
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2">
           <StatusFields control={control} register={register} name="status" label="status" />
           <StatusFields control={control} register={register} name="offer" label="offer" />
         </div>
@@ -159,7 +139,7 @@ function CreateItem() {
           setImagePreview={setImagePreview}
         />
 
-        <SubmitButton label="Add Item" isEditing={false} loading={loadingCreate} />
+        <SubmitButton label="Add Item" isEditing={false} loading={loading} />
       </form>
     </Card>
   );

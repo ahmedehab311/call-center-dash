@@ -10,17 +10,20 @@ import {
     StatusFields,
     ImageUploadField,
     SubmitButton,
-    MenuItemId,
-} from "../../components/FormFields";
-
-import { useSections } from "../sections/apisSection";
+} from "../../../components/FormFields";
+import { useSections } from "../../sections/apisSection";
 import { useAuth } from "@/provider/TokenContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import ItemForSizeSelect from "../../components/FormFields/ItemForSizeSelect";
-import PriceField from "../../components/FormFields/PriceField";
-import { sizeShcema } from "../size/sizeSchema";
+import ItemForSizeSelect from "../../../components/FormFields/ItemForSizeSelect";
+import PriceField from "../../../components/FormFields/PriceField";
+import { sizeShcema } from "../../size/sizeSchema";
+import InputType from "@/app/[lang]/components/FormFields/InputNumberType";
+import useCreateResource from "@/hooks/useCreateResource";
+import { buildLangObject } from "../buildLangObjectSubmitFun";
+import { useParams } from "next/navigation";
 
 export default function CreateSize() {
+    const { lang } = useParams();
     const { apiBaseUrl } = useSubdomin();
     const { theme, color } = useThemeColor();
     const { token } = useAuth();
@@ -30,16 +33,12 @@ export default function CreateSize() {
     // GET PriceLists
     const {
         data: PriceLists,
-        isLoadingPriceLists,
-        errorPriceLists,
+        isLoading: isLoadingPriceLists,
+        isError: errorPriceLists,
     } = useSections(token, apiBaseUrl, "price-lists");
 
     // GET Items
-    const {
-        data: Items,
-        isLoadingItems,
-        errorItems,
-    } = useSections(token, apiBaseUrl, "items");
+    const { data: Items } = useSections(token, apiBaseUrl, "items");
 
     const AllItemOptions =
         Array.isArray(Items) && Items.length > 0
@@ -54,7 +53,7 @@ export default function CreateSize() {
         handleSubmit,
         control,
         formState: { errors },
-        setValue,
+        setValue, reset
     } = useForm({
         resolver: zodResolver(sizeShcema),
         defaultValues: {
@@ -73,26 +72,36 @@ export default function CreateSize() {
         }
     };
     console.log("errors", errors);
-    // Submit
-    const onSubmit = (data) => {
-        // convert selected item to ID
-        if (data.item && data.item.value) {
-            data.item = data.item.value;
+
+    const { submit, loading } = useCreateResource({
+        resource: "items",
+        redirectTo: `/${lang}/dashboard/items`,
+        reset: reset,
+        transformPayload: (data) => {
+            const ItemId = data.item_id?.value;
+            const cleanedData = Object.fromEntries(
+                Object.entries({
+                    ...data,
+                    ...(ItemId && { item_id: ItemId }),
+                }).filter(([key, value]) =>
+                    value !== null &&
+                    value !== undefined &&
+                    value !== '' &&
+                    key !== 'image'
+                )
+            );
+            const { enName, arName, ...rest } = cleanedData;
+            const name = buildLangObject(enName, arName)
+            return {
+                ...rest,
+                ...(name && { name }),
+            };
         }
-
-        // Clean empty fields
-        const cleanedData = Object.fromEntries(
-            Object.entries(data).filter(
-                ([_, value]) => value !== null && value !== undefined && value !== ""
-            )
-        );
-
-        console.log("Cleaned Create Size:", cleanedData);
-    };
+    })
 
     return (
         <Card>
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form onSubmit={handleSubmit(submit)} className=" w-[50%]">
 
                 {/* Name En / AR */}
                 <NameFields
@@ -110,9 +119,12 @@ export default function CreateSize() {
                     register={register}
                     errors={errors}
                 />
-                <MenuItemId register={register} errors={errors} isEditing={isEditing} />
+
+                <InputType registerName="menu_item_id" register={register} errors={errors} label="menu item id" type="string" isEditing={false} />
+
                 {/* PRICE LISTS */}
-                <PriceField
+
+                {/* <PriceField
                     label="Price"
                     name="price"
                     PriceLists={PriceLists}
@@ -120,10 +132,13 @@ export default function CreateSize() {
                     errors={errors}
                     isEditing={false}
                     prices={[]}
-                />
+                    isLoadingPriceLists={isLoadingPriceLists}
+                    errorPriceLists={errorPriceLists}
+
+                /> */}
 
                 {/* Status */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center  gap-2">
                     <StatusFields control={control} register={register} name="status" />
                 </div>
 
@@ -137,7 +152,7 @@ export default function CreateSize() {
                     setImagePreview={setImagePreview}
                 />
 
-                <SubmitButton label="Add Size" isEditing={false} />
+                <SubmitButton label="Add Size" isEditing={false} loading={loading} />
             </form>
         </Card>
     );

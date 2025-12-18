@@ -21,7 +21,7 @@ function RestaurantField({
           : [{ value: "", label: "No restaurants found" }];
 
   return (
-    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 mb-2">
+    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 ">
       <Label className="lg:min-w-[160px]">Restaurant:</Label>
       <div className="flex flex-col w-full">
         <Controller
@@ -32,7 +32,7 @@ function RestaurantField({
               {...field}
               options={displayOptions}
               placeholder="Select Restaurant"
-              className="w-[50%] z-50"
+              className="z-50"
               isDisabled={restaurantOptions?.length === 1 || isEditing}
               isLoading={isLoading}
               styles={selectStyles}

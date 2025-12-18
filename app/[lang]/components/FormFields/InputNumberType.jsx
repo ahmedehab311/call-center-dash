@@ -11,7 +11,7 @@ function InputType({ label, registerName, isEditing, register, errors, type }) {
                 <Input
                     type={type}
                     {...register(registerName)}
-                    className=" w-[50%] text-important font-bold mb-3"
+                    className="text-important font-bold mb-2"
                     // maxLength={maxLength}
                     disabled={isEditing}
                 />

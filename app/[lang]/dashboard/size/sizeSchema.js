@@ -4,14 +4,14 @@ import {
   imageField,
   statusFields,
   itemForSizeSelect,
-  menuItemIdields,
-  pricesSizes
+  pricesSizes,
+  menuItemId
 } from "../Schemas";
 export const sizeShcema = z.object({
   ...nameFields,
   ...itemForSizeSelect,
-  ...pricesSizes,
-  ...menuItemIdields,
+  // ...pricesSizes,
+  ...menuItemId,
   ...statusFields,
   ...imageField,
 });

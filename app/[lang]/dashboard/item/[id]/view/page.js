@@ -24,7 +24,7 @@ import {
   useOneSectionById,
   useSections,
 } from "../../../sections/apisSection";
-import { itemSchema } from "../../../create-item/itemSchema";
+import { itemSchema } from "../../../(createResources)/create-item/itemSchema";
 import toast from "react-hot-toast";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";

@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
+import { useParams } from "next/navigation";
 import Card from "@/components/ui/card-snippet";
 import { selectStyles } from "@/lib/utils";
 import { sectionSchema } from "./sectionSchema";
@@ -14,22 +15,20 @@ import {
   SubmitButton,
   MenuField,
   ParentSectionSelect,
-} from "../../components/FormFields";
-import { createResource, useSections } from "../sections/apisSection";
+} from "../../../components/FormFields";
+import { useSections } from "../../sections/apisSection";
 import { useAuth } from "@/provider/TokenContext";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import { useRouter } from "next/navigation";
-import toast from "react-hot-toast";
-import InputNumberType from "../../components/FormFields/InputNumberType";
+import InputNumberType from "../../../components/FormFields/InputNumberType";
+import useCreateResource from "@/hooks/useCreateResource";
+import { buildLangObject } from "../buildLangObjectSubmitFun";
 function CreateSection() {
   const { lang } = useParams();
-  const router = useRouter();
   const { apiBaseUrl } = useSubdomin();
   const fileInputRef = useRef(null);
   const { theme, color } = useThemeColor();
-  const [imagePreview, setImagePreview] = useState(null);
-  const [loadingCreate, setLoadingCreate] = useState(false);
   const { token } = useAuth();
+  const [imagePreview, setImagePreview] = useState(null);
   const {
     data: Menus,
     isLoading: isLoadingMenus,
@@ -69,8 +68,6 @@ function CreateSection() {
     handleSubmit,
     control,
     formState: { errors },
-    setValue,
-    watch,
     reset
   } = useForm({
     resolver: zodResolver(sectionSchema),
@@ -83,59 +80,38 @@ function CreateSection() {
     },
   });
 
-  const onSubmit = async (data) => {
-    setLoadingCreate(true)
-    console.log("data", data);
-    if (data.parent && data.parent.value) {
-      data.parent = data.parent.value;
+  const { submit, loading } = useCreateResource({
+    resource: "sections",
+    redirectTo: `/${lang}/dashboard/sections`,
+    reset: reset,
+    transformPayload: (data) => {
+      const parent = data.parent?.value;
+      const menuId = data.menu_id?.value;
+      const cleanedData = Object.fromEntries(
+        Object.entries({
+          ...data,
+          ...(parent && { parent: parent }),
+          ...(menuId && { menu_id: menuId }),
+        }).filter(([key, value]) =>
+          value !== null &&
+          value !== undefined &&
+          value !== '' &&
+          key !== 'image'
+        )
+      );
+      const { enName, arName, enDesc, arDesc, ...rest } = cleanedData;
+      const name = buildLangObject(enName, arName)
+      const description = buildLangObject(enDesc, arDesc)
+      return {
+        ...rest,
+        ...(name && { name }),
+        ...(description && { description }),
+      };
     }
-    if (data.menu_id && data.menu_id.value) {
-      data.menu_id = data.menu_id.value;
-    }
-    const cleanedData = Object.fromEntries(
-      Object.entries(data).filter(([key, value]) =>
-        value !== null && value !== undefined && value !== '' && key !== 'image'
-      )
-    )
-
-    const {
-      enName,
-      arName,
-      enDesc, arDesc, ...rest
-    } = cleanedData;
-
-    const name = {};
-    if (enName) name.en = enName;
-    if (arName) name.ar = arName;
-
-    const description = {};
-    if (enDesc) description.en = enDesc;
-    if (arDesc) description.ar = arDesc;
-
-    const payload = {
-      ...rest,
-      ...(Object.keys(name).length && { name }),
-      ...(Object.keys(description).length && { description }),
-    };
-
-    try {
-      const res = await createResource(token, apiBaseUrl, "sections", payload);
-      console.log("res", res);
-      router.push(`/${lang}/dashboard/sections`);
-      toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
-      reset()
-
-    } catch (err) {
-      const message = err?.response?.data?.message || err?.message || "Something went wrong";
-
-      toast.error(message);
-    } finally {
-      setLoadingCreate(false)
-    }
-  };
+  })
   return (
     <Card>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmit(submit)} className=" w-[50%]">
         <NameFields
           register={register}
           errors={errors}
@@ -184,7 +160,7 @@ function CreateSection() {
           setImagePreview={setImagePreview}
         />
 
-        <SubmitButton label="Add section" isEditing={false} loading={loadingCreate} />
+        <SubmitButton label="Add section" isEditing={false} loading={loading} />
       </form>
     </Card>
   );

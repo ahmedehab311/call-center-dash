@@ -7,7 +7,7 @@ import {
   statusFields,
   ParentSectionSelect,
   posSectionId
-} from "../Schemas";
+} from "../../Schemas";
 export const sectionSchema = z.object({
   ...nameFields,
   ...descFields,

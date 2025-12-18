@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { Card } from "@/components/ui/CardSections";
 import { selectStyles } from "@/lib/utils";
-import { menuSchema } from "../../../create-menu/menuSchema";
+import { menuSchema } from "../../../(createResources)/create-menu/menuSchema";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useThemeColor } from "@/hooks/useThemeColor";

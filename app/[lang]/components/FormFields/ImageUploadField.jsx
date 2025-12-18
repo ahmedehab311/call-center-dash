@@ -39,7 +39,7 @@ function ImageUploadField({
   };
   return (
 
-    <div className="col-span-2 flex items-center justify-between   w-[55%]">
+    <div className="col-span-2 flex items-center justify-between ">
       <Label className="lg:min-w-[160px] capitalize">Image:</Label>
       <Controller
         name="image"
@@ -48,7 +48,7 @@ function ImageUploadField({
           <>
             <div
               className={cn(
-                "border-2 border-dashed rounded-lg p-10 text-center cursor-pointer hover:border-blue-500 transition relative flex-1 mr-3",
+                "border-2 border-dashed rounded-lg p-10 text-center cursor-pointer hover:border-blue-500 transition relative flex-1 mr-",
                 isEditing && "opacity-50 pointer-events-none"
               )}
               onDragOver={(e) => e.preventDefault()}

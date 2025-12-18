@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 function StatusFields({ control, name, label, isEditing }) {
   return (
-    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 my-3">
+    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 my-2">
       <Label className="lg:min-w-[160px] capitalize">{name}:</Label>
 
       <div className="flex flex-col w-full">
@@ -18,7 +18,7 @@ function StatusFields({ control, name, label, isEditing }) {
               onCheckedChange={(checked) => {
                 field.onChange(checked ? 1 : 0);
               }}
-              className="mr-5"
+              // className="mr-5"
               disabled={isEditing}
             />
           )}

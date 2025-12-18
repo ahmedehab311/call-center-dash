@@ -8,7 +8,7 @@ export default function MenuField({
   errors,
   control,
   selectStyles,
-  isEditing 
+  isEditing
 }) {
   const displayOptions =
     isLoading
@@ -20,7 +20,7 @@ export default function MenuField({
           : [{ value: "", label: "No menus found" }];
 
   return (
-    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 mb-3">
+    <div className="col-span-2 flex flex-col lg:items-center lg:flex-row lg:gap-0 gap-2 mb-2">
       <Label className="lg:min-w-[160px]">Menu:</Label>
       <div className="flex flex-col w-full">
         <Controller
@@ -31,7 +31,7 @@ export default function MenuField({
               {...field}
               options={displayOptions}
               placeholder="Select Menu"
-              className="w-[50%] z-[110]"
+              className="z-[110]"
               isDisabled={menuOptions?.length === 1 || isEditing}
               styles={selectStyles}
               isLoading={isLoading}

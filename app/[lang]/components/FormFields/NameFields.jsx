@@ -10,7 +10,7 @@ export default function NameFields({
   isEditing,
 }) {
   return (
-    <div className="flex items-center gap-8 w-[] ">
+    <div className="flex items-center justify-between mb-2 gap-2">
       <div className="col-span-2 flex flex-col lg:flex-row lg:items-center">
         <Label className="lg:min-w-[160px] capitalize">{labelEn}:</Label>
         <div className="flex flex-col w-full text-important">

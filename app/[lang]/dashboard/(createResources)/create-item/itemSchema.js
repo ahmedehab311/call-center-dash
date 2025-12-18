@@ -9,7 +9,7 @@ import {
   offerStatusFields,
   menuItemId,
   itemForSizeSelect
-} from "../Schemas";
+} from "../../Schemas";
 
 export const itemSchema = z.object({
   ...nameFields,

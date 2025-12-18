@@ -20,7 +20,7 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
 import toast from "react-hot-toast";
-import { restaurantSchema } from "../../../create-restaurant/restaurantSchema";
+import { restaurantSchema } from "../../../(createResources)/create-restaurant/restaurantSchema";
 export function ViewAndEditRestaurants() {
     const { lang, id } = useParams();
     const { apiBaseUrl, subdomain } = useSubdomin();
