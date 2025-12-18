@@ -38,7 +38,7 @@ export default function CreateSize() {
     } = useSections(token, apiBaseUrl, "price-lists");
 
     // GET Items
-    const { data: Items } = useSections(token, apiBaseUrl, "items");
+    const { data: Items, isLoading: isLoadingItems, isError: errorItems } = useSections(token, apiBaseUrl, "items");
 
     const AllItemOptions =
         Array.isArray(Items) && Items.length > 0
@@ -74,7 +74,7 @@ export default function CreateSize() {
     console.log("errors", errors);
 
     const { submit, loading } = useCreateResource({
-        resource: "items",
+        resource: "sizes",
         redirectTo: `/${lang}/dashboard/items`,
         reset: reset,
         transformPayload: (data) => {
@@ -118,6 +118,8 @@ export default function CreateSize() {
                     selectStyles={selectStyles(theme, color)}
                     register={register}
                     errors={errors}
+                    isLoading={isLoadingItems}
+                    errorSize={errorItems}
                 />
 
                 <InputType registerName="menu_item_id" register={register} errors={errors} label="menu item id" type="string" isEditing={false} />

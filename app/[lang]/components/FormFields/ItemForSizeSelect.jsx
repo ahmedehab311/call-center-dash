@@ -32,7 +32,8 @@ function ItemForSizeSelect({
               {...field}
               options={displayOptions}
               placeholder="Select item"
-              // className="w-[50%]"
+              className="z-50 "
+              isLoading={isLoading}
               isDisabled={AllItemOptions?.length === 1 || isEditing}
               styles={selectStyles}
             />

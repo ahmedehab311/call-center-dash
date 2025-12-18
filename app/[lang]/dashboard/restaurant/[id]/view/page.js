@@ -21,6 +21,8 @@ import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
 import toast from "react-hot-toast";
 import { restaurantSchema } from "../../../(createResources)/create-restaurant/restaurantSchema";
+import useUpdateResource from "@/hooks/useUpdateResource";
+import { buildLangObject } from "../../../(createResources)/buildLangObjectSubmitFun";
 export function ViewAndEditRestaurants() {
     const { lang, id } = useParams();
     const { apiBaseUrl, subdomain } = useSubdomin();
@@ -118,42 +120,25 @@ export function ViewAndEditRestaurants() {
         }
     };
 
-    const onSubmit = async (data) => {
-        setLoadingUpdateRes(true)
-        console.log(data);
-        const cleanedData = Object.fromEntries(
-            Object.entries(data)
-                .filter(([key, value]) => value !== null && value !== undefined && value !== '' && key !== "image"));
-        const {
-            enName,
-            arName,
-            ...rest
-        } = cleanedData;
-
-        const payload = {
-            ...rest,
-            name: {
-                en: enName,
-                ar: arName,
-            },
-        };
-
-        try {
-            const res = await updateResource(token, apiBaseUrl, "restaurants", id, payload);
-            router.push(`/${lang}/dashboard/restaurants`);
-            toast.success(`${res?.data?.messages[0]}` || "updated Successfully!");
-            refetch()
-        } catch (err) {
-            const message = err?.response?.data?.message || err?.message || "Something went wrong";
-
-            toast.error(message);
-        } finally {
-            setLoadingUpdateRes(false)
+    const { submit, loading } = useUpdateResource({
+        resource: "restaurants",
+        id: id,
+        refetch: refetch,
+        redirectTo: `/${lang}/dashboard/restaurants`,
+        transformPayload: (data) => {
+            const cleanedData = Object.fromEntries(
+                Object.entries(data).filter(([key, value]) =>
+                    value !== null && value !== undefined && value !== '' && key !== "image"
+                )
+            )
+            const { enName, arName, ...rest } = cleanedData;
+            const name = buildLangObject(enName, arName)
+            return {
+                ...rest,
+                ...(name && { name }),
+            };
         }
-
-
-    };
-
+    })
     return (
         <Card className="gap-6 p-4 mt-3 ">
             <StatusHandler
@@ -165,7 +150,7 @@ export function ViewAndEditRestaurants() {
                 loadingMessage={`Loading ${labelStatus} details`}
                 errorMessage={`Error loading ${labelStatus} details`}
             >
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={handleSubmit(submit)} className="w-[50%]">
                     <div className="flex  items-center justify-between gap-5 ">
 
                         <NameFields
@@ -202,7 +187,7 @@ export function ViewAndEditRestaurants() {
                         isEditing={isEditing}
                     />
 
-                    <SubmitButton label="Edit Restaurant" isEditing={isEditing} loading={loadingUpdateRes} />
+                    <SubmitButton label="Edit Restaurant" isEditing={isEditing} loading={loading} />
                 </form>
             </StatusHandler>
         </Card>

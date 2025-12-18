@@ -2,7 +2,7 @@ import { createResource } from '@/app/[lang]/dashboard/sections/apisSection';
 import { useSubdomin } from '@/provider/SubdomainContext';
 import { useAuth } from '@/provider/TokenContext';
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 export default function useCreateResource({
     resource,
@@ -13,31 +13,36 @@ export default function useCreateResource({
     const { apiBaseUrl } = useSubdomin();
     const router = useRouter()
 
-    const [loading, setLoading] = useState(false)
+    const mutation = useMutation({
+        mutationFn: async (data) => {
+            const payload = transformPayload(data);
+            return createResource(token, apiBaseUrl, resource, payload);
+        },
 
-    const submit = async (data) => {
-        setLoading(true);
+        onSuccess: (res) => {
+            toast.success(
+                res?.data?.messages?.[0] || 'Added Successfully!'
+            );
 
-        const payload = transformPayload(data)
-        console.log("payload", payload);
-        // try {
-        //     const res = await createResource(token, apiBaseUrl, resource, payload)
-        //     toast.success(
-        //         res?.data?.messages?.[0] || "Added Successfully!"
-        //     );
-        //     if (redirectTo) router.push(redirectTo)
-        //     reset?.();
-        // } catch (err) {
-        //     toast.error(
-        //         err?.response?.data?.message ||
-        //         err?.message ||
-        //         "Something went wrong"
-        //     );
-        // } finally {
-        //     setLoading(false);
-        // }
+            reset?.();
+
+            if (redirectTo) {
+                router.push(redirectTo);
+            }
+        },
+
+        onError: (err) => {
+            toast.error(
+                err?.response?.data?.message ||
+                err?.message ||
+                'Something went wrong'
+            );
+        },
+    });
 
 
+    return {
+        submit: mutation.mutate,
+        loading: mutation.isPending,
     }
-    return { submit, loading }
 }
