@@ -41,8 +41,5 @@ export default function useCreateResource({
     });
 
 
-    return {
-        submit: mutation.mutate,
-        loading: mutation.isPending,
-    }
+    return { submit: mutation.mutate, loading: mutation.isPending }
 }
