@@ -1153,6 +1153,7 @@ function CreateOrder({ params }) {
   };
 
   const [selectedEditAddress, setSelectedEditAddress] = useState(null);
+  const [addressToDelete, setAddressToDelete] = useState(null);
 
   const handleIncreaseTable = (cartId) => {
     setCartItems((prevItems) =>
@@ -2055,7 +2056,6 @@ function CreateOrder({ params }) {
       refetch();
     }
   }, [isEditMode, search]);
-  console.log("ca", cartItems);
 
   useEffect(() => {
     const handleRouteChange = (url) => {
@@ -2676,36 +2676,50 @@ function CreateOrder({ params }) {
                           key={address.id}
                           className="flex items-center justify-between gap-2"
                         >
-                          <div className="flex items-center gap-2 mb-3 last:mb-0">
+                          {/* الجزء اللي عايزينه clickable */}
+                          <label
+                            htmlFor={address.id}
+                            className="flex items-center gap-2 flex-1 cursor-pointer mb-3 last:mb-0"
+                            onClick={() => {
+                              setSelectedAddress(address);
+                              setAddressWasManuallySelected(true);
+                            }}
+                          >
                             <input
                               type="radio"
                               id={address.id}
                               checked={selectedAddress?.id === address.id}
-                              onChange={() => {
-                                setSelectedAddress(address);
-                                setAddressWasManuallySelected(true);
-                              }}
+                              readOnly
                             />
-                            <label htmlFor={address.id} className="cursor-pointer">
-                              {address.address_name}
-                            </label>
-                          </div>
+                            <span>{address.address_name}</span>
+                          </label>
 
+                          {/* الأزرار */}
                           <div className="flex gap-2 ml-auto mb-3">
                             <button
-                              size="icon"
                               onClick={() => handleEditAddress(address)}
                               disabled={isEditMode}
-                              className={` ${isEditMode ? "opacity-[0.5]" : ""} `}
+                              className={`${isEditMode ? "opacity-[0.5]" : ""}`}
                             >
-                              <FiEdit className="mr-1 text-s h-4 w-4" />
+                              <FiEdit className="h-4 w-4" />
                             </button>
-                            <button className={`flex items-center text-red-500 gap-[2px]  ${isEditMode ? "opacity-[0.5]" : ""}  `} disabled={isEditMode}>
-                              <FiTrash2 className="text-x h-4 w-4" />
+                            <button
+                              type="button"
+                              disabled={isEditMode}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setAddressToDelete(address);
+                                setOpenDeleteAddress(true);
+                              }}
+                              className={`flex items-center text-red-500 gap-[2px] ${isEditMode ? "opacity-[0.5]" : ""
+                                }`}
+                            >
+                              <FiTrash2 className="h-4 w-4" />
                             </button>
                           </div>
                         </div>
                       ))}
+
                     </div>
                   ) : (
                     <div className="flex flex-col lg:flex-row lg:items-center gap-2 ">
@@ -2728,10 +2742,7 @@ function CreateOrder({ params }) {
                     </div>
                   )}
 
-                  {openDeleteAddress && (
-                    <DeleteAddressAlert handleDeleteAddress={handleDeleteAddress} isEditMode={isEditMode}
-                      lodaingEditDeletedAddress={lodaingEditDeletedAddress} address={address} setOpenDeleteAddress={setOpenDeleteAddress} openDeleteAddress={openDeleteAddress} />
-                  )}
+
 
                 </div>
               )}
@@ -2739,7 +2750,16 @@ function CreateOrder({ params }) {
           </>
         )}
 
-
+        {openDeleteAddress && (
+          <DeleteAddressAlert
+            open={openDeleteAddress}
+            setOpen={setOpenDeleteAddress}
+            address={addressToDelete}
+            handleDeleteAddress={handleDeleteAddress}
+            lodaingEditDeletedAddress={lodaingEditDeletedAddress}
+            isEditMode={isEditMode}
+          />
+        )}
 
         {filteredCartItems.length > 0 && cartItems.length > 0 && isOnline && (
           <>
@@ -2867,7 +2887,7 @@ function CreateOrder({ params }) {
                           step="0.001"
                           value={item.quantity}
                           onChange={(e) => {
-                            let  value = parseFloat(e.target.value);
+                            let value = parseFloat(e.target.value);
                             if (isNaN(value) || value < 1) {
                               value = 1;
                             }

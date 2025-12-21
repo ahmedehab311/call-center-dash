@@ -209,40 +209,41 @@ function ViewAndEditSection() {
 
 
   const { submit, loading } = useUpdateResource({
-  resource: "sections",
-  id,
-  refetch,
-  redirectTo: `/${lang}/dashboard/sections`,
-  transformPayload: (data) => {
-    const parent = data.parent?.value;
-    const menuId = data.menu_id?.value;
+    resource: "sections",
+    id,
+    refetch,
+    redirectTo: `/${lang}/dashboard/sections`,
+    transformPayload: (data) => {
+      const parent = data.parent?.value;
+      const menuId = data.menu_id?.value;
+      const { parent: _parent, menu_id: _menu, ...restData } = data;
 
-    const cleanedData = Object.fromEntries(
-      Object.entries({
-        ...data,
-        ...(parent && parent !== 0 && { parent }),
-        ...(menuId && { menu_id: menuId }),
-      }).filter(
-        ([key, value]) =>
-          value !== null &&
-          value !== undefined &&
-          value !== '' &&
-          key !== 'image'
-      )
-    );
+      const cleanedData = Object.fromEntries(
+        Object.entries({
+          ...restData,
+          ...(parent && parent !== 0 && { parent }),
+          ...(menuId && { menu_id: menuId }),
+        }).filter(
+          ([key, value]) =>
+            value !== null &&
+            value !== undefined &&
+            value !== '' &&
+            key !== 'image'
+        )
+      );
 
-    const { enName, arName, enDesc, arDesc, ...rest } = cleanedData;
+      const { enName, arName, enDesc, arDesc, ...rest } = cleanedData;
 
-    const name = buildLangObject(enName, arName);
-    const description = buildLangObject(enDesc, arDesc);
+      const name = buildLangObject(enName, arName);
+      const description = buildLangObject(enDesc, arDesc);
 
-    return {
-      ...rest,
-      ...(name && { name }),
-      ...(description && { description }),
-    };
-  },
-});
+      return {
+        ...rest,
+        ...(name && { name }),
+        ...(description && { description }),
+      };
+    },
+  });
 
 
   const onEditChange = () => {

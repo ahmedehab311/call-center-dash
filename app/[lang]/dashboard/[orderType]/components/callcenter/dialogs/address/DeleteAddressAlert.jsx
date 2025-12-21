@@ -15,9 +15,10 @@ import { FiTrash2 } from "react-icons/fi";
 function DeleteAddressAlert({
     handleDeleteAddress,
     lodaingEditDeletedAddress,
-    address, isEditMode
+    address, isEditMode, open,
+    setOpen,
 }) {
-  const okButtonRef = useRef(null);
+    const okButtonRef = useRef(null);
 
     useEffect(() => {
         function handleEnter(e) {
@@ -28,7 +29,7 @@ function DeleteAddressAlert({
                 }
             }
         }
-        
+
         window.addEventListener('keydown', handleEnter);
         return () => {
             window.removeEventListener('keydown', handleEnter);
@@ -36,12 +37,12 @@ function DeleteAddressAlert({
     }, []);
     return (
 
-        <AlertDialog>
-            <AlertDialogTrigger asChild>
+        <AlertDialog open={open} onOpenChange={setOpen}>
+            {/* <AlertDialogTrigger asChild>
                 <button className={`flex items-center text-red-500 gap-[2px]  ${isEditMode ? "opacity-[0.5]" : ""}  `} disabled={isEditMode}>
                     <FiTrash2 className="text-x h-4 w-4" />
                 </button>
-            </AlertDialogTrigger>
+            </AlertDialogTrigger> */}
 
             <AlertDialogContent>
                 <AlertDialogHeader>
@@ -62,8 +63,8 @@ function DeleteAddressAlert({
                         Cancel
                     </AlertDialogCancel>
 
-                    <AlertDialogAction 
-                    ref={okButtonRef}
+                    <AlertDialogAction
+                        ref={okButtonRef}
                         className="bg-destructive hover:bg-destructive/80"
                         onClick={() => handleDeleteAddress(address.id)}
                         disabled={lodaingEditDeletedAddress}

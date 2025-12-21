@@ -31,6 +31,8 @@ import { useAuth } from "@/provider/TokenContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import InputType from "@/app/[lang]/components/FormFields/InputNumberType";
+import useUpdateResource from "@/hooks/useUpdateResource";
+import { buildLangObject } from "../../../(createResources)/buildLangObjectSubmitFun";
 function ViewAndEditItem() {
   const { lang, id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
@@ -107,6 +109,19 @@ function ViewAndEditItem() {
       }
     }
   }, [setValue, Item, subdomain]);
+  useEffect(() => {
+    if (Item?.section && sectionsOptions.length > 0) {
+      const selectedSection = sectionsOptions.find(
+        (opt) => opt.value === Item.section
+        // لو Item.section = رقم
+        // لو Item.section.id → opt.value === Item.section.id
+      );
+
+      if (selectedSection) {
+        setValue("section_id", selectedSection);
+      }
+    }
+  }, [Item, sectionsOptions, setValue]);
 
   useEffect(() => {
     if (Item?.name_en) {
@@ -198,7 +213,7 @@ function ViewAndEditItem() {
         ar: arDesc,
       },
     };
-    console.log("payload", payload)
+
 
     try {
       const res = await updateResource(token, apiBaseUrl, "items", id, payload);
@@ -214,13 +229,51 @@ function ViewAndEditItem() {
     }
 
   };
+
+  const { submit, loading } = useUpdateResource({
+    resource: "items",
+    id,
+    refetch,
+    redirectTo: `/${lang}/dashboard/items`,
+    transformPayload: (data) => {
+      const sectionId = data.section_id?.value;
+      const menuId = data.menu_id?.value;
+      const cleanedData = Object.fromEntries(
+        Object.entries({
+          ...data,
+          ...(sectionId && { section_id: sectionId }),
+          ...(menuId && { menu_id: menuId }),
+        }).filter(
+          ([key, value]) =>
+            value !== null &&
+            value !== undefined &&
+            value !== '' &&
+            key !== 'image'
+        )
+      );
+
+      const { enName, arName, enDesc, arDesc, ...rest } = cleanedData;
+
+      const name = buildLangObject(enName, arName);
+      const description = buildLangObject(enDesc, arDesc);
+
+      return {
+        ...rest,
+        ...(name && { name }),
+        ...(description && { description }),
+      };
+    },
+  });
+
+
+
   const onEditChange = () => setIsEditing((prev) => !prev)
   return (
     <>
 
       <Card className="gap-6 p-4 mt-3  w-[50]">
 
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(submit)}>
           {/* <EditAndViewButton
             label="edit"
             isEditing={isEditing}
@@ -300,7 +353,7 @@ function ViewAndEditItem() {
                 isEditing={isEditing}
               />
               {!isEditing && (
-                <SubmitButton label="s" isEditing={isEditing} loading={loadingUpdate} />
+                <SubmitButton label="s" isEditing={isEditing} loading={loading} />
               )}
             </div>
           </StatusHandler>

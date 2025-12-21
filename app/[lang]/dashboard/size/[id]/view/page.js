@@ -25,6 +25,7 @@ import { useAuth } from "@/provider/TokenContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import useUpdateResource from "@/hooks/useUpdateResource";
+import { buildLangObject } from "../../../(createResources)/buildLangObjectSubmitFun";
 export default function SiseForItem({ params: { lang } }) {
   const { id } = useParams();
   const { token } = useAuth();
@@ -86,7 +87,7 @@ export default function SiseForItem({ params: { lang } }) {
       setValue("enName", Size.name_en);
       setValue("arName", Size.name_ar);
       setValue("menuItemId", Size.menu_item_id);
-      setValue("status", Size.status ? 1 : 2);
+      setValue("status", Size.status ? 1 : 0);
       if (Size.image) {
         setImagePreview(`${BASE_URL()}/${subdomain}/${Size.image}`);
       }
@@ -107,36 +108,76 @@ export default function SiseForItem({ params: { lang } }) {
     }
   };
 
+  // const { submit, loading } = useUpdateResource({
+  //   resource: "sizes",
+  //   id,
+  //   refetch,
+  //   redirectTo: `/${lang}/dashboard/sizes`,
+  //   transformPayload: (data) => {
+  //     console.log("RAW FORM DATA 👉", data);
+
+  //     const cleanedPrices = Object.fromEntries(
+  //       Object.entries(data.prices || {}).filter(
+  //         ([_, value]) =>
+  //           value !== null &&
+  //           value !== undefined &&
+  //           value !== '' &&
+  //           !isNaN(value)
+  //       )
+  //     );
+
+  //     console.log("CLEANED PRICES 👉", cleanedPrices);
+
+  //     const cleanedData = Object.fromEntries(
+  //       Object.entries({
+  //         ...data,
+  //         prices: cleanedPrices,
+  //       }).filter(
+  //         ([key, value]) =>
+  //           key !== 'image' &&
+  //           value !== null &&
+  //           value !== undefined &&
+  //           value !== ''
+  //       )
+  //     );
+
+  //     console.log("FINAL PAYLOAD 👉", cleanedData);
+
+  //     return cleanedData;
+  //   },
+  // });
   const { submit, loading } = useUpdateResource({
     resource: "sizes",
     id,
     refetch,
     redirectTo: `/${lang}/dashboard/sizes`,
     transformPayload: (data) => {
-      const cleanedPrices = Object.fromEntries(
-        Object.entries(data.prices || {}).filter(
-          ([_, value]) =>
-            value !== null &&
-            value !== undefined &&
-            value !== '' &&
-            !isNaN(value)
-        )
-      );
+      console.log("data", data);
 
+      const itemId = data.item_id?.value;
       const cleanedData = Object.fromEntries(
         Object.entries({
           ...data,
-          prices: cleanedPrices,
+          ...(itemId && { item_id: itemId }),
         }).filter(
           ([key, value]) =>
-            key !== 'image' &&
             value !== null &&
             value !== undefined &&
-            value !== ''
+            value !== '' &&
+            key !== 'image'
         )
       );
 
-      return cleanedData;
+      const { enName, arName, ...rest } = cleanedData;
+
+      const name = buildLangObject(enName, arName);
+
+
+      return {
+        ...rest,
+        ...(name && { name }),
+
+      };
     },
   });
 

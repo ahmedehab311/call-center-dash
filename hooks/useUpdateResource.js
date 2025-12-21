@@ -18,6 +18,8 @@ export default function useUpdateResource({
     const mutation = useMutation({
         mutationFn: async (data) => {
             const payload = transformPayload(data);
+            console.log("payload", payload);
+
             return updateResource(token, apiBaseUrl, resource, id, payload);
         },
 
