@@ -118,6 +118,7 @@ function CreateSection() {
           labelEn="Name En"
           labelAr="Name AR"
           maxLength={20}
+          created={true}
         />
 
         <DescriptionFields

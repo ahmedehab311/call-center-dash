@@ -55,7 +55,7 @@ function CreateItem() {
       status: 1
     }
   });
-  
+
   const handleRemoveImage = () => {
     setImagePreview(null);
     setValue("image", null);
@@ -101,6 +101,7 @@ function CreateItem() {
           labelEn="Name En"
           labelAr="Name AR"
           maxLength={20}
+          created={true}
         />
 
 

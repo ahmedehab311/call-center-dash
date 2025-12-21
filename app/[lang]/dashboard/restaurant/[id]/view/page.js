@@ -11,9 +11,9 @@ import {
     SubmitButton,
     EditAndViewButton,
 } from "@/app/[lang]/components/FormFields";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { BASE_URL } from "@/api/BaseUrl";
-import { updateResource, useOneSectionById } from "../../../sections/apisSection";
+import { useOneSectionById } from "../../../sections/apisSection";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
@@ -28,14 +28,12 @@ export function ViewAndEditRestaurants() {
     const { apiBaseUrl, subdomain } = useSubdomin();
     const { setBreadcrumbsList } = useBreadcrumbHistory();
     const { token } = useAuth();
-    const router = useRouter();
     const isOnline = useOnlineStatus();
     const { handleInvalidToken } = useSession();
     const [wasOffline, setWasOffline] = useState(false);
     const fileInputRef = useRef(null);
     const [isEditing, setIsEditing] = useState(true);
     const [imagePreview, setImagePreview] = useState(null);
-    const [loadingUpdateRes, setLoadingUpdateRes] = useState(false);
     const labelStatus = 'restaurant'
     const {
         data: Restaurant,
@@ -43,11 +41,13 @@ export function ViewAndEditRestaurants() {
         error,
         refetch,
     } = useOneSectionById(token, apiBaseUrl, "restaurants", id);
+
     useEffect(() => {
         if (error?.message === "Invalid token") {
             handleInvalidToken();
         }
     }, [error, handleInvalidToken]);
+
     const {
         register,
         handleSubmit,
@@ -150,8 +150,8 @@ export function ViewAndEditRestaurants() {
                 loadingMessage={`Loading ${labelStatus} details`}
                 errorMessage={`Error loading ${labelStatus} details`}
             >
-                <form onSubmit={handleSubmit(submit)} className="w-[50%]">
-                    <div className="flex  items-center justify-between gap-5 ">
+                <form onSubmit={handleSubmit(submit)} >
+                    <div className="flex items-center justify-between ">
 
                         <NameFields
                             register={register}
@@ -160,6 +160,7 @@ export function ViewAndEditRestaurants() {
                             labelAr="Name AR"
                             maxLength={20}
                             isEditing={isEditing}
+                            created={false}
                         />
                         <EditAndViewButton
                             label="edit"
@@ -168,7 +169,7 @@ export function ViewAndEditRestaurants() {
                         />
 
                     </div>
-                    <div className="flex items-center gap-2 my-3 ">
+                    <div className="w-[50%]">
                         <StatusFields
                             control={control}
                             register={register}
@@ -176,18 +177,18 @@ export function ViewAndEditRestaurants() {
                             isEditing={isEditing}
                             label="status"
                         />
-                    </div>
-                    <ImageUploadField
-                        errors={errors}
-                        control={control}
-                        fileInputRef={fileInputRef}
-                        handleRemoveImage={handleRemoveImage}
-                        imagePreview={imagePreview}
-                        setImagePreview={setImagePreview}
-                        isEditing={isEditing}
-                    />
+                        <ImageUploadField
+                            errors={errors}
+                            control={control}
+                            fileInputRef={fileInputRef}
+                            handleRemoveImage={handleRemoveImage}
+                            imagePreview={imagePreview}
+                            setImagePreview={setImagePreview}
+                            isEditing={isEditing}
+                        />
 
-                    <SubmitButton label="Edit Restaurant" isEditing={isEditing} loading={loading} />
+                        <SubmitButton label="Edit Restaurant" isEditing={isEditing} loading={loading} />
+                    </div>
                 </form>
             </StatusHandler>
         </Card>

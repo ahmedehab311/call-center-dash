@@ -29,8 +29,10 @@ import StatusHandler from "@/lib/StatusHandler";
 import ItemField from "@/app/[lang]/components/FormFields/itemField";
 import toast from "react-hot-toast";
 import InputNumberType from "@/app/[lang]/components/FormFields/InputNumberType";
-  function ViewAndEditSection() {
-    const { lang, id } = useParams();
+import useUpdateResource from "@/hooks/useUpdateResource";
+import { buildLangObject } from "../../../(createResources)/buildLangObjectSubmitFun";
+function ViewAndEditSection() {
+  const { lang, id } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const { token } = useAuth();
   const { setBreadcrumbsList } = useBreadcrumbHistory();
@@ -85,6 +87,8 @@ import InputNumberType from "@/app/[lang]/components/FormFields/InputNumberType"
   const selectedParentSection = sectionsOptions?.find(
     (section) => section.value === Section?.subsections?.id
   );
+  console.log("selectedParentSection", selectedParentSection);
+
   const selectedItem = itemOptions?.find(
     (item) => item.value === Section?.items?.id
   );
@@ -202,52 +206,45 @@ import InputNumberType from "@/app/[lang]/components/FormFields/InputNumberType"
       fileInputRef.current.value = "";
     }
   };
-  const onSubmit = async (data) => {
-    setLoadingUpdate(true)
-    if (data.parent && data.parent.value) {
-      data.parent = data.parent.value;
-    }
-    if (data.menu_id && data.menu_id.value) {
-      data.menu_id = data.menu_id.value;
-    }
+
+
+  const { submit, loading } = useUpdateResource({
+  resource: "sections",
+  id,
+  refetch,
+  redirectTo: `/${lang}/dashboard/sections`,
+  transformPayload: (data) => {
+    const parent = data.parent?.value;
+    const menuId = data.menu_id?.value;
+
     const cleanedData = Object.fromEntries(
-      Object.entries(data)
-        .filter(([key, value]) => value !== null && value !== undefined && value !== '' && key !== "image"));
-    const {
-      enName,
-      arName,
-      enDesc,
-      arDesc,
-      description,
-      ...rest
-    } = cleanedData;
+      Object.entries({
+        ...data,
+        ...(parent && parent !== 0 && { parent }),
+        ...(menuId && { menu_id: menuId }),
+      }).filter(
+        ([key, value]) =>
+          value !== null &&
+          value !== undefined &&
+          value !== '' &&
+          key !== 'image'
+      )
+    );
 
-    const payload = {
+    const { enName, arName, enDesc, arDesc, ...rest } = cleanedData;
+
+    const name = buildLangObject(enName, arName);
+    const description = buildLangObject(enDesc, arDesc);
+
+    return {
       ...rest,
-      name: {
-        en: enName,
-        ar: arName,
-      },
-      description: {
-        en: enDesc,
-        ar: arDesc,
-      },
+      ...(name && { name }),
+      ...(description && { description }),
     };
+  },
+});
 
-    try {
-      const res = await updateResource(token, apiBaseUrl, "sections", id, payload);
-      router.push(`/${lang}/dashboard/sections`);
-      toast.success(`${res?.data?.messages[0]}` || "updated Successfully!");
 
-      refetch()
-    } catch (err) {
-      const message = err?.response?.data?.message || err?.message || "Something went wrong";
-      toast.error(message);
-    } finally {
-      setLoadingUpdate(false)
-    }
-
-  };
   const onEditChange = () => {
     initializedItemsRef.current = false;
     setIsEditing((prev) => !prev);
@@ -264,7 +261,7 @@ import InputNumberType from "@/app/[lang]/components/FormFields/InputNumberType"
         loadingMessage={`Loading ${labelStatus} details`}
         errorMessage={`Error loading ${labelStatus} details`}
       >
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(submit)}>
           <div className="flex  items-center justify-between  gap-5 ">
             <NameFields
               register={register}
@@ -273,6 +270,7 @@ import InputNumberType from "@/app/[lang]/components/FormFields/InputNumberType"
               labelAr="Name AR"
               maxLength={20}
               isEditing={isEditing}
+              created={false}
             />
             <EditAndViewButton
               label="edit"
@@ -281,7 +279,7 @@ import InputNumberType from "@/app/[lang]/components/FormFields/InputNumberType"
             />
           </div>
 
-          <div className="my-3">
+          <div className="w-[50%]">
             <DescriptionFields
               register={register}
               errors={errors}
@@ -290,53 +288,57 @@ import InputNumberType from "@/app/[lang]/components/FormFields/InputNumberType"
               // maxLength={20}
               isEditing={isEditing}
             />
-          </div>
 
-          <InputNumberType registerName="pos_section_id" register={register} errors={errors} label="pos section id" type="number" isEditing={isEditing} />
+            <InputNumberType registerName="pos_section_id" register={register} errors={errors} label="pos section id" type="number" isEditing={isEditing} />
 
-          <MenuField
-            menuOptions={menuOptions}
-            isLoading={isLoadingMenus}
-            errorMenu={errorMenus}
-            errors={errors}
-            selectStyles={selectStyles(theme, color)}
-            control={control}
-            selectedMenu={selectedMenu}
-            isEditing={isEditing}
-          />
+            <MenuField
+              menuOptions={menuOptions}
+              isLoading={isLoadingMenus}
+              errorMenu={errorMenus}
+              errors={errors}
+              selectStyles={selectStyles(theme, color)}
+              control={control}
+              selectedMenu={selectedMenu}
+              isEditing={isEditing}
+            />
 
-          <ParentSectionSelect
-            sectionsOptions={sectionsOptions}
-            isLoading={isLoadingSections}
-            errorSection={errorSections}
-            selectStyles={selectStyles(theme, color)}
-            control={control}
-            errors={errors}
-            isEditing={isEditing}
-          />
-
-          <div className="flex items-center gap-2">
-            <StatusFields
+            <ParentSectionSelect
+              sectionsOptions={sectionsOptions}
+              isLoading={isLoadingSections}
+              errorSection={errorSections}
               isEditing={isEditing}
               control={control}
-              register={register}
-              name="status"
-              label="status"
-            />
-          </div>
-          <ImageUploadField
-            errors={errors}
-            isEditing={isEditing}
-            control={control}
-            fileInputRef={fileInputRef}
-            handleRemoveImage={handleRemoveImage}
-            imagePreview={imagePreview}
-            setImagePreview={setImagePreview}
-          />
+              errors={errors}
+              item={false}
+              name="parent"
+              loadingAssignItemToSection={false}
+            // onChangeSection={null}
 
-          {!isEditing && (
-            <SubmitButton label="Add section" isEditing={isEditing} loading={loadingUpdate} />
-          )}
+            />
+
+            <div className="flex items-center gap-2">
+              <StatusFields
+                isEditing={isEditing}
+                control={control}
+                register={register}
+                name="status"
+                label="status"
+              />
+            </div>
+            <ImageUploadField
+              errors={errors}
+              isEditing={isEditing}
+              control={control}
+              fileInputRef={fileInputRef}
+              handleRemoveImage={handleRemoveImage}
+              imagePreview={imagePreview}
+              setImagePreview={setImagePreview}
+            />
+
+            {!isEditing && (
+              <SubmitButton label="Add section" isEditing={isEditing} loading={loading} />
+            )}
+          </div>
         </form>
       </StatusHandler>
     </Card>

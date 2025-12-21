@@ -42,14 +42,13 @@ export const menuField = {
 
 export const ParentSectionSelect = {
   parent: z
-    .object({
-      value: z.number(),
-      label: z.string(),
-    })
-    .optional()
-    .nullable(),
+    .union([
+      z.object({ value: z.number(), label: z.string() }),
+      z.number(),
+      z.null(),
+    ])
+    .optional(),
 };
-
 
 export const sectionIdSelect = {
   section_id: z.object(
@@ -88,14 +87,9 @@ export const posSectionId = {
   )
 };
 
-// export const menuItemId = {
-//   menu_item_id: z.preprocess(
-//     (val) => (val === "" || val == null ? undefined : Number(val)),
-//     z.string().optional()
-//   )
-// };
 export const menuItemId = {
-  menu_item_id: z.string().optional()
+  // menu_item_id: z.string().optional()
+  menu_item_id: z.union([z.string(), z.number()]).optional()
 };
 
 export const imageField = {

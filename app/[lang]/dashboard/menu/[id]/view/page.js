@@ -25,6 +25,8 @@ import { useAuth } from "@/provider/TokenContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import toast from "react-hot-toast";
+import useUpdateResource from "@/hooks/useUpdateResource";
+import { buildLangObject } from "../../../(createResources)/buildLangObjectSubmitFun";
 
 function ViewAndEditMenu() {
   const { lang, id } = useParams();
@@ -182,6 +184,35 @@ function ViewAndEditMenu() {
     }
 
   };
+
+  const { submit, loading } = useUpdateResource({
+    resource: "menus",
+    id: id,
+    refetch: refetch,
+    redirectTo: `/${lang}/dashboard/menus`,
+    transformPayload: (data) => {
+      const restaurantId = data.restaurant_id?.value;
+      const cleanedData = Object.fromEntries(
+        Object.entries({
+          ...data,
+          ...(restaurantId && { restaurant_id: restaurantId }),
+        }).filter(([key, value]) =>
+          value !== null &&
+          value !== undefined &&
+          value !== '' &&
+          key !== 'image'
+        )
+      );
+      const { enName, arName, enDesc, arDesc, ...rest } = cleanedData;
+      const name = buildLangObject(enName, arName)
+      const description = buildLangObject(enDesc, arDesc)
+      return {
+        ...rest,
+        ...(name && { name }),
+        ...(description && { description }),
+      };
+    }
+  })
   const onEditChange = () => {
     setIsEditing((prev) => !prev);
   };
@@ -198,8 +229,8 @@ function ViewAndEditMenu() {
         errorMessage={`Error loading ${labelStatus} details`}
 
       >
-        <form onSubmit={handleSubmit(onSubmit)} >
-          <div className="flex  items-center justify-between   ">
+        <form onSubmit={handleSubmit(submit)} >
+          <div className="flex  items-center justify-between">
             <NameFields
               register={register}
               errors={errors}
@@ -207,13 +238,15 @@ function ViewAndEditMenu() {
               labelAr="Name AR"
               maxLength={20}
               isEditing={isEditing}
+                created={false}
             />
             <EditAndViewButton
               isEditing={isEditing}
               onEditChange={onEditChange}
             />
           </div>
-          <div className="my-3">
+          
+          <div className="w-[50%]">
             <DescriptionFields
               register={register}
               errors={errors}
@@ -223,41 +256,42 @@ function ViewAndEditMenu() {
               isEditing={isEditing}
             />
 
-          </div>
-          <RestaurantField
-            restaurantOptions={restaurantOptions}
-            selectStyles={selectStyles(theme, color)}
-            control={control}
-            register={register}
-            errors={errors}
-            isEditing={isEditing}
-          />
 
-          <div className="flex items-center gap-2 my-3">
-            <StatusFields
+            <RestaurantField
+              restaurantOptions={restaurantOptions}
+              selectStyles={selectStyles(theme, color)}
               control={control}
               register={register}
-              name="status"
+              errors={errors}
               isEditing={isEditing}
             />
-            <DefaultStatusFields
-              control={control}
-              register={register}
-              name="default"
-              isEditing={isEditing}
-            />
-          </div>
-          <ImageUploadField
-            errors={errors}
-            control={control}
-            fileInputRef={fileInputRef}
-            handleRemoveImage={handleRemoveImage}
-            imagePreview={imagePreview}
-            setImagePreview={setImagePreview}
-            isEditing={isEditing}
-          />
 
-          <SubmitButton label="Edit menu" isEditing={isEditing} loading={loadingUpdate} />
+            <div className="flex items-center justify-between gap-2">
+              <StatusFields
+                control={control}
+                register={register}
+                name="status"
+                isEditing={isEditing}
+              />
+              <DefaultStatusFields
+                control={control}
+                register={register}
+                name="default"
+                isEditing={isEditing}
+              />
+            </div>
+            <ImageUploadField
+              errors={errors}
+              control={control}
+              fileInputRef={fileInputRef}
+              handleRemoveImage={handleRemoveImage}
+              imagePreview={imagePreview}
+              setImagePreview={setImagePreview}
+              isEditing={isEditing}
+            />
+
+            <SubmitButton label="Edit menu" isEditing={isEditing} loading={loading} />
+          </div>
         </form>
       </StatusHandler>
     </Card>

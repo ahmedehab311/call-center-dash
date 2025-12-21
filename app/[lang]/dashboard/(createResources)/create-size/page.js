@@ -110,6 +110,7 @@ export default function CreateSize() {
                     labelEn="Name En"
                     labelAr="Name AR"
                     maxLength={20}
+                    created={true}
                 />
 
                 <ItemForSizeSelect

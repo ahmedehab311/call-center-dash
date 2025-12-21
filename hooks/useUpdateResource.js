@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import toast from 'react-hot-toast';
 import { useMutation } from '@tanstack/react-query';
+
 export default function useUpdateResource({
     resource,
     redirectTo,
@@ -22,7 +23,7 @@ export default function useUpdateResource({
 
         onSuccess: (res) => {
             toast.success(
-                res?.data?.messages?.[0] || 'Added Successfully!'
+                res?.data?.messages?.[0] || 'updated Successfully!'
             );
 
             refetch?.();

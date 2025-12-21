@@ -67,7 +67,8 @@ function CreateRestaurant() {
                     labelEn="Name En"
                     labelAr="Name AR"
                     maxLength={20}
-
+                    isEditing={false}
+                    created={true}
                 />
                 <StatusFields control={control} register={register} name="status" label="status" />
                 <ImageUploadField

@@ -7,8 +7,12 @@ export default function ParentSectionSelect({
   errors,
   sectionsOptions,
   control,
-  isLoading, errorSection, loadingAssignItemToSection,
-  isEditing, item = false, name, onChangeSection
+  isLoading,
+  errorSection,
+  loadingAssignItemToSection,
+  isEditing, item = false,
+  name
+  , onChangeSection
 }) {
   const { theme, color } = useThemeColor();
   const displayOptions =
@@ -35,7 +39,7 @@ export default function ParentSectionSelect({
               className="z-[100]"
               isDisabled={sectionsOptions?.length === 1 || isEditing || loadingAssignItemToSection}
               styles={selectStyles(theme, color)}
-              value={field.value}
+              value={field.value ?? null}
               onChange={(selected) => {
                 if (onChangeSection) {
                   onChangeSection(selected, field.onChange);

@@ -76,9 +76,7 @@ function ViewAndEditItem() {
   } = useForm({
     mode: "onSubmit",
     resolver: zodResolver(itemSchema),
-    // defaultValues: {
-    //   offer: 0
-    // },
+
   });
   console.log("errors", errors);
 
@@ -247,6 +245,7 @@ function ViewAndEditItem() {
                 labelAr="Name AR"
                 maxLength={20}
                 isEditing={isEditing}
+                created={false}
               />
               <EditAndViewButton
                 isEditing={isEditing}
@@ -254,54 +253,56 @@ function ViewAndEditItem() {
               />
 
             </div>
+            <div className="w-[50%]">
 
-            <DescriptionFields
-              register={register}
-              errors={errors}
-              labelEn="description En"
-              labelAr="description AR"
-              // maxLength={20} 
-              isEditing={isEditing}
-            />
-
-            <InputType registerName="menu_item_id" register={register} errors={errors} label="menu item id" type="string" isEditing={isEditing} />
-            <ParentSectionSelect
-              sectionsOptions={sectionsOptions}
-              isLoading={isLoadingAllSections}
-              errorSection={errorAllSections}
-              isEditing={isEditing}
-              control={control}
-              errors={errors}
-              item={true}
-              name="section_id"
-              loadingAssignItemToSection={loadingAssignItemToSection}
-              onChangeSection={handleSectionChange}
-            />
-
-            <div className="flex items-center gap-2">
-              <StatusFields
-                control={control}
+              <DescriptionFields
                 register={register}
+                errors={errors}
+                labelEn="description En"
+                labelAr="description AR"
+                // maxLength={20} 
                 isEditing={isEditing}
-                name="status"
-
               />
-              <StatusFields
-                control={control} register={register} name="offer" isEditing={isEditing} />
-            </div>
 
-            <ImageUploadField
-              errors={errors}
-              control={control}
-              fileInputRef={fileInputRef}
-              handleRemoveImage={handleRemoveImage}
-              imagePreview={imagePreview}
-              setImagePreview={setImagePreview}
-              isEditing={isEditing}
-            />
-            {!isEditing && (
-              <SubmitButton label="s" isEditing={isEditing} loading={loadingUpdate} />
-            )}
+              <InputType registerName="menu_item_id" register={register} errors={errors} label="menu item id" type="string" isEditing={isEditing} />
+              <ParentSectionSelect
+                sectionsOptions={sectionsOptions}
+                isLoading={isLoadingAllSections}
+                errorSection={errorAllSections}
+                isEditing={isEditing}
+                control={control}
+                errors={errors}
+                item={true}
+                name="section_id"
+                loadingAssignItemToSection={loadingAssignItemToSection}
+                onChangeSection={handleSectionChange}
+              />
+
+              <div className="flex items-center gap-2">
+                <StatusFields
+                  control={control}
+                  register={register}
+                  isEditing={isEditing}
+                  name="status"
+
+                />
+                <StatusFields
+                  control={control} register={register} name="offer" isEditing={isEditing} />
+              </div>
+
+              <ImageUploadField
+                errors={errors}
+                control={control}
+                fileInputRef={fileInputRef}
+                handleRemoveImage={handleRemoveImage}
+                imagePreview={imagePreview}
+                setImagePreview={setImagePreview}
+                isEditing={isEditing}
+              />
+              {!isEditing && (
+                <SubmitButton label="s" isEditing={isEditing} loading={loadingUpdate} />
+              )}
+            </div>
           </StatusHandler>
         </form>
       </Card>

@@ -24,10 +24,10 @@ import ItemForSizeSelect from "../../../../components/FormFields/ItemForSizeSele
 import { useAuth } from "@/provider/TokenContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import useUpdateResource from "@/hooks/useUpdateResource";
 export default function SiseForItem({ params: { lang } }) {
   const { id } = useParams();
   const { token } = useAuth();
-  const { menuId } = useParams();
   const { apiBaseUrl, subdomain } = useSubdomin();
   const isOnline = useOnlineStatus();
   const {
@@ -49,25 +49,11 @@ export default function SiseForItem({ params: { lang } }) {
     refetchAllItem,
   } = useSections(token, apiBaseUrl, "items");
 
-  const {
-    data: Restaurant,
-    isLoadingRestaurant,
-    errorRestaurant,
-    refetchRestaurant,
-  } = useSections(token, apiBaseUrl, "restaurants");
-
   const { theme, color } = useThemeColor();
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
-  const [trans, setTrans] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
-  const restaurantOptions =
-    Array.isArray(Restaurant) && Restaurant.length > 0
-      ? Restaurant.map((res) => ({
-        value: res.id,
-        label: res.name_en,
-      }))
-      : [];
+
   const AllItemOptions =
     Array.isArray(AllItem) && AllItem.length > 0
       ? AllItem.map((item) => ({
@@ -86,7 +72,7 @@ export default function SiseForItem({ params: { lang } }) {
     formState: { errors },
     setValue,
     watch,
-    ...rest
+    reset
   } = useForm({
     resolver: zodResolver(sizeShcema),
     defaultValues: {
@@ -105,7 +91,7 @@ export default function SiseForItem({ params: { lang } }) {
         setImagePreview(`${BASE_URL()}/${subdomain}/${Size.image}`);
       }
       if (Size.item) {
-        setValue("itemForSize", {
+        setValue("item_id", {
           value: Size.item.id,
           label: Size.item.name_en,
         });
@@ -121,30 +107,39 @@ export default function SiseForItem({ params: { lang } }) {
     }
   };
 
-  const cleanDataForApi = (data) => {
-    const cleanedPrices = Object.fromEntries(
-      Object.entries(data.prices || {}).filter(
-        ([_, value]) => !isNaN(value) && value !== null && value !== ''
-      )
-    );
-    const cleanedData = Object.fromEntries(
-      Object.entries({
-        ...data,
-        prices: cleanedPrices,
-      }).filter(
-        ([key, value]) =>
-          key !== 'image' && value !== null && value !== undefined && value !== ''
-      )
-    );
+  const { submit, loading } = useUpdateResource({
+    resource: "sizes",
+    id,
+    refetch,
+    redirectTo: `/${lang}/dashboard/sizes`,
+    transformPayload: (data) => {
+      const cleanedPrices = Object.fromEntries(
+        Object.entries(data.prices || {}).filter(
+          ([_, value]) =>
+            value !== null &&
+            value !== undefined &&
+            value !== '' &&
+            !isNaN(value)
+        )
+      );
 
-    return cleanedData;
-  };
+      const cleanedData = Object.fromEntries(
+        Object.entries({
+          ...data,
+          prices: cleanedPrices,
+        }).filter(
+          ([key, value]) =>
+            key !== 'image' &&
+            value !== null &&
+            value !== undefined &&
+            value !== ''
+        )
+      );
 
-  const onSubmit = (data) => {
-    console.log(data);
-    const finalData = cleanDataForApi(data);
-    console.log("finalData", finalData);
-  };
+      return cleanedData;
+    },
+  });
+
   const onEditChange = () => {
     setIsEditing((prev) => !prev);
   };
@@ -160,7 +155,7 @@ export default function SiseForItem({ params: { lang } }) {
         errorMessage={`Error loading size details`}
       >
 
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(submit)}>
           <div className="flex  items-center justify-between  gap-5 ">
             <NameFields
               register={register}
@@ -169,6 +164,7 @@ export default function SiseForItem({ params: { lang } }) {
               labelAr="Name AR"
               maxLength={20}
               isEditing={isEditing}
+              created={false}
             />
             <div className="my-3">
               <EditAndViewButton
@@ -177,48 +173,52 @@ export default function SiseForItem({ params: { lang } }) {
               />
             </div>
           </div>
-          <ItemForSizeSelect
-            control={control}
-            AllItemOptions={AllItemOptions}
-            selectStyles={selectStyles(theme, color)}
-            isEditing={isEditing}
-            register={register}
-            errors={errors}
-          />
-          <div className="mb-3">
-            <PriceField
-              label="Price"
-              name="price"
-              PriceLists={PriceLists}
+
+          <div className="w-[50%]">
+
+            <ItemForSizeSelect
+              control={control}
+              AllItemOptions={AllItemOptions}
+              selectStyles={selectStyles(theme, color)}
+              isEditing={isEditing}
               register={register}
               errors={errors}
-              isEditing={isEditing}
-              prices={Size?.prices}
-              error={errorPriceLists}
-              isLoading={isLoadingPriceLists}
             />
-          </div>
-          <MenuItemId register={register} errors={errors} isEditing={isEditing} />
+            <div className="mb-3">
+              <PriceField
+                label="Price"
+                name="price"
+                PriceLists={PriceLists}
+                register={register}
+                errors={errors}
+                isEditing={isEditing}
+                prices={Size?.prices}
+                error={errorPriceLists}
+                isLoading={isLoadingPriceLists}
+              />
+            </div>
+            <MenuItemId register={register} errors={errors} isEditing={isEditing} />
 
-          <div className="flex items-center gap-2">
-            <StatusFields
+            <div className="flex items-center gap-2">
+              <StatusFields
+                control={control}
+                register={register}
+                name="status"
+                isEditing={isEditing}
+              />
+            </div>
+            <ImageUploadField
+              errors={errors}
               control={control}
-              register={register}
-              name="status"
+              fileInputRef={fileInputRef}
+              handleRemoveImage={handleRemoveImage}
+              imagePreview={imagePreview}
+              setImagePreview={setImagePreview}
               isEditing={isEditing}
             />
-          </div>
-          <ImageUploadField
-            errors={errors}
-            control={control}
-            fileInputRef={fileInputRef}
-            handleRemoveImage={handleRemoveImage}
-            imagePreview={imagePreview}
-            setImagePreview={setImagePreview}
-            isEditing={isEditing}
-          />
 
-          <SubmitButton label="Edit menu" isEditing={isEditing} />
+            <SubmitButton label="Edit menu" isEditing={isEditing} loading={loading} />
+          </div>
         </form>
       </StatusHandler>
     </Card>

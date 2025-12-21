@@ -93,6 +93,7 @@ function CreateMenu() {
           labelEn="Name En"
           labelAr="Name AR"
           maxLength={20}
+          created={true}
         />
         <DescriptionFields
           register={register}
