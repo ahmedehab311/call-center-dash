@@ -255,14 +255,14 @@ const getLocalizedLinks = (language, userRoles = []) => {
           isHide: false,
           label: "callcenter",
         },
-        {
-          title: "Branches",
-          icon: GiftCard,
-          href: `/${language}/dashboard/branches`,
-          isOpen: false,
-          isHide: false,
-          label: "callcenter",
-        },
+        // {
+        //   title: "Branches",
+        //   icon: GiftCard,
+        //   href: `/${language}/dashboard/branches`,
+        //   isOpen: false,
+        //   isHide: false,
+        //   label: "callcenter",
+        // },
       ],
     },
   };

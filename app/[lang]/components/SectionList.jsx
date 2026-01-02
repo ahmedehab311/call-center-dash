@@ -49,10 +49,15 @@ function SectionList({
   const wasSearching = useRef(false);
   const itemsPerPage =
     pageSize === "all" ? filteredSections.length : parseInt(pageSize);
-  useEffect(() => {
-   if (searchTerm) {
+      useEffect(() => {
         setCurrentPage(0);
-    }
+      }, [searchTerm, filterOption, sortOption, pageSize]);
+    
+
+  useEffect(() => {
+  //  if (searchTerm) {
+  //       setCurrentPage(0);
+  //   }
 
     const updatedSections = applyFiltersAndSort({
       data: sections,

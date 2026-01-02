@@ -66,8 +66,12 @@ export default function ItemsList({
   const itemsPerPage =
     pageSize === "all" ? filteredItem.length : parseInt(pageSize);
   useEffect(() => {
-    // reset الصفحة هنا
     setCurrentPage(0);
+  }, [searchTerm, filterOption, sortOption, pageSize]);
+
+  useEffect(() => {
+    // reset الصفحة هنا
+    // setCurrentPage(0);
 
     const updatedSections = applyFiltersAndSort({
       data: Sections,
@@ -129,7 +133,6 @@ export default function ItemsList({
     },
   });
 
- 
   const { mutate: handleRestore } = useMutation({
     mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
@@ -137,7 +140,7 @@ export default function ItemsList({
       if (res?.success && Array.isArray(res.data.messages) && res.data.messages.length > 0) {
         toast.success(res.message || "Restored successfully");
         return res;
-      } 
+      }
     },
     onSuccess: () => {
       refetch();
@@ -164,7 +167,7 @@ export default function ItemsList({
       if (res?.success && Array.isArray(res.data.messages) && res.data.messages.length > 0) {
         toast.success(res.message || `${apis} status changed successfully`);
         return res;
-      } 
+      }
     },
     onSuccess: () => {
       refetch();
@@ -208,7 +211,7 @@ export default function ItemsList({
     }
     setIsSettingDefaultLoading(false);
   };
-  
+
   const offset = currentPage * itemsPerPage;
   const currentItems = filteredItem.slice(offset, offset + itemsPerPage);
   const pageCount = Math.ceil(filteredItem.length / itemsPerPage);

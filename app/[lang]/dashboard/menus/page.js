@@ -80,10 +80,13 @@ const Menu = ({ params: { lang } }) => {
   //   itemsPerPage,
   //   currentPage
   // );
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [searchTerm, filterOption, sortOption, pageSize]);
 
   useEffect(() => {
     // reset الصفحة هنا
-    setCurrentPage(0);
+    // setCurrentPage(0);
 
     const updatedSections = applyFiltersAndSort({
       data: Menus,

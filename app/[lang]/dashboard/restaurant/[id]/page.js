@@ -1,7 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
 import "@/app/[lang]/dashboard/items/main.css";
-import useTranslate from "@/hooks/useTranslate";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useOneSectionById, useSectionsById } from "../../sections/apisSection";
 import { useEffect, useState } from "react";
@@ -9,13 +8,11 @@ import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import ItemsList from "@/app/[lang]/components/ItemsList";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { useAuth } from "@/provider/TokenContext";
-import { useQueryClient } from "@tanstack/react-query";
 export default function RestaurantsForMenu({ params: { lang } }) {
     const { id } = useParams();
     const { token } = useAuth();
     const { apiBaseUrl, subdomain } = useSubdomin();
     const { updateBreadcrumbLabel } = useBreadcrumbHistory();
-    const { trans } = useTranslate(lang);
     const {
         data: Restaurants,
         isLoading,
@@ -24,12 +21,7 @@ export default function RestaurantsForMenu({ params: { lang } }) {
     } = useSectionsById(token, apiBaseUrl, "menus", "restaurant_id", id);
 
     // for breadcrumb
-    const {
-        data: Restaurant,
-        isLoading: load,
-        error: err,
-        refetch: ref,
-    } = useOneSectionById(token, apiBaseUrl, "restaurants", id);
+    const { data: Restaurant } = useOneSectionById(token, apiBaseUrl, "restaurants", id);
 
     const isOnline = useOnlineStatus();
     const [wasOffline, setWasOffline] = useState(false);
@@ -44,13 +36,6 @@ export default function RestaurantsForMenu({ params: { lang } }) {
         }
     }, [isOnline, wasOffline]);
     // for breadcrumb
-    // useEffect(() => {
-
-    //     if (Restaurant?.name_en) {
-    //         updateBreadcrumbLabel(`/en/dashboard/restaurant/${id}`, Restaurant.name_en);
-    //     }
-    // }, [Restaurant?.name_en, id]);
-
     useEffect(() => {
         if (Restaurant?.name_en) {
             updateBreadcrumbLabel(`/en/dashboard/restaurant/${id}`, Restaurant.name_en);
@@ -80,9 +65,9 @@ export default function RestaurantsForMenu({ params: { lang } }) {
             isInternalLoading={isInternalLoading}
             setIsInternalLoading={setIsInternalLoading}
             isDefaultForMenu={true}
-            navigate="restaurant"
+            navigate="menu"
             edit='menu'
-            pageType="restaurants"
+            pageType="menus"
             apis="menus"
             enter="sections"
         />
