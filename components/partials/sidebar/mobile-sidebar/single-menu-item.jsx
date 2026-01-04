@@ -30,7 +30,7 @@ const SingleMenuItem = ({ item, collapsed, lang , trans}) => {
 
 
   return (
-    <Link href={href} prefetch>
+    <Link href={href} >
       <>
         {collapsed ? (
           <div>

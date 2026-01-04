@@ -1347,7 +1347,6 @@ function CreateOrder({ params }) {
           isOld: false,
         });
       }
-
       // ✅ هنا بنفضي الكارت القديم ونحط الجديد
       setCartItems(updatedItems);
       localStorage.setItem("cartItems", JSON.stringify(updatedItems));
@@ -1358,7 +1357,6 @@ function CreateOrder({ params }) {
       toast.error("Failed to reorder. Please try again.");
     }
   };
-
 
   useEffect(() => {
     if (!selectedItem || isItemDialogOpen) return;
@@ -1451,7 +1449,7 @@ function CreateOrder({ params }) {
   };
 
   // banches
-
+  
   const [pendingBranch, setPendingBranch] = useState(null);
   const [showAlertBranch, setShowAlertBranch] = useState(false);
 
