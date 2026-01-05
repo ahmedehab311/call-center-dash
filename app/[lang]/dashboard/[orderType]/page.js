@@ -117,8 +117,20 @@ const createOrderSchema = z.object({
   startTime: z.string().optional(),
   insertcoupon: z.string().optional(),
   insertpoints: z.number().optional(),
-  discountValue: z.number().optional(),
-  discountPercentage: z.number().optional(),
+  discountValue: z.preprocess(
+    (val) =>
+      val === "" || val === null || val === undefined
+        ? undefined
+        : Number(val),
+    z.number().optional()
+  ),
+  discountPercentage: z.preprocess(
+    (val) =>
+      val === "" || val === null || val === undefined
+        ? undefined
+        : Number(val),
+    z.number().optional()
+  ),
   notes: z.string().optional(),
 });
 
@@ -146,11 +158,13 @@ function CreateOrder({ params }) {
     defaultValues: {
       orderpayment: 1,
       ordersource: "",
+      discountValue: "",
+      discountPercentage: "",
       notes: "",
     },
   });
   const language = localStorage.getItem("language") || "en";
-  // console.log("language order", language);
+  console.log("errorsCreateOrder", errorsCreateOrder);
   const { apiBaseUrl, subdomain } = useSubdomin();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -1789,6 +1803,10 @@ function CreateOrder({ params }) {
         address: selectedAddress?.id,
         area: selectedAddress?.area,
         notes: data.notes || "",
+        discount:
+          discountValue === "" || discountValue === null
+            ? undefined
+            : Number(discountValue),
         source: data.ordersource,
         status: data.orderstatus === 1 ? "pending" : "New",
         insertcoupon: data.insertcoupon,
@@ -1822,6 +1840,8 @@ function CreateOrder({ params }) {
             orderStatusOptions.length > 0 ? orderStatusOptions[0].value : "",
           orderpayment:
             orderPaymenyOptions.length > 0 ? orderPaymenyOptions[0].value : "",
+          discountValue: "",
+          discountPercentage: "",
         });
 
         setShowDateTime(false);
@@ -1933,7 +1953,8 @@ function CreateOrder({ params }) {
   const finalTotal = useMemo(() => {
     let total =
       selectedOrderType?.value === 2 ? totalAmount - Delivery : totalAmount;
-    return total - discountValue;
+    const discountNumeric = Number(discountValue) || 0;
+    return total - discountNumeric;
   }, [totalAmount, selectedOrderType, Delivery, discountValue]);
 
 
@@ -1944,12 +1965,16 @@ function CreateOrder({ params }) {
       if (value > totalAmount) {
         value = totalAmount;
       }
+      const percentageValue = Number(((value / totalAmount) * 100).toFixed(3));
       setDiscountValue(value);
-
-      setDiscountPercentage(Number(((value / totalAmount) * 100).toFixed(3)));
+      setDiscountPercentage(percentageValue);
+      setValueCreateOrder("discountValue", value);
+      setValueCreateOrder("discountPercentage", percentageValue);
     } else {
       setDiscountValue("");
       setDiscountPercentage("");
+      setValueCreateOrder("discountValue", undefined);
+      setValueCreateOrder("discountPercentage", undefined);
     }
   };
 
@@ -1960,12 +1985,16 @@ function CreateOrder({ params }) {
       if (value > 100) {
         value = 100;
       }
+      const valueFromPercentage = Number(((value / 100) * totalAmount).toFixed(3));
       setDiscountPercentage(value);
-
-      setDiscountValue(Number(((value / 100) * totalAmount).toFixed(3)));
+      setDiscountValue(valueFromPercentage);
+      setValueCreateOrder("discountPercentage", value);
+      setValueCreateOrder("discountValue", valueFromPercentage);
     } else {
       setDiscountPercentage("");
       setDiscountValue("");
+      setValueCreateOrder("discountPercentage", undefined);
+      setValueCreateOrder("discountValue", undefined);
     }
   };
 

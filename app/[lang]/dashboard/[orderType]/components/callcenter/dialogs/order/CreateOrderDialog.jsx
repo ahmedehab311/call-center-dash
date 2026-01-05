@@ -177,6 +177,7 @@ function CreateOrderDialog(prop) {
                   )}
                 />
               </div>
+              
               <div className="flex flex-col w-1/2">
                 <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
                   Order Type

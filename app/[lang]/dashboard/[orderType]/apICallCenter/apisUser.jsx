@@ -140,6 +140,7 @@ export const createOrder = async ({
   address,
   area,
   notes,
+  discount,
   source,
   status,
   insertcoupon,
@@ -207,10 +208,14 @@ export const createOrder = async ({
       JSON.stringify(formattedItems, null, 2)
     );
 
+    const discountQuery =
+      discount === 0 || discount
+        ? `&discount=${discount}`
+        : "";
     const apiUrl = `${apiBaseUrl}/callcenter/order/${isEditMode ? "update" : "create"
       }?api_token=${token}&orderId=${orderId}&orderCheck=${orderCheck}&lookup_id=${lookupId}&address=${address}&area=${area}&notes=${notes}&time=${time || ""
       }&source=${source}&status=${status}&payment=${payment}&coins=${insertpoints || "00.00"
-      }&lat=${lat}&lng=${lng}&delivery_type=${delivery_type}&restaurant=${restaurant}&branch=${branch}`;
+      }&lat=${lat}&lng=${lng}&delivery_type=${delivery_type}&restaurant=${restaurant}&branch=${branch}${discountQuery}`;
 
     console.log("Final API URL:", apiUrl);
   }
@@ -237,6 +242,9 @@ export const createOrder = async ({
           lng,
           delivery_type,
           restaurant,
+          ...(discount === 0 || discount
+            ? { discount }
+            : {}),
           ...(isEditMode ? { order_code: orderId, check_id: orderCheck } : {}),
         },
       }
