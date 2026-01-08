@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useTheme } from "next-themes";
 import Select from "react-select";
 import { Label } from "@radix-ui/react-label";
@@ -164,7 +164,6 @@ function CreateOrder({ params }) {
     },
   });
   const language = localStorage.getItem("language") || "en";
-  console.log("errorsCreateOrder", errorsCreateOrder);
   const { apiBaseUrl, subdomain } = useSubdomin();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -331,7 +330,7 @@ function CreateOrder({ params }) {
     onSuccess: (result) => {
       if (!result?.success) {
         setAllUserData(null);
-        console.log("result", result);
+        // console.log("result", result);
 
         setErrorSearchUser(result?.message || "No user found");
       } else {
@@ -516,33 +515,56 @@ function CreateOrder({ params }) {
   }, [selectedItem?.itemGroups]);
 
 
-  const newToggleGroup = (groupId, forceValue) => {
+  // const newToggleGroup = (groupId, forceValue) => {
+  //   setNewOpenGroups((prev) => {
+  //     const isNowOpen = forceValue !== undefined ? forceValue : !prev[groupId];
+  //     const ref = contentRefs.current[groupId];
+
+  //     if (ref) {
+  //       if (isNowOpen) {
+
+  //         const scrollHeight = ref.scrollHeight;
+  //         setHeights((prevHeights) => ({ ...prevHeights, [groupId]: `${scrollHeight}px` }));
+  //         setTimeout(() => {
+  //           setHeights((prevHeights) => ({ ...prevHeights, [groupId]: "auto" }));
+  //         }, 300);
+  //       } else {
+
+  //         const scrollHeight = ref.scrollHeight;
+  //         setHeights((prevHeights) => ({ ...prevHeights, [groupId]: `${scrollHeight}px` }));
+  //         requestAnimationFrame(() => {
+  //           setHeights((prevHeights) => ({ ...prevHeights, [groupId]: "0px" }));
+  //         });
+  //       }
+  //     }
+
+  //     return { ...prev, [groupId]: isNowOpen };
+  //   });
+  // };
+
+
+  const newToggleGroup = useCallback((groupId, forceValue) => {
+    const gid = String(groupId);
+
     setNewOpenGroups((prev) => {
-      const isNowOpen = forceValue !== undefined ? forceValue : !prev[groupId];
-      const ref = contentRefs.current[groupId];
+      const isNowOpen = forceValue !== undefined ? forceValue : !prev[gid];
+      const ref = contentRefs.current[gid];
 
       if (ref) {
         if (isNowOpen) {
-
           const scrollHeight = ref.scrollHeight;
-          setHeights((prevHeights) => ({ ...prevHeights, [groupId]: `${scrollHeight}px` }));
-          setTimeout(() => {
-            setHeights((prevHeights) => ({ ...prevHeights, [groupId]: "auto" }));
-          }, 300);
+          setHeights((h) => ({ ...h, [gid]: `${scrollHeight}px` }));
+          setTimeout(() => setHeights((h) => ({ ...h, [gid]: "auto" })), 300);
         } else {
-
-          const scrollHeight = ref.scrollHeight;
-          setHeights((prevHeights) => ({ ...prevHeights, [groupId]: `${scrollHeight}px` }));
-          requestAnimationFrame(() => {
-            setHeights((prevHeights) => ({ ...prevHeights, [groupId]: "0px" }));
-          });
+          const currentHeight = ref.scrollHeight;
+          setHeights((h) => ({ ...h, [gid]: `${currentHeight}px` }));
+          requestAnimationFrame(() => setHeights((h) => ({ ...h, [gid]: "0px" })));
         }
       }
 
-      return { ...prev, [groupId]: isNowOpen };
+      return { ...prev, [gid]: isNowOpen };
     });
-  };
-
+  }, []);
 
   const handleItemClick = async (item) => {
     // console.log("item", item);
@@ -696,7 +718,7 @@ function CreateOrder({ params }) {
 
     try {
       const response = await fetchViewItem(
-        savedBranch?.value || selectedBranchInSelected?.value,
+        savedBranch?.value || selectedBranchInSelected?.value || selectedUser?.address[0].branch[0].id,
         item.id,
         token,
         apiBaseUrl
@@ -938,11 +960,10 @@ function CreateOrder({ params }) {
 
       if (Array.isArray(items)) {
         const transformedItems = items.map((item) => {
-          const id = item?.info?.item_code;
+          // const id = item?.info?.item_code;
           const quantity = item?.count || 0;
           const basePrice = parseFloat(item?.info?.price?.price || 0);
 
-          // 🧮 حساب الإضافات size_condiments
           const condimentsTotal = (item?.size_condiments || []).reduce(
             (sum, cond) =>
               sum + (parseFloat(cond.price) || 0) * (cond.count || 1),
@@ -952,7 +973,7 @@ function CreateOrder({ params }) {
           const total = (basePrice + condimentsTotal) * quantity;
 
           return {
-            id: id ? `${id}` : undefined,
+            // id: id ? `${id}` : undefined,
             quantity,
             price: basePrice,
             selectedInfo:
@@ -1248,6 +1269,14 @@ function CreateOrder({ params }) {
     }
 
     setExtrasError("");
+    const selectedOptionFromGroups = (selectedItem?.itemGroups || [])
+      .filter((g) => g?.type === "option")
+      .flatMap((g) =>
+        (selectedItem?.selectedCondiments?.[g.id] || []).map((c) => ({
+          ...c,
+          quantity: c.quantity || 1,
+        }))
+      );
     const calculateTotal = () => {
       const basePrice =
         Number(
@@ -1299,6 +1328,8 @@ function CreateOrder({ params }) {
             cartId: selectedItem.cartId,
             selectedExtras: Object.values(selectedItem.selectedExtras || {}).flat(),
             selectedCondiments: selectedItem.selectedCondiments || {},
+            selectedoption: selectedOptionFromGroups,
+            selectedoptionId: selectedOptionFromGroups.map((o) => o.id),
             selectedIdSize: selectedItem.selectedIdSize,
             selectedInfo: selectedItem.selectedInfo,
           };
@@ -1316,8 +1347,10 @@ function CreateOrder({ params }) {
           sub_total: calculateTotal(),
           note: note,
           cartId: uuidv4(),
-          selectedCondiments: selectedItem.selectedCondiments || {}, // ← مهم جدًا
+          selectedCondiments: selectedItem.selectedCondiments || {},
           selectedExtras: Object.values(selectedItem.selectedExtras || {}).flat(),
+          selectedoption: selectedOptionFromGroups,
+          selectedoptionId: selectedOptionFromGroups.map((o) => o.id),
           selectedIdSize: selectedItem.selectedIdSize,
           selectedInfo: selectedItem.selectedInfo, isOld: false,
         },
@@ -1341,14 +1374,14 @@ function CreateOrder({ params }) {
       for (const orderItem of order.items) {
         const response = await fetchViewItem(
           branchId,
-          orderItem.item.id, // الـ sizeId اللي جه من الـ order
+          orderItem.item.id, 
           token,
           apiBaseUrl
         );
         const latestPrice = response?.info?.[0]?.price;
 
         updatedItems.push({
-          id: orderItem.item.id,
+          // id: orderItem.item.id,
           name: orderItem.item.name_en || orderItem.item.size_en,
           image: orderItem.item.image,
           quantity: orderItem.count,
@@ -1463,7 +1496,7 @@ function CreateOrder({ params }) {
   };
 
   // banches
-  
+
   const [pendingBranch, setPendingBranch] = useState(null);
   const [showAlertBranch, setShowAlertBranch] = useState(false);
 
@@ -1794,10 +1827,9 @@ function CreateOrder({ params }) {
   };
 
   const onSubmithandleCreateOrder = async (data) => {
-    console.log(" بيانات الطلب:", data);
     setLodaingCreateOrder(true);
 
-    try { 
+    try {
       await createOrder({
         lookupId: selectedUser?.id,
         address: selectedAddress?.id,
@@ -1878,7 +1910,7 @@ function CreateOrder({ params }) {
       localStorage.removeItem("order");
     }
   };
-  // console.log("isEditMode", isEditMode);
+  // console.log("cartItems", cartItems);
 
   const grandTotal = cartItems.reduce((sum, item) => {
     const basePrice = parseFloat(item.price) || 0;
@@ -2103,54 +2135,159 @@ function CreateOrder({ params }) {
   }, [queryClient]);
 
 
-  const handleSelectCondiment = (group, condiment) => {
-    setSelectedItem(prev => {
-      const groupSelected = prev.selectedCondiments[group.id] || [];
+  // const handleSelectCondiment = (group, condiment) => {
+  //   setSelectedItem(prev => {
+  //     const groupSelected = prev.selectedCondiments[group.id] || [];
 
-      // إذا كان option → اختر هذا فقط
+  //     // إذا كان option → اختر هذا فقط
+  //     if (group.type === "option") {
+  //       return {
+  //         ...prev,
+  //         selectedCondiments: {
+  //           ...prev.selectedCondiments,
+  //           [group.id]: [{ ...condiment, quantity: 1 }],
+  //         },
+  //         selectedCondimentsIds: [
+  //           ...new Set([
+  //             ...Object.values(prev.selectedCondiments).flat().map(c => c.id),
+  //             condiment.id,
+  //           ]),
+  //         ],
+  //       };
+  //     }
+
+  //     // extra → toggle الاختيار
+  //     const existing = groupSelected.find(c => c.id === condiment.id);
+  //     const totalInGroup = groupSelected.reduce((sum, c) => sum + (c.quantity || 0), 0);
+
+  //     // تحقق من max
+  //     if (!existing && group.max > 0 && totalInGroup >= group.max) return prev;
+
+  //     let updated;
+  //     if (existing) {
+  //       // إزالة إذا موجود
+  //       updated = groupSelected.filter(c => c.id !== condiment.id);
+  //     } else {
+  //       // إضافة جديد
+  //       updated = [...groupSelected, { ...condiment, quantity: 1 }];
+  //     }
+
+  //     return {
+  //       ...prev,
+  //       selectedCondiments: {
+  //         ...prev.selectedCondiments,
+  //         [group.id]: updated,
+  //       },
+  //       selectedCondimentsIds: [
+  //         ...new Set(Object.values({ ...prev.selectedCondiments, [group.id]: updated }).flat().map(c => c.id)),
+  //       ],
+  //     };
+  //   });
+  // };
+  // const handleSelectCondiment = (group, condiment) => {
+  //   const gid = String(group.id);
+
+  //   setSelectedItem((prev) => {
+  //     const prevSelected = prev.selectedCondiments || {};
+
+  //     // OPTION: max=1 => نخزن عنصر واحد فقط (quantity=1)
+  //     if (group.type === "option") {
+  //       return {
+  //         ...prev,
+  //         selectedCondiments: {
+  //           ...prevSelected,
+  //           [gid]: [{ ...condiment, quantity: 1 }],
+  //         },
+  //       };
+  //     }
+
+  //     // EXTRA: سيب منطقك الحالي هنا (بس مهم يكون immutable)
+  //     return prev;
+  //   });
+
+  //   // ✅ اقفل الجروب فورًا بعد الاختيار
+  //   if (group.type === "option" && Number(group.max) > 0) {
+  //     requestAnimationFrame(() => newToggleGroup(gid, false));
+  //   }
+  // };
+  const handleSelectCondiment = (group, condiment) => {
+    const gid = String(group.id);
+    const max = Number(group.max) || 0;
+
+    // هنحدد هل لازم نقفل الجروب بعد التحديث
+    let shouldClose = false;
+
+    setSelectedItem((prev) => {
+      const prevSelectedCondiments = prev.selectedCondiments || {};
+      const groupSelected = prevSelectedCondiments[gid] || [];
+
+      // ✅ OPTION: اختيار واحد فقط
       if (group.type === "option") {
+        const updated = [{ ...condiment, quantity: 1 }];
+
+        shouldClose = max > 0; // option غالبًا max=1
+
+        const nextSelectedCondiments = {
+          ...prevSelectedCondiments,
+          [gid]: updated,
+        };
+
         return {
           ...prev,
-          selectedCondiments: {
-            ...prev.selectedCondiments,
-            [group.id]: [{ ...condiment, quantity: 1 }],
-          },
+          selectedCondiments: nextSelectedCondiments,
           selectedCondimentsIds: [
-            ...new Set([
-              ...Object.values(prev.selectedCondiments).flat().map(c => c.id),
-              condiment.id,
-            ]),
+            ...new Set(Object.values(nextSelectedCondiments).flat().map((c) => c.id)),
           ],
         };
       }
 
-      // extra → toggle الاختيار
-      const existing = groupSelected.find(c => c.id === condiment.id);
-      const totalInGroup = groupSelected.reduce((sum, c) => sum + (c.quantity || 0), 0);
+      // ✅ EXTRA: toggle + enforce max
+      const existing = groupSelected.find((c) => c.id === condiment.id);
+      const totalInGroup = groupSelected.reduce(
+        (sum, c) => sum + (Number(c.quantity) || 0),
+        0
+      );
 
-      // تحقق من max
-      if (!existing && group.max > 0 && totalInGroup >= group.max) return prev;
+      // لو هيضيف جديد وجروب له max ومُكتمل
+      if (!existing && max > 0 && totalInGroup >= max) {
+        return prev;
+      }
 
       let updated;
       if (existing) {
-        // إزالة إذا موجود
-        updated = groupSelected.filter(c => c.id !== condiment.id);
+        updated = groupSelected.filter((c) => c.id !== condiment.id);
       } else {
-        // إضافة جديد
         updated = [...groupSelected, { ...condiment, quantity: 1 }];
       }
 
+      const nextTotal =
+        group.type === "extra"
+          ? updated.reduce((sum, c) => sum + (Number(c.quantity) || 0), 0)
+          : updated.length;
+
+      // ✅ لو بعد التحديث وصل للـ max اقفل الجروب ده
+      shouldClose = max > 0 && nextTotal >= max;
+
+      const nextSelectedCondiments = {
+        ...prevSelectedCondiments,
+        [gid]: updated,
+      };
+
       return {
         ...prev,
-        selectedCondiments: {
-          ...prev.selectedCondiments,
-          [group.id]: updated,
-        },
+        selectedCondiments: nextSelectedCondiments,
         selectedCondimentsIds: [
-          ...new Set(Object.values({ ...prev.selectedCondiments, [group.id]: updated }).flat().map(c => c.id)),
+          ...new Set(Object.values(nextSelectedCondiments).flat().map((c) => c.id)),
         ],
       };
     });
+
+    // ✅ اقفل الجروب بعد ما الاختيار يتم
+    if (max > 0) {
+      requestAnimationFrame(() => {
+        if (shouldClose) newToggleGroup(gid, false);
+      });
+    }
   };
 
   const orderProps = {
@@ -2216,6 +2353,8 @@ function CreateOrder({ params }) {
     newToggleGroup,
     contentRefs,
     heights,
+    setHeights,
+    setNewOpenGroups,
     handleSelectCondiment,
     setIsOpenMainOption,
     setIsOpen,
@@ -2798,6 +2937,16 @@ function CreateOrder({ params }) {
                       sum + parseFloat(extra?.price_en || 0),
                     0
                   ) || 0;
+                const nonOptionGroupIds = new Set(
+                  (item.itemGroups || [])
+                    .filter((g) => g?.type !== "option")
+                    .map((g) => String(g.id))
+                );
+                const displayCondiments = Object.entries(
+                  item.selectedCondiments || {}
+                ).flatMap(([groupId, condiments]) =>
+                  nonOptionGroupIds.has(String(groupId)) ? condiments : []
+                );
 
                 const itemPrice = parseFloat(item?.price || 0);
                 const itemQuantity = parseFloat(
@@ -2843,8 +2992,8 @@ function CreateOrder({ params }) {
                         </div>
                       )}
 
-                      {Object.values(item.selectedCondiments || {}).flat().map((condiment) => (
-                        <div key={item.id} className="flex justify-between items-center">
+                      {displayCondiments.map((condiment) => (
+                        <div key={`${item.cartId}-${condiment.id}`} className="flex justify-between items-center">
                           <span>{condiment.name}</span>
                           <span>
                             {condiment.quantity > 1 && `x${condiment.quantity} `}

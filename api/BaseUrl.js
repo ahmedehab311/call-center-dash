@@ -12,7 +12,8 @@ export const getSubdomain = () => {
   return parts.length > 2 ? parts[0] : "";
 };
 
-// carlos-delivery   
+// carlos-delivery
+// happyjoes-test
 // jwmarriott        ['giftCards']
-// demo              ['callcenter','giftCards'] 
+// demo              ['callcenter','giftCards']
 // valencia          ['callcenter','giftCards'] 

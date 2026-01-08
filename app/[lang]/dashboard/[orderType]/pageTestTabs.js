@@ -670,7 +670,7 @@ function CreateOrder({ params }) {
     }
 
   };
-
+  console.log("selectedCondiments", selectedCondiments)
   const handleEditItem = async (item) => {
     setNote(item.note || "");
     setCounter(item.quantity);
@@ -924,7 +924,7 @@ function CreateOrder({ params }) {
 
       if (Array.isArray(items)) {
         const transformedItems = items.map((item) => {
-          const id = item?.info?.item_code;
+          // const id = item?.info?.item_code;
           const quantity = item?.count || 0;
           const basePrice = parseFloat(item?.info?.price?.price || 0);
 
@@ -938,7 +938,7 @@ function CreateOrder({ params }) {
           const total = (basePrice + condimentsTotal) * quantity;
 
           return {
-            id: id ? `${id}` : undefined,
+            // id: id ? `${id}` : undefined,
             quantity,
             price: basePrice,
             selectedInfo:
@@ -1231,6 +1231,14 @@ function CreateOrder({ params }) {
     }
 
     setExtrasError("");
+    const selectedOptionFromGroups = (selectedItem?.itemGroups || [])
+      .filter((g) => g?.type === "option")
+      .flatMap((g) =>
+        (selectedItem?.selectedCondiments?.[g.id] || []).map((c) => ({
+          ...c,
+          quantity: c.quantity || 1,
+        }))
+      );
     const calculateTotal = () => {
       const basePrice =
         Number(
@@ -1282,6 +1290,8 @@ function CreateOrder({ params }) {
             cartId: selectedItem.cartId,
             selectedExtras: Object.values(selectedItem.selectedExtras || {}).flat(),
             selectedCondiments: selectedItem.selectedCondiments || {},
+            selectedoption: selectedOptionFromGroups,
+            selectedoptionId: selectedOptionFromGroups.map((o) => o.id),
             selectedIdSize: selectedItem.selectedIdSize,
             selectedInfo: selectedItem.selectedInfo,
           };
@@ -1294,7 +1304,7 @@ function CreateOrder({ params }) {
         ...prevItems,
         {
           ...selectedItem,
-          id: selectedItem.id,
+          // id: selectedItem.id,
           quantity: counter,
           total: calculateTotal(),
           sub_total: calculateTotal(),
@@ -2840,15 +2850,27 @@ function CreateOrder({ params }) {
                               </div>
                             )}
 
-                            {Object.values(item.selectedCondiments || {}).flat().map((condiment) => (
-                              <div key={item.id} className="flex justify-between items-center">
+                            {(() => {
+                              const nonOptionGroupIds = new Set(
+                                (item.itemGroups || [])
+                                  .filter((g) => g?.type !== "option")
+                                  .map((g) => String(g.id))
+                              );
+                              const displayCondiments = Object.entries(
+                                item.selectedCondiments || {}
+                              ).flatMap(([groupId, condiments]) =>
+                                nonOptionGroupIds.has(String(groupId)) ? condiments : []
+                              );
+                              return displayCondiments.map((condiment) => (
+                                <div key={`${item.cartId}-${condiment.id}`} className="flex justify-between items-center">
                                 <span>{condiment.name}</span>
                                 <span>
                                   {condiment.quantity > 1 && `x${condiment.quantity} `}
                                   {Number(condiment.price).toFixed(2)} EGP
                                 </span>
                               </div>
-                            ))}
+                              ));
+                            })()}
 
 
                             {/* If selectedExtras exist, show them. Else, fallback to size_condiments */}

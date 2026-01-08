@@ -32,6 +32,8 @@ function BaseTable({
                 />
                 <AddNavigationButton label={label} />
             </div>
+
+            <div className="table-branch"></div>
             <StatusHandler
                 refetch
                 isOnline={isOnline}

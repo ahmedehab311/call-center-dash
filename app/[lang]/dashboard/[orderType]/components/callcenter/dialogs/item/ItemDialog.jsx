@@ -31,6 +31,8 @@ function ItemDialog(prop) {
     newToggleGroup,
     contentRefs,
     heights,
+    setHeights,
+    setNewOpenGroups,
     handleSelectCondiment, setIsOpenMainOption, setIsOpen, setIsOpenMainExtra
   } = prop
 
@@ -49,6 +51,36 @@ function ItemDialog(prop) {
     }
 
   }, [isItemDialogOpen, handleAddToCart])
+
+  useEffect(() => {
+    if (!isItemDialogOpen) return;
+    if (!selectedItem?.itemGroups?.length) return;
+
+    // ✅ مفاتيح String
+    const initOpenGroups = {};
+    selectedItem.itemGroups.forEach((group) => {
+      const gid = String(group.id);
+      initOpenGroups[gid] = true;
+    });
+
+    setNewOpenGroups(initOpenGroups);
+
+    requestAnimationFrame(() => {
+      selectedItem.itemGroups.forEach((group) => {
+        const gid = String(group.id);
+        const ref = contentRefs.current[gid];
+        if (!ref) return;
+
+        const scrollHeight = ref.scrollHeight;
+        setHeights((prev) => ({ ...prev, [gid]: `${scrollHeight}px` }));
+
+        setTimeout(() => {
+          setHeights((prev) => ({ ...prev, [gid]: "auto" }));
+        }, 300);
+      });
+    });
+  }, [isItemDialogOpen, selectedItem?.itemGroups]);
+
   return (
     <Dialog
       open={isItemDialogOpen}
@@ -124,76 +156,7 @@ function ItemDialog(prop) {
         </div>
         <hr className="my-2" />
 
-        {/* <div className="flex flex-c gap-5">
-            {selectedItem?.info?.map((size, index) => (
-              <label
-                key={index}
-                className="flex items-center space-x-2 cursor-pointer"
-              >
-                <input
-                  type="radio"
-                  name="size"
-                  value={size?.size_en}
-                  checked={
-                    selectedItem?.selectedInfo === size?.size_en
-                  }
-                  onChange={() => {
-                    setIsOpenMainOption(true);
-                    setIsOpen(true);
-                    setIsOpenMainExtra(true);
-                    const newItemExtras =
-                      size?.size_condiments || [];
 
-                    const newExtraGroup = newItemExtras.find(
-                      (g) => g?.type === "extra"
-                    );
-                    const newOptionGroup = newItemExtras.find(
-                      (g) => g?.type === "option"
-                    );
-                    const newGroupRules = newExtraGroup
-                      ? {
-                        min: newExtraGroup?.min ?? 0,
-                        max: newExtraGroup?.max ?? 0,
-                      }
-                      : { min: 0, max: 0 };
-                    return setSelectedItem((prev) => ({
-                      ...prev,
-                      selectedInfo: size?.size_en,
-                      selectedIdSize: size?.id,
-                      price: size?.price?.price,
-                      availability:
-                        size?.availability?.availability,
-                      itemExtras: newItemExtras,
-                      extrasData: newExtraGroup?.condiments || [],
-                      optionSize:
-                        newOptionGroup?.condiments || [],
-                      groupNameSizes:
-                        newOptionGroup?.group_name || "",
-
-                      groupNameExtrasData:
-                        newExtraGroup?.group_name || "",
-                      selectedoption:
-                        newOptionGroup?.condiments?.length > 0
-                          ? [newOptionGroup.condiments[0]]
-                          : [],
-                      selectedoptionId:
-                        newOptionGroup?.condiments?.length > 0
-                          ? [newOptionGroup.condiments[0].id]
-                          : [],
-
-                      selectedItemExtras: [],
-                      selectedExtras: [],
-                      selectedExtrasIds: [],
-                      groupExtrasRules: newGroupRules,
-                    }));
-                  }}
-                />
-                <span>
-                  {size?.size_en}   {selectedItem?.availability && (<div>( {selectedItem.availability} )</div>)}
-                </span>
-              </label>
-            ))}
-          </div> */}
         <div className="flex flex-wrap gap-3">
           {selectedItem?.info?.map((size, index) => {
             const isActive = selectedItem?.selectedInfo === size?.size_en;
@@ -289,15 +252,15 @@ function ItemDialog(prop) {
         </div>
 
 
-        {selectedItem?.itemGroups?.map((group) => {
-          const groupMax = group?.max || 0;
-          const isOpen = newOpenGroups[group.id];
-
+        {selectedItem?.itemGroups?.map((group, index) => {
+          const gid = String(group.id);
+          const groupMax = Number(group?.max) || 0;
+          const isOpen = !!newOpenGroups?.[gid];
           return (
-            <div key={group.id} className="border rounded-lg overflow-hidden shadow-md mb-3">
+            <div key={`${gid}-${index}`} className="border rounded-lg overflow-hidden shadow-md mb-3">
               <div
                 className="p-3 bg--100 cursor-pointer flex gap-4 items-center"
-                onClick={() => newToggleGroup(group.id)}
+                onClick={() => newToggleGroup(gid)}
               >
                 <h3 className="font-bold text-[16px] text-black dark:text-white">
                   {group.group_name}
@@ -316,10 +279,10 @@ function ItemDialog(prop) {
               </div>
 
 
-              {(selectedItem?.selectedCondiments?.[group.id] || []).length > 0 && (
+              {(selectedItem?.selectedCondiments?.[gid] || []).length > 0 && (
                 <div className="p-3 -gray-50 border-t">
                   <span className="text-important font-medium">
-                    {selectedItem.selectedCondiments[group.id]
+                    {selectedItem.selectedCondiments[gid]
                       .map((extra) => `${extra.name}  ${extra.quantity > 1 ? 'x' : ""} ${extra.quantity > 1 ? extra.quantity : ""}`)
                       .join(", ")}
                   </span>
@@ -328,9 +291,9 @@ function ItemDialog(prop) {
 
 
               <div
-                ref={(el) => (contentRefs.current[group.id] = el)}
+                ref={(el) => (contentRefs.current[gid] = el)}
                 style={{
-                  height: heights[group.id] || "0px",
+                  height: heights[gid] || "0px",
                   overflow: "hidden",
                   transition: "height 0.2s ease",
                   padding: isOpen ? "12px" : "0",
@@ -339,18 +302,18 @@ function ItemDialog(prop) {
               >
                 {group?.condiments?.map((condiment) => {
                   const selected =
-                    (selectedItem.selectedCondiments?.[group.id] || []).find(
+                    (selectedItem.selectedCondiments?.[gid] || []).find(
                       (ex) => ex.id === condiment.id
                     );
 
                   // const quantity = selected?.quantity || 0;
 
                   const totalSelectedCount =
-                    (selectedItem.selectedCondiments?.[group.id] || []).reduce(
+                    (selectedItem.selectedCondiments?.[gid] || []).reduce(
                       (sum, ex) => sum + (ex.quantity || 0),
                       0
                     );
-                  const groupExtras = selectedItem.selectedCondiments?.[group.id] || [];
+                  const groupExtras = selectedItem.selectedCondiments?.[gid] || [];
                   const existing = groupExtras.find((ex) => ex.id === condiment.id);
                   const quantity = existing?.quantity || 0;
 
@@ -362,7 +325,7 @@ function ItemDialog(prop) {
                     >
                       <input
                         type={group.type === "option" ? "radio" : "checkbox"}
-                        name={`group-${group.id}`} // عشان الراديو يبقى مرتبط بنفس الجروب
+                        name={`group-${gid}`} // عشان الراديو يبقى مرتبط بنفس الجروب
                         checked={!!selected}
                         readOnly
                       />
@@ -384,7 +347,7 @@ function ItemDialog(prop) {
                                 if (quantity <= 0) return;
 
                                 setSelectedItem((prev) => {
-                                  const groupExtras = prev.selectedCondiments[group.id] || [];
+                                  const groupExtras = prev.selectedCondiments[gid] || [];
                                   const existing = groupExtras.find((ex) => ex.id === condiment.id);
                                   if (!existing) return prev;
 
@@ -401,13 +364,13 @@ function ItemDialog(prop) {
                                     ...prev,
                                     selectedCondiments: {
                                       ...prev.selectedCondiments,
-                                      [group.id]: updatedExtras.length > 0 ? updatedExtras : [],
+                                      [gid]: updatedExtras.length > 0 ? updatedExtras : [],
                                     },
                                     selectedCondimentsIds: [
                                       ...new Set(
                                         Object.values({
                                           ...prev.selectedCondiments,
-                                          [group.id]: updatedExtras.length > 0 ? updatedExtras : [],
+                                          [gid]: updatedExtras.length > 0 ? updatedExtras : [],
                                         })
                                           .flat()
                                           .map((ex) => ex.id)
@@ -433,7 +396,7 @@ function ItemDialog(prop) {
                               e.stopPropagation();
                               if (!selected) return;
                               setSelectedItem((prev) => {
-                                const groupExtras = prev.selectedCondiments[group.id] || [];
+                                const groupExtras = prev.selectedCondiments[gid] || [];
                                 const existing = groupExtras.find(
                                   (ex) => ex.id === condiment.id
                                 );
@@ -465,7 +428,7 @@ function ItemDialog(prop) {
 
                                 const newSelectedExtras = {
                                   ...prev.selectedCondiments,
-                                  [group.id]: updatedExtras,
+                                  [gid]: updatedExtras,
                                 };
 
                                 return {
@@ -489,8 +452,6 @@ function ItemDialog(prop) {
             </div>
           );
         })}
-
-
 
         <div className="sticky  flex flex-col lg:flex-row lg:items-center gap-2 my-4">
           <Label className="lg:min-w-[100px]">Note:</Label>

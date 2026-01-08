@@ -28,14 +28,13 @@ function CartItem({ cartItems, setCartItems, isEditMode,handleNoteChange ,handle
                         (sum, extra) => sum + parseFloat(extra?.price_en || 0),
                         0
                       ) || 0;
-
                     const itemPrice = parseFloat(item?.price || 0);
                     const itemQuantity = parseFloat(item?.quantity || 0);
                     const total = itemPrice * itemQuantity;
                     const itemTotal = total + extrasTotal;
 
                     return (
-                      <div key={item.id} className="p-2 mb-4">
+                      <div key={item.cartId} className="p-2 mb-4">
                         <div className="flex justify-between gap-2 pb-2 mb-1">
                           <span className="text-center break-words whitespace-nowrap overflow-hidden text-[14px] font-semibold">
                             {item.selectedInfo}
