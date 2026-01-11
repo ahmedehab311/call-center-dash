@@ -489,41 +489,6 @@ function ItemDialog(prop) {
             </div>
           </div>
           <div className="flex justify-between items-center">
-            {/* <div className="text-sm font-semibold flex flex-wrap max-w-[500px]">
-              <p className="text-gray-500 ml-3 ">
-                {(selectedItem?.selectedoption || [])
-                  .map((option) => option.name)
-                  .join(", ")}
-
-                {selectedItem?.selectedoption?.length > 0 &&
-                  selectedItem?.selectedExtras?.length > 0 &&
-                  ", "}
-
-                {Object.values(selectedItem?.selectedExtras || {})
-                  .flat()
-                  .map((extra) =>
-                    extra.quantity > 1
-                      ? `${extra.name} x${extra.quantity}`
-                      : `${extra.name}`
-                  )
-                  .join(", ")}
-
-
-                {selectedItem?.selectedMainExtras?.length > 0 &&
-                  (selectedItem?.selectedoption?.length > 0 ||
-                    selectedItem?.selectedExtras?.length > 0) &&
-                  ", "}
-
-                {(selectedItem?.selectedMainExtras || [])
-                  .map((extra) =>
-                    extra.quantity > 1
-                      ? `${extra.name} x${extra.quantity}`
-                      : `${extra.name}`
-                  )
-                  .join(", ")}
-              </p>
-            </div>
-             */}
             <div className="text-sm font-semibold flex flex-wrap max-w-[500px]">
               <p className="text-gray-500 ml-3">
                 {Object.values(selectedItem?.selectedCondiments || {})
