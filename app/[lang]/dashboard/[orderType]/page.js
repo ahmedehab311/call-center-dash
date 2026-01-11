@@ -617,6 +617,7 @@ function CreateOrder({ params }) {
         token,
         apiBaseUrl
       );
+      console.log("response", response)
 
       if (response?.response === false) {
         setMassegeInvaildToken(response.message);
@@ -710,7 +711,9 @@ function CreateOrder({ params }) {
   };
 
   const handleEditItem = async (item) => {
+    console.log("item", item)
     setNote(item.note || "");
+
     setCounter(item.quantity);
     setTotalExtrasPrice(0);
     setIsEditingSelectedItem(true);
@@ -725,7 +728,7 @@ function CreateOrder({ params }) {
         token,
         apiBaseUrl
       );
-
+      console.log("response", response)
       if (response?.response === false) {
         setMassegeInvaildToken(response.message);
         return;
@@ -759,6 +762,43 @@ function CreateOrder({ params }) {
           ...sizeExtras,
           ...itemExtras,
         ];
+
+        const buildSelectedCondimentsFromSize = (normalizedGroups, sizeCondimentsArr) => {
+          const selected = {}; // { [groupId]: [{id,name,price,quantity}] }
+
+          const arr = Array.isArray(sizeCondimentsArr) ? sizeCondimentsArr : [];
+
+          for (const sc of arr) {
+            const condimentId = Number(sc?.condiment_id);
+            const qty = Number(sc?.count) || 1;
+
+            // دور على الجروب اللي فيه الـ condiment ده
+            const group = normalizedGroups.find(g =>
+              (g.condiments || []).some(c => Number(c.id) === condimentId)
+            );
+            if (!group) continue;
+
+            const gid = String(group.id);
+
+            const condiment = (group.condiments || []).find(c => Number(c.id) === condimentId);
+            if (!condiment) continue;
+
+            if (!selected[gid]) selected[gid] = [];
+
+            // لو نفس الـ condiment اتكرر (count ممكن يكون 2 أو element مكرر) نجمعهم
+            const existing = selected[gid].find(x => Number(x.id) === condimentId);
+            if (existing) {
+              existing.quantity += qty;
+            } else {
+              selected[gid].push({
+                ...condiment,
+                quantity: qty,
+              });
+            }
+          }
+
+          return selected;
+        };
         const normalizedGroups = itemGroups.map((g) => ({
           id: g.id,
           group_name: g.group_name || g.name || "",
@@ -773,6 +813,12 @@ function CreateOrder({ params }) {
             max: Number(c.max ?? 1),
           })),
         }));
+        const initialSelectedCondiments =
+          cartItem?.selectedCondiments && Object.keys(cartItem.selectedCondiments).length > 0
+            ? cartItem.selectedCondiments
+            : buildSelectedCondimentsFromSize(normalizedGroups, cartItem?.size_condiments);
+
+
 
         const total = Number(cartItem.total || selectedSizeInfo?.price?.price || 0);
         setSelectedItem({
@@ -791,10 +837,21 @@ function CreateOrder({ params }) {
           selectedoption: cartItem.selectedoption || [],
           selectedoptionId: cartItem.selectedoption?.map((o) => o.id) || [],
           itemGroups: normalizedGroups,
-          selectedCondiments: cartItem.selectedCondiments || {},
+          // selectedCondiments: cartItem.selectedCondiments || {},
+          selectedCondimentsIds: Array.from(
+            new Set(
+              Object.values(initialSelectedCondiments || {})
+                .flat()
+                .map((x) => x.id)
+            )
+          ),
+          selectedCondiments: initialSelectedCondiments || {},
           quantity: cartItem.quantity || 1,
+          note: cartItem?.note || "",
+
           total,
           sub_total: total,
+
         });
         setIsItemDialogOpen(true);
       }
@@ -960,7 +1017,7 @@ function CreateOrder({ params }) {
 
       if (Array.isArray(items)) {
         const transformedItems = items.map((item) => {
-          // const id = item?.info?.item_code;
+          const id = item?.info?.item_code;
           const quantity = item?.count || 0;
           const basePrice = parseFloat(item?.info?.price?.price || 0);
 
@@ -973,7 +1030,7 @@ function CreateOrder({ params }) {
           const total = (basePrice + condimentsTotal) * quantity;
 
           return {
-            // id: id ? `${id}` : undefined,
+            id: id ? `${id}` : undefined,
             quantity,
             price: basePrice,
             selectedInfo:
@@ -1408,22 +1465,33 @@ function CreateOrder({ params }) {
     }
   };
 
-  useEffect(() => {
-    if (!selectedItem || isItemDialogOpen) return;
+  // useEffect(() => {
+  //   if (!selectedItem || isItemDialogOpen) return;
 
-    setCartItems((prevItems) =>
-      prevItems.map((item) =>
-        item.cartId === selectedItem.cartId
-          ? {
-            ...item,
-            quantity: counter,
-            total: counter * item.price,
-            note: note,
-          }
-          : item
+  //   setCartItems((prevItems) =>
+  //     prevItems.map((item) =>
+  //       item.cartId === selectedItem.cartId
+  //         ? {
+  //           ...item,
+  //           quantity: counter,
+  //           total: counter * item.price,
+  //           note: note,
+  //         }
+  //         : item
+  //     )
+  //   );
+  // }, [counter, note, isItemDialogOpen]);
+  useEffect(() => {
+    if (!selectedItem || !isItemDialogOpen) return;
+
+    setCartItems((prev) =>
+      prev.map((it) =>
+        it.cartId === selectedItem.cartId
+          ? { ...it, quantity: counter, total: counter * it.price }
+          : it
       )
     );
-  }, [counter, note, isItemDialogOpen]);
+  }, [counter, isItemDialogOpen, selectedItem?.cartId]);
   const handleNoteChange = (e, cartId) => {
     const newNote = e.target.value;
 
@@ -2966,11 +3034,45 @@ function CreateOrder({ params }) {
                     .filter((g) => g?.type !== "option")
                     .map((g) => String(g.id))
                 );
-                const displayCondiments = Object.entries(
-                  item.selectedCondiments || {}
-                ).flatMap(([groupId, condiments]) =>
-                  nonOptionGroupIds.has(String(groupId)) ? condiments : []
-                );
+
+
+                const getDisplayCondiments = (item) => {
+                  // 1) PRIORITY: selectedCondiments (object groups)
+                  const sc = item?.selectedCondiments;
+                  if (sc && typeof sc === "object" && !Array.isArray(sc) && Object.keys(sc).length > 0) {
+                    const all = [];
+                    for (const k in sc) {
+                      const arr = sc[k];
+                      if (Array.isArray(arr)) all.push(...arr);
+                    }
+                    return all.map((c) => ({
+                      id: c?.id,
+                      name: c?.name,
+                      price: Number(c?.price) || 0,
+                      quantity: Number(c?.quantity) || 1,
+                    }));
+                  }
+
+                  // 2) FALLBACK: size_condiments (array)
+                  if (Array.isArray(item?.size_condiments) && item.size_condiments.length > 0) {
+                    return item.size_condiments.map((c) => ({
+                      id: c?.condiment_id,
+                      name: c?.condiment_info?.name ?? c?.condiment_info?.name_en ?? "",
+                      price: Number(c?.price) || Number(c?.condiment_info?.price) || 0,
+                      quantity: Number(c?.count) || 1,
+                    }));
+                  }
+
+                  return [];
+                };
+
+
+                let displayCondiments = getDisplayCondiments(item);
+                // const displayCondiments = Object.entries(
+                //   item.selectedCondiments || {}
+                // ).flatMap(([groupId, condiments]) =>
+                //   nonOptionGroupIds.has(String(groupId)) ? condiments : []
+                // );
 
                 const itemPrice = parseFloat(item?.price || 0);
                 const itemQuantity = parseFloat(
@@ -2992,7 +3094,7 @@ function CreateOrder({ params }) {
                     </div>
                     <div className="mt-1 flex flex-col gap-1 text-xs text-gray-700 dark:text-gray-300">
                       {/* Option */}
-                      {Array.isArray(item?.selectedoption) && item.selectedoption.length > 0 && (
+                      {/* {Array.isArray(item?.selectedoption) && item.selectedoption.length > 0 && (
                         <div>
                           <div className="flex justify-between items-center">
                             {item?.selectedoption?.map((opt, i) => (
@@ -3001,9 +3103,6 @@ function CreateOrder({ params }) {
                                   {opt.name}
                                 </span>
                                 <div className="flex items-center gap-2">
-                                  {/* <span className="text-center">
-                                    ×1
-                                  </span> */}
                                   {(
                                     Number(opt?.price) || 0
                                   ).toFixed(2)}{" "}
@@ -3012,9 +3111,8 @@ function CreateOrder({ params }) {
                               </React.Fragment>
                             ))}
                           </div>
-                          {/* <span className="text-end">{(extra.price * extra.quantity)?.toFixed(2)} EGP</span> */}
                         </div>
-                      )}
+                      )} */}
 
                       {displayCondiments.map((condiment) => (
                         <div key={`${item.cartId}-${condiment.id}`} className="flex justify-between items-center">
@@ -3031,7 +3129,63 @@ function CreateOrder({ params }) {
 
                     </div>
 
-                  
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="my-2 w-full">
+                        <Input
+                          type="text"
+                          value={item.note || ""}
+                          onChange={(e) => handleNoteChange(e, item.cartId)}
+
+                          placeholder="No note added"
+
+                        />
+                      </div>
+                      <div className="flex items-center">
+                        <button
+                          onClick={() =>
+                            handleDecreaseTable(item.cartId)
+                          }
+                          className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
+                        >
+                          -
+                        </button>
+
+                        <input
+                          type="number"
+                          step="0.001"
+                          value={item.quantity}
+                          onChange={(e) => {
+                            let value = parseFloat(e.target.value);
+                            if (isNaN(value) || value < 1) {
+                              value = 1;
+                            }
+                            setCartItems((prevItems) =>
+                              prevItems.map((i) =>
+                                i.cartId === item.cartId
+                                  ? {
+                                    ...i,
+                                    quantity: value,
+                                    total: value * i.price,
+                                  }
+                                  : i
+                              )
+                            );
+                            // if (!isNaN(value) && value >= 0.1) {
+                            // }
+                          }}
+                          className="w-12 text-center border border-gray-300 rounded-[6px] mx-1"
+                        />
+
+                        <button
+                          onClick={() =>
+                            handleIncreaseTable(item.cartId)
+                          }
+                          className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
 
                     <div className="flex justify-between items-center">
                       <div className="flex ml-1  items-center">
