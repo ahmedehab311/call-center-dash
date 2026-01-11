@@ -995,7 +995,7 @@ function CreateOrder({ params }) {
         console.log("No valid items array found in parsedOrder.");
       }
     }
-  }, [selectedUser, branchOptions]);
+  }, [selectedUser, branchOptions, isEditMode, orderData, isLoadingUserDataForSerach]);
   useEffect(() => {
     if (isEditMode && deliveryTypeFromOrder && !deliveryMethodHasBeenSet) {
       const deliveryTypeFromOrder =
@@ -1362,9 +1362,9 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
-  // console.log("cartItems", cartItems);
+  console.log("cartItems", cartItems);
 
-  // console.log("selectedItem", selectedItem);
+  console.log("selectedItem", selectedItem);
 
 
   const handleReorder = async (order) => {
@@ -1613,12 +1613,12 @@ function CreateOrder({ params }) {
         setSelectedBranchName("");
         setSelectedBranchInSelected(null);
         setSelectedBranchId(null);
+        setCartItems([]);
       }
     }
 
     prevUserRef.current = selectedUser;
-    setCartItems([]);
-  }, [selectedUser]);
+  }, [selectedUser, isEditMode]);
 
   useEffect(() => {
     setIsBranchManuallySelected(!!selectedBranchId);
@@ -1915,49 +1915,70 @@ function CreateOrder({ params }) {
   };
   // console.log("cartItems", cartItems);
 
+  // const grandTotal = cartItems.reduce((sum, item) => {
+  //   const basePrice = parseFloat(item.price) || 0;
+  //   const quantity = parseFloat(item.quantity) || 0;
+
+  //   let extrasTotal = 0;
+  //   let optionTotal = 0;
+  //   let mainExtrasTotal = 0;
+
+  //   // 🟡 الحالة الأولى: size_condiments موجودة
+  //   if (Array.isArray(item.size_condiments) && item.size_condiments.length > 0) {
+  //     const sizeCondimentsTotal = item.size_condiments.reduce(
+  //       (acc, cond) =>
+  //         acc + (parseFloat(cond.price) || 0) * (cond.count || 1),
+  //       0
+  //     );
+  //     const itemTotal = (basePrice + sizeCondimentsTotal) * quantity;
+  //     return sum + itemTotal;
+  //   }
+
+  //   // 🟢 الحالة الثانية: نحسب من selectedExtras و options
+  //   extrasTotal =
+  //     item.selectedExtras?.reduce(
+  //       (acc, extra) =>
+  //         acc + (parseFloat(extra.price) || 0) * (extra.quantity || 1),
+  //       0
+  //     ) || 0;
+
+  //   optionTotal =
+  //     (Array.isArray(item.selectedoption)
+  //       ? item.selectedoption.reduce(
+  //         (acc, option) => acc + (parseFloat(option.price) || 0),
+  //         0
+  //       )
+  //       : 0);
+
+  //   mainExtrasTotal =
+  //     item.selectedMainExtras?.reduce(
+  //       (acc, extra) => acc + (parseFloat(extra.price) || 0),
+  //       0
+  //     ) || 0;
+
+  //   const itemTotal =
+  //     (basePrice + extrasTotal + optionTotal + mainExtrasTotal) * quantity;
+
+  //   return sum + itemTotal;
+  // }, 0);
   const grandTotal = cartItems.reduce((sum, item) => {
-    const basePrice = parseFloat(item.price) || 0;
-    const quantity = parseFloat(item.quantity) || 0;
+    const basePrice = Number(item?.price) || 0;
+    const quantity = Number(item?.quantity) || 1;
 
-    let extrasTotal = 0;
-    let optionTotal = 0;
-    let mainExtrasTotal = 0;
+    const condimentsObj = item?.selectedCondiments;
 
-    // 🟡 الحالة الأولى: size_condiments موجودة
-    if (Array.isArray(item.size_condiments) && item.size_condiments.length > 0) {
-      const sizeCondimentsTotal = item.size_condiments.reduce(
-        (acc, cond) =>
-          acc + (parseFloat(cond.price) || 0) * (cond.count || 1),
-        0
-      );
-      const itemTotal = (basePrice + sizeCondimentsTotal) * quantity;
-      return sum + itemTotal;
-    }
+    const condimentsTotal =
+      condimentsObj && typeof condimentsObj === "object"
+        ? Object.values(condimentsObj)
+          .flat()
+          .reduce((acc, c) => {
+            const price = Number(c?.price) || 0;
+            const qty = Number(c?.quantity) || 1;
+            return acc + price * qty;
+          }, 0)
+        : 0;
 
-    // 🟢 الحالة الثانية: نحسب من selectedExtras و options
-    extrasTotal =
-      item.selectedExtras?.reduce(
-        (acc, extra) =>
-          acc + (parseFloat(extra.price) || 0) * (extra.quantity || 1),
-        0
-      ) || 0;
-
-    optionTotal =
-      (Array.isArray(item.selectedoption)
-        ? item.selectedoption.reduce(
-          (acc, option) => acc + (parseFloat(option.price) || 0),
-          0
-        )
-        : 0);
-
-    mainExtrasTotal =
-      item.selectedMainExtras?.reduce(
-        (acc, extra) => acc + (parseFloat(extra.price) || 0),
-        0
-      ) || 0;
-
-    const itemTotal =
-      (basePrice + extrasTotal + optionTotal + mainExtrasTotal) * quantity;
+    const itemTotal = (basePrice + condimentsTotal) * quantity;
 
     return sum + itemTotal;
   }, 0);
@@ -2980,9 +3001,9 @@ function CreateOrder({ params }) {
                                   {opt.name}
                                 </span>
                                 <div className="flex items-center gap-2">
-                                  <span className="text-center">
+                                  {/* <span className="text-center">
                                     ×1
-                                  </span>
+                                  </span> */}
                                   {(
                                     Number(opt?.price) || 0
                                   ).toFixed(2)}{" "}
@@ -2999,7 +3020,9 @@ function CreateOrder({ params }) {
                         <div key={`${item.cartId}-${condiment.id}`} className="flex justify-between items-center">
                           <span>{condiment.name}</span>
                           <span className="flex items-center gap-2">
-                            <span> {`x${condiment.quantity} `}</span>
+                            {condiment.quantity > 1 && (
+                              <span> {`x${condiment.quantity} `}</span>
+                            )}
                             {Number(condiment.price).toFixed(2)} EGP
                           </span>
                         </div>
@@ -3008,63 +3031,7 @@ function CreateOrder({ params }) {
 
                     </div>
 
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="my-2 w-full">
-                        <Input
-                          type="text"
-                          value={item.note || ""}
-                          onChange={(e) => handleNoteChange(e, item.cartId)}
-
-                          placeholder="No note added"
-
-                        />
-                      </div>
-                      <div className="flex items-center">
-                        <button
-                          onClick={() =>
-                            handleDecreaseTable(item.cartId)
-                          }
-                          className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
-                        >
-                          -
-                        </button>
-
-                        <input
-                          type="number"
-                          step="0.001"
-                          value={item.quantity}
-                          onChange={(e) => {
-                            let value = parseFloat(e.target.value);
-                            if (isNaN(value) || value < 1) {
-                              value = 1;
-                            }
-                            setCartItems((prevItems) =>
-                              prevItems.map((i) =>
-                                i.cartId === item.cartId
-                                  ? {
-                                    ...i,
-                                    quantity: value,
-                                    total: value * i.price,
-                                  }
-                                  : i
-                              )
-                            );
-                            // if (!isNaN(value) && value >= 0.1) {
-                            // }
-                          }}
-                          className="w-12 text-center border border-gray-300 rounded-[6px] mx-1"
-                        />
-
-                        <button
-                          onClick={() =>
-                            handleIncreaseTable(item.cartId)
-                          }
-                          className="text-gray-800 dark:text-gray-200 hover:text-gray-600 dark:hover:text-gray-400"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
+                  
 
                     <div className="flex justify-between items-center">
                       <div className="flex ml-1  items-center">
@@ -3079,7 +3046,7 @@ function CreateOrder({ params }) {
                       </div>
 
 
-                      <span>
+                      {/* <span>
                         {(() => {
                           const noExtras =
                             (item.selectedExtras?.length || 0) === 0 &&
@@ -3124,6 +3091,30 @@ function CreateOrder({ params }) {
                           // );
 
                           const total = (basePrice + optionsTotal + extrasTotal + mainExtrasTotal) * quantity;
+
+                          return `${total.toFixed(2)} EGP`;
+                        })()}
+                      </span> */}
+                      <span>
+                        {(() => {
+                          const basePrice = Number(item?.price) || 0;
+                          const quantity = Number(item?.quantity) || 0;
+
+                          // selectedCondiments: { 1: [...], 6: [...], 13: [...] }
+                          const condimentsObj = item?.selectedCondiments;
+
+                          const allCondiments = condimentsObj && typeof condimentsObj === "object"
+                            ? Object.values(condimentsObj).flat()   // flatten كل الجروبات
+                            : [];
+
+                          // لو عندك quantity جوه كل extra استخدمه، غير كده اعتبره 1
+                          const condimentsTotal = allCondiments.reduce((sum, c) => {
+                            const p = Number(c?.price) || 0;
+                            const q = Number(c?.quantity) || 1;
+                            return sum + (p * q);
+                          }, 0);
+
+                          const total = (basePrice + condimentsTotal) * quantity;
 
                           return `${total.toFixed(2)} EGP`;
                         })()}

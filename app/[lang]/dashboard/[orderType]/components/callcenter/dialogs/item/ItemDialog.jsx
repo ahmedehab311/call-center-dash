@@ -80,6 +80,18 @@ function ItemDialog(prop) {
       });
     });
   }, [isItemDialogOpen, selectedItem?.itemGroups]);
+  const calcCondimentsTotal = (item) => {
+    const obj = item?.selectedCondiments;
+    if (!obj || typeof obj !== "object") return 0;
+
+    const list = Object.values(obj).flat();
+
+    return list.reduce((sum, c) => {
+      const p = Number(c?.price) || 0;
+      const q = Number(c?.quantity) || 1; // لو مفيش quantity اعتبرها 1
+      return sum + p * q;
+    }, 0);
+  };
 
   return (
     <Dialog
@@ -489,13 +501,21 @@ function ItemDialog(prop) {
               <p className="text-sm font-semibold mr-1">
                 Subtoal:{" "}
               </p>
-              <p className="text-sm font-semibold mr-1">
+              {/* <p className="text-sm font-semibold mr-1">
                 {(
                   (selectedItem?.price + totalExtrasPrices +
                     totalOptionPrices +
                     totalMainExtrasPrices) * counter
 
                 ).toFixed(2)}
+              </p> */}
+              <p className="text-sm font-semibold mr-1">
+                {(() => {
+                  const basePrice = Number(selectedItem?.price) || 0;
+                  const qty = Number(counter) || 0;
+                  const condimentsTotal = calcCondimentsTotal(selectedItem);
+                  return ((basePrice + condimentsTotal) * qty).toFixed(2);
+                })()}
               </p>
               <p className="text-sm font-semibold ">EGP</p>
             </div>
