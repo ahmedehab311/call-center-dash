@@ -395,6 +395,7 @@ function ItemDialog(prop) {
                             onClick={(e) => {
                               e.stopPropagation();
                               if (!selected) return;
+                              let shouldClose = false;
                               setSelectedItem((prev) => {
                                 const groupExtras = prev.selectedCondiments[gid] || [];
                                 const existing = groupExtras.find(
@@ -431,11 +432,22 @@ function ItemDialog(prop) {
                                   [gid]: updatedExtras,
                                 };
 
+                                const nextTotal = updatedExtras.reduce(
+                                  (sum, ex) => sum + (ex.quantity || 0),
+                                  0
+                                );
+                                shouldClose = groupMax > 0 && nextTotal >= groupMax;
+
                                 return {
                                   ...prev,
                                   selectedCondiments: newSelectedExtras,
                                 };
                               });
+                              if (groupMax > 0) {
+                                requestAnimationFrame(() => {
+                                  if (shouldClose) newToggleGroup(gid, false);
+                                });
+                              }
                             }}
                             className={`px-2 text-sm border rounded ${!selected ? "opacity-50 pointer-events-none" : ""
                               }`}

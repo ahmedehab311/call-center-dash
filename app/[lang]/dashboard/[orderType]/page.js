@@ -645,11 +645,13 @@ function CreateOrder({ params }) {
         const sizeExtras = (sizeCondiments || []).filter(
           (g) => g?.type === "extra" && (g?.condiments || []).length > 0
         );
+
+        // size_condiments
         const itemGroups = [
           ...itemOptions,
           ...sizeOptions,
-          ...itemExtras,
           ...sizeExtras,
+          ...itemExtras,
         ];
         const normalizedGroups = itemGroups.map((g) => {
           const condiments = (g.condiments || []).map((c) => ({
@@ -751,14 +753,12 @@ function CreateOrder({ params }) {
         const sizeExtras = sizeCondiments.filter(
           (g) => g.type === "extra" && (g.condiments || []).length > 0
         );
-
         const itemGroups = [
           ...itemOptions,
           ...sizeOptions,
-          ...itemExtras,
           ...sizeExtras,
+          ...itemExtras,
         ];
-
         const normalizedGroups = itemGroups.map((g) => ({
           id: g.id,
           group_name: g.group_name || g.name || "",
@@ -1362,9 +1362,9 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
-  console.log("cartItems", cartItems);
+  // console.log("cartItems", cartItems);
 
-  console.log("selectedItem", selectedItem);
+  // console.log("selectedItem", selectedItem);
 
 
   const handleReorder = async (order) => {
@@ -2973,21 +2973,21 @@ function CreateOrder({ params }) {
                       {/* Option */}
                       {Array.isArray(item?.selectedoption) && item.selectedoption.length > 0 && (
                         <div>
-                          <div className="grid grid-cols-3 gap-x-2 gap-y-1 text-[12px]">
+                          <div className="flex justify-between items-center">
                             {item?.selectedoption?.map((opt, i) => (
                               <React.Fragment key={i}>
                                 <span className="truncate">
                                   {opt.name}
                                 </span>
-                                <span className="text-center">
-                                  ×1
-                                </span>
-                                <span className="text-end">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-center">
+                                    ×1
+                                  </span>
                                   {(
                                     Number(opt?.price) || 0
                                   ).toFixed(2)}{" "}
                                   EGP
-                                </span>
+                                </div>
                               </React.Fragment>
                             ))}
                           </div>
@@ -2998,46 +2998,14 @@ function CreateOrder({ params }) {
                       {displayCondiments.map((condiment) => (
                         <div key={`${item.cartId}-${condiment.id}`} className="flex justify-between items-center">
                           <span>{condiment.name}</span>
-                          <span>
-                            {condiment.quantity > 1 && `x${condiment.quantity} `}
+                          <span className="flex items-center gap-2">
+                            <span> {`x${condiment.quantity} `}</span>
                             {Number(condiment.price).toFixed(2)} EGP
                           </span>
                         </div>
                       ))}
 
 
-                      {/* If selectedExtras exist, show them. Else, fallback to size_condiments */}
-                      {isEditMode &&
-                        item.selectedExtras?.length === 0 &&
-                        item.selectedMainExtras?.length === 0 &&
-                        item.size_condiments?.length > 0 && (
-                          <div>
-                            <div className="grid grid-cols-3 gap-x-2 text-[12px] mt-2 mb-2">
-                              {item.size_condiments.map(
-                                (extra, i) => (
-                                  <React.Fragment key={i}>
-                                    <span className="whitespace-normal break-words">
-                                      {
-                                        extra?.condiment_info
-                                          ?.name_en
-                                      }
-                                    </span>
-                                    <span className="text-center">
-                                      ×{extra.count || 1}
-                                    </span>
-                                    <span className="text-end">
-                                      {(
-                                        Number(extra.price) *
-                                        (extra.count || 1)
-                                      ).toFixed(2)}{" "}
-                                      EGP
-                                    </span>
-                                  </React.Fragment>
-                                )
-                              )}
-                            </div>
-                          </div>
-                        )}
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
