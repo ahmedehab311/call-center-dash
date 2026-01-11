@@ -1362,7 +1362,10 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
-  // console.log("cartItems", cartItems);
+  console.log("cartItems", cartItems);
+
+  console.log("selectedItem", selectedItem);
+
 
   const handleReorder = async (order) => {
     try {
@@ -1374,7 +1377,7 @@ function CreateOrder({ params }) {
       for (const orderItem of order.items) {
         const response = await fetchViewItem(
           branchId,
-          orderItem.item.id, 
+          orderItem.item.id,
           token,
           apiBaseUrl
         );
