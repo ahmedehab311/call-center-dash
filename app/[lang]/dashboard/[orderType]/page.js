@@ -617,12 +617,11 @@ function CreateOrder({ params }) {
         token,
         apiBaseUrl
       );
-      console.log("response", response)
 
       if (response?.response === false) {
         setMassegeInvaildToken(response.message);
-        setSessionExpiredDialog(true); //  افتح ديالوج السيشن
-        return; //  مهم جدًا تمنع تكملة الكود
+        setSessionExpiredDialog(true);
+        return;
       }
       setMassegeInvaildToken(null);
       if (response) {
@@ -700,7 +699,7 @@ function CreateOrder({ params }) {
           selectedIdSize: firstInfo?.id || "",
           itemGroups: normalizedGroups,
           selectedCondiments: initialSelectedCondiments,
-          // selectedCondimentsIds: [],
+          _itemCondiments: response?.item_condiments || [],
           selectedCondimentsIds: normalizedGroups.flatMap(g => g.selectedCondiments.map(c => c.id)),
         });
       }
@@ -711,7 +710,6 @@ function CreateOrder({ params }) {
   };
 
   const handleEditItem = async (item) => {
-    console.log("item", item)
     setNote(item.note || "");
 
     setCounter(item.quantity);
@@ -848,7 +846,7 @@ function CreateOrder({ params }) {
           selectedCondiments: initialSelectedCondiments || {},
           quantity: cartItem.quantity || 1,
           note: cartItem?.note || "",
-
+          _itemCondiments: response?.item_condiments || [],
           total,
           sub_total: total,
 
@@ -1341,33 +1339,14 @@ function CreateOrder({ params }) {
             ?.price?.price
         ) || 0;
 
-      // const extrasTotal = (selectedItem.selectedExtras || []).reduce(
-      //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-      //   0
-      // );
-      const extrasTotal = Object.values(selectedItem.selectedExtras || {})
-        .flat() // نجمع كل الإكستراز من كل الجروبات
-        .reduce(
-          (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-          0
-        );
-
-      const mainExtrasTotal = (selectedItem.selectedMainExtras || []).reduce(
-        (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-        0
-      );
-      const optionsTotal = (selectedItem.selectedoption || []).reduce(
-        (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-        0
-      );
 
       return (
-        (basePrice * counter) + (extrasTotal + mainExtrasTotal + optionsTotal)
+        (basePrice * counter)
       );
     };
 
     setCartItems((prevItems) => {
-      const isEditing = !!selectedItem.cartId; // لو جاي من Edit هيكون عنده cartId
+      const isEditing = !!selectedItem.cartId;
 
       if (isEditing) {
         // تعديل عنصر موجود
@@ -1419,9 +1398,9 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
-  console.log("cartItems", cartItems);
+  // console.log("cartItems", cartItem"s);
 
-  console.log("selectedItem", selectedItem);
+  // console.log("selectedItem", selectedItem);"
 
 
   const handleReorder = async (order) => {
@@ -2457,6 +2436,27 @@ function CreateOrder({ params }) {
     setPhone(code);
     refetch();
   };
+  const getAllCondimentsForPricing = (item) => {
+    const sc = item?.selectedCondiments;
+    if (sc && typeof sc === "object" && !Array.isArray(sc) && Object.keys(sc).length > 0) {
+      const all = Object.values(sc).flat().map((c) => ({
+        id: c?.id,
+        price: Number(c?.price) || 0,
+        quantity: Number(c?.quantity) || 1,
+      }));
+      return all;
+    }
+
+    if (Array.isArray(item?.size_condiments) && item.size_condiments.length > 0) {
+      return item.size_condiments.map((c) => ({
+        id: Number(c?.condiment_id),
+        price: Number(c?.price) || Number(c?.condiment_info?.price) || 0,
+        quantity: Number(c?.count) || 1,
+      }));
+    }
+
+    return [];
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] gap-2 mt-5">
@@ -3036,24 +3036,66 @@ function CreateOrder({ params }) {
                 );
 
 
+                // const getDisplayCondiments = (item) => {
+                //   const sc = item?.selectedCondiments;
+                //   console.log("selectedCondiments", item?.selectedCondiments)
+                //   if (sc && typeof sc === "object" && !Array.isArray(sc) && Object.keys(sc).length > 0) {
+                //     const all = [];
+                //     for (const k in sc) {
+                //       const arr = sc[k];
+                //       if (Array.isArray(arr)) all.push(...arr);
+                //     }
+                //     return all.map((c) => ({
+                //       id: c?.id,
+                //       name: c?.name,
+                //       price: Number(c?.price) || 0,
+                //       quantity: Number(c?.quantity) || 1,
+                //     }));
+                //   }
+
+                //   // 2) FALLBACK: size_condiments (array)
+                //   if (Array.isArray(item?.size_condiments) && item.size_condiments.length > 0) {
+                //     return item.size_condiments.map((c) => ({
+                //       id: c?.condiment_id,
+                //       name: c?.condiment_info?.name ?? c?.condiment_info?.name_en ?? "",
+                //       price: Number(c?.price) || Number(c?.condiment_info?.price) || 0,
+                //       quantity: Number(c?.count) || 1,
+                //     }));
+                //   }
+
+                //   return [];
+                // };
                 const getDisplayCondiments = (item) => {
-                  // 1) PRIORITY: selectedCondiments (object groups)
-                  const sc = item?.selectedCondiments;
-                  if (sc && typeof sc === "object" && !Array.isArray(sc) && Object.keys(sc).length > 0) {
+                  const sc = item?.selectedCondiments || {};
+                  const groups = Array.isArray(item?.itemGroups) ? item.itemGroups : [];
+
+                  // لو عندك itemGroups: اعرض بنفس ترتيبها
+                  if (groups.length > 0 && sc && typeof sc === "object" && !Array.isArray(sc)) {
                     const all = [];
-                    for (const k in sc) {
-                      const arr = sc[k];
-                      if (Array.isArray(arr)) all.push(...arr);
+
+                    for (const g of groups) {
+                      const gid = String(g.id);
+
+                      // ساعات بتكون المخازن بمفتاح رقم أو سترينج
+                      const arr = Array.isArray(sc[gid]) ? sc[gid] : Array.isArray(sc[g.id]) ? sc[g.id] : [];
+
+                      if (Array.isArray(arr)) {
+                        all.push(
+                          ...arr.map((c) => ({
+                            groupId: g.id,
+                            groupName: g.group_name,
+                            id: c?.id,
+                            name: c?.name,
+                            price: Number(c?.price) || 0,
+                            quantity: Number(c?.quantity) || 1,
+                          }))
+                        );
+                      }
                     }
-                    return all.map((c) => ({
-                      id: c?.id,
-                      name: c?.name,
-                      price: Number(c?.price) || 0,
-                      quantity: Number(c?.quantity) || 1,
-                    }));
+
+                    return all;
                   }
 
-                  // 2) FALLBACK: size_condiments (array)
                   if (Array.isArray(item?.size_condiments) && item.size_condiments.length > 0) {
                     return item.size_condiments.map((c) => ({
                       id: c?.condiment_id,
@@ -3249,19 +3291,16 @@ function CreateOrder({ params }) {
                           return `${total.toFixed(2)} EGP`;
                         })()}
                       </span> */}
-                      <span>
+                      {/* <span>
                         {(() => {
                           const basePrice = Number(item?.price) || 0;
                           const quantity = Number(item?.quantity) || 0;
-
-                          // selectedCondiments: { 1: [...], 6: [...], 13: [...] }
                           const condimentsObj = item?.selectedCondiments;
 
                           const allCondiments = condimentsObj && typeof condimentsObj === "object"
-                            ? Object.values(condimentsObj).flat()   // flatten كل الجروبات
+                            ? Object.values(condimentsObj).flat()  
                             : [];
 
-                          // لو عندك quantity جوه كل extra استخدمه، غير كده اعتبره 1
                           const condimentsTotal = allCondiments.reduce((sum, c) => {
                             const p = Number(c?.price) || 0;
                             const q = Number(c?.quantity) || 1;
@@ -3270,6 +3309,21 @@ function CreateOrder({ params }) {
 
                           const total = (basePrice + condimentsTotal) * quantity;
 
+                          return `${total.toFixed(2)} EGP`;
+                        })()}
+                      </span> */}
+                      <span>
+                        {(() => {
+                          const basePrice = Number(item?.price) || 0;
+                          const quantity = Number(item?.quantity) || 0;
+
+                          const allCondiments = getAllCondimentsForPricing(item);
+
+                          const condimentsTotal = allCondiments.reduce((sum, c) => {
+                            return sum + (Number(c.price) * Number(c.quantity));
+                          }, 0);
+
+                          const total = (basePrice + condimentsTotal) * quantity;
                           return `${total.toFixed(2)} EGP`;
                         })()}
                       </span>

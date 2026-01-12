@@ -79,7 +79,7 @@ function ItemDialog(prop) {
         }, 300);
       });
     });
-  }, [isItemDialogOpen, selectedItem?.itemGroups]);
+  }, [isItemDialogOpen, selectedItem?.itemGroups, selectedItem?.selectedIdSize]);
   const calcCondimentsTotal = (item) => {
     const obj = item?.selectedCondiments;
     if (!obj || typeof obj !== "object") return 0;
@@ -194,56 +194,137 @@ function ItemDialog(prop) {
                   value={size?.size_en}
                   className="hidden"
                   checked={isActive}
+                  // onChange={() => {
+                  //   setIsOpenMainOption(true);
+                  //   setIsOpen(true);
+                  //   setIsOpenMainExtra(true);
+                  //   const newItemExtras =
+                  //     size?.size_condiments || [];
+
+                  //   const newExtraGroup = newItemExtras.find(
+                  //     (g) => g?.type === "extra"
+                  //   );
+                  //   const newOptionGroup = newItemExtras.find(
+                  //     (g) => g?.type === "option"
+                  //   );
+                  //   const newGroupRules = newExtraGroup
+                  //     ? {
+                  //       min: newExtraGroup?.min ?? 0,
+                  //       max: newExtraGroup?.max ?? 0,
+                  //     }
+                  //     : { min: 0, max: 0 };
+
+                  //   return setSelectedItem((prev) => ({
+                  //     ...prev,
+
+                  //     selectedInfo: size?.size_en,
+                  //     selectedIdSize: size?.id,
+                  //     price: size?.price?.price,
+                  //     availability:
+                  //       size?.availability?.availability,
+                  //     itemExtras: newItemExtras,
+                  //     extrasData: newExtraGroup?.condiments || [],
+                  //     optionSize:
+                  //       newOptionGroup?.condiments || [],
+                  //     groupNameSizes:
+                  //       newOptionGroup?.group_name || "",
+
+                  //     groupNameExtrasData:
+                  //       newExtraGroup?.group_name || "",
+                  //     selectedoption:
+                  //       newOptionGroup?.condiments?.length > 0
+                  //         ? [newOptionGroup.condiments[0]]
+                  //         : [],
+                  //     selectedoptionId:
+                  //       newOptionGroup?.condiments?.length > 0
+                  //         ? [newOptionGroup.condiments[0].id]
+                  //         : [],
+
+                  //     selectedItemExtras: [],
+                  //     selectedExtras: [],
+                  //     selectedExtrasIds: [],
+                  //     groupExtrasRules: newGroupRules,
+                  //   }));
+                  // }}
                   onChange={() => {
                     setIsOpenMainOption(true);
                     setIsOpen(true);
                     setIsOpenMainExtra(true);
-                    const newItemExtras =
-                      size?.size_condiments || [];
 
-                    const newExtraGroup = newItemExtras.find(
-                      (g) => g?.type === "extra"
-                    );
-                    const newOptionGroup = newItemExtras.find(
-                      (g) => g?.type === "option"
-                    );
-                    const newGroupRules = newExtraGroup
-                      ? {
-                        min: newExtraGroup?.min ?? 0,
-                        max: newExtraGroup?.max ?? 0,
-                      }
-                      : { min: 0, max: 0 };
-                    return setSelectedItem((prev) => ({
-                      ...prev,
-                      selectedInfo: size?.size_en,
-                      selectedIdSize: size?.id,
-                      price: size?.price?.price,
-                      availability:
-                        size?.availability?.availability,
-                      itemExtras: newItemExtras,
-                      extrasData: newExtraGroup?.condiments || [],
-                      optionSize:
-                        newOptionGroup?.condiments || [],
-                      groupNameSizes:
-                        newOptionGroup?.group_name || "",
+                    const sizeCondiments = size?.size_condiments || [];
 
-                      groupNameExtrasData:
-                        newExtraGroup?.group_name || "",
-                      selectedoption:
-                        newOptionGroup?.condiments?.length > 0
-                          ? [newOptionGroup.condiments[0]]
-                          : [],
-                      selectedoptionId:
-                        newOptionGroup?.condiments?.length > 0
-                          ? [newOptionGroup.condiments[0].id]
-                          : [],
+                    setSelectedItem((prev) => {
+                      const itemCondiments = prev?._itemCondiments || [];
 
-                      selectedItemExtras: [],
-                      selectedExtras: [],
-                      selectedExtrasIds: [],
-                      groupExtrasRules: newGroupRules,
-                    }));
+                      const itemOptions = itemCondiments.filter(
+                        (g) => g?.type === "option" && (g?.condiments || []).length > 0
+                      );
+                      const itemExtras = itemCondiments.filter(
+                        (g) => g?.type === "extra" && (g?.condiments || []).length > 0
+                      );
+
+                      const sizeOptions = sizeCondiments.filter(
+                        (g) => g?.type === "option" && (g?.condiments || []).length > 0
+                      );
+                      const sizeExtras = sizeCondiments.filter(
+                        (g) => g?.type === "extra" && (g?.condiments || []).length > 0
+                      );
+
+                      const mergedGroups = [...itemOptions, ...sizeOptions, ...sizeExtras, ...itemExtras];
+
+                      const normalizedGroups = mergedGroups.map((g) => {
+                        const condiments = (g.condiments || []).map((c) => ({
+                          id: c.id,
+                          name: c.name_en || c.name || c.name_ar || "",
+                          price: Number(c.price || 0),
+                          min: Number(c.min ?? 0),
+                          max: Number(c.max ?? 1),
+                        }));
+
+                        const selectedCondiments =
+                          g.type === "option" && condiments.length > 0
+                            ? [{ ...condiments[0], quantity: 1 }]
+                            : [];
+
+                        return {
+                          id: g.id,
+                          group_name: g.group_name || g.name || "",
+                          type: g.type,
+                          min: Number(g.min ?? 0),
+                          max: Number(g.max ?? 0),
+                          condiments,
+                          selectedCondiments,
+                        };
+                      });
+
+                      const initialSelectedCondiments = normalizedGroups.reduce((acc, g) => {
+                        if (g.selectedCondiments?.length) acc[String(g.id)] = g.selectedCondiments;
+                        return acc;
+                      }, {});
+
+                      return {
+                        ...prev,
+                        selectedInfo: size?.size_en,
+                        selectedIdSize: size?.id,
+                        price: size?.price?.price,
+                        availability: size?.availability?.availability,
+
+                        // ✅ ده اللي بيخلّي الجزء اللي تحت يطلع صح بعد تغيير السايز
+                        itemGroups: normalizedGroups,
+                        selectedCondiments: initialSelectedCondiments,
+                        selectedCondimentsIds: normalizedGroups.flatMap((g) =>
+                          (g.selectedCondiments || []).map((c) => c.id)
+                        ),
+
+                        // لو عندك دول في UI سيبهم أو امسحهم حسب استخدامك
+                        itemExtras: sizeCondiments,
+                        selectedItemExtras: [],
+                        selectedExtras: [],
+                        selectedExtrasIds: [],
+                      };
+                    });
                   }}
+
                 />
 
                 {isActive && (

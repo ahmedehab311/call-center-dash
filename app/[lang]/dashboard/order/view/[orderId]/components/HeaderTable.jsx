@@ -84,7 +84,7 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
             </div>
 
             <div className="flex gap-3">
-                <AlertDialog>
+                {/* <AlertDialog>
                     <AlertDialogTrigger asChild>
                         {["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) && (
                             <Button
@@ -124,7 +124,7 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
-                </AlertDialog>
+                </AlertDialog> */}
 
                 {OrderDetails?.edit === 0 && (
                     ["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) && (
