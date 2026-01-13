@@ -99,7 +99,7 @@ function ItemDialog(prop) {
       onOpenChange={setIsItemDialogOpen}
     >
       <DialogContent size="3xl" hiddenCloseIcon={true}>
-        <div className=" flex justify-between items-center space-">
+        <div className=" flex justify-between items-center">
           <p className="text-xl">{selectedItem?.name}</p>
 
           <div className="flex items-center">
@@ -348,6 +348,14 @@ function ItemDialog(prop) {
         {selectedItem?.itemGroups?.map((group, index) => {
           const gid = String(group.id);
           const groupMax = Number(group?.max) || 0;
+          const effectiveMax =
+            group.type === 'option'
+              ? 1
+              : group.type === 'extra'
+                ? groupMax > 0
+                  ? groupMax
+                  : group.condiments?.length || 0
+                : 0;
           const isOpen = !!newOpenGroups?.[gid];
           return (
             <div key={`${gid}-${index}`} className="border rounded-lg overflow-hidden shadow-md mb-3">
@@ -359,13 +367,7 @@ function ItemDialog(prop) {
                   {group.group_name}
                 </h3>
                 <h3 className="text-[16px] text-important">
-                  (Choose up to {group.type === 'option'
-                    ? 1
-                    : group.type === 'extra'
-                      ? group.max > 0
-                        ? group.max
-                        : group.condiments?.length
-                      : 0} Items)
+                  (Choose up to {effectiveMax} Items)
                 </h3>
 
                 <span className="text-gray-600 ml-auto">{isOpen ? "▲" : "▼"}</span>
@@ -413,7 +415,17 @@ function ItemDialog(prop) {
                   return (
                     <div
                       key={condiment.id}
-                      onClick={() => handleSelectCondiment(group, condiment)}
+                      onClick={() => {
+                        if (
+                          group.type !== "option" &&
+                          !selected &&
+                          effectiveMax > 0 &&
+                          totalSelectedCount >= effectiveMax
+                        ) {
+                          return;
+                        }
+                        handleSelectCondiment(group, condiment);
+                      }}
                       className={`flex items-center gap-2 border p-2 rounded cursor-pointer  `}
                     >
                       <input
@@ -499,7 +511,7 @@ function ItemDialog(prop) {
                                   0
                                 );
 
-                                if (group.max > 0 && totalInGroup >= group.max) return prev;
+                                if (effectiveMax > 0 && totalInGroup >= effectiveMax) return prev;
                                 if (
                                   condiment.max > 0 &&
                                   existing?.quantity >= condiment.max
@@ -529,14 +541,14 @@ function ItemDialog(prop) {
                                   (sum, ex) => sum + (ex.quantity || 0),
                                   0
                                 );
-                                shouldClose = groupMax > 0 && nextTotal >= groupMax;
+                                shouldClose = effectiveMax > 0 && nextTotal >= effectiveMax;
 
                                 return {
                                   ...prev,
                                   selectedCondiments: newSelectedExtras,
                                 };
                               });
-                              if (groupMax > 0) {
+                              if (effectiveMax > 0) {
                                 requestAnimationFrame(() => {
                                   if (shouldClose) newToggleGroup(gid, false);
                                 });

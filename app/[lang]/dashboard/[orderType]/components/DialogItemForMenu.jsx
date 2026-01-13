@@ -320,7 +320,6 @@ function DialogItemForMenu({
                                            };
                                          });
                                        } else {
-                                         // لو مش متعلم، ضيفه لكن بعد التأكد إنه مش مكرر
                                          setSelectedItem((prev) => {
                                            const totalSelectedCount =
                                              prev.selectedExtras.reduce(
@@ -505,7 +504,6 @@ function DialogItemForMenu({
                              </span>
                            </div>
    
-                           {/* العناصر المختارة */}
                            {selectedItem?.selectedMainExtras?.length > 0 && (
                              <div className="p-3 bg-gray- border-t">
                                <span className="text-gray-500 font-medium">
@@ -515,8 +513,7 @@ function DialogItemForMenu({
                                </span>
                              </div>
                            )}
-   
-                           {/* الاختيارات */}
+
                            <div
                              className={`transition-all duration-300 ease-in-out overflow-hidden ${isOpenMainExtra ? "max-h-96" : "max-h-0"
                                }`}
@@ -543,25 +540,14 @@ function DialogItemForMenu({
                                            );
    
                                          let updatedExtrasIds =
-                                           updatedExtras.map((ex) => ex.id); // تخزين الـ ID فقط
-   
-                                         // حساب السعر الإجمالي الجديد
+                                           updatedExtras.map((ex) => ex.id); 
                                          const newTotalPrice =
                                            updatedExtras.reduce(
                                              (acc, curr) =>
                                                acc +
-                                               parseFloat(curr.price || "0"), // تحويل السعر إلى رقم مع معالجة القيم الفارغة
+                                               parseFloat(curr.price || "0"), 
                                              0
                                            );
-   
-                                         // console.log(
-                                         //   "Selected Extras:",
-                                         //   updatedExtras
-                                         // );
-                                         // console.log(
-                                         //   "Total Price:",
-                                         //   newTotalPrice
-                                         // );
                                          setTotalExtrasPrice(newTotalPrice);
                                          return {
                                            ...prev,

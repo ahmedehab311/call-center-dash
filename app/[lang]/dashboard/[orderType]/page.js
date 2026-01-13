@@ -404,9 +404,7 @@ function CreateOrder({ params }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
-
   const [mode, setMode] = useState("user");
-
 
   const searchInputRef = useRef(null);
 
@@ -832,6 +830,7 @@ function CreateOrder({ params }) {
             cartItem?.selectedInfo || selectedSizeInfo?.size_en || "",
           selectedIdSize: selectedSizeInfo?.id || "",
           cartId: cartItem.cartId,
+          free: cartItem?.free ?? false,
           selectedoption: cartItem.selectedoption || [],
           selectedoptionId: cartItem.selectedoption?.map((o) => o.id) || [],
           itemGroups: normalizedGroups,
@@ -1038,6 +1037,7 @@ function CreateOrder({ params }) {
             selectedMainExtras: [],
             size_condiments: item?.size_condiments,
             note: item?.special || "",
+            free: Boolean(item?.free),
             total, // السعر النهائي المحسوب
             sub_total: total, // لو حبيت تستخدمه برضو
             cartId: uuidv4(), isOld: true,
@@ -1362,6 +1362,7 @@ function CreateOrder({ params }) {
             total: calculateTotal(),
             note: note,
             cartId: selectedItem.cartId,
+            free: selectedItem?.free ?? false,
             selectedExtras: Object.values(selectedItem.selectedExtras || {}).flat(),
             selectedCondiments: selectedItem.selectedCondiments || {},
             selectedoption: selectedOptionFromGroups,
@@ -1383,6 +1384,7 @@ function CreateOrder({ params }) {
           sub_total: calculateTotal(),
           note: note,
           cartId: uuidv4(),
+          free: false,
           selectedCondiments: selectedItem.selectedCondiments || {},
           selectedExtras: Object.values(selectedItem.selectedExtras || {}).flat(),
           selectedoption: selectedOptionFromGroups,
@@ -1398,7 +1400,7 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
-  // console.log("cartItems", cartItem"s);
+  console.log("cartItems", cartItems);
 
   // console.log("selectedItem", selectedItem);"
 
@@ -1427,13 +1429,13 @@ function CreateOrder({ params }) {
           price: Number(latestPrice ?? orderItem.sub_total),
           sub_total: Number(latestPrice ?? orderItem.sub_total) * orderItem.count,
           cartId: uuidv4(),
+          free: Boolean(orderItem?.free),
           selectedExtras: orderItem.extras || [],
           selectedoption: orderItem.options || [],
           note: orderItem.special || "",
           isOld: false,
         });
       }
-      // ✅ هنا بنفضي الكارت القديم ونحط الجديد
       setCartItems(updatedItems);
       localStorage.setItem("cartItems", JSON.stringify(updatedItems));
       setLastOrderDialogOpen(false);
@@ -1687,7 +1689,6 @@ function CreateOrder({ params }) {
     if (orderSourceOptions?.length > 0 && !orderSourceSelected) {
       const firstOption = orderSourceOptions[0];
 
-      // ✅ تأكد من عدم التحديث إذا كانت القيمة نفسها
       if (orderSourceSelected?.label !== firstOption.label) {
         setOrderSourceSelected(firstOption);
         setValueCreateOrder("ordersource", firstOption.label);
@@ -2276,7 +2277,6 @@ function CreateOrder({ params }) {
   //     return prev;
   //   });
 
-  //   // ✅ اقفل الجروب فورًا بعد الاختيار
   //   if (group.type === "option" && Number(group.max) > 0) {
   //     requestAnimationFrame(() => newToggleGroup(gid, false));
   //   }
@@ -2292,7 +2292,6 @@ function CreateOrder({ params }) {
       const prevSelectedCondiments = prev.selectedCondiments || {};
       const groupSelected = prevSelectedCondiments[gid] || [];
 
-      // ✅ OPTION: اختيار واحد فقط
       if (group.type === "option") {
         const updated = [{ ...condiment, quantity: 1 }];
 
@@ -2312,7 +2311,6 @@ function CreateOrder({ params }) {
         };
       }
 
-      // ✅ EXTRA: toggle + enforce max
       const existing = groupSelected.find((c) => c.id === condiment.id);
       const totalInGroup = groupSelected.reduce(
         (sum, c) => sum + (Number(c.quantity) || 0),
@@ -2336,7 +2334,6 @@ function CreateOrder({ params }) {
           ? updated.reduce((sum, c) => sum + (Number(c.quantity) || 0), 0)
           : updated.length;
 
-      // ✅ لو بعد التحديث وصل للـ max اقفل الجروب ده
       shouldClose = max > 0 && nextTotal >= max;
 
       const nextSelectedCondiments = {
@@ -2353,7 +2350,6 @@ function CreateOrder({ params }) {
       };
     });
 
-    // ✅ اقفل الجروب بعد ما الاختيار يتم
     if (max > 0) {
       requestAnimationFrame(() => {
         if (shouldClose) newToggleGroup(gid, false);
@@ -3036,35 +3032,6 @@ function CreateOrder({ params }) {
                 );
 
 
-                // const getDisplayCondiments = (item) => {
-                //   const sc = item?.selectedCondiments;
-                //   console.log("selectedCondiments", item?.selectedCondiments)
-                //   if (sc && typeof sc === "object" && !Array.isArray(sc) && Object.keys(sc).length > 0) {
-                //     const all = [];
-                //     for (const k in sc) {
-                //       const arr = sc[k];
-                //       if (Array.isArray(arr)) all.push(...arr);
-                //     }
-                //     return all.map((c) => ({
-                //       id: c?.id,
-                //       name: c?.name,
-                //       price: Number(c?.price) || 0,
-                //       quantity: Number(c?.quantity) || 1,
-                //     }));
-                //   }
-
-                //   // 2) FALLBACK: size_condiments (array)
-                //   if (Array.isArray(item?.size_condiments) && item.size_condiments.length > 0) {
-                //     return item.size_condiments.map((c) => ({
-                //       id: c?.condiment_id,
-                //       name: c?.condiment_info?.name ?? c?.condiment_info?.name_en ?? "",
-                //       price: Number(c?.price) || Number(c?.condiment_info?.price) || 0,
-                //       quantity: Number(c?.count) || 1,
-                //     }));
-                //   }
-
-                //   return [];
-                // };
                 const getDisplayCondiments = (item) => {
                   const sc = item?.selectedCondiments || {};
                   const groups = Array.isArray(item?.itemGroups) ? item.itemGroups : [];
@@ -3172,7 +3139,7 @@ function CreateOrder({ params }) {
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <div className="my-2 w-full">
+                      <div className="mt-2 w-full">
                         <Input
                           type="text"
                           value={item.note || ""}
@@ -3241,78 +3208,24 @@ function CreateOrder({ params }) {
                         <DeleteItemFromCartAlert handleRemoveItem={handleRemoveItem} item={item} />
                       </div>
 
-
-                      {/* <span>
-                        {(() => {
-                          const noExtras =
-                            (item.selectedExtras?.length || 0) === 0 &&
-                            (item.selectedMainExtras?.length || 0) === 0 &&
-                            (item.selectedoption?.length || 0) === 0;
-
-                          const basePrice = Number(item.price) || 0;
-                          const quantity = Number(item.quantity) || 0;
-
-                          if (noExtras) {
-                            // اضرب السعر × الكمية
-                            return `${(basePrice * quantity).toFixed(2)} EGP`;
-                          }
-
-                          // const optionsTotal = (item.selectedoption || []).reduce(
-                          //   (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                          //   0
-                          // );
-                          const optionsTotal = (Array.isArray(item.selectedoption) ? item.selectedoption : [])
-                            .reduce(
-                              (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                              0
-                            );
-                          const extrasTotal = (Array.isArray(item.selectedExtras) ? item.selectedExtras : [])
-                            .reduce(
-                              (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                              0
-                            );
-                          const mainExtrasTotal = (Array.isArray(item.selectedMainExtras) ? item.selectedMainExtras : [])
-                            .reduce(
-                              (sum, o) => sum + (Number(o.price) || 0) * (Number(o.quantity) || 1),
-                              0
-                            );
-                          // const extrasTotal = (item.selectedExtras || []).reduce(
-                          //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                          //   0
-                          // );
-
-                          // const mainExtrasTotal = (item.selectedMainExtras || []).reduce(
-                          //   (sum, e) => sum + (Number(e.price) || 0) * (Number(e.quantity) || 1),
-                          //   0
-                          // );
-
-                          const total = (basePrice + optionsTotal + extrasTotal + mainExtrasTotal) * quantity;
-
-                          return `${total.toFixed(2)} EGP`;
-                        })()}
-                      </span> */}
-                      {/* <span>
-                        {(() => {
-                          const basePrice = Number(item?.price) || 0;
-                          const quantity = Number(item?.quantity) || 0;
-                          const condimentsObj = item?.selectedCondiments;
-
-                          const allCondiments = condimentsObj && typeof condimentsObj === "object"
-                            ? Object.values(condimentsObj).flat()  
-                            : [];
-
-                          const condimentsTotal = allCondiments.reduce((sum, c) => {
-                            const p = Number(c?.price) || 0;
-                            const q = Number(c?.quantity) || 1;
-                            return sum + (p * q);
-                          }, 0);
-
-                          const total = (basePrice + condimentsTotal) * quantity;
-
-                          return `${total.toFixed(2)} EGP`;
-                        })()}
-                      </span> */}
-                      <span>
+                      <span className="flex items-center gap-2 " >
+                        <label className="flex items-center gap-1 text-xs  cursor-pointer">
+                          <Input
+                            type="checkbox"
+                            checked={Boolean(item?.free)}
+                            onChange={(e) => {
+                              const isFree = e.target.checked;
+                              setCartItems((prevItems) =>
+                                prevItems.map((cartItem) =>
+                                  cartItem.cartId === item.cartId
+                                    ? { ...cartItem, free: isFree }
+                                    : cartItem
+                                )
+                              );
+                            }}
+                          />
+                          <span>Free</span>
+                        </label>
                         {(() => {
                           const basePrice = Number(item?.price) || 0;
                           const quantity = Number(item?.quantity) || 0;
@@ -3330,7 +3243,7 @@ function CreateOrder({ params }) {
 
                     </div>
                     {index !== cartItems.length - 1 && cartItems.length > 1 && filteredCartItems.length > 1 && (
-                      <div className="border-b border-gray-500 -mx-4 mt-4"></div>
+                      <div className="border-b border-gray-500 "></div>
                     )}
                   </div>
                 );

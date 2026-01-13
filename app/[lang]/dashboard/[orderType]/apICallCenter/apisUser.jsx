@@ -195,6 +195,7 @@ export const createOrder = async ({
         condiments,
         count: item.quantity,
         special: item.note || "",
+        free: Boolean(item?.free),
       };
     }),
   };
