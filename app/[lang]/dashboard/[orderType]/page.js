@@ -1013,7 +1013,7 @@ function CreateOrder({ params }) {
 
 
       if (Array.isArray(items)) {
-        const transformedItems = items.map((item) => {
+        const transformedItems = items.map((item, index) => {
           const id = item?.info?.item_code;
           const quantity = item?.count || 0;
           const basePrice = parseFloat(item?.info?.price?.price || 0);
@@ -1038,6 +1038,7 @@ function CreateOrder({ params }) {
             size_condiments: item?.size_condiments,
             note: item?.special || "",
             free: Boolean(item?.free),
+            // free: index === items.length - 1,
             total, // السعر النهائي المحسوب
             sub_total: total, // لو حبيت تستخدمه برضو
             cartId: uuidv4(), isOld: true,
@@ -2010,8 +2011,18 @@ function CreateOrder({ params }) {
   //   return sum + itemTotal;
   // }, 0);
   const grandTotal = cartItems.reduce((sum, item) => {
+    if (item?.free) return sum;
     const basePrice = Number(item?.price) || 0;
     const quantity = Number(item?.quantity) || 1;
+
+    if (Array.isArray(item?.size_condiments) && item.size_condiments.length > 0) {
+      const sizeCondimentsTotal = item.size_condiments.reduce((acc, cond) => {
+        const price = Number(cond?.price) || 0;
+        const qty = Number(cond?.count) || 1;
+        return acc + price * qty;
+      }, 0);
+      return sum + (basePrice + sizeCondimentsTotal) * quantity;
+    }
 
     const condimentsObj = item?.selectedCondiments;
 
@@ -3211,6 +3222,7 @@ function CreateOrder({ params }) {
                       <span className="flex items-center gap-2 " >
                         <label className="flex items-center gap-1 text-xs  cursor-pointer">
                           <Input
+                            className="cursor-pointer"
                             type="checkbox"
                             checked={Boolean(item?.free)}
                             onChange={(e) => {
@@ -3227,6 +3239,7 @@ function CreateOrder({ params }) {
                           <span>Free</span>
                         </label>
                         {(() => {
+                          if (item?.free) return "0.00 EGP";
                           const basePrice = Number(item?.price) || 0;
                           const quantity = Number(item?.quantity) || 0;
 
@@ -3267,7 +3280,7 @@ function CreateOrder({ params }) {
                           </TableCell>
                           <TableCell className="text-important">
                             {/* {cartItems?.length || 0} */}
-                            {cartItems.filter(item => item.quantity > 0).length}
+                            {cartItems.filter(item => item.quantity > 0 && !item.free).length}
                           </TableCell>
                           <TableCell className="text-important">
                             {grandTotal.toFixed(2)} EGP

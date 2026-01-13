@@ -10,15 +10,25 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-function DeleteItemFromCartAlert({ handleRemoveItem, item }) {
+function DeleteItemFromCartAlert({
+    handleRemoveItem,
+    item,
+    open,
+    onOpenChange,
+    showTrigger = true,
+}) {
+
+    if (!item) return null;
 
     return (
-        <AlertDialog>
-            <AlertDialogTrigger asChild> 
-                <button className="flex items-center text-red-500 hover:text-red-400 gap-[2px] disabled:cursor-not-allowed disabled:opacity-50" disabled= {item.quantity === 0}>
-                    <FiTrash2 className="text-l" />
-                </button>
-            </AlertDialogTrigger>
+        <AlertDialog open={open} onOpenChange={onOpenChange}>
+            {showTrigger && (
+                <AlertDialogTrigger asChild>
+                    <button className="flex items-center text-red-500 hover:text-red-400 gap-[2px] disabled:cursor-not-allowed disabled:opacity-50" disabled={item.quantity === 0}>
+                        <FiTrash2 className="text-l" />
+                    </button>
+                </AlertDialogTrigger>
+            )}
             <AlertDialogContent className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
                 <AlertDialogHeader>
                     <AlertDialogTitle className="text-gray-800 dark:text-gray-200">
