@@ -71,12 +71,6 @@ const DialogContent = React.forwardRef(
       <DialogPrimitive.Content
 
         ref={ref}
-        // className={cn(
-        //   dialogVariants({ size }),
-        //   "max-h-[85vh] overflow-y-auto dialog-content", 
-        //   autoSize && "h-auto max-h-none", 
-        //   className
-        // )}
         className={cn(
           dialogVariants({ size }),
           "max-h-[85vh] overflow-y-auto dialog-content outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0",
