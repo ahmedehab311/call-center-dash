@@ -390,7 +390,7 @@ function CreateOrder({ params }) {
   const contentRefs = useRef({});
   const searchInputRef = useRef(null);
 
-  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards", "complaints"];
+  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards", "complaints","orders"];
   if (!validRoutes.includes(orderType)) {
     notFound();
   }

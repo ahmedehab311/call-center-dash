@@ -21,10 +21,17 @@ const nextConfig = {
         resourceQuery: /url/, // *.svg?url
       },
       // Convert all other *.svg imports to React components
+      // {
+      //   test: /\.svg$/i,
+      //   issuer: fileLoaderRule.issuer,
+      //   resourceQuery: { not: [...fileLoaderRule.resourceQuery.not, /url/] }, // exclude if *.svg?url
+      //   use: ["@svgr/webpack"],
+      // }
       {
         test: /\.svg$/i,
-        issuer: fileLoaderRule.issuer,
-        resourceQuery: { not: [...fileLoaderRule.resourceQuery.not, /url/] }, // exclude if *.svg?url
+        // شيلنا issuer: fileLoaderRule.issuer واستبدلناها بـ regex بسيط
+        issuer: /\.[jt]sx?$/,
+        resourceQuery: { not: [/url/] },
         use: ["@svgr/webpack"],
       }
     );
