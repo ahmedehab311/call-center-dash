@@ -76,3 +76,6 @@ body {
 .datetime-custom::-webkit-datetime-edit {
   padding: 0;
 }
+  .dialog-content {
+    scrollbar-gutter: stable;
+  }

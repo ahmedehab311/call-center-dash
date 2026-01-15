@@ -153,7 +153,7 @@ const Textarea = React.forwardRef(
         </textarea>
 
         {error && (
-          <p className="text-red-500 text-sm mt-1">{errorMessage}</p> // ✅ رسالة تحت الحقل
+          <p className="text-red-500 text-sm mt-1">{errorMessage}</p> 
         )}
       </div>
     );

@@ -1356,11 +1356,9 @@ function CreateOrder({ params }) {
         });
       }
 
-      // ✅ هنا بنفضي الكارت القديم ونحط الجديد
       setCartItems(updatedItems);
       localStorage.setItem("cartItems", JSON.stringify(updatedItems));
       setLastOrderDialogOpen(false);
-      // toast.success("Order reordered successfully!");
     } catch (error) {
       console.error("Error reordering:", error);
       toast.error("Failed to reorder. Please try again.");
@@ -1600,7 +1598,6 @@ function CreateOrder({ params }) {
     if (orderSourceOptions?.length > 0 && !orderSourceSelected) {
       const firstOption = orderSourceOptions[0];
 
-      // ✅ تأكد من عدم التحديث إذا كانت القيمة نفسها
       if (orderSourceSelected?.label !== firstOption.label) {
         setOrderSourceSelected(firstOption);
         setValueCreateOrder("ordersource", firstOption.label);

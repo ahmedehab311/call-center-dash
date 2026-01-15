@@ -190,7 +190,7 @@ export const createOrder = async ({
         ];
       }
       return {
-        id: item.selectedIdSize || item.id,
+        id: item.selectedIdSize ,
         choices: [],
         condiments,
         count: item.quantity,

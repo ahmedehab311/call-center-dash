@@ -180,10 +180,7 @@ function CreateOrder({ params }) {
     useState(null);
   const [SelectedBranchPriceist, setSelectedBranchPriceList] = useState(1);
   const [selectedAddress, setSelectedAddress] = useState(null);
-  // const [token, setToken] = useState(null);
   const { token } = useAuth();
-
-
   // api restaurants select
   const {
     data: dataRestaurants,
@@ -191,7 +188,6 @@ function CreateOrder({ params }) {
     error,
   } = useQuery({
     queryKey: ["RestaurantsList", apiBaseUrl],
-    // queryFn: fetchRestaurantsList(token),
     queryFn: () => fetchRestaurantsList(token, apiBaseUrl),
     enabled: !!token,
     retry: false,
@@ -200,7 +196,6 @@ function CreateOrder({ params }) {
     refetchOnMount: false
 
   });
-  //  console.log("apiBaseUrl", apiBaseUrl);
   const {
     data: branches,
     isLoadingBranchs,
@@ -221,10 +216,6 @@ function CreateOrder({ params }) {
     refetchOnWindowFocus: false,
     refetchOnMount: false
   });
-  // if (process.env.NODE_ENV === "development") {
-  //   console.log("apiBaseUrl from create order", apiBaseUrl);
-  //   // console.log("subdomain from create order", subdomain);
-  // }
   const {
     data: areas,
     isLoadingAreas,
@@ -279,7 +270,6 @@ function CreateOrder({ params }) {
     enabled: !!selectedRestaurantId && !!SelectedBranchPriceist && !!token,
     staleTime: 1000 * 60 * 5,
     cacheTime: 1000 * 60 * 10,
-    // refetchOnWindowFocus: false,
     keepPreviousData: true,
     retry: false,
     refetchOnReconnect: true,
@@ -330,8 +320,6 @@ function CreateOrder({ params }) {
     onSuccess: (result) => {
       if (!result?.success) {
         setAllUserData(null);
-        // console.log("result", result);
-
         setErrorSearchUser(result?.message || "No user found");
       } else {
         setAllUserData(result?.data);
@@ -347,7 +335,6 @@ function CreateOrder({ params }) {
 
   const [activeSection, setActiveSection] = useState("all");
   const [counter, setCounter] = useState(1);
-  const [openDialog, setOpenDialog] = useState(false);
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [openEditAddressDialog, setOpenEditAddressDialog] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -359,7 +346,7 @@ function CreateOrder({ params }) {
   const [iSLastOrderDialogOpen, setLastOrderDialogOpen] = useState(false);
   const [isOpen, setIsOpen] = useState({});
   const [openGroups, setOpenGroups] = useState({});
-
+  const [isItemLoading, setIsItemLoading] = useState(false);
   const [isOpenMainExtra, setIsOpenMainExtra] = useState(true);
   const [massegeNotSerachPhone, setMassegeNotSerachPhone] = useState(null);
   const [isOpenMainOption, setIsOpenMainOption] = useState(true);
@@ -375,17 +362,11 @@ function CreateOrder({ params }) {
   const [totalOptionPrices, setTotalOptionPrices] = useState(0);
   const [totalExtrasPrices, setTotalExtrasPrices] = useState(0);
   const [totalMainExtrasPrices, setTotalMainExtrasPrices] = useState(0);
-  // const [height, setHeight] = useState("0px");
   const [heights, setHeights] = useState({});
-  const contentRefs = useRef({});
-
-  const [initialized, setInitialized] = useState(false);
-
   const [allUserData, setAllUserData] = useState(null);
-  const [selectedBranch, setSelectedBranch] = useState(null);
+  console.log("allUserData", allUserData);
+  const [selectedBranch, setSelectedBranch] =  useState(null);
   const [selectedAddressArray, setSelectedAddressArray] = useState([]);
-  // console.log("selectedAddressArray", selectedAddressArray);
-
   const [selectedBranchName, setSelectedBranchName] = useState("");
   const [selectedBranchInSelected, setSelectedBranchInSelected] =
     useState(null);
@@ -400,12 +381,13 @@ function CreateOrder({ params }) {
   const [deliveryMethodHasBeenSet, setDeliveryMethodHasBeenSet] =
     useState(false);
   const [addressWasManuallySelected, setAddressWasManuallySelected] =
-    useState(false);
+  useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
-  const [mode, setMode] = useState("user");
+  const [orderData, setOrderData] = useState(null);
 
+  const contentRefs = useRef({});
   const searchInputRef = useRef(null);
 
   const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards", "complaints"];
@@ -440,20 +422,13 @@ function CreateOrder({ params }) {
   }, [selectedItem]);
 
 
-  useEffect(() => {
-    setCollapsed(true);
-  }, []);
+  // useEffect(() => {
+  //   setCollapsed(true);
+  // }, []);
 
-  useEffect(() => {
-    if (!selectedItem || initialized) return;
-
-    setIsOpen(true); // extras
-    setIsOpenMainExtra(true); // mainExtras
-    setIsOpenMainOption(true); // optionSize
-
-
-    setInitialized(true);
-  }, [selectedItem, initialized]);
+  // useEffect(() => {
+  //   if (!selectedItem || initialized) return;
+  // }, [selectedItem, initialized]);
 
   useEffect(() => {
     if (errorMenu?.message === "Invalid token") {
@@ -487,7 +462,6 @@ function CreateOrder({ params }) {
     orderCheck,
   });
 
-  const [isEditingSelectedItem, setIsEditingSelectedItem] = useState(false);
   const [newOpenGroups, setNewOpenGroups] = useState({});
 
 
@@ -498,7 +472,6 @@ function CreateOrder({ params }) {
     selectedItem.itemGroups.forEach((group) => {
       initOpenGroups[group.id] = true;
 
-      // ضبط ارتفاع كل جروب أول مرة
       const ref = contentRefs.current[group.id];
       if (ref) {
         const scrollHeight = ref.scrollHeight;
@@ -511,34 +484,6 @@ function CreateOrder({ params }) {
 
     setNewOpenGroups(initOpenGroups);
   }, [selectedItem?.itemGroups]);
-
-
-  // const newToggleGroup = (groupId, forceValue) => {
-  //   setNewOpenGroups((prev) => {
-  //     const isNowOpen = forceValue !== undefined ? forceValue : !prev[groupId];
-  //     const ref = contentRefs.current[groupId];
-
-  //     if (ref) {
-  //       if (isNowOpen) {
-
-  //         const scrollHeight = ref.scrollHeight;
-  //         setHeights((prevHeights) => ({ ...prevHeights, [groupId]: `${scrollHeight}px` }));
-  //         setTimeout(() => {
-  //           setHeights((prevHeights) => ({ ...prevHeights, [groupId]: "auto" }));
-  //         }, 300);
-  //       } else {
-
-  //         const scrollHeight = ref.scrollHeight;
-  //         setHeights((prevHeights) => ({ ...prevHeights, [groupId]: `${scrollHeight}px` }));
-  //         requestAnimationFrame(() => {
-  //           setHeights((prevHeights) => ({ ...prevHeights, [groupId]: "0px" }));
-  //         });
-  //       }
-  //     }
-
-  //     return { ...prev, [groupId]: isNowOpen };
-  //   });
-  // };
 
 
   const newToggleGroup = useCallback((groupId, forceValue) => {
@@ -563,15 +508,13 @@ function CreateOrder({ params }) {
       return { ...prev, [gid]: isNowOpen };
     });
   }, []);
-
   const handleItemClick = async (item) => {
-    // console.log("item", item);
-
+    setIsItemDialogOpen(true);
+    setIsItemLoading(true);
     if (!selectedUser?.id) {
       setShowUserWarningDialog(true);
       return;
     }
-    setIsEditingSelectedItem(false)
     if (
       (deliveryMethod === "pickup" && !isBranchManuallySelected) ||
       savedBranch?.value === null
@@ -588,11 +531,6 @@ function CreateOrder({ params }) {
     setNote("");
     setCounter(1);
     setTotalExtrasPrice(0);
-    setIsOpenMainOption(true); // يفتح تبويب optionSize
-    setIsOpenMainExtra(true); // يفتح تبويب optionSize
-    // setIsOpen(true); // يفتح تبويب extras
-    setIsOpenMainExtra(true); // يفتح تبويب mainExtras
-    setInitialized(false);
     const initOpenGroups = {};
     (item.mainOptions || []).forEach(group => {
       initOpenGroups[group.id] = true; // كل تاب يفتح تلقائي
@@ -629,7 +567,7 @@ function CreateOrder({ params }) {
         const sizeCondiments = firstInfo?.size_condiments || [];
         const itemCondiments = response?.item_condiments || [];
 
-        // console.log("response", response);
+
         const itemOptions = (itemCondiments || []).filter(
           (g) => g?.type === "option" && (g?.condiments || []).length > 0
         );
@@ -703,16 +641,19 @@ function CreateOrder({ params }) {
       }
     } catch (error) {
       console.error("Error fetching item details:", error);
+    } finally {
+      setIsItemLoading(false);
     }
 
   };
 
   const handleEditItem = async (item) => {
+    setIsItemDialogOpen(true);
+    setIsItemLoading(true);
     setNote(item.note || "");
 
     setCounter(item.quantity);
     setTotalExtrasPrice(0);
-    setIsEditingSelectedItem(true);
 
     const cartItem = cartItems.find((c) => c.cartId === item.cartId);
     if (!cartItem) return;
@@ -850,10 +791,12 @@ function CreateOrder({ params }) {
           sub_total: total,
 
         });
-        setIsItemDialogOpen(true);
+
       }
     } catch (error) {
       console.error("Error fetching item details:", error);
+    } finally {
+      setIsItemLoading(false);
     }
   };
 
@@ -862,8 +805,8 @@ function CreateOrder({ params }) {
   const handleNewUserClick = () => {
     setSelectedItem(null);
     setIsNewUserDialogOpen(true);
-    setOpenDialog(true);
   };
+  const filteredCartItems = cartItems.filter(item => !(item.isOld && item.quantity === 0));
 
   const handleClearSearch = () => setSearchQuery("");
 
@@ -884,9 +827,68 @@ function CreateOrder({ params }) {
     });
   }, [items, searchQuery, activeSection, language]);
 
+  const getAllCondimentsForPricing = (item) => {
+    const sc = item?.selectedCondiments;
+
+    if (
+      sc &&
+      typeof sc === "object" &&
+      !Array.isArray(sc) &&
+      Object.keys(sc).length > 0
+    ) {
+      return Object.values(sc)
+        .flat()
+        .map((c) => ({
+          id: c?.id,
+          price: Number(c?.price) || 0,
+          quantity: Number(c?.quantity) || 1,
+        }));
+    }
+
+    if (Array.isArray(item?.size_condiments) && item.size_condiments.length > 0) {
+      return item.size_condiments.map((c) => ({
+        id: Number(c?.condiment_id),
+        price: Number(c?.price) || Number(c?.condiment_info?.price) || 0,
+        quantity: Number(c?.count) || 1,
+      }));
+    }
+
+    return [];
+  };
+  const getCartItemTotal = (item) => {
+    if (item?.free) return 0;
+
+    const basePrice = Number(item?.price) || 0;
+    const quantity = Number(item?.quantity) || 0;
+
+    const allCondiments = getAllCondimentsForPricing(item);
+    const condimentsTotal = allCondiments.reduce((sum, c) => {
+      return sum + Number(c.price) * Number(c.quantity);
+    }, 0);
+
+    return (basePrice + condimentsTotal) * quantity;
+  };
+  const lowestCartTotal = useMemo(() => {
+    const list = (filteredCartItems || []);
+
+    if (list.length <= 1) {
+      return { lowest: null, allEqual: true };
+    }
+
+    const totals = list.map((it) => Number(getCartItemTotal(it)) || 0);
+
+    const lowest = Math.min(...totals);
+
+    const eps = 0.0001;
+    const allEqual = totals.every((t) => Math.abs(t - totals[0]) < eps);
+
+    return { lowest, allEqual };
+  }, [filteredCartItems]);
+
+
   const filteredSections = useMemo(() => {
     if (!searchQuery) {
-      return sections; // إذا لم يكن هناك بحث، عرض كل الأقسام
+      return sections;
     }
 
     return sections.filter(
@@ -909,7 +911,6 @@ function CreateOrder({ params }) {
     sessionStorage.setItem("previousPath", window.location.pathname);
   }, [orderType]);
 
-  const [orderData, setOrderData] = useState(null);
   useEffect(() => {
     const orderData = localStorage.getItem("order");
     setOrderData(orderData)
@@ -960,10 +961,6 @@ function CreateOrder({ params }) {
         const matchedBranch = branchOptions.find(
           (branch) => branch.value === Number(branchId)
         );
-        // console.log("deliveryType", deliveryType);
-        // console.log("branchId", branchId);
-        // console.log("branchOptions", branchOptions);
-        // console.log("matchedBranch", matchedBranch);
 
         if (
           AdderssOrder &&
@@ -1040,7 +1037,7 @@ function CreateOrder({ params }) {
             free: Boolean(item?.free),
             // free: index === items.length - 1,
             total, // السعر النهائي المحسوب
-            sub_total: total, // لو حبيت تستخدمه برضو
+            sub_total: total,
             cartId: uuidv4(), isOld: true,
           };
         });
@@ -1315,7 +1312,6 @@ function CreateOrder({ params }) {
   const [note, setNote] = useState("");
 
 
-  const filteredCartItems = cartItems.filter(item => !(item.isOld && item.quantity === 0));
 
   const handleAddToCart = () => {
     if (groupMin === 1 && selectedExtras.length === 0) {
@@ -1401,9 +1397,9 @@ function CreateOrder({ params }) {
     setEditingItemIndex(null);
     setIsItemDialogOpen(false);
   };
-  console.log("cartItems", cartItems);
+  // console.log("cartItems", cartItems);
 
-  // console.log("selectedItem", selectedItem);"
+  // console.log("selectedItem", selectedItem);
 
 
   const handleReorder = async (order) => {
@@ -2436,34 +2432,15 @@ function CreateOrder({ params }) {
     handleSelectCondiment,
     setIsOpenMainOption,
     setIsOpen,
-    setIsOpenMainExtra
+    setIsOpenMainExtra, isItemLoading
   };
   const handleSearchChannel = (code) => {
     setSearch(code);
     setPhone(code);
     refetch();
   };
-  const getAllCondimentsForPricing = (item) => {
-    const sc = item?.selectedCondiments;
-    if (sc && typeof sc === "object" && !Array.isArray(sc) && Object.keys(sc).length > 0) {
-      const all = Object.values(sc).flat().map((c) => ({
-        id: c?.id,
-        price: Number(c?.price) || 0,
-        quantity: Number(c?.quantity) || 1,
-      }));
-      return all;
-    }
 
-    if (Array.isArray(item?.size_condiments) && item.size_condiments.length > 0) {
-      return item.size_condiments.map((c) => ({
-        id: Number(c?.condiment_id),
-        price: Number(c?.price) || Number(c?.condiment_info?.price) || 0,
-        quantity: Number(c?.count) || 1,
-      }));
-    }
 
-    return [];
-  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] gap-2 mt-5">
@@ -3046,8 +3023,6 @@ function CreateOrder({ params }) {
                 const getDisplayCondiments = (item) => {
                   const sc = item?.selectedCondiments || {};
                   const groups = Array.isArray(item?.itemGroups) ? item.itemGroups : [];
-
-                  // لو عندك itemGroups: اعرض بنفس ترتيبها
                   if (groups.length > 0 && sc && typeof sc === "object" && !Array.isArray(sc)) {
                     const all = [];
 
@@ -3088,18 +3063,13 @@ function CreateOrder({ params }) {
 
 
                 let displayCondiments = getDisplayCondiments(item);
-                // const displayCondiments = Object.entries(
-                //   item.selectedCondiments || {}
-                // ).flatMap(([groupId, condiments]) =>
-                //   nonOptionGroupIds.has(String(groupId)) ? condiments : []
-                // );
 
-                const itemPrice = parseFloat(item?.price || 0);
-                const itemQuantity = parseFloat(
-                  item?.quantity || 0
-                );
-                const total = itemPrice * itemQuantity;
-                const itemTotal = total + extrasTotal;
+                const displayTotal = getCartItemTotal(item);
+                const isLowestPrice =
+                  lowestCartTotal.lowest !== null &&
+                  !lowestCartTotal.allEqual &&
+                  Math.abs(displayTotal - lowestCartTotal.lowest) < 0.0001;
+
 
                 return (
                   <div key={item.cartId} className="p-2 ">
@@ -3113,26 +3083,6 @@ function CreateOrder({ params }) {
                       </span>
                     </div>
                     <div className="mt-1 flex flex-col gap-1 text-xs text-gray-700 dark:text-gray-300">
-                      {/* Option */}
-                      {/* {Array.isArray(item?.selectedoption) && item.selectedoption.length > 0 && (
-                        <div>
-                          <div className="flex justify-between items-center">
-                            {item?.selectedoption?.map((opt, i) => (
-                              <React.Fragment key={i}>
-                                <span className="truncate">
-                                  {opt.name}
-                                </span>
-                                <div className="flex items-center gap-2">
-                                  {(
-                                    Number(opt?.price) || 0
-                                  ).toFixed(2)}{" "}
-                                  EGP
-                                </div>
-                              </React.Fragment>
-                            ))}
-                          </div>
-                        </div>
-                      )} */}
 
                       {displayCondiments.map((condiment) => (
                         <div key={`${item.cartId}-${condiment.id}`} className="flex justify-between items-center">
@@ -3219,7 +3169,7 @@ function CreateOrder({ params }) {
                         <DeleteItemFromCartAlert handleRemoveItem={handleRemoveItem} item={item} />
                       </div>
 
-                      <span className="flex items-center gap-2 " >
+                      <span className="flex items-center gap-2 ">
                         <label className="flex items-center gap-1 text-xs  cursor-pointer">
                           <Input
                             className="cursor-pointer"
@@ -3238,20 +3188,28 @@ function CreateOrder({ params }) {
                           />
                           <span>Free</span>
                         </label>
-                        {(() => {
-                          if (item?.free) return "0.00 EGP";
-                          const basePrice = Number(item?.price) || 0;
-                          const quantity = Number(item?.quantity) || 0;
+                        {/* <span className={isLowestPrice ? "text-primary" : ""}>
+                          {displayTotal.toFixed(2)} EGP
+                        </span> */}
+                        {isLowestPrice ? (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className={isLowestPrice ? "text-primary" : ""}>
+                                  {displayTotal.toFixed(2)} EGP
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent side="top">
+                                <p className="text-important">Lowest price</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        ) : (
+                          <span>
+                            {displayTotal.toFixed(2)} EGP
+                          </span>
+                        )}
 
-                          const allCondiments = getAllCondimentsForPricing(item);
-
-                          const condimentsTotal = allCondiments.reduce((sum, c) => {
-                            return sum + (Number(c.price) * Number(c.quantity));
-                          }, 0);
-
-                          const total = (basePrice + condimentsTotal) * quantity;
-                          return `${total.toFixed(2)} EGP`;
-                        })()}
                       </span>
 
                     </div>

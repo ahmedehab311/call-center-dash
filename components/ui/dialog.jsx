@@ -21,7 +21,7 @@ const dialogVariants = cva(
         "5xl": "md:max-w-[996px] w-[90%] ",
         "spical": "w-[90%] md:max-w-[850px] min-h-[300px]",
         full: "h-screen max-w-full",
-        "auto": "w-[90%] max-w-fit", 
+        "auto": "w-[90%] max-w-fit",
         "complain": "w-[90%] md:max-w-[500px]",
       },
     },
@@ -73,15 +73,17 @@ const DialogContent = React.forwardRef(
         ref={ref}
         // className={cn(
         //   dialogVariants({ size }),
-        //   "max-h-[85vh] overflow-y-auto ",
+        //   "max-h-[85vh] overflow-y-auto dialog-content", 
+        //   autoSize && "h-auto max-h-none", 
         //   className
         // )}
         className={cn(
           dialogVariants({ size }),
-          "max-h-[85vh] overflow-y-auto", 
-          autoSize && "h-auto max-h-none", 
+          "max-h-[85vh] overflow-y-auto dialog-content outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0",
+          autoSize && "h-auto max-h-none",
           className
         )}
+
         {...props}
         onOpenAutoFocus={disableAutoFocus ? (e) => e.preventDefault() : undefined}
         onCloseAutoFocus={disableAutoFocus ? (e) => e.preventDefault() : undefined}

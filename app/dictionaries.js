@@ -38,7 +38,6 @@ export const getDictionary = async (locale) => {
 //     return dict;
 //   }
 
-//   // ✅ أي لغة مش مدعومة ترجع انجليزي
 //   if (cache.has(defaultLocale)) {
 //     return cache.get(defaultLocale);
 //   }

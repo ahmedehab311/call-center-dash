@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
 import { Input } from "@/components/ui/input";
-function CartItem({ cartItems, setCartItems, isEditMode,handleNoteChange ,handleEditItem ,handleRemoveItem  }) {
+function CartItem({ cartItems,setCartItems,isEditMode,handleNoteChange ,handleEditItem ,handleRemoveItem}) {
   return (
     <Card className="w-full mt-0 mb-3">
       {cartItems.length > 0 && (
