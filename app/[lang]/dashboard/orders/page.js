@@ -18,11 +18,18 @@ import { useThemeColor } from "@/hooks/useThemeColor";
 import { selectStyles } from "@/lib/utils";
 
 import SelectRange from "./selectRange";
+import { useOrders } from "@/hooks/useOrders";
+import { useSubdomin } from "@/provider/SubdomainContext";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { useAuth } from "@/provider/TokenContext";
 function Orders() {
+    const { apiBaseUrl } = useSubdomin();
+    const isOnline = useOnlineStatus();
+    const { token } = useAuth();
     const { theme, color } = useThemeColor();
 
-
     const [filters, setFilters] = useState({
+        day: 1,
         search: "",
         dateRange: null,
         customStartDate: null,
@@ -35,6 +42,11 @@ function Orders() {
         hour: null
     });
 
+    const [selectedDayNumber, setSelectedDayNumber] = useState(dayNumber);
+    const { data: ordersData, isLoading: isOrdersLoading } = useOrders(token, filters);
+    const orders = ordersData?.data?.data || [];
+    console.log("orders", orders);
+
     const handleFilterChange = (name, value) => {
         setFilters(prev => ({
             ...prev,
@@ -44,7 +56,9 @@ function Orders() {
     const handleReset = () => {
         setFilters({
             search: "",
-            dateRange: null,
+            // dateRange: null,
+            customStartDate: null,
+            customEndDate: null,
             status: [],
             payment: [],
             type: [],
