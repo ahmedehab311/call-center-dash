@@ -1,12 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { ChevronDown, Columns3 } from "lucide-react";
-import Select from "react-select";
-import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
-import { selectStyles } from "@/lib/utils";
 import {
-  flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
@@ -14,26 +9,12 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Icon } from "@iconify/react";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
-import { useThemeColor } from "@/hooks/useThemeColor";
-import { ComplaintIcon } from "@/components/icons";
-import StatusHandler from "@/lib/StatusHandler";
+import InputSearchOrders from "../components/inputSearchOrders";
+import OrdersTableView from "../components/ordersTableView";
+import DropdownMenuOrders from "../components/dropdownMenu";
+import SelectDaysRange from "../components/SelectDaysRange";
 export function BasicDataTable({
   orders,
   searchUser,
@@ -47,15 +28,18 @@ export function BasicDataTable({
   isLoadingSearchUser,
   refetchSearchUser,
   stats,
+  showSearch = true,
+  showDaysSelect = true,
+  showColumnsToggle = true,
+  disableInternalSorting
 }) {
-  // console.log("orders",orders);
 
   const language =
     typeof window !== "undefined" ? localStorage.getItem("language") : null;
   const [hasSearched, setHasSearched] = useState(false);
   const isOnline = useOnlineStatus();
   const router = useRouter();
-  const { theme, color } = useThemeColor();
+
   const latestSearchRef = useRef("");
 
   const [sorting, setSorting] = useState([]);
@@ -89,22 +73,29 @@ export function BasicDataTable({
     //   searchUser?.length > 0
     //     ? searchUser
     //     : Object.values(orders?.sources || {}).flat();
-    const baseOrders =
-      hasSearched && searchUser?.length > 0
-        ? searchUser
-        : Object.values(orders?.sources || {}).flat();
+    // const baseOrders =
+    //   hasSearched && searchUser?.length > 0
+    //     ? searchUser
+    //     : Object.values(orders?.sources || {}).flat();
+
+    const baseOrders = hasSearched
+      ? (Array.isArray(searchUser) ? searchUser : [])
+      : Object.values(orders?.sources || {}).flat();
+
     const filteredOrders =
       selectedStatus === "Total"
         ? baseOrders
         : baseOrders.filter((order) => order?.status.toLowerCase() === selectedStatus.toLowerCase());
 
-    const sortedOrders = filteredOrders.sort((a, b) => {
-      return new Date(b.created_at) - new Date(a.created_at);
-    });
-
+    // const finalOrders = filteredOrders.sort((a, b) => {
+    //   return new Date(b.created_at) - new Date(a.created_at);
+    // });
+    const finalOrders = disableInternalSorting
+      ? filteredOrders
+      : [...filteredOrders].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     // console.log("filteredOrders", filteredOrders);
 
-    return sortedOrders.map((order) => {
+    return finalOrders.map((order) => {
       const allItemsZero = Array.isArray(order.items)
         ? order.items.every(
           (item) =>
@@ -378,6 +369,7 @@ export function BasicDataTable({
       setHasSearched(false);
     }
   };
+
   const handleClearSearch = () => {
     setOrderIdOrPhone("");
     setHasSearched(false);
@@ -388,130 +380,44 @@ export function BasicDataTable({
     const url = `/${language}/dashboard/order/view/${orderId}`;
     router.push(url);
   };
-
   return (
     <>
       <div className="flex items-center flex-wrap gap-2    justify-between">
-        <div className="relative max-w-sm min-w-[200px]">
-          <Input
-            placeholder="Search by order id or phone"
-            value={orderIdOrPhone}
-            onChange={handleInputChange}
-            className="h-10 pr-3 text-important"
-            disabled={!isOnline || isLoadingorders}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                latestSearchRef.current = orderIdOrPhone;
-                refetchSearchUser({ force: true });
-                setHasSearched(true);
-              }
-            }}
+        {showSearch && (
+          <InputSearchOrders
+            orderIdOrPhone={orderIdOrPhone}
+            handleInputChange={handleInputChange}
+            isOnline={isOnline}
+            isLoadingorders={isLoadingorders}
+            latestSearchRef={latestSearchRef}
+            handleClearSearch={handleClearSearch}
+            refetchSearchUser={refetchSearchUser}
+            setHasSearched={setHasSearched}
           />
-
-          {orderIdOrPhone && (
-            <button
-              onClick={handleClearSearch}
-              className="absolute top-1/2 right-2 -translate-y-1/2 text-important text-xs font-bold"
-            >
-              ✕
-            </button>
-          )}
-        </div>
+        )}
 
         <div className="flex gap-2 items-center">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size='sm' disabled={isLoadingorders}>
-                <Columns3 className="mr-2 h-4 w-4" />
-                <ChevronDown className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {table
-                .getAllColumns()
-                .filter((column) => column.getCanHide())
-                .filter((column) => column.id !== "Invoice Id")
-                .map((column) => {
-                  return (
-                    <DropdownMenuCheckboxItem
-                      key={column.id}
-                      className="capitalize"
-                      checked={column.getIsVisible()}
-                      onSelect={(e) => e.preventDefault()}
-                      onCheckedChange={(value) =>
-                        column.toggleVisibility(!!value)
-                      }
-                    >
-                      {column.id}
-                    </DropdownMenuCheckboxItem>
-                  );
-                })}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Select
-            placeholder="Select day"
-            className="react-select w-[3] mb-0"
-            classNamePrefix="select"
-            options={daysNumberOptions}
-            onChange={handledaysNumberChange}
-            isClearable={true}
-            styles={selectStyles(theme, color)}
-            value={daysNumberOptions.find(
-              (option) => option.value === selectedDayNumber
-            )}
-            isDisabled={hasSearched || !isOnline || isLoadingorders}
-          />
+          {showColumnsToggle && (
+            <DropdownMenuOrders table={table} isLoadingorders={isLoadingorders} />
+          )}
+          {showDaysSelect && (
+            <SelectDaysRange isLoadingorders={isLoadingorders} daysNumberOptions={daysNumberOptions} hasSearched={hasSearched} handledaysNumberChange={handledaysNumberChange} isOnline={isOnline}
+              selectedDayNumber={selectedDayNumber} />
+          )}
         </div>
       </div>
 
-        <Table className="min-w-[800px] mt-2  rounded-xl rounded- border border-default-200 shadow-sm">
-          <TableHeader className="bg-gray-200 dark:bg-gray-900 md:text-[13px] lg:text-[12px] ">
-            {table.getHeaderGroups().map(headerGroup => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map(header => (
-                  <TableHead key={header.id} className="text-sm md:text-[px]">
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-
-          <TableBody className={`${(isLoadingorders || isLoadingSearchUser || table.getPaginationRowModel().rows.length === 0) ? "py-4" : ""}`}>
-            <StatusHandler
-              isLoading={isLoadingorders || isLoadingSearchUser}
-              error={errororders}
-              isTable={true}
-              isEmpty={!errororders && table.getPaginationRowModel().rows.length === 0}
-              colSpan={columns.length}
-              errorMessage="Error loading orders"
-              emptyMessage="No found orders"
-              loadingMessage="Loading orders"
-               tableCellClassName="py-4" 
-            >
-              {table.getPaginationRowModel().rows.map(row => (
-                <TableRow
-                  key={row.id}
-                  className="cursor-pointer"
-                  data-state={row.getIsSelected() && "selected"}
-                  onClick={() => handleEditOrderClick(row.original["Invoice Id"])}
-                >
-                  {row.getVisibleCells().map(cell => (
-                    <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </StatusHandler>
-          </TableBody>
-        </Table>
+      <OrdersTableView
+        table={table}
+        colSpan={columns.length}
+        isLoading={isLoadingorders}
+        isLoadingSearchUser={isLoadingSearchUser}
+        errororders={errororders}
+        onRowClick={(row) => handleEditOrderClick(row["Invoice Id"])}
+      />
 
 
-      <div className="flex items-center flex-wrap  justify-center  py-3">
+      <div className="flex items-center flex-wrap justify-center py-3">
         <div className="flex gap-2 items-center">
           <Button
             variant="outline"

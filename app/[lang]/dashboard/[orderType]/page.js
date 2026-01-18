@@ -201,7 +201,8 @@ function CreateOrder({ params }) {
     isLoadingBranchs,
     errorBranchs,
     refetch: refetchBranches,
-  } = useQuery({
+  } = useQuery(
+    {
     queryKey: ["BranchesList", selectedRestaurantId, selectedAddress?.area, apiBaseUrl],
     queryFn: () =>
       fetchBranches(
@@ -215,7 +216,8 @@ function CreateOrder({ params }) {
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,
     refetchOnMount: false
-  });
+  }
+);
   const {
     data: areas,
     isLoadingAreas,

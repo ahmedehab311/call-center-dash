@@ -96,15 +96,15 @@ function OrdersType() {
     <>
       {isOnline && (
         <>
-        <div className=" overflow-hidden">
+          <div className=" overflow-hidden">
 
-          <ChartsSection
-            orders={orders}
-            isLoadingorders={isLoadingorders}
-            errororders={errororders}
-            selectedStatus={selectedStatus}
-          />
-        </div>
+            <ChartsSection
+              orders={orders}
+              isLoadingorders={isLoadingorders}
+              errororders={errororders}
+              selectedStatus={selectedStatus}
+            />
+          </div>
         </>
       )}
 

@@ -3,8 +3,10 @@ import { cn, selectStyles } from "@/lib/utils";
 import { dateRangeOptions } from "./dataFile";
 import { CustomDatePickers } from "./CustomDatePickers";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-function SelectRange({ handleFilterChange, filters, theme, color }) {
+import { useState } from "react";
 
+function SelectRange({ handleFilterChange, filters, theme, color }) {
+    const [open, setOpen] = useState(false);
     return (
         <>
             <div className="w-[300]">
@@ -18,31 +20,35 @@ function SelectRange({ handleFilterChange, filters, theme, color }) {
                 />
             </div>
 
-            {filters.dateRange?.value === "custom" && (
-                <Popover defaultOpen={true}>
-                    <PopoverTrigger asChild>
-                        <div className="w-0 h-0 opacity-0" />
-                    </PopoverTrigger>
-
-                    <PopoverContent
-                        side="right"
-                        align="start"
-                        sideOffset={20}
-                        alignOffset={100}
-                        className={cn(
-                            "w-auto p-0 border-none shadow-2xl z-[9999] mt-16 data-[side=right]:animate-in data-[side=right]:slide-in-from-left-4 data-[side=right]:fade-in animate-in fade-in duration-700 ease-in-out",
-                        )}
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setOpen(true)}
                     >
-                        <CustomDatePickers
-                            filters={filters}
-                            handleFilterChange={handleFilterChange}
-                            theme={theme}
-                            color={color}
-                            onApply={() => console.log("Done")}
-                        />
-                    </PopoverContent>
-                </Popover>
-            )}
+                        📅
+                    </button>
+                </PopoverTrigger>
+
+                <PopoverContent
+                    side="right"
+                    align="start"
+                    sideOffset={20}
+                    alignOffset={100}
+                    className={cn(
+                        "w-auto p-0 border-none shadow-2xl z-[9999] mt-16 data-[side=right]:animate-in data-[side=right]:slide-in-from-left-4 data-[side=right]:fade-in animate-in fade-in duration-700 ease-in-out",
+                    )}
+                >
+                    <CustomDatePickers
+                        filters={filters}
+                        handleFilterChange={handleFilterChange}
+                        theme={theme}
+                        color={color}
+                        onApply={() => console.log("Done")}
+                    />
+                </PopoverContent>
+            </Popover>
         </>
     )
 }
