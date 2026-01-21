@@ -68,7 +68,7 @@ import { CardItem } from "./CardItem";
 import RestaurantChangeAlert from "../../components/aletrs/RestaurantChangeAlert";
 import ShowAlertBranchAlert from "../../components/aletrs/ShowAlertBranchAlert";
 import DeleteItemFromCartAlert from "../../components/aletrs/DeleteItemFromCartAlert";
-import CancelOrderAlert from "../../components/aletrs/CancelOrderAlert";
+import CancelOrderAlert from "../../components/aletrs/CancelOrderAlertWithVoid";
 import { useSession } from "@/provider/SessionContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import StatusHandler from "@/lib/StatusHandler";

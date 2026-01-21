@@ -159,46 +159,98 @@ export const createOrder = async ({
   orderId,
   orderCheck,
 }) => {
+  // const formattedItems = {
+  //   items: items.map((item) => {
+  //     let condiments = [];
+  //     const mainOptionForCart = item?.selectedMainOption
+  //       ? Object.values(item.selectedMainOption)
+  //         .flat()
+  //         .map(opt => ({
+  //           id: opt.id,
+  //           count: 1, // على حسب المطلوب
+  //           price: Number(opt.price || 0),
+  //         }))
+  //       : [];
+  //     if (isEditMode && Array.isArray(item.size_condiments) && item.size_condiments.length > 0) {
+  //       condiments = item.size_condiments.map((cond) => ({
+  //         id: cond.condiment_id,
+  //         price: parseFloat(cond.price),
+  //         count: cond.count || 1,
+  //       }))
+  //     } else {
+  //       condiments = [
+  //         ...(Object.values(item.selectedCondiments || {})
+  //           .flat()
+  //           .map((cond) => ({
+  //             id: cond.id,
+  //             price: parseFloat(cond.price) || 0,
+  //             count: cond.quantity || 1,
+  //           }))),
+
+  //       ];
+  //     }
+  //     return {
+  //       id: item.selectedIdSize || item.id,
+  //       choices: [],
+  //       condiments,
+  //       count: item.quantity,
+  //       special: item.note || "",
+  //       free: Boolean(item?.free),
+  //     };
+  //   }),
+  // };
   const formattedItems = {
     items: items.map((item) => {
-      let condiments = [];
-      const mainOptionForCart = item?.selectedMainOption
-        ? Object.values(item.selectedMainOption) // ناخد كل arrays جوه object
-          .flat() // نسطحهم لو في nested arrays
-          .map(opt => ({
-            id: opt.id,
-            count: 1, // على حسب المطلوب
-            price: Number(opt.price || 0),
-          }))
-        : [];
-      if (isEditMode && Array.isArray(item.size_condiments) && item.size_condiments.length > 0) {
-        condiments = item.size_condiments.map((cond) => ({
-          id: cond.condiment_id,
-          price: parseFloat(cond.price),
-          count: cond.count || 1,
-        }))
-      } else {
-        condiments = [
-          ...(Object.values(item.selectedCondiments || {})
-            .flat()
-            .map((cond) => ({
-              id: cond.id,
-              price: parseFloat(cond.price) || 0,
-              count: cond.quantity || 1,
-            }))),
+      const sizeId = item.selectedIdSize || item.id;
 
-        ];
+      let condiments = [];
+
+      if (Array.isArray(item.condiments) && item.condiments.length > 0) {
+        condiments = item.condiments.map((c) => ({
+          id: Number(c.id),
+          price: Number(c.price) || 0,
+          count: Number(c.count) || 0,
+        }));
+      } else if (
+        isEditMode &&
+        Array.isArray(item.size_condiments) &&
+        item.size_condiments.length > 0
+      ) {
+        condiments = item.size_condiments.map((cond) => ({
+          id: Number(cond.condiment_id),
+          price: Number(cond.price) || 0,
+          count: Number(cond.count) || 1,
+        }));
+      } else if (item.selectedCondiments && typeof item.selectedCondiments === "object") {
+        condiments = Object.values(item.selectedCondiments)
+          .flat()
+          .filter(Boolean)
+          .map((cond) => ({
+            id: Number(cond.id),
+            price: Number(cond.price) || 0,
+            count: Number(cond.quantity) || 1,
+          }));
       }
+
+      const count = Number(item.count ?? item.quantity ?? 1);
+
+      // ✅ التعديل الوحيد: لو الايتم count=0 صفّر كل condiments
+      if (count === 0 && Array.isArray(condiments) && condiments.length > 0) {
+        condiments = condiments.map((c) => ({ ...c, count: 0 }));
+      }
+
       return {
-        id: item.selectedIdSize ,
-        choices: [],
+        id: sizeId,
+        choices: item.choices || [],
         condiments,
-        count: item.quantity,
-        special: item.note || "",
+        count,
+        special: item.special || item.note || "",
         free: Boolean(item?.free),
       };
     }),
   };
+
+
   if (process.env.NODE_ENV === "development") {
     console.log("apiBaseUrl", apiBaseUrl);
     console.log("items تغعديلب:", items);

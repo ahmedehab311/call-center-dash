@@ -16,13 +16,22 @@ export function useVoidOrder({
     orderId,
     orderCheck,
     userId,
-    OrderDetailsItem
-    , addressId, areaId, delivery_type_id, branchId, refetch
+    status,
+    addressId,
+    areaId,
+    delivery_type_id,
+    branchId,
+    OrderDetailsItem,
+    refetch
 }) {
     const router = useRouter();
     const language = localStorage.getItem("language") || "en";
     const [cartItems, setCartItems] = useState([]);
     const [loadingVoid, setLoadingVoid] = useState(false);
+
+    console.log("cartItems useVoidOrder", cartItems);
+    console.log("OrderDetailsItem", OrderDetailsItem);
+
     useEffect(() => {
         if (OrderDetailsItem?.length > 0) {
             const formatted = OrderDetailsItem.map((item) => {
@@ -59,7 +68,7 @@ export function useVoidOrder({
                 }
 
                 return {
-                    id: item.selectedIdSize || item?.info?.id, // للـ backend
+                    id: item.item,
                     choices: [],
                     condiments,
                     count: item.quantity || item.count || 1,
@@ -82,7 +91,8 @@ export function useVoidOrder({
             count: 0,
             total: 0,
         }));
-
+        
+        // console.log("voidedItems", cartItems);
         setCartItems(voidedItems);
 
         try {
@@ -104,9 +114,11 @@ export function useVoidOrder({
                 isEditMode,
                 orderId,
                 orderCheck,
-                source: "call center"
+                source: "call center",
+                status
             });
-            // console.log("cartItems after useVoidOrder", cartItems);
+ 
+            console.log("voidedItems", voidedItems);
 
             toast.success("Void order sent successfully");
             router.push(`/${language}/dashboard`);

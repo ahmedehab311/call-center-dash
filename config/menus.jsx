@@ -200,14 +200,14 @@ const getLocalizedLinks = (language, userRoles = []) => {
           isOpen: true,
           label: "callcenter",
         },
-        {
-          title: "Orders",
-          icon: CreateOrder,
-          href: `/${language}/dashboard/orders`,
-          isOpen: false,
-          isHide: false,
-          label: "callcenter",
-        },
+        // {
+        //   title: "Orders",
+        //   icon: CreateOrder,
+        //   href: `/${language}/dashboard/orders`,
+        //   isOpen: false,
+        //   isHide: false,
+        //   label: "callcenter",
+        // },
         {
           title: "Create Order",
           icon: CreateOrder,

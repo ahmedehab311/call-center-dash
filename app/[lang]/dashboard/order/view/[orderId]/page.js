@@ -129,6 +129,7 @@ export default function OrderViewPage({ params }) {
       setDeliveryType(Number(ViewOrder.details.delivery_type))
     }
   }, [apiBaseUrl, orderId, token, ViewOrder]);
+
   const { handleVoidItems, cartItems, setCartItems, loadingVoid } = useVoidOrder({
     // selectedUser,
     userId: OrderDetails?.user?.lookup_id,
@@ -136,6 +137,7 @@ export default function OrderViewPage({ params }) {
     areaId: OrderDetails?.area_id,
     delivery_type_id: OrderDetails?.delivery_type,
     branchId: OrderDetails?.branche?.id,
+    status: OrderDetails?.status,
     selectedRestaurantId: Number(OrderDetails?.restaurant_id),
     token,
     apiBaseUrl,
@@ -145,7 +147,7 @@ export default function OrderViewPage({ params }) {
     OrderDetailsItem,
     refetch: refetchViewOrder,
   });
-  // console.log("OrderDetails", OrderDetails);
+  console.log("OrderDetailsItem", OrderDetailsItem);
 
   useEffect(() => {
     if (branches?.length > 0) {

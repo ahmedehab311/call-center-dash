@@ -15,6 +15,8 @@ import {
 import { getStats } from "@/app/[lang]/dashboard/ordersTypes/getStats";
 import { FaCheck, FaRegCopy } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
+import EditWithVoid from "./EditWithVoid";
+import EditWithoutVoid from "./EditWithoutVoid";
 export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEditOrder, handleVoidItems, loadingVoid }) {
 
     const [copied, setCopied] = useState(false);
@@ -89,54 +91,16 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
                 <span className={`border-[1px] ${statusStyle?.borderColor || "border-gray-300"}  px-2 py-1 rounded-[10px]`}>{OrderDetails?.status}</span>
             </div>
 
-            <div className="flex gap-3">
-                {showVoidButton && (
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button className="w-full" color="destructive" disabled={loadingVoid}>
-                                {loadingVoid ? "Voiding..." : "Void"}
-                            </Button>
-                        </AlertDialogTrigger>
+            <EditWithVoid
+                showVoidButton={showVoidButton}
+                loadingVoid={loadingVoid}
+                handleVoidItems={handleVoidItems}
+                OrderDetails={OrderDetails}
+                handleEditOrder={handleEditOrder} />
 
-                        <AlertDialogContent className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
-                            <AlertDialogHeader>
-                                <AlertDialogTitle className="text-gray-800 dark:text-gray-200">
-                                    Are you absolutely sure?
-                                </AlertDialogTitle>
-                                <AlertDialogDescription className="text-gray-600 dark:text-gray-400">
-                                    This action cannot be undone. The entire order will be voided and
-                                    cannot be recovered.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel type="button" variant="outline" color="info">
-                                    Cancel
-                                </AlertDialogCancel>
-                                <AlertDialogAction
-                                    className="bg-red-600 hover:bg-red-500 text-white"
-                                    onClick={handleVoidItems}
-                                >
-                                    {loadingVoid ? "Voiding..." : "Ok"}
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                )}
-
-                {OrderDetails?.edit === 0 && (
-                    ["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) && (
-
-                        <Button
-                            className="py-[6px] px- text-sm"
-                            onClick={handleEditOrder}
-                        >
-                            Edit
-                        </Button>
-                    )
-                )}
-
-
-            </div>
+            {/* <EditWithoutVoid
+                OrderDetails={OrderDetails}
+                handleEditOrder={handleEditOrder} /> */}
         </div>
     )
 }

@@ -68,7 +68,7 @@ import { CardItem } from "./CardItem";
 import RestaurantChangeAlert from "../../components/aletrs/RestaurantChangeAlert";
 import ShowAlertBranchAlert from "../../components/aletrs/ShowAlertBranchAlert";
 import DeleteItemFromCartAlert from "../../components/aletrs/DeleteItemFromCartAlert";
-import CancelOrderAlert from "../../components/aletrs/CancelOrderAlert";
+import CancelOrderAlertWithVoid from "../../components/aletrs/CancelOrderAlertWithVoid"
 import { useSession } from "@/provider/SessionContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import StatusHandler from "@/lib/StatusHandler";
@@ -87,6 +87,7 @@ import {
 import { Suspense } from 'react';
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
+import CancelOrderAlertWithoutVoid from "../../components/aletrs/CancelOrderAlertwithoutVoid";
 const editUserDataSchema = z.object({
   username: z.string().min(3, "Username must be at least 3 characters long"),
   phone: z.string().regex(/^\d{1,15}$/, "Invalid phone number"),
@@ -203,21 +204,21 @@ function CreateOrder({ params }) {
     refetch: refetchBranches,
   } = useQuery(
     {
-    queryKey: ["BranchesList", selectedRestaurantId, selectedAddress?.area, apiBaseUrl],
-    queryFn: () =>
-      fetchBranches(
-        selectedRestaurantId,
-        selectedAddress?.area,
-        token,
-        apiBaseUrl
-      ),
-    enabled: !!selectedRestaurantId && !!token,
-    retry: false,
-    refetchOnReconnect: true,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false
-  }
-);
+      queryKey: ["BranchesList", selectedRestaurantId, selectedAddress?.area, apiBaseUrl],
+      queryFn: () =>
+        fetchBranches(
+          selectedRestaurantId,
+          selectedAddress?.area,
+          token,
+          apiBaseUrl
+        ),
+      enabled: !!selectedRestaurantId && !!token,
+      retry: false,
+      refetchOnReconnect: true,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false
+    }
+  );
   const {
     data: areas,
     isLoadingAreas,
@@ -366,8 +367,7 @@ function CreateOrder({ params }) {
   const [totalMainExtrasPrices, setTotalMainExtrasPrices] = useState(0);
   const [heights, setHeights] = useState({});
   const [allUserData, setAllUserData] = useState(null);
-  console.log("allUserData", allUserData);
-  const [selectedBranch, setSelectedBranch] =  useState(null);
+  const [selectedBranch, setSelectedBranch] = useState(null);
   const [selectedAddressArray, setSelectedAddressArray] = useState([]);
   const [selectedBranchName, setSelectedBranchName] = useState("");
   const [selectedBranchInSelected, setSelectedBranchInSelected] =
@@ -383,7 +383,7 @@ function CreateOrder({ params }) {
   const [deliveryMethodHasBeenSet, setDeliveryMethodHasBeenSet] =
     useState(false);
   const [addressWasManuallySelected, setAddressWasManuallySelected] =
-  useState(false);
+    useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
@@ -392,7 +392,7 @@ function CreateOrder({ params }) {
   const contentRefs = useRef({});
   const searchInputRef = useRef(null);
 
-  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards", "complaints","orders"];
+  const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards", "complaints", "orders"];
   if (!validRoutes.includes(orderType)) {
     notFound();
   }
@@ -3160,7 +3160,7 @@ function CreateOrder({ params }) {
                     </div>
 
                     <div className="flex justify-between items-center">
-                      <div className="flex ml-1  items-center">
+                      <div className={`${subdomain !== "thm" ? "" : "mt-1"} flex ml-1 items-center`} >
                         <button
                           size="icon"
                           onClick={() => handleEditItem(item)}
@@ -3171,48 +3171,51 @@ function CreateOrder({ params }) {
                         <DeleteItemFromCartAlert handleRemoveItem={handleRemoveItem} item={item} />
                       </div>
 
-                      <span className="flex items-center gap-2 ">
-                        <label className="flex items-center gap-1 text-xs  cursor-pointer">
-                          <Input
-                            className="cursor-pointer"
-                            type="checkbox"
-                            checked={Boolean(item?.free)}
-                            onChange={(e) => {
-                              const isFree = e.target.checked;
-                              setCartItems((prevItems) =>
-                                prevItems.map((cartItem) =>
-                                  cartItem.cartId === item.cartId
-                                    ? { ...cartItem, free: isFree }
-                                    : cartItem
-                                )
-                              );
-                            }}
-                          />
-                          <span>Free</span>
-                        </label>
-                        {/* <span className={isLowestPrice ? "text-primary" : ""}>
+                      {subdomain === "thm" ? (
+                        <span>
                           {displayTotal.toFixed(2)} EGP
-                        </span> */}
-                        {isLowestPrice ? (
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <span className={isLowestPrice ? "text-primary" : ""}>
-                                  {displayTotal.toFixed(2)} EGP
-                                </span>
-                              </TooltipTrigger>
-                              <TooltipContent side="top">
-                                <p className="text-important">Lowest price</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        ) : (
-                          <span>
-                            {displayTotal.toFixed(2)} EGP
-                          </span>
-                        )}
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-2">
+                          <label className="flex items-center gap-1  text-xs cursor-pointer">
+                            <Input
+                              className="cursor-pointer"
+                              type="checkbox"
+                              checked={Boolean(item?.free)}
+                              onChange={(e) => {
+                                const isFree = e.target.checked;
+                                setCartItems((prevItems) =>
+                                  prevItems.map((cartItem) =>
+                                    cartItem.cartId === item.cartId
+                                      ? { ...cartItem, free: isFree }
+                                      : cartItem
+                                  )
+                                );
+                              }}
+                            />
+                            <span>Free</span>
+                          </label>
 
-                      </span>
+                          {isLowestPrice ? (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span className="text-primary">
+                                    {displayTotal.toFixed(2)} EGP
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">
+                                  <p className="text-important">Lowest price</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          ) : (
+                            <span>
+                              {displayTotal.toFixed(2)} EGP
+                            </span>
+                          )}
+                        </span>
+                      )}
 
                     </div>
                     {index !== cartItems.length - 1 && cartItems.length > 1 && filteredCartItems.length > 1 && (
@@ -3301,7 +3304,7 @@ function CreateOrder({ params }) {
 
                   <CreateOrderDialog {...orderProps} />
 
-                  <CancelOrderAlert
+                  <CancelOrderAlertWithVoid
                     handleCacelOrder={handleCacelOrder}
                     setCreateOrderDialogOpen={setCreateOrderDialogOpen}
                     handleVoidItems={handleVoidItems}
@@ -3309,6 +3312,14 @@ function CreateOrder({ params }) {
                     loadingVoid={loadingVoid}
 
                   />
+                  {/* <CancelOrderAlertWithoutVoid
+                    handleCacelOrder={handleCacelOrder}
+                    setCreateOrderDialogOpen={setCreateOrderDialogOpen}
+                    handleVoidItems={handleVoidItems}
+                    isEditMode={isEditMode}
+                    loadingVoid={loadingVoid}
+
+                  /> */}
 
                 </>
               )}
