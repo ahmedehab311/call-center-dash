@@ -511,12 +511,12 @@ function CreateOrder({ params }) {
     });
   }, []);
   const handleItemClick = async (item) => {
-    setIsItemDialogOpen(true);
-    setIsItemLoading(true);
     if (!selectedUser?.id) {
       setShowUserWarningDialog(true);
       return;
     }
+    setIsItemDialogOpen(true);
+    setIsItemLoading(true);
     if (
       (deliveryMethod === "pickup" && !isBranchManuallySelected) ||
       savedBranch?.value === null
