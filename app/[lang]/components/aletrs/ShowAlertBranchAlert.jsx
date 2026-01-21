@@ -27,7 +27,9 @@ function ShowAlertBranchAlert({ showAlertBranch, setShowAlertBranch, handleCance
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel onClick={handleCancelChange}>
+                    <AlertDialogCancel type="button"
+                        variant="outline"
+                        color="info" onClick={handleCancelChange}>
                         Cancel
                     </AlertDialogCancel>
                     <AlertDialogAction

@@ -13,7 +13,6 @@ const BasicTable = ({ OrderDetails, OrderDetailsItem, order, language, handleVoi
   };
   // console.log("OrderDetailsItem", OrderDetailsItem);
 
-
   if (!OrderDetailsItem) return null;
   if (loadingOrders) {
     return (
@@ -26,7 +25,7 @@ const BasicTable = ({ OrderDetails, OrderDetailsItem, order, language, handleVoi
     <>
       <div className="container">
         <HeaderTable
-          handleEditOrder={handleEditOrder}
+          handleEditOrder={handleEditOrder} OrderDetailsItem={OrderDetailsItem}
           OrderDetails={OrderDetails} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders} />
         <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
 

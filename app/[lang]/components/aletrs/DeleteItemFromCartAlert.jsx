@@ -45,8 +45,8 @@ function DeleteItemFromCartAlert({
                 <AlertDialogFooter>
                     <AlertDialogCancel
                         type="button"
-                     u   variant="outline"
-                        className="text-gray-800 dark:text-gray-200 border-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700"
+                        variant="outline"
+                        color="info"
                     >
                         Cancel
                     </AlertDialogCancel>

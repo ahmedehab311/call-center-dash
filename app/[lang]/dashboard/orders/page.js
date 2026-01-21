@@ -51,6 +51,7 @@ function Orders() {
         branch: [],
         hour: null
     });
+    
     const from = filters?.dateRange?.value ?? 1;
 
     const { data: ordersData, isLoading: isOrdersLoading, error, isError } = useOrders(token, apiBaseUrl, from);

@@ -15,17 +15,24 @@ import {
 import { getStats } from "@/app/[lang]/dashboard/ordersTypes/getStats";
 import { FaCheck, FaRegCopy } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
-export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidItems, loadingVoid }) {
+export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEditOrder, handleVoidItems, loadingVoid }) {
 
-    const [orderId, setOrderId] = useState(false);
     const [copied, setCopied] = useState(false);
     const stats = getStats();
-    const textRef = useRef(null)
+
+    const hasAnyItemCount = Array.isArray(OrderDetailsItem)
+        ? OrderDetailsItem.some((it) => Number(it?.count) > 0)
+        : false;
+
+    const showVoidButton =
+        ["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) &&
+        hasAnyItemCount;
+
 
     const fallbackCopyTextToClipboard = (text) => {
         const textArea = document.createElement("textarea");
         textArea.value = text;
-        textArea.style.position = "fixed"; 
+        textArea.style.position = "fixed";
         textArea.style.opacity = "0";
         document.body.appendChild(textArea);
         textArea.focus();
@@ -57,7 +64,6 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
         (s) => s.statusKey.toLowerCase() === OrderDetails?.status?.toLowerCase()
     );
 
-
     return (
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2  my-5">
@@ -66,7 +72,7 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
                 {OrderDetails?.check_id && (
                     <span className="border-[1px] border-primary  px-2 py-1 rounded-[10px]"># {OrderDetails?.check_id}</span>
                 )}
-                {/* <span className="border-[1px] border-gray-400  px-2 py-1 rounded-[10px]">{OrderDetails?.order_id}</span> */}
+
                 <div className="flex items-center gap-2 cursor-pointer" onClick={handleCopy}>
                     <span className="border-[1px] border-gray-400 px-2 py-1 rounded-[10px] flex items-center gap-2">
                         {OrderDetails?.order_id}
@@ -84,47 +90,38 @@ export default function HeaderTable({ OrderDetails, handleEditOrder, handleVoidI
             </div>
 
             <div className="flex gap-3">
-                {/* <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        {["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) && (
-                            <Button
-                                className="w-full"
-                                color="destructive"
-                                disabled={loadingVoid}
-                            >
+                {showVoidButton && (
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button className="w-full" color="destructive" disabled={loadingVoid}>
                                 {loadingVoid ? "Voiding..." : "Void"}
                             </Button>
-                        )}
+                        </AlertDialogTrigger>
 
-                    </AlertDialogTrigger>
-                    <AlertDialogContent className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
-                        <AlertDialogHeader>
-                            <AlertDialogTitle className="text-gray-800 dark:text-gray-200">
-                                Are you absolutely sure?
-                            </AlertDialogTitle>
-                            <AlertDialogDescription className="text-gray-600 dark:text-gray-400">
-                                This action cannot be undone. The entire order will be voided and
-                                cannot be recovered.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel
-                                type="button"
-                                variant="outline"
-                                className="text-gray-800 dark:text-gray-200 border-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700"
-                            >
-                                Cancel
-                            </AlertDialogCancel>
-                            <AlertDialogAction
-                                className="bg-red-600 hover:bg-red-500 text-white"
-                                onClick={handleVoidItems}
-
-                            >
-                                {loadingVoid ? "Voiding..." : "Ok"}
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog> */}
+                        <AlertDialogContent className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
+                            <AlertDialogHeader>
+                                <AlertDialogTitle className="text-gray-800 dark:text-gray-200">
+                                    Are you absolutely sure?
+                                </AlertDialogTitle>
+                                <AlertDialogDescription className="text-gray-600 dark:text-gray-400">
+                                    This action cannot be undone. The entire order will be voided and
+                                    cannot be recovered.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel type="button" variant="outline" color="info">
+                                    Cancel
+                                </AlertDialogCancel>
+                                <AlertDialogAction
+                                    className="bg-red-600 hover:bg-red-500 text-white"
+                                    onClick={handleVoidItems}
+                                >
+                                    {loadingVoid ? "Voiding..." : "Ok"}
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                )}
 
                 {OrderDetails?.edit === 0 && (
                     ["pending", "processing"].includes(OrderDetails?.status?.toLowerCase()) && (
