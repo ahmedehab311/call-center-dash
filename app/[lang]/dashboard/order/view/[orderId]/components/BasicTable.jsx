@@ -28,7 +28,7 @@ const BasicTable = ({ OrderDetails, OrderDetailsItem, order, language, handleVoi
           handleEditOrder={handleEditOrder} OrderDetailsItem={OrderDetailsItem}
           OrderDetails={OrderDetails} handleVoidItems={handleVoidItems} loadingVoid={loadingVoid} loadingOrders={loadingOrders} />
         <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
-
+    
       </div>
       <DataOrderPrice OrderDetails={OrderDetails} loadingOrders={loadingOrders} />
     </>

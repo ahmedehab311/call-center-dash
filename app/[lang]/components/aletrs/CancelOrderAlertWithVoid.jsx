@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -10,10 +11,12 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, handleVoidItems, isEditMode, loadingVoid }) {
+import ReceiptPreviewDialog from "../../dashboard/[orderType]/components/callcenter/dialogs/order/ReceiptPreviewDialog";
+function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, handleVoidItems, isEditMode, loadingVoid, cartItems, createSummary }) {
+    const [openReceipt, setOpenReceipt] = useState(false);
     return (
         <>
-            <div className="flex flex-col gap-3 mt-2">
+            <div className={` ${isEditMode ? "flex-col " : ""} flex gap-3 mt-2`}>
                 <Button
                     className="w-full"
                     color="success"
@@ -57,7 +60,18 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
+                    {!isEditMode && (
+                        <>
+                            <Button onClick={() => setOpenReceipt(true)}>Print Preview</Button>
 
+                            <ReceiptPreviewDialog
+                                open={openReceipt}
+                                onOpenChange={setOpenReceipt}
+                                cartItems={cartItems}
+                                summary={createSummary}
+                            />
+                        </>
+                    )}
                     <AlertDialog className="flex-1">
                         <AlertDialogTrigger asChild>
                             {isEditMode && (
@@ -85,7 +99,7 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                                     type="button"
                                     variant="outline"
                                     color="info"
-                                    // className="text-gray-800 dark:text-gray-200 border-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700"
+                                // className="text-gray-800 dark:text-gray-200 border-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700"
                                 >
                                     Cancel
                                 </AlertDialogCancel>

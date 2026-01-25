@@ -58,9 +58,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSidebar } from "@/store/index";
 import { useSubdomin } from "@/provider/SubdomainContext";
 // import DialogItemForMenu from "./components/DialogItemForMenu";
-import Cookies from "js-cookie";
-import { notFound, useRouter } from "next/navigation";
-import { useSearchParams } from "next/navigation";
+
+import { notFound, useRouter, usePathname, useSearchParams } from "next/navigation";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import placeholderImg from "./fsr-placeholder.webp"
 import InfiniteScroll from "react-infinite-scroll-component";
@@ -168,6 +167,10 @@ function CreateOrder({ params }) {
   const { apiBaseUrl, subdomain } = useSubdomin();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const autoPhoneRef = useRef(null);
+  const didAutoSearchRef = useRef(false);
+
   const { theme, color, setColor } = useThemeColor();
   const { handleInvalidToken } = useSession();
   const isOnline = useOnlineStatus();
@@ -388,10 +391,12 @@ function CreateOrder({ params }) {
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
   const [orderData, setOrderData] = useState(null);
-
+  const [showManualLoading, setShowManualLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [isAutoSearching, setIsAutoSearching] = useState(false);
   const contentRefs = useRef({});
   const searchInputRef = useRef(null);
-
+  const isTestEnv = process.env.NEXT_PUBLIC_ENV === "test";
   const validRoutes = ["create-order", "edit-order", "menus", "sections", "items", "gift-cards", "complaints", "orders"];
   if (!validRoutes.includes(orderType)) {
     notFound();
@@ -424,19 +429,12 @@ function CreateOrder({ params }) {
   }, [selectedItem]);
 
 
-  // useEffect(() => {
-  //   setCollapsed(true);
-  // }, []);
-
-  // useEffect(() => {
-  //   if (!selectedItem || initialized) return;
-  // }, [selectedItem, initialized]);
-
   useEffect(() => {
     if (errorMenu?.message === "Invalid token") {
       handleInvalidToken();
     }
   }, [errorMenu, handleInvalidToken]);
+
   useEffect(() => {
     if (!isOnline) {
       setWasOffline(true);
@@ -463,6 +461,9 @@ function CreateOrder({ params }) {
     orderId,
     orderCheck,
   });
+
+  console.log("cartItems", cartItems);
+
 
   const [newOpenGroups, setNewOpenGroups] = useState({});
 
@@ -510,6 +511,7 @@ function CreateOrder({ params }) {
       return { ...prev, [gid]: isNowOpen };
     });
   }, []);
+
   const handleItemClick = async (item) => {
     if (!selectedUser?.id) {
       setShowUserWarningDialog(true);
@@ -802,8 +804,6 @@ function CreateOrder({ params }) {
     }
   };
 
-
-
   const handleNewUserClick = () => {
     setSelectedItem(null);
     setIsNewUserDialogOpen(true);
@@ -1051,6 +1051,7 @@ function CreateOrder({ params }) {
       }
     }
   }, [selectedUser, branchOptions, isEditMode, orderData, isLoadingUserDataForSerach]);
+
   useEffect(() => {
     if (isEditMode && deliveryTypeFromOrder && !deliveryMethodHasBeenSet) {
       const deliveryTypeFromOrder =
@@ -1090,7 +1091,6 @@ function CreateOrder({ params }) {
   }, [branches, isEditMode]);
   const [addressId, setAddressId] = useState(null);
 
-
   useEffect(() => {
 
     const handleBeforeUnload = (event) => {
@@ -1110,6 +1110,7 @@ function CreateOrder({ params }) {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
   }, [search]);
+
   useEffect(() => {
     setAllUserData(null); // لو دي الحالة اللي بتتحكم في selectedUser
     setPhone("");
@@ -1119,8 +1120,6 @@ function CreateOrder({ params }) {
       queryClient.removeQueries(["userSearch", search]);
     };
   }, []);
-  const [showManualLoading, setShowManualLoading] = useState(false);
-  const [hasSearched, setHasSearched] = useState(false);
 
   const handleSearch = () => {
     setHasSearched(true);
@@ -1135,7 +1134,36 @@ function CreateOrder({ params }) {
       setErrorSearchUser("Please enter a valid search.");
     }
   };
-  const [isAutoSearching, setIsAutoSearching] = useState(false);
+
+  // Auto search from URL param
+  useEffect(() => {
+    if (isEditMode) return;
+
+    const p = searchParams.get("customer_phone");
+    if (!p) return;
+
+    const normalized = String(p).replace(/\D/g, "");
+    if (!normalized) return;
+
+    autoPhoneRef.current = normalized;
+    setSearch(normalized);
+  }, [searchParams, isEditMode]);
+
+  useEffect(() => {
+    const target = autoPhoneRef.current;
+    if (!target) return;
+
+    if (search !== target) return;
+
+    if (didAutoSearchRef.current) return;
+    didAutoSearchRef.current = true;
+
+    handleSearch();
+
+
+  }, [search, pathname, router]);
+
+
 
   useEffect(() => {
     if (isAutoSearching && search === "1012") {
@@ -1148,6 +1176,7 @@ function CreateOrder({ params }) {
     setSearch("1012");
     setIsAutoSearching(true);
   };
+
   useEffect(() => {
 
     if (!selectedUser?.id) {
@@ -1445,22 +1474,6 @@ function CreateOrder({ params }) {
     }
   };
 
-  // useEffect(() => {
-  //   if (!selectedItem || isItemDialogOpen) return;
-
-  //   setCartItems((prevItems) =>
-  //     prevItems.map((item) =>
-  //       item.cartId === selectedItem.cartId
-  //         ? {
-  //           ...item,
-  //           quantity: counter,
-  //           total: counter * item.price,
-  //           note: note,
-  //         }
-  //         : item
-  //     )
-  //   );
-  // }, [counter, note, isItemDialogOpen]);
   useEffect(() => {
     if (!selectedItem || !isItemDialogOpen) return;
 
@@ -2436,6 +2449,15 @@ function CreateOrder({ params }) {
     setIsOpen,
     setIsOpenMainExtra, isItemLoading
   };
+    const createSummary = {
+    payment_method: selectedOrderPaymeny?.value ?? 1,
+    notes: getValueCreateOrder("notes") ?? "",
+    delivery_fees: Delivery ?? 0,
+    sub_total: grandTotal ?? 0,
+    tax_fees: vatAmount ?? 0,
+    total: finalTotal ?? 0,
+  };
+    
   const handleSearchChannel = (code) => {
     setSearch(code);
     setPhone(code);
@@ -3303,23 +3325,29 @@ function CreateOrder({ params }) {
                   </Card>
 
                   <CreateOrderDialog {...orderProps} />
+                  {isTestEnv ? (
+                    <CancelOrderAlertWithVoid
+                      handleCacelOrder={handleCacelOrder}
+                      setCreateOrderDialogOpen={setCreateOrderDialogOpen}
+                      handleVoidItems={handleVoidItems}
+                      isEditMode={isEditMode}
+                      loadingVoid={loadingVoid}
+                      cartItems={cartItems}
+                      createSummary={createSummary}
 
-                  <CancelOrderAlertWithVoid
-                    handleCacelOrder={handleCacelOrder}
-                    setCreateOrderDialogOpen={setCreateOrderDialogOpen}
-                    handleVoidItems={handleVoidItems}
-                    isEditMode={isEditMode}
-                    loadingVoid={loadingVoid}
+                    />
+                  ) : (
+                    <CancelOrderAlertWithoutVoid
+                      handleCacelOrder={handleCacelOrder}
+                      setCreateOrderDialogOpen={setCreateOrderDialogOpen}
+                      handleVoidItems={handleVoidItems}
+                      isEditMode={isEditMode}
+                      loadingVoid={loadingVoid} 
+                      cartItems={cartItems}
+                      createSummary={createSummary}
 
-                  />
-                  {/* <CancelOrderAlertWithoutVoid
-                    handleCacelOrder={handleCacelOrder}
-                    setCreateOrderDialogOpen={setCreateOrderDialogOpen}
-                    handleVoidItems={handleVoidItems}
-                    isEditMode={isEditMode}
-                    loadingVoid={loadingVoid}
-
-                  /> */}
+                    />
+                  )}
 
                 </>
               )}

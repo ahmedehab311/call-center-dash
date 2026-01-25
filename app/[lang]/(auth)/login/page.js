@@ -52,12 +52,14 @@ const LoginPage = () => {
       setFirstPath(firstPath)
       Cookies.set("allowed_paths", JSON.stringify(allowedPaths), {
         secure: false,
-        sameSite: "Strict",
+        sameSite: "lax",
+        path: "/",
         expires: 365,
       });
       Cookies.set("first_p", JSON.stringify(firstPath), {
         secure: false,
-        sameSite: "Strict",
+        sameSite: "lax",
+        path: "/",
         expires: 365,
       });
     }

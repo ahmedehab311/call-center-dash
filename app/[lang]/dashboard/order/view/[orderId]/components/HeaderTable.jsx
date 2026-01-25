@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import EditWithVoid from "./EditWithVoid";
 import EditWithoutVoid from "./EditWithoutVoid";
 export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEditOrder, handleVoidItems, loadingVoid }) {
+    const isTestEnv = process.env.NEXT_PUBLIC_ENV === "test";
 
     const [copied, setCopied] = useState(false);
     const stats = getStats();
@@ -91,16 +92,19 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
                 <span className={`border-[1px] ${statusStyle?.borderColor || "border-gray-300"}  px-2 py-1 rounded-[10px]`}>{OrderDetails?.status}</span>
             </div>
 
-            <EditWithVoid
-                showVoidButton={showVoidButton}
-                loadingVoid={loadingVoid}
-                handleVoidItems={handleVoidItems}
-                OrderDetails={OrderDetails}
-                handleEditOrder={handleEditOrder} />
+            {isTestEnv ? (
+                <EditWithVoid
+                    showVoidButton={showVoidButton}
+                    loadingVoid={loadingVoid}
+                    handleVoidItems={handleVoidItems}
+                    OrderDetails={OrderDetails}
+                    handleEditOrder={handleEditOrder} />
+            ) : (
+                <EditWithoutVoid
+                    OrderDetails={OrderDetails}
+                    handleEditOrder={handleEditOrder} />
+            )}
 
-            {/* <EditWithoutVoid
-                OrderDetails={OrderDetails}
-                handleEditOrder={handleEditOrder} /> */}
         </div>
     )
 }

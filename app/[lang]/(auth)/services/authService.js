@@ -144,9 +144,8 @@ export const loginUser = async ({ email, password, apiBaseUrl, subdomain }) => {
     const data = await res.json();
 
     if (res.ok && data?.data?.token) {
-     
-      Cookies.set("token", data?.data.token, { secure: false, sameSite: "Strict", expires: 365 });
-      Cookies.set("token", data?.data.token, { secure: false, sameSite: "Strict", expires: 365 });
+
+      Cookies.set("token", data?.data.token, { secure: false, sameSite: "lax", path: "/", expires: 365 });
       localStorage.setItem("user", JSON.stringify(data?.data.user));
 
       return { success: true, user: data.data.user, token: data.data.token, messages: data.messages || [] };
