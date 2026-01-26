@@ -1,7 +1,5 @@
 "use client";
 
-import React from "react";
-
 export default function ReceiptSummary({ summary, compact = true }) {
   const data = summary || {};
 
@@ -12,8 +10,8 @@ export default function ReceiptSummary({ summary, compact = true }) {
 
   const payment =
     data?.payment_method === 1 || data?.payment_method === "1" ? "Cash" :
-    data?.payment_method === 2 || data?.payment_method === "2" ? "Visa" :
-    (data?.payment_method || "-");
+      data?.payment_method === 2 || data?.payment_method === "2" ? "Visa" :
+        (data?.payment_method || "-");
 
   const money = (v) => {
     const n = Number(v ?? 0);
@@ -21,8 +19,8 @@ export default function ReceiptSummary({ summary, compact = true }) {
   };
 
   return (
-    <div className={`grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] ${gridGap} mx-2 justify-items-center`}>
-      <div className={`flex flex-col ${gap} mr-4`}>
+    <div className={`grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] ${gridGap} justify-items-center`}>
+      <div className={`flex flex-col ${gap} `}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
           <span className={labelClass}>Payment type:</span>
           <span className={valueClass}>{payment}</span>
@@ -30,6 +28,10 @@ export default function ReceiptSummary({ summary, compact = true }) {
         <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
           <span className={labelClass}>Notes:</span>
           <span className={valueClass}>{data?.notes || "-"}</span>
+        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
+          <span className={labelClass}>Tax fees:</span>
+          <span className={valueClass}>{money(data?.tax_fees)}</span>
         </div>
       </div>
 
@@ -42,18 +44,13 @@ export default function ReceiptSummary({ summary, compact = true }) {
           <span className={labelClass}>Sub Total:</span>
           <span className={valueClass}>{money(data?.sub_total)}</span>
         </div>
-      </div>
-
-      <div className={`flex flex-col ${gap} 2xl:ml-4`}>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
-          <span className={labelClass}>Tax fees:</span>
-          <span className={valueClass}>{money(data?.tax_fees)}</span>
-        </div>
         <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
           <span className={labelClass}>Total Amount:</span>
           <span className={valueClass}>{money(data?.total)}</span>
         </div>
       </div>
+
+
     </div>
   );
 }

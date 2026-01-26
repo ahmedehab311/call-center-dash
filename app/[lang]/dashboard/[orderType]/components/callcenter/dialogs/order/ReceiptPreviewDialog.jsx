@@ -15,120 +15,212 @@ function clamp(n, min, max) {
     return Math.max(min, Math.min(max, n));
 }
 
+// export default function ReceiptPreviewDialogCreate({
+//     open,
+//     onOpenChange,
+//     cartItems = [],
+//     summary,
+// }) {
+//     const containerRef = useRef(null);
+//     const contentRef = useRef(null);
+//     const [scale, setScale] = useState(1);
+
+
+//     const MAX_DIALOG_VH = 90;
+//     const BOTTOM_SAFE_PX = 8;
+//     useEffect(() => {
+//         if (!open) return;
+
+//         let raf = 0;
+
+//         const calc = () => {
+//             cancelAnimationFrame(raf);
+//             raf = requestAnimationFrame(() => {
+//                 const container = containerRef.current;
+//                 const content = contentRef.current;
+//                 if (!(container instanceof Element)) return;
+//                 if (!(content instanceof Element)) return;
+
+//                 const cw = container.clientWidth;
+//                 const ch = container.clientHeight;
+
+//                 const rawW = content.scrollWidth;
+//                 const rawH = content.scrollHeight;
+
+//                 if (!cw || !ch || !rawW || !rawH) return;
+
+//                 const pad = 16;
+//                 const targetW = Math.max(1, cw - pad);
+//                 const targetH = Math.max(1, ch - pad);
+
+//                 const fit = Math.min(targetW / rawW, targetH / rawH, 1);
+
+//                 const next = clamp(fit, 0.60, 1);
+
+//                 setScale(next);
+//             });
+//         };
+
+//         const t1 = setTimeout(calc, 0);
+//         const t2 = setTimeout(calc, 80);
+
+//         const ro = new ResizeObserver(calc);
+//         if (containerRef.current instanceof Element) ro.observe(containerRef.current);
+//         if (contentRef.current instanceof Element) ro.observe(contentRef.current);
+
+//         window.addEventListener("resize", calc);
+
+//         return () => {
+//             clearTimeout(t1);
+//             clearTimeout(t2);
+//             cancelAnimationFrame(raf);
+//             ro.disconnect();
+//             window.removeEventListener("resize", calc);
+//         };
+//     }, [open, cartItems, summary]);
+
+//     return (
+//         <Dialog open={open} onOpenChange={onOpenChange}>
+//             <DialogContent
+//                 hiddenCloseIcon
+//                 autoSize
+//                 className="p-0 max-w-[960px] w-[94vw] overflow-hidden px-2 pt-4 pb-4"
+//                 style={{ maxHeight: `${MAX_DIALOG_VH}vh` }}
+//             >
+
+//                 <div
+//                     ref={containerRef}
+//                     className="w-full overflow-hidden "
+//                     style={{
+//                         height: "auto",
+//                         maxHeight: `calc(${MAX_DIALOG_VH}vh - 24px - ${BOTTOM_SAFE_PX}px)`,
+//                     }}
+//                 >
+//                     <div className="w-full flex items-center justify-center ">
+//                         <div
+//                             style={{
+//                                 transform: `scale(${scale})`,
+//                                 transformOrigin: "top center",
+//                                 width: "max-content",
+//                             }}
+//                         >
+//                             <div
+//                                 ref={contentRef}
+//                                 className="rounded-lg  bg-white dark:bg-background p-3 "
+//                             >
+//                                 <ReceiptCartTable cartItems={cartItems} compact={scale < 0.9} />
+//                                 <ReceiptSummary summary={summary} compact={scale < 0.9} />
+//                             </div>
+//                         </div>
+//                     </div>
+//                 </div>
+//             </DialogContent>
+//         </Dialog>
+//     );
+// }
 export default function ReceiptPreviewDialogCreate({
-    open,
-    onOpenChange,
-    cartItems = [],
-    summary,
-    title = "Receipt Preview",
+  open,
+  onOpenChange,
+  cartItems = [],
+  summary,
 }) {
-    const containerRef = useRef(null);
-    const contentRef = useRef(null);
-    const [scale, setScale] = useState(1);
+  const containerRef = useRef(null);
+  const contentRef = useRef(null);
+  const [scale, setScale] = useState(1);
 
-    const DEFAULT_TARGET_SCALE = 0.92;
+  const MAX_DIALOG_VH = 90;
+  const BOTTOM_SAFE_PX = 10;
 
-    useEffect(() => {
-        if (!open) return;
+  useEffect(() => {
+    if (!open) return;
 
-        let raf = 0;
-        let didSetOnce = false;
+    let raf = 0;
 
-        const calc = () => {
-            cancelAnimationFrame(raf);
-            raf = requestAnimationFrame(() => {
-                const container = containerRef.current;
-                const content = contentRef.current;
+    const calc = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const container = containerRef.current;
+        const content = contentRef.current;
+        if (!(container instanceof Element)) return;
+        if (!(content instanceof Element)) return;
 
-                if (!(container instanceof Element)) return;
-                if (!(content instanceof Element)) return;
+        const cw = container.clientWidth;
 
-                const cw = container.clientWidth;
-                const ch = container.clientHeight;
+        const rawW = content.scrollWidth;
+        const rawH = content.scrollHeight;
+        if (!cw || !rawW || !rawH) return;
 
-                const rawW = content.scrollWidth;
-                const rawH = content.scrollHeight;
+        const pad = 16;
 
-                if (!cw || !ch || !rawW || !rawH) return;
+        // ✅ اعتمد على viewport height مباشرة
+        const availableH =
+          Math.floor(window.innerHeight * (MAX_DIALOG_VH / 100)) - 24 - BOTTOM_SAFE_PX;
 
-                const pad = 16;
-                const targetW = Math.max(1, cw - pad);
-                const targetH = Math.max(1, ch - pad);
+        const targetW = Math.max(1, cw - pad);
+        const targetH = Math.max(1, availableH - pad);
 
-                const fit = Math.min(targetW / rawW, targetH / rawH, 1);
+        const fit = Math.min(targetW / rawW, targetH / rawH, 1);
 
-                let preferred = Math.min(fit, DEFAULT_TARGET_SCALE);
+        // ✅ خلي الحد الأدنى أقل عشان اللاب القصير
+        const next = clamp(fit, 0.45, 1);
 
-                const itemCount = cartItems?.length || 0;
-                if (itemCount > 20) preferred = Math.min(preferred, 0.85);
-                else if (itemCount > 12) preferred = Math.min(preferred, 0.90);
+        setScale(next);
+      });
+    };
 
-                const next = clamp(Math.min(fit, preferred), 0.60, 1);
+    const t1 = setTimeout(calc, 0);
+    const t2 = setTimeout(calc, 80);
 
-                setScale((prev) => {
-                    if (!didSetOnce) {
-                        didSetOnce = true;
-                        return next;
-                    }
+    const ro = new ResizeObserver(calc);
+    if (containerRef.current instanceof Element) ro.observe(containerRef.current);
+    if (contentRef.current instanceof Element) ro.observe(contentRef.current);
 
-                    if (next < prev) return next;
+    window.addEventListener("resize", calc);
 
-                    return prev;
-                });
-            });
-        };
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("resize", calc);
+    };
+  }, [open, cartItems, summary]);
 
-        const t1 = setTimeout(calc, 0);
-        const t2 = setTimeout(calc, 80);
-
-        const ro = new ResizeObserver(calc);
-        if (containerRef.current instanceof Element) ro.observe(containerRef.current);
-        if (contentRef.current instanceof Element) ro.observe(contentRef.current);
-
-        window.addEventListener("resize", calc);
-
-        return () => {
-            clearTimeout(t1);
-            clearTimeout(t2);
-            cancelAnimationFrame(raf);
-            ro.disconnect();
-            window.removeEventListener("resize", calc);
-        };
-    }, [open, cartItems, summary]);
-
-
-    return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="p-0 max-w-[980px] w-[96vw] overflow-hidden max-h-none" size="xl">
-                <DialogHeader className="px-4 pt-4 pb-1">
-                    <DialogTitle className="text-base">{title}</DialogTitle>
-                </DialogHeader>
-
-                <div
-                    ref={containerRef}
-                    className="px-4 pb-4"
-                    style={{ height: "calc(90vh - 70px)", overflow: "hidden" }}
-                >
-                    <div className="w-full h-full flex items-start justify-center">
-                        <div
-                            style={{
-                                transform: `scale(${scale})`,
-                                transformOrigin: "top center",
-                                width: "max-content",
-                            }}
-                        >
-                            <div
-                                ref={contentRef}
-                                className="rounded-lg border bg-white dark:bg-background p-3"
-                            >
-                                <ReceiptCartTable cartItems={cartItems} compact={scale < 0.9} />
-                                <ReceiptSummary summary={summary} compact={true} />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </DialogContent>
-
-        </Dialog>
-    );
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        hiddenCloseIcon
+        autoSize
+        className="p-0 max-w-[1050px] w-[94vw] overflow-hidden px-2 pt-4 p"b-
+        style={{ maxHeight: `${MAX_DIALOG_VH}vh` }}
+      >
+        <div
+          ref={containerRef}
+          className="w-full overflow-hidden"
+          style={{
+            height: "auto",
+            maxHeight: `calc(${MAX_DIALOG_VH}vh - 24px - ${BOTTOM_SAFE_PX}px)`,
+          }}
+        >
+          <div className="w-full flex items-center justify-center">
+            <div
+              style={{
+                transform: `scale(${scale})`,
+                transformOrigin: "top center",
+                width: "max-content",
+              }}
+            >
+              <div
+                ref={contentRef}
+                className="rounded-lg bg-white dark:bg-background p-3"
+              >
+                <ReceiptCartTable cartItems={cartItems} compact={scale < 0.9} />
+                <ReceiptSummary summary={summary} compact={scale < 0.9} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 }

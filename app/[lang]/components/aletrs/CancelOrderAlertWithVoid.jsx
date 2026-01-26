@@ -16,7 +16,8 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
     const [openReceipt, setOpenReceipt] = useState(false);
     return (
         <>
-            <div className={` ${isEditMode ? "flex-col " : ""} flex gap-3 mt-2`}>
+            {/* <div className={` ${isEditMode ? "flex-col " : ""} flex gap-3 mt-2`}> */}
+            <div className={`flex  flex-col  gap-2 mt-2`}>
                 <Button
                     className="w-full"
                     color="success"
@@ -26,7 +27,7 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                 </Button>
 
                 <div className=" flex gap-3 w-full  ">
-                    <AlertDialog className="flex-1">
+                    <AlertDialog className="-1">
                         <AlertDialogTrigger asChild>
                             <Button className="w-full" color="destructive">
                                 Cancel
@@ -62,7 +63,9 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                     </AlertDialog>
                     {!isEditMode && (
                         <>
-                            <Button onClick={() => setOpenReceipt(true)}>Print Preview</Button>
+                            <Button className="w-full"
+                                // color="destructive" 
+                                onClick={() => setOpenReceipt(true)}>Print Preview</Button>
 
                             <ReceiptPreviewDialog
                                 open={openReceipt}
@@ -72,7 +75,7 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                             />
                         </>
                     )}
-                    <AlertDialog className="flex-1">
+                    <AlertDialog className="">
                         <AlertDialogTrigger asChild>
                             {isEditMode && (
                                 <Button
@@ -99,7 +102,6 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                                     type="button"
                                     variant="outline"
                                     color="info"
-                                // className="text-gray-800 dark:text-gray-200 border-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700"
                                 >
                                     Cancel
                                 </AlertDialogCancel>
