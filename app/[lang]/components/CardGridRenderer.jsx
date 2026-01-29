@@ -39,11 +39,11 @@ function CardGridRenderer({
 
   const { handleInvalidToken } = useSession();
 
-  useEffect(() => {
-    if (error?.message === "Invalid token") {
-      handleInvalidToken();
-    }
-  }, [error, handleInvalidToken]);
+  // useEffect(() => {
+  //   if (error?.message === "Invalid token") {
+  //     handleInvalidToken();
+  //   }
+  // }, [error, handleInvalidToken]);
 
   const truncateDescription = (description, maxLength = 50) => {
  
@@ -81,12 +81,12 @@ function CardGridRenderer({
             animation={500}
             delayOnTouchStart={true}
             delay={3}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-4 "
+            className="grid grid-cols-1 gap-6 p-4 md:grid-cols-2 lg:grid-cols-4 "
           >
 
             {currentItems.map((section) => (
-              <div key={section.id} className="card bg-popover  border border-gray-200 dark:border-none">
-                <div className="drag-handle cursor-move font-bold mb-2">
+              <div key={section.id} className="border border-gray-200 card bg-popover dark:border-none">
+                <div className="mb-2 font-bold cursor-move drag-handle">
                   <CardHeader imageUrl={`${BASE_URL()}/${subdomain}/${section.image}`} />
                 </div>
                 <CardContent
