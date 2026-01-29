@@ -39,11 +39,11 @@ function CardGridRenderer({
 
   const { handleInvalidToken } = useSession();
 
-  // useEffect(() => {
-  //   if (error?.message === "Invalid token") {
-  //     handleInvalidToken();
-  //   }
-  // }, [error, handleInvalidToken]);
+  useEffect(() => {
+    if (error?.message === "Invalid token") {
+      handleInvalidToken();
+    }
+  }, [error, handleInvalidToken]);
 
   const truncateDescription = (description, maxLength = 50) => {
  
