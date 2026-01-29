@@ -99,7 +99,7 @@ const extraAllowedPaths = {
   callcenter: [
     "/dashboard/order/view/:id",
     "/dashboard/edit-order",
-    "/dashboard/orders",
+    // "/dashboard/orders",
     "/dashboard/complaints",
     "/dashboard/menus",
     "/dashboard/create-menu",

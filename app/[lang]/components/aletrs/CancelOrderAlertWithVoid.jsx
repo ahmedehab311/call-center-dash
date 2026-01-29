@@ -26,7 +26,7 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                     Checkout
                 </Button>
 
-                <div className=" flex gap-3 w-full  ">
+                <div className="flex w-full gap-3 ">
                     <AlertDialog className="-1">
                         <AlertDialogTrigger asChild>
                             <Button className="w-full" color="destructive">
@@ -87,7 +87,7 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                                 </Button>
                             )}
                         </AlertDialogTrigger>
-                        <AlertDialogContent className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200">
+                        <AlertDialogContent className="text-gray-800 bg-white dark:bg-gray-800 dark:text-gray-200">
                             <AlertDialogHeader>
                                 <AlertDialogTitle className="text-gray-800 dark:text-gray-200">
                                     Are you absolutely sure?
@@ -106,7 +106,7 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                                     Cancel
                                 </AlertDialogCancel>
                                 <AlertDialogAction
-                                    className="bg-red-600 hover:bg-red-500 text-white"
+                                    className="text-white bg-red-600 hover:bg-red-500"
                                     onClick={handleVoidItems}
 
                                 >

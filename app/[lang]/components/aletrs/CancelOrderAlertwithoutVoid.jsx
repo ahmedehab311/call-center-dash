@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -10,18 +11,21 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-function CancelOrderAlertwithoutVoid({ handleCacelOrder, setCreateOrderDialogOpen, handleVoidItems, isEditMode, loadingVoid }) {
+import ReceiptPreviewDialogCreate from "../../dashboard/[orderType]/components/callcenter/dialogs/order/ReceiptPreviewDialog";
+function CancelOrderAlertwithoutVoid({ handleCacelOrder, setCreateOrderDialogOpen, handleVoidItems, isEditMode, loadingVoid , cartItems, createSummary  }) {
+      const [openReceipt, setOpenReceipt] = useState(false);
     return (
         <>
-            <div className="flex  gap-3 mt-2">
+            <div className={`flex gap-3 mt-2 ${isEditMode ?  "flex-row" : "flex-col"}`} >
                 <Button
-                    className="w-full"
+            className="flex-1"
                     color="success"
                     onClick={() => setCreateOrderDialogOpen(true)}
                 >
                     Checkout
                 </Button>
-                <AlertDialog className="flex-1">
+              <div className="flex items-center flex-1 gap-3">
+                  <AlertDialog className="flex-1">
                     <AlertDialogTrigger asChild>
                         <Button className="w-full" color="destructive">
                             Cancel
@@ -55,6 +59,21 @@ function CancelOrderAlertwithoutVoid({ handleCacelOrder, setCreateOrderDialogOpe
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
+                   {!isEditMode && (
+                                        <>
+                                            <Button className="w-full"
+                                                // color="destructive" 
+                                                onClick={() => setOpenReceipt(true)}>Print Preview</Button>
+                
+                                            <ReceiptPreviewDialogCreate
+                                                open={openReceipt}
+                                                onOpenChange={setOpenReceipt}
+                                                cartItems={cartItems}
+                                                summary={createSummary}
+                                            />
+                                        </>
+                                    )}
+              </div>
             </div>
         </>
 

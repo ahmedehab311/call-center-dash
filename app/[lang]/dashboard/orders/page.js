@@ -62,13 +62,11 @@ function Orders() {
     console.log("filters", filters);
     const branchOptions = useMemo(() => {
         const list = BranchesData?.data || BranchesData || [];
-        // عدّل حسب شكل الـ API عندك (name/title)
         return (Array.isArray(list) ? list : []).map((b) => ({
             value: b.id,
             label: b.name || b.title || `Branch ${b.id}`,
         }));
     }, [BranchesData]);
-
 
 
     const activeFiltersCount = useMemo(() => {
@@ -81,14 +79,12 @@ function Orders() {
         ].reduce((a, b) => a + b, 0);
     }, [filters]);
 
-    // فلترة branches جوه الـ sheet بالبحث
+
     const filteredBranches = useMemo(() => {
         const q = branchQuery.trim().toLowerCase();
         if (!q) return branchOptions;
         return branchOptions.filter((b) => (b.label || "").toLowerCase().includes(q));
     }, [branchOptions, branchQuery]);
-
-
 
 
     const handleFilterChange = (name, value) => {
@@ -97,6 +93,7 @@ function Orders() {
             [name]: value,
         }));
     };
+    
     const filteredOrdersData = useMemo(() => {
         const sources = ordersData?.sources || {};
 
@@ -105,15 +102,11 @@ function Orders() {
             return Number.isFinite(t) ? t : 0;
         };
 
-        // ✅ 1) اجمع كل الأوردرات
         let result = Object.values(sources).flat();
 
-        // ✅ 2) Base sort: newest -> oldest (دايمًا قبل أي حاجة)
         result = [...result].sort((a, b) => safeTime(b?.created_at) - safeTime(a?.created_at));
 
-        // -----------------------
-        // Helpers
-        // -----------------------
+     
         const parseTotal = (o) => {
             const v = o?.total ?? 0;
             const n = typeof v === "string" ? parseFloat(v.replace(/,/g, "")) : parseFloat(v);
@@ -132,10 +125,7 @@ function Orders() {
             return ["new", "pending", "processing", "in way"].includes(s);
         };
 
-        // -----------------------
-        // Filters
-        // -----------------------
-
+  
         const statusVals = (filters.status || []).map((x) => x.value?.toLowerCase());
         if (statusVals.length) {
             result = result.filter((o) => statusVals.includes((o?.status || "").toLowerCase()));
@@ -160,9 +150,7 @@ function Orders() {
             result = result.filter((o) => new Date(o?.created_at).getHours() === filters.hour);
         }
 
-        // -----------------------
-        // Sort (override لو المستخدم اختار)
-        // -----------------------
+   
         const sortValue = filters.sort?.value;
 
         if (sortValue === "highest_total") {
@@ -177,7 +165,6 @@ function Orders() {
             });
 
         } else if (sortValue === "suspicious_zero") {
-            // suspicious فوق + داخلهم يرجع newest->oldest (طبيعي)
             result = [...result].sort((a, b) => {
                 const sa = allItemsZero(a) ? 0 : 1;
                 const sb = allItemsZero(b) ? 0 : 1;
@@ -198,7 +185,6 @@ function Orders() {
             result = [...result].sort((a, b) => (b?.user?.orders_count ?? 0) - (a?.user?.orders_count ?? 0));
         }
 
-        // ✅ رجّع بنفس شكل ordersData
         return { ...ordersData, sources: { filtered: result } };
     }, [
         ordersData,
@@ -209,6 +195,7 @@ function Orders() {
         filters.hour,
         filters.sort,
     ]);
+    
     const stats = useMemo(() => getStats(filteredOrdersData), [filteredOrdersData])
 
 
@@ -243,21 +230,18 @@ function Orders() {
         setFilters((prev) => ({ ...prev, [key]: [] }));
     };
 
-    const setHour = (hour) => {
-        setFilters((prev) => ({ ...prev, hour })); // hour: number | null
-    };
-
     const getCustomStyles = (hasValue) => {
         const baseStyles = selectStyles(theme, color);
         return {
             ...baseStyles,
             control: (provided, state) => ({
-                ...baseStyles.control(provided, state), // استدعاء الستايل الأصلي بتاعك
+                ...baseStyles.control(provided, state), 
                 borderColor: hasValue ? color : (baseStyles.control(provided, state).borderColor),
                 borderWidth: hasValue ? "2px" : "1px",
             }),
         };
     };
+    
     const appliedChips = useMemo(() => {
         const chips = [];
 
@@ -310,7 +294,7 @@ function Orders() {
             {/* <CardHeader showBorder={true} className="space-y-4">
                 <div className="flex flex-wrap items-center gap-4">
                     <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                        <Search className="absolute text-gray-400 -translate-y-1/2 left-3 top-1/2" size={18} />
                         <Input
                             type="text"
                             value={filters.search}
@@ -353,7 +337,7 @@ function Orders() {
                                         filters.type?.length ||
                                         filters.branch?.length ||
                                         (filters.hour != null ? 1 : 0)) ? (
-                                        <span className="ml-1 inline-flex items-center justify-center rounded-full bg-muted px-2 text-xs">
+                                        <span className="inline-flex items-center justify-center px-2 ml-1 text-xs rounded-full bg-muted">
                                             {[
                                                 filters.status?.length ? 1 : 0,
                                                 filters.payment?.length ? 1 : 0,
@@ -418,7 +402,7 @@ function Orders() {
                                 </div>
 
 
-                                <SheetFooter className="mt-6 gap-2">
+                                <SheetFooter className="gap-2 mt-6">
                                     <Button variant="outline" className="w-full" onClick={handleReset}>
                                         Reset
                                     </Button>
@@ -429,7 +413,7 @@ function Orders() {
                         </Sheet>
                     </div>
 
-                    <button onClick={handleReset} className="flex items-center gap-1 px-3 text-sm font-medium text-destructive hover:underline ml-auto">
+                    <button onClick={handleReset} className="flex items-center gap-1 px-3 ml-auto text-sm font-medium text-destructive hover:underline">
                         <RotateCcw size={14} />
                         Reset Filters
                     </button>
@@ -441,7 +425,7 @@ function Orders() {
                 {/* Row 1: Search + DateRange */}
                 <div className="flex flex-wrap items-center gap-4">
                     <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                        <Search className="absolute text-gray-400 -translate-y-1/2 left-3 top-1/2" size={18} />
                         <Input
                             type="text"
                             value={filters.search}
@@ -494,7 +478,6 @@ function Orders() {
                             </SheetHeader>
 
                             <div className="mt-5 space-y-6">
-                                {/* ✅ Status: Checkbox Grid */}
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-medium">Status</span>
@@ -528,7 +511,6 @@ function Orders() {
 
                                 <Separator />
 
-                                {/* ✅ Payment: Radio (Single) */}
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-medium">Payment</span>
@@ -556,7 +538,7 @@ function Orders() {
                                         className="space-y-2"
                                     >
 
-                                        <label className="flex items-center gap-3 rounded-md border p-2 cursor-pointer hover:bg-muted">
+                                        <label className="flex items-center gap-3 p-2 border rounded-md cursor-pointer hover:bg-muted">
                                             <RadioGroupItem value="any" />
                                             <span className="text-sm">Any</span>
                                         </label>
@@ -564,7 +546,7 @@ function Orders() {
                                         {paymentOptions.map((p) => (
                                             <label
                                                 key={p.value}
-                                                className="flex items-center gap-3 rounded-md border p-2 cursor-pointer hover:bg-muted"
+                                                className="flex items-center gap-3 p-2 border rounded-md cursor-pointer hover:bg-muted"
                                             >
                                                 <RadioGroupItem value={String(p.value)} />
                                                 <span className="text-sm">{p.label}</span>
@@ -575,7 +557,6 @@ function Orders() {
 
                                 <Separator />
 
-                                {/* ✅ Type: Segmented Buttons (Multi) */}
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-medium">Type</span>
@@ -614,7 +595,6 @@ function Orders() {
 
                                 <Separator />
 
-                                {/* ✅ Branches: Search + Checkbox List */}
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-medium">Branches</span>
@@ -636,11 +616,11 @@ function Orders() {
                                         className="h-9"
                                     />
 
-                                    <div className="max-h-56 overflow-y-auto rounded-lg border p-2 space-y-2">
+                                    <div className="p-2 space-y-2 overflow-y-auto border rounded-lg max-h-56">
                                         {isBranchesLoading ? (
-                                            <div className="text-sm text-muted-foreground p-2">Loading branches...</div>
+                                            <div className="p-2 text-sm text-muted-foreground">Loading branches...</div>
                                         ) : filteredBranches.length === 0 ? (
-                                            <div className="text-sm text-muted-foreground p-2">No branches found.</div>
+                                            <div className="p-2 text-sm text-muted-foreground">No branches found.</div>
                                         ) : (
                                             filteredBranches.map((b) => {
                                                 const checked = filters.branch.some((x) => x.value === b.value);
@@ -662,7 +642,7 @@ function Orders() {
 
                             </div>
 
-                            <SheetFooter className="mt-6 gap-2">
+                            <SheetFooter className="gap-2 mt-6">
                                 <Button variant="outline" className="w-full" onClick={handleReset}>
                                     <RotateCcw size={14} className="mr-2" />
                                     Reset
@@ -677,7 +657,7 @@ function Orders() {
                         <button
                             type="button"
                             onClick={handleReset}
-                            className="flex items-center gap-1 px-3 text-sm font-medium text-destructive hover:underline ml-auto"
+                            className="flex items-center gap-1 px-3 ml-auto text-sm font-medium text-destructive hover:underline"
                         >
                             <RotateCcw size={14} />
                             Reset Filters
@@ -696,12 +676,12 @@ function Orders() {
                             {appliedChips.map((c) => (
                                 <span
                                     key={c.key}
-                                    className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-xs"
+                                    className="inline-flex items-center gap-2 px-3 py-1 text-xs rounded-full bg-muted"
                                 >
                                     {c.label}
                                     <button
                                         type="button"
-                                        className="rounded-full p-1 hover:bg-black/10 dark:hover:bg-white/10"
+                                        className="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10"
                                         onClick={c.onClear}
                                         aria-label={`Clear ${c.key}`}
                                     >
@@ -1007,7 +987,7 @@ export default Orders;
 //                             onChange={(e) => setField("customStartDate", e.target.value || null)}
 //                             className="h-10 w-[150px]"
 //                         />
-//                         <span className="text-muted-foreground text-sm">to</span>
+//                         <span className="text-sm text-muted-foreground">to</span>
 //                         <Input
 //                             type="date"
 //                             value={filters.customEndDate || ""}
@@ -1021,7 +1001,7 @@ export default Orders;
 //                 <Sheet>
 //                     <SheetTrigger asChild>
 //                         <Button variant="outline" className="h-10 gap-2">
-//                             <SlidersHorizontal className="h-4 w-4" />
+//                             <SlidersHorizontal className="w-4 h-4" />
 //                             Filters
 //                             {activeCount > 0 && (
 //                                 <Badge variant="secondary" className="ml-1">
@@ -1100,13 +1080,13 @@ export default Orders;
 //                                     }}
 //                                     className="space-y-2"
 //                                 >
-//                                     <div className="flex items-center gap-2 rounded-md border p-2">
+//                                     <div className="flex items-center gap-2 p-2 border rounded-md">
 //                                         <RadioGroupItem value="any" id="pay-any" />
 //                                         <Label htmlFor="pay-any">Any</Label>
 //                                     </div>
 
 //                                     {paymentOptions.map((p) => (
-//                                         <div key={p.value} className="flex items-center gap-2 rounded-md border p-2">
+//                                         <div key={p.value} className="flex items-center gap-2 p-2 border rounded-md">
 //                                             <RadioGroupItem value={String(p.value)} id={`pay-${p.value}`} />
 //                                             <Label htmlFor={`pay-${p.value}`}>{p.label}</Label>
 //                                         </div>
@@ -1167,7 +1147,7 @@ export default Orders;
 //                                     className="h-9"
 //                                 />
 
-//                                 <div className="max-h-44 overflow-y-auto rounded-md border p-2 space-y-2">
+//                                 <div className="p-2 space-y-2 overflow-y-auto border rounded-md max-h-44">
 //                                     {filteredBranches.map((b) => {
 //                                         const id = String(b.id);
 //                                         const checked = filters.branch.includes(id);
@@ -1242,7 +1222,7 @@ export default Orders;
 //                                         className="space-y-2"
 //                                     >
 //                                         {agingOptions.map((a) => (
-//                                             <div key={a.value} className="flex items-center gap-2 rounded-md border p-2">
+//                                             <div key={a.value} className="flex items-center gap-2 p-2 border rounded-md">
 //                                                 <RadioGroupItem value={a.value} id={`aging-${a.value}`} />
 //                                                 <Label htmlFor={`aging-${a.value}`}>{a.label}</Label>
 //                                             </div>
@@ -1283,9 +1263,9 @@ export default Orders;
 //                             </div>
 //                         </div>
 
-//                         <SheetFooter className="mt-6 gap-2">
+//                         <SheetFooter className="gap-2 mt-6">
 //                             <Button variant="outline" className="w-full" onClick={resetAll}>
-//                                 <RotateCcw className="h-4 w-4 mr-2" />
+//                                 <RotateCcw className="w-4 h-4 mr-2" />
 //                                 Reset
 //                             </Button>
 //                             <Button className="w-full">Apply</Button>
@@ -1297,7 +1277,7 @@ export default Orders;
 //                 <Popover>
 //                     <PopoverTrigger asChild>
 //                         <Button variant="outline" className="h-10 gap-2">
-//                             <ArrowUpDown className="h-4 w-4" />
+//                             <ArrowUpDown className="w-4 h-4" />
 //                             <span className="hidden sm:inline">Sort</span>
 //                             <span className="sm:ml-1 text-muted-foreground">
 //                                 {sortLabel.get(filters.sort) || "Priority"}
@@ -1305,7 +1285,7 @@ export default Orders;
 //                         </Button>
 //                     </PopoverTrigger>
 //                     <PopoverContent align="end" className="w-64 p-2">
-//                         <div className="text-sm font-medium px-2 py-1">Sort by</div>
+//                         <div className="px-2 py-1 text-sm font-medium">Sort by</div>
 //                         <div className="mt-1 space-y-1">
 //                             {sortOptions.map((s) => {
 //                                 const active = filters.sort === s.value;
@@ -1339,7 +1319,7 @@ export default Orders;
 //                                     onClick={() => clearOne(c.key)}
 //                                     aria-label={`Remove ${c.key}`}
 //                                 >
-//                                     <X className="h-3 w-3" />
+//                                     <X className="w-3 h-3" />
 //                                 </button>
 //                             </Badge>
 //                         ))}
@@ -1387,10 +1367,8 @@ export default Orders;
 //                             closeMenuOnSelect={false}
 //                             controlShouldRenderValue={false}
 //                             hideSelectedOptions={false}
-//                             value={filters.branch} // ✅
 //                             onChange={(val) => handleFilterChange("branch", val)}
 //                             placeholder={filters.branch?.length ? `Branches (${filters.branch.length})` : "Branches"}
-//                             // options={branchOptions} // ✅ لازم options خاصة بالـ branches
 //                             styles={getCustomStyles(filters.branch?.length > 0)}
 //                         />
 //                     </div>

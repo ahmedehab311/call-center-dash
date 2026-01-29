@@ -2473,17 +2473,17 @@ function CreateOrder({ params }) {
         setShowRestaurantChangeAlert={setShowRestaurantChangeAlert}
         confirmRestaurantChange={confirmRestaurantChange}
       />
-      <div className="order-2 lg:order-1 lg:col-span lg:-4 rounded-lg">
+      <div className="order-2 rounded-lg lg:order-1 lg:col-span lg:-4">
 
-        <Card className="p-2 shadow-md rounded-lg">
+        <Card className="p-2 rounded-lg shadow-md">
           <div className="relative min-w-[240px] mb-2">
-            <span className="absolute top-1/2 -translate-y-1/2 left-2">
+            <span className="absolute -translate-y-1/2 top-1/2 left-2">
               <Search className="w-4 h-4 text-gray-500" />
             </span>
             <Input
               type="text"
               placeholder="Search"
-              className="pl-7  text-important "
+              className="pl-7 text-important "
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               disabled={errorMenu || isLoadingMenu || !isOnline}
@@ -2493,7 +2493,7 @@ function CreateOrder({ params }) {
             {searchQuery && (
               <button
                 onClick={handleClearSearch}
-                className="absolute top-1/2 right-2 -translate-y-1/2 text-important text-xs font-bold"
+                className="absolute text-xs font-bold -translate-y-1/2 top-1/2 right-2 text-important"
               >
                 ✕
               </button>
@@ -2546,9 +2546,9 @@ function CreateOrder({ params }) {
               dataLength={visibleItems}
               next={fetchMoreData}
               hasMore={visibleItems < displayedItems.length}
-              loader={<h4 className="text-center p-4">Loading...</h4>}
+              loader={<h4 className="p-4 text-center">Loading...</h4>}
             >
-              {/* <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"> */}
+              {/* <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4"> */}
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-2 mt-[6px]">
                 {displayedItems.slice(0, visibleItems).map((item) => (
                   <CardItem
@@ -2621,13 +2621,13 @@ function CreateOrder({ params }) {
         </Card>
       </div>
 
-      <div className="flex flex-col gap-2 order-1 lg:order-2">
+      <div className="flex flex-col order-1 gap-2 lg:order-2">
 
         {restaurantsSelect?.length > 1 && !isEditMode && (
           <>
             {restaurantsSelect.length === 2 ? (
               <div className="flex justify-center w-full">
-                <div className="flex gap-3 w-full max-w-md">
+                <div className="flex w-full max-w-md gap-3">
                   {restaurantsSelect.map((restaurant) => (
                     <Button
                       key={restaurant.value}
@@ -2649,7 +2649,7 @@ function CreateOrder({ params }) {
             ) : (
               <Select
                 placeholder="Select Restaurant"
-                className="react-select  mb-0"
+                className="mb-0 react-select"
                 classNamePrefix="select"
                 options={restaurantsSelect}
                 value={restaurantsSelect.find(
@@ -2664,12 +2664,12 @@ function CreateOrder({ params }) {
 
         <Card
           className={`  shadow-m rounded-lg w-full ${selectedUser?.user_name ? "pt-2 px-3" : "py-2 px-3"} `}>
-          <div className="flex gap-1 items-center justify-between ">
+          <div className="flex items-center justify-between gap-1 ">
             <>
               <div className="relative flex-grow">
-                <span className="absolute top-1/2 right-2 -translate-y-1/2 flex items-center space-x-2">
+                <span className="absolute flex items-center space-x-2 -translate-y-1/2 top-1/2 right-2">
                   <Search
-                    className="w-4 h-4 text-important cursor-pointer"
+                    className="w-4 h-4 cursor-pointer text-important"
                     disabled={!isOnline || isEditMode}
                     onClick={handleSearch}
                   />
@@ -2677,7 +2677,7 @@ function CreateOrder({ params }) {
                     <button
                       onClick={handleClear}
                       disabled={isEditMode}
-                      className="text-important text-xs font-bold"
+                      className="text-xs font-bold text-important"
                     >
                       ✕
                     </button>
@@ -2691,7 +2691,7 @@ function CreateOrder({ params }) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   onKeyDown={handleKeyPress}
-                  className=" w-full text-important"
+                  className="w-full  text-important"
                   // placeholder:text-[2px]
                   // placeholder:max-2xl:text-[10px] 
                   // placeholder:max-xl:text-xs
@@ -2724,7 +2724,7 @@ function CreateOrder({ params }) {
                   }
                   disabled={isEditMode || !isOnline}
                 >
-                  {/* <Admin /> <FaPlus className="m text-xs" /> */}
+                  {/* <Admin /> <FaPlus className="text-xs m" /> */}
                   <UserPlus className="w-5 h-5" />
                 </Button>
                 <Button
@@ -2748,20 +2748,20 @@ function CreateOrder({ params }) {
 
           {showUserWarningDialog && (
             <div
-              className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
               onClick={() => setShowUserWarningDialog(false)}
             >
               <div
-                className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm text-center"
+                className="w-full max-w-sm p-6 text-center bg-white rounded-lg shadow-md"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="text-yellow-500 text-5xl mb-4">⚠️</div>
+                <div className="mb-4 text-5xl text-yellow-500">⚠️</div>
                 <p className="mb-4 text-gray-700">
                   Please select a user before choosing an item.
                 </p>
                 <Button
                   onClick={() => setShowUserWarningDialog(false)}
-                  className=" px-4 py-2 rounded text-important"
+                  className="px-4 py-2 rounded  text-important"
                 >
                   OK
                 </Button>
@@ -2770,20 +2770,20 @@ function CreateOrder({ params }) {
           )}
           {showBranchWarningDialog && (
             <div
-              className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
               onClick={() => setShowBranchWarningDialog(false)}
             >
               <div
-                className="bg-white p-6 rounded-lg shadow-md w-full max-w-sm text-center"
+                className="w-full max-w-sm p-6 text-center bg-white rounded-lg shadow-md"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="text-yellow-500 text-5xl mb-4">⚠️</div>
+                <div className="mb-4 text-5xl text-yellow-500">⚠️</div>
                 <p className="mb-4 text-gray-700">
                   Please select a branch before choosing an item.
                 </p>
                 <Button
                   onClick={() => setShowBranchWarningDialog(false)}
-                  className=" px-4 py-2 rounded text-important"
+                  className="px-4 py-2 rounded  text-important"
                 >
                   OK
                 </Button>
@@ -2803,9 +2803,9 @@ function CreateOrder({ params }) {
               errorMessage={`Error loading user`}
             >
               {selectedUser && hasSearched && (
-                <div className="mt-2 py-2 rounded-md">
+                <div className="py-2 mt-2 rounded-md">
 
-                  <div className="flex justify-between items-center">
+                  <div className="flex items-center justify-between">
                     <h3 className="text-lg font-semibold">{selectedUser?.user_name}</h3>
                     <Button
                       disabled={isEditMode}
@@ -2820,7 +2820,7 @@ function CreateOrder({ params }) {
                   </div>
 
 
-                  <div className=" flex flex-col gap-2">
+                  <div className="flex flex-col gap-2 ">
                     <p className="text-important">Phone: {selectedUser?.phone}</p>
                     {selectedUser?.phone2 && (
                       <p className="text-important">Phone2: {selectedUser?.phone2}</p>
@@ -2839,7 +2839,7 @@ function CreateOrder({ params }) {
                     </p>
                   )}
 
-                  <div className="flex gap-2 justify-between text-important items-center">
+                  <div className="flex items-center justify-between gap-2 text-important">
                     <p>
                       Last Order: {lastOrder?.created_at?.split(" ")[0] || "No orders found"}
                     </p>
@@ -2876,7 +2876,7 @@ function CreateOrder({ params }) {
           <>
             <Card className={`w-full mt-0 ${isOpenAddress ? "pt-3 px-3" : "py-3 px-3"} `}>
               <div
-                className="flex justify-between items-center cursor-pointer"
+                className="flex items-center justify-between cursor-pointer"
                 onClick={() => setIsOpenAddress(!isOpenAddress)}
               >
                 {deliveryMethod === "delivery" && selectedAddress && (
@@ -2928,14 +2928,14 @@ function CreateOrder({ params }) {
                       onClick={() => setIsNewAddressDialogOpen(true)}
                       disabled={isEditMode}
                     >
-                      <FaPlus className="m text-xs" />
+                      <FaPlus className="text-xs m" />
                     </Button>
                   </div>
 
                   {deliveryMethod === "delivery" ? (
                     <div className="my-2">
                       {selectedAddressArray?.length > 0 && (
-                        <h4 className="font-medium my-2">Address:</h4>
+                        <h4 className="my-2 font-medium">Address:</h4>
                       )}
                       {selectedAddressArray?.map((address) => (
                         <div
@@ -2945,7 +2945,7 @@ function CreateOrder({ params }) {
                           {/* الجزء اللي عايزينه clickable */}
                           <label
                             htmlFor={address.id}
-                            className="flex items-center gap-2 flex-1 cursor-pointer mb-3 last:mb-0"
+                            className="flex items-center flex-1 gap-2 mb-3 cursor-pointer last:mb-0"
                             onClick={() => {
                               setSelectedAddress(address);
                               setAddressWasManuallySelected(true);
@@ -2961,13 +2961,13 @@ function CreateOrder({ params }) {
                           </label>
 
                           {/* الأزرار */}
-                          <div className="flex gap-2 ml-auto mb-3">
+                          <div className="flex gap-2 mb-3 ml-auto">
                             <button
                               onClick={() => handleEditAddress(address)}
                               disabled={isEditMode}
                               className={`${isEditMode ? "opacity-[0.5]" : ""}`}
                             >
-                              <FiEdit className="h-4 w-4" />
+                              <FiEdit className="w-4 h-4" />
                             </button>
                             <button
                               type="button"
@@ -2980,7 +2980,7 @@ function CreateOrder({ params }) {
                               className={`flex items-center text-red-500 gap-[2px] ${isEditMode ? "opacity-[0.5]" : ""
                                 }`}
                             >
-                              <FiTrash2 className="h-4 w-4" />
+                              <FiTrash2 className="w-4 h-4" />
                             </button>
                           </div>
                         </div>
@@ -2988,9 +2988,9 @@ function CreateOrder({ params }) {
 
                     </div>
                   ) : (
-                    <div className="flex flex-col lg:flex-row lg:items-center gap-2 ">
+                    <div className="flex flex-col gap-2 lg:flex-row lg:items-center ">
                       <Select
-                        className="react-select w-full my-2"
+                        className="w-full my-2 react-select"
                         classNamePrefix="select"
                         options={branchOptions}
                         onChange={handleSelectChangeBranches}
@@ -3029,7 +3029,7 @@ function CreateOrder({ params }) {
 
         {filteredCartItems.length > 0 && cartItems.length > 0 && isOnline && (
           <>
-            <Card className="w-full p-2  mt-0">
+            <Card className="w-full p-2 mt-0">
               {cartItems.filter(item => !(item.isOld && item.quantity === 0)).map((item, index) => {
                 const extrasTotal =
                   item.selectedMainExtras?.reduce(
@@ -3097,7 +3097,7 @@ function CreateOrder({ params }) {
 
                 return (
                   <div key={item.cartId} className="p-2 ">
-                    <div className="flex justify-between gap-2  mb-1">
+                    <div className="flex justify-between gap-2 mb-1">
                       <span className="text-center break-words whitespace-nowrap overflow-hidden text-[14px] font-semibold">
                         {item.selectedInfo || item.name}
                       </span>
@@ -3106,10 +3106,10 @@ function CreateOrder({ params }) {
                         <span>EGP</span>
                       </span>
                     </div>
-                    <div className="mt-1 flex flex-col gap-1 text-xs text-gray-700 dark:text-gray-300">
+                    <div className="flex flex-col gap-1 mt-1 text-xs text-gray-700 dark:text-gray-300">
 
                       {displayCondiments.map((condiment) => (
-                        <div key={`${item.cartId}-${condiment.id}`} className="flex justify-between items-center">
+                        <div key={`${item.cartId}-${condiment.id}`} className="flex items-center justify-between">
                           <span>{condiment.name}</span>
                           <span className="flex items-center gap-2">
                             {condiment.quantity > 1 && (
@@ -3124,7 +3124,7 @@ function CreateOrder({ params }) {
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <div className="mt-2 w-full">
+                      <div className="w-full mt-2">
                         <Input
                           type="text"
                           value={item.note || ""}
@@ -3181,7 +3181,7 @@ function CreateOrder({ params }) {
                       </div>
                     </div>
 
-                    <div className="flex justify-between items-center">
+                    <div className="flex items-center justify-between">
                       <div className={`${subdomain !== "thm" ? "" : "mt-1"} flex ml-1 items-center`} >
                         <button
                           size="icon"
@@ -3199,7 +3199,7 @@ function CreateOrder({ params }) {
                         </span>
                       ) : (
                         <span className="flex items-center gap-2">
-                          <label className="flex items-center gap-1  text-xs cursor-pointer">
+                          <label className="flex items-center gap-1 text-xs cursor-pointer">
                             <Input
                               className="cursor-pointer"
                               type="checkbox"
@@ -3241,7 +3241,7 @@ function CreateOrder({ params }) {
 
                     </div>
                     {index !== cartItems.length - 1 && cartItems.length > 1 && filteredCartItems.length > 1 && (
-                      <div className="border-b border-gray-500 "></div>
+                      <div className="mt-1 border-b border-gray-500"></div>
                     )}
                   </div>
                 );
@@ -3253,7 +3253,7 @@ function CreateOrder({ params }) {
 
         {cartItems.length > 0 && isOnline && (
           <>
-            <Card className="w-full p-2 shadow-md rounded-lg">
+            <Card className="w-full p-2 rounded-lg shadow-md">
               {cartItems.length > 0 && (
                 <>
                   <Card title="Bordered Tables">
@@ -3308,15 +3308,15 @@ function CreateOrder({ params }) {
                           </TableCell>
                         </TableRow>
                       </TableBody>
-                      <TableFooter className="bg-default-100 border-t border-default-300">
+                      <TableFooter className="border-t bg-default-100 border-default-300">
                         <TableRow>
                           <TableCell
                             colSpan="2"
-                            className="text-sm  font-semibold text-important"
+                            className="text-sm font-semibold text-important"
                           >
                             Total
                           </TableCell>
-                          <TableCell className="text-sm  font-semibold text-right text-important">
+                          <TableCell className="text-sm font-semibold text-right text-important">
                             {cartItems.some(item => item.quantity > 0) ? `${totalAmount?.toFixed(2) || 0}` : "0"} EGP
                           </TableCell>
                         </TableRow>
