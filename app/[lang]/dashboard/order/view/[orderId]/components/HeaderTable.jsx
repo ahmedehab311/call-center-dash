@@ -13,11 +13,20 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { getStats } from "@/app/[lang]/dashboard/ordersTypes/getStats";
-import { FaCheck, FaRegCopy } from "react-icons/fa";
+import { FaCheck, FaRegCopy, FaPrint } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
 import EditWithVoid from "./EditWithVoid";
 import EditWithoutVoid from "./EditWithoutVoid";
-export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEditOrder, handleVoidItems, loadingVoid }) {
+import TableBasic from "./table";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEditOrder, handleVoidItems, loadingVoid, loadingOrders }) {
     const isTestEnv = process.env.NEXT_PUBLIC_ENV === "test";
 
     const [copied, setCopied] = useState(false);
@@ -92,17 +101,97 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
                 <span className={`border-[1px] ${statusStyle?.borderColor || "border-gray-300"}  px-2 py-1 rounded-[10px]`}>{OrderDetails?.status}</span>
             </div>
 
+
             {isTestEnv ? (
-                <EditWithVoid
+                
+            <div className="flex gap-2 items-center">    
+              <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="outline" className="text-sm font-medium">
+                 <FaPrint/>
+                    </Button>
+                </DialogTrigger>
+                <DialogContent  className="sm:max-w-[850px] w-full p-4 overflow-y-auto max-h-[90vh]" hiddenCloseIcon={true}>
+                 
+                    <div className="flex justify-between items-center gap-2 p-2 border rounded-md">
+                             {OrderDetails?.check_id && (
+                            <p className="text-md font-semibold">
+                         Check: #{OrderDetails?.check_id}
+                        </p>
+                        )}
+                        <p className="text-md font-semibold">
+                           Name: {OrderDetails?.user?.name ||""}
+                        </p>
+                        <p className="text-md font-semibold">
+                           Phone: {OrderDetails?.user_data?.phone || ""}
+                        </p>
+                        {OrderDetails?.check_id&& (
+                            <p className="text-md font-semibold">
+                          Check: #{OrderDetails?.check_id}
+                        </p>
+                        )}
+
+
+                  
+                    </div>
+                
+                    {/* Order Table */}
+                    <div className="mt-4">
+                        <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
+                    </div>
+                </DialogContent>
+            </Dialog>
+            <EditWithVoid
                     showVoidButton={showVoidButton}
                     loadingVoid={loadingVoid}
                     handleVoidItems={handleVoidItems}
                     OrderDetails={OrderDetails}
                     handleEditOrder={handleEditOrder} />
+                    
+          
+            </div>
             ) : (
+
+                <div className="flex gap-2 items-center">
+                      <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="outline" className="text-sm font-medium">
+                 <FaPrint/>
+                    </Button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-[850px] w-full p-4 overflow-y-auto max-h-[90vh]"  hiddenCloseIcon={true} size='lg'>
+                 
+                    <div className="flex justify-between items-center gap-2 p-2 border rounded-md">
+                             {OrderDetails?.check_id && (
+                            <p className="text-md font-semibold">
+                         Check: #{OrderDetails?.check_id}
+                        </p>
+                        )}
+                        <p className="text-md font-semibold">
+                           Name: {OrderDetails?.user?.name ||""}
+                        </p>
+                        <p className="text-md font-semibold">
+                           Phone: {OrderDetails?.user_data?.phone || ""}
+                        </p>
+                  
+
+
+                  
+                    </div>
+                
+                    {/* Order Table */}
+                    <div className="mt-4">
+                        <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
+                    </div>
+                </DialogContent>
+            </Dialog>
                 <EditWithoutVoid
                     OrderDetails={OrderDetails}
                     handleEditOrder={handleEditOrder} />
+                       
+                    
+      
+      </div>
             )}
 
         </div>

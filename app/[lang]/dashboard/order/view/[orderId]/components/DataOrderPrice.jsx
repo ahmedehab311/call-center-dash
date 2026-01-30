@@ -1,9 +1,7 @@
-import React from 'react'
-
 export default function DataOrderPrice({ OrderDetails, loadingOrders }) {
    
     return (
-        // <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-6 my-4 mx-2 text-sm p-2 justify-items-center">
+        // <div className="grid grid-cols-3 gap-6 p-2 mx-2 my-4 text-sm md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 justify-items-center">
         <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-6 my-4 mx-2 text-sm  justify-items-center">
 
             <div className="flex flex-col gap-4 mr-4">
