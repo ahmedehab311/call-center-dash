@@ -111,34 +111,22 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
                  <FaPrint/>
                     </Button>
                 </DialogTrigger>
-                <DialogContent  className="sm:max-w-[850px] w-full p-4 overflow-y-auto max-h-[90vh]" hiddenCloseIcon={true}>
-                 
-                    <div className="flex justify-between items-center gap-2 p-2 border rounded-md">
-                             {OrderDetails?.check_id && (
-                            <p className="text-md font-semibold">
-                         Check: #{OrderDetails?.check_id}
-                        </p>
+                  <DialogContent className="sm:max-w-[850px] w-full p-4" hiddenCloseIcon={true} >
+                  <div style={{ overflow: 'hidden' }}>
+                    <div style={{ transform: 'scale(0.78)', transformOrigin: 'top left', width: `${100 / 0.78}%` }}>
+                      <div className="flex justify-between items-center gap-2 p-2 border rounded-md">
+                        {OrderDetails?.check_id && (
+                          <p className="text-md font-semibold">Check: #{OrderDetails?.check_id}</p>
                         )}
-                        <p className="text-md font-semibold">
-                           Name: {OrderDetails?.user?.name ||""}
-                        </p>
-                        <p className="text-md font-semibold">
-                           Phone: {OrderDetails?.user_data?.phone || ""}
-                        </p>
-                        {OrderDetails?.check_id&& (
-                            <p className="text-md font-semibold">
-                          Check: #{OrderDetails?.check_id}
-                        </p>
-                        )}
+                        <p className="text-md font-semibold">Name: {OrderDetails?.user?.name || ""}</p>
+                        <p className="text-md font-semibold">Phone: {OrderDetails?.user_data?.phone || ""}</p>
+                      </div>
 
-
-                  
-                    </div>
-                
-                    {/* Order Table */}
-                    <div className="mt-4">
+                      <div className="mt-4">
                         <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
+                      </div>
                     </div>
+                  </div>
                 </DialogContent>
             </Dialog>
             <EditWithVoid
@@ -159,30 +147,23 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
                  <FaPrint/>
                     </Button>
                 </DialogTrigger>
-                <DialogContent className="sm:max-w-[850px] w-full p-4 overflow-y-auto max-h-[90vh]"  hiddenCloseIcon={true} size='lg'>
-                 
-                    <div className="flex justify-between items-center gap-2 p-2 border rounded-md">
-                             {OrderDetails?.check_id && (
-                            <p className="text-md font-semibold">
-                         Check: #{OrderDetails?.check_id}
-                        </p>
+                <DialogContent className="sm:max-w-[850px] w-full p-4" hiddenCloseIcon={true} size='lg'>
+                  <div style={{ overflow: 'hidden' }}>
+                    <div style={{ transform: 'scale(0.78)', transformOrigin: 'top left', width: `${100 / 0.78}%` }}>
+                      <div className="flex justify-between items-center gap-2 p-2 border rounded-md">
+                        {OrderDetails?.check_id && (
+                          <p className="text-md font-semibold">Check: #{OrderDetails?.check_id}</p>
                         )}
-                        <p className="text-md font-semibold">
-                           Name: {OrderDetails?.user?.name ||""}
-                        </p>
-                        <p className="text-md font-semibold">
-                           Phone: {OrderDetails?.user_data?.phone || ""}
-                        </p>
-                  
+                        <p className="text-md font-semibold">Name: {OrderDetails?.user?.name || ""}</p>
+                        <p className="text-md font-semibold">Phone: {OrderDetails?.user_data?.phone || ""}</p>
+                      </div>
 
-
-                  
-                    </div>
-                
-                    {/* Order Table */}
-                    <div className="mt-4">
+                      {/* Order Table */}
+                      <div className="mt-4">
                         <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
+                      </div>
                     </div>
+                  </div>
                 </DialogContent>
             </Dialog>
                 <EditWithoutVoid
