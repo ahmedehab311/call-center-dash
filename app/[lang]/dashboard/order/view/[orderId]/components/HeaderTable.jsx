@@ -1,17 +1,5 @@
 "use client";
-
 import { Button } from "@/components/ui/button";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { getStats } from "@/app/[lang]/dashboard/ordersTypes/getStats";
 import { FaCheck, FaRegCopy, FaPrint } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
@@ -21,11 +9,9 @@ import TableBasic from "./table";
 import {
     Dialog,
     DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import DataOrderPrice from "./DataOrderPrice";
 export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEditOrder, handleVoidItems, loadingVoid, loadingOrders }) {
     const isTestEnv = process.env.NEXT_PUBLIC_ENV === "test";
 
@@ -72,6 +58,27 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
         }
     };
 
+    // Use a callback ref to handle the dynamic mounting of DialogContent
+    const [wrapperHeight, setWrapperHeight] = useState('auto');
+    const observerRef = useRef(null);
+
+    const setContentRef = (node) => {
+        if (observerRef.current) {
+            observerRef.current.disconnect();
+            observerRef.current = null;
+        }
+
+        if (node) {
+            const observer = new ResizeObserver((entries) => {
+                for (let entry of entries) {
+                    setWrapperHeight(entry.contentRect.height * 0.78);
+                }
+            });
+            observer.observe(node);
+            observerRef.current = observer;
+        }
+    };
+
     const statusStyle = stats.find(
         (s) => s.statusKey.toLowerCase() === OrderDetails?.status?.toLowerCase()
     );
@@ -108,12 +115,12 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
               <Dialog>
                 <DialogTrigger asChild>
                     <Button variant="outline" className="text-sm font-medium">
-                 <FaPrint/>
+                        <FaPrint />
                     </Button>
                 </DialogTrigger>
                   <DialogContent className="sm:max-w-[850px] w-full p-4" hiddenCloseIcon={true} >
-                  <div style={{ overflow: 'hidden' }}>
-                    <div style={{ transform: 'scale(0.78)', transformOrigin: 'top left', width: `${100 / 0.78}%` }}>
+                  <div style={{ overflow: 'hidden', height: wrapperHeight }}>
+                    <div ref={setContentRef} style={{ transform: 'scale(0.78)', transformOrigin: 'top left', width: `${100 / 0.78}%` }}>
                       <div className="flex justify-between items-center gap-2 p-2 border rounded-md">
                         {OrderDetails?.check_id && (
                           <p className="text-md font-semibold">Check: #{OrderDetails?.check_id}</p>
@@ -124,6 +131,7 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
 
                       <div className="mt-4">
                         <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
+                        <DataOrderPrice OrderDetails={OrderDetails} loadingOrders={loadingOrders} />
                       </div>
                     </div>
                   </div>
@@ -148,8 +156,8 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
                     </Button>
                 </DialogTrigger>
                 <DialogContent className="sm:max-w-[850px] w-full p-4" hiddenCloseIcon={true} size='lg'>
-                  <div style={{ overflow: 'hidden' }}>
-                    <div style={{ transform: 'scale(0.78)', transformOrigin: 'top left', width: `${100 / 0.78}%` }}>
+                  <div style={{ overflow: 'hidden', height: wrapperHeight }}>
+                    <div ref={setContentRef} style={{ transform: 'scale(0.78)', transformOrigin: 'top left', width: `${100 / 0.78}%` }}>
                       <div className="flex justify-between items-center gap-2 p-2 border rounded-md">
                         {OrderDetails?.check_id && (
                           <p className="text-md font-semibold">Check: #{OrderDetails?.check_id}</p>
