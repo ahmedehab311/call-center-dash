@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 function EditWithVoid({ showVoidButton, loadingVoid, handleVoidItems, OrderDetails, handleEditOrder }) {
     return (
-        <div className="flex gap-3">
+        <div className="flex gap-2">
             {showVoidButton && (
                 <AlertDialog>
                     <AlertDialogTrigger asChild>
