@@ -16,7 +16,7 @@ function CancelOrderAlertwithoutVoid({ handleCacelOrder, setCreateOrderDialogOpe
       const [openReceipt, setOpenReceipt] = useState(false);
     return (
         <>
-            <div className={`flex gap-3 mt-2 ${isEditMode ?  "flex-row" : "flex-col"}`} >
+            <div className={`flex gap-3 mt-2 `} >
                 <Button
             className="flex-1"
                     color="success"
@@ -59,7 +59,18 @@ function CancelOrderAlertwithoutVoid({ handleCacelOrder, setCreateOrderDialogOpe
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
-                   {!isEditMode && (
+              </div>
+            </div>
+        </>
+
+
+
+    )
+}
+
+export default CancelOrderAlertwithoutVoid
+
+                   {/* {!isEditMode && (
                                         <>
                                             <Button className="w-full"
                                                 // color="destructive" 
@@ -72,14 +83,4 @@ function CancelOrderAlertwithoutVoid({ handleCacelOrder, setCreateOrderDialogOpe
                                                 summary={createSummary}
                                             />
                                         </>
-                                    )}
-              </div>
-            </div>
-        </>
-
-
-
-    )
-}
-
-export default CancelOrderAlertwithoutVoid
+                                    )} */}

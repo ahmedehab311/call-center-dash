@@ -17,7 +17,7 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
     return (
         <>
             {/* <div className={` ${isEditMode ? "flex-col " : ""} flex gap-3 mt-2`}> */}
-            <div className={`flex  flex-col  gap-2 mt-2`}>
+            <div className={`flex  ${isEditMode ? "flex-col " : ""}  gap-2 mt-2`}>
                 <Button
                     className="w-full"
                     color="success"
@@ -61,20 +61,7 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
-                    {!isEditMode && (
-                        <>
-                            <Button className="w-full"
-                                // color="destructive" 
-                                onClick={() => setOpenReceipt(true)}>Print Preview</Button>
-
-                            <ReceiptPreviewDialog
-                                open={openReceipt}
-                                onOpenChange={setOpenReceipt}
-                                cartItems={cartItems}
-                                summary={createSummary}
-                            />
-                        </>
-                    )}
+                   
                     <AlertDialog className="">
                         <AlertDialogTrigger asChild>
                             {isEditMode && (
@@ -127,3 +114,17 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
 }
 
 export default CancelOrderAlertWithVoid
+ {/* {!isEditMode && (
+                        <>
+                            <Button className="w-full"
+                                // color="destructive" 
+                                onClick={() => setOpenReceipt(true)}>Print Preview</Button>
+
+                            <ReceiptPreviewDialog
+                                open={openReceipt}
+                                onOpenChange={setOpenReceipt}
+                                cartItems={cartItems}
+                                summary={createSummary}
+                            />
+                        </>
+                    )} */}
