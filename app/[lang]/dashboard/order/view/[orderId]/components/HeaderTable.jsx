@@ -169,6 +169,7 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
                       {/* Order Table */}
                       <div className="mt-4">
                         <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
+                           <DataOrderPrice OrderDetails={OrderDetails} loadingOrders={loadingOrders} />
                       </div>
                     </div>
                   </div>
