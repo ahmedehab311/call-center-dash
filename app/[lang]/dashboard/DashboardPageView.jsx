@@ -1,5 +1,5 @@
 "use client";
-import OrdersType from "./ordersTypes/OrdersType";
+import OrdersType from "./ordersForDashboard/OrdersType";
 function DashboardPageView() {
   return (
     <>

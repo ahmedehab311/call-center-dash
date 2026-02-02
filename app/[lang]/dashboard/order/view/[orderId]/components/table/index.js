@@ -17,7 +17,7 @@ export default function TableBasic({ OrderDetailsItem, loadingOrders }) {
 
                     <TableRow className="bg-gray-100 dark:bg-gray-900 sticky top-0 z-20">
                         <TableHead className="w-1/4">Item</TableHead>
-                        <TableHead className="w-2/5">Notes</TableHead>
+                        <TableHead className="w-1/3 text-center">Notes</TableHead>
                         <TableHead className="w-1/6 tt">Price</TableHead>
                         <TableHead className="w-1/6 text-right">Total</TableHead>
                     </TableRow>
@@ -30,7 +30,7 @@ export default function TableBasic({ OrderDetailsItem, loadingOrders }) {
                                     {item?.count} ×{" "}
                                     {item?.info?.size_en || item?.name?.item_name}
                                 </TableCell>
-                                <TableCell>{item?.special || "—"}</TableCell>
+                 <TableCell className="text-center">{item?.special || "—"}</TableCell>
                                 <TableCell>
                                     {parseFloat(item?.sub_total || 0).toFixed(2)}
                                 </TableCell>

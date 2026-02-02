@@ -23,8 +23,8 @@ import { useBranches, useOrders } from "@/hooks/useOrders";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useAuth } from "@/provider/TokenContext";
-import { BasicDataTable } from "@/app/[lang]/dashboard/ordersTypes/tableOrder/TableOrder"
-import { getStats } from "../ordersTypes/getStats";
+import BasicDataTable from "../ordersForDashboard/tableOrder/TableOrder";   
+import { getStats } from "../ordersForDashboard/getStats";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -51,7 +51,7 @@ function Orders() {
         branch: [],
         hour: null
     });
-    
+
     const from = filters?.dateRange?.value ?? 1;
 
     const { data: ordersData, isLoading: isOrdersLoading, error, isError } = useOrders(token, apiBaseUrl, from);
@@ -93,7 +93,7 @@ function Orders() {
             [name]: value,
         }));
     };
-    
+
     const filteredOrdersData = useMemo(() => {
         const sources = ordersData?.sources || {};
 
@@ -106,7 +106,7 @@ function Orders() {
 
         result = [...result].sort((a, b) => safeTime(b?.created_at) - safeTime(a?.created_at));
 
-     
+
         const parseTotal = (o) => {
             const v = o?.total ?? 0;
             const n = typeof v === "string" ? parseFloat(v.replace(/,/g, "")) : parseFloat(v);
@@ -125,7 +125,7 @@ function Orders() {
             return ["new", "pending", "processing", "in way"].includes(s);
         };
 
-  
+
         const statusVals = (filters.status || []).map((x) => x.value?.toLowerCase());
         if (statusVals.length) {
             result = result.filter((o) => statusVals.includes((o?.status || "").toLowerCase()));
@@ -150,7 +150,7 @@ function Orders() {
             result = result.filter((o) => new Date(o?.created_at).getHours() === filters.hour);
         }
 
-   
+
         const sortValue = filters.sort?.value;
 
         if (sortValue === "highest_total") {
@@ -195,7 +195,7 @@ function Orders() {
         filters.hour,
         filters.sort,
     ]);
-    
+
     const stats = useMemo(() => getStats(filteredOrdersData), [filteredOrdersData])
 
 
@@ -235,13 +235,13 @@ function Orders() {
         return {
             ...baseStyles,
             control: (provided, state) => ({
-                ...baseStyles.control(provided, state), 
+                ...baseStyles.control(provided, state),
                 borderColor: hasValue ? color : (baseStyles.control(provided, state).borderColor),
                 borderWidth: hasValue ? "2px" : "1px",
             }),
         };
     };
-    
+
     const appliedChips = useMemo(() => {
         const chips = [];
 
@@ -291,136 +291,6 @@ function Orders() {
 
     return (
         <Card className="w-full">
-            {/* <CardHeader showBorder={true} className="space-y-4">
-                <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex-1 min-w-[300px] relative">
-                        <Search className="absolute text-gray-400 -translate-y-1/2 left-3 top-1/2" size={18} />
-                        <Input
-                            type="text"
-                            value={filters.search}
-                            onChange={(e) => handleFilterChange("search", e.target.value)}
-                            placeholder="Search by ID, Customer, or Phone..."
-                            className="w-full h-10 pl-10 border rounded-md"
-                        />
-                    </div>
-
-                    <SelectRange
-                        handleFilterChange={handleFilterChange}
-                        filters={filters}
-                        theme={theme}
-                        color={color}
-                    />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3">
-
-
-                    <div className="flex flex-wrap items-center gap-3">
-                        <div className="w-[220px]">
-                            <Select
-                                closeMenuOnSelect
-                                value={filters.sort}
-                                onChange={(val) => handleFilterChange("sort", val)}
-                                placeholder="Sort By..."
-                                options={sortOptions}
-                                styles={getCustomStyles(!!filters.sort)}
-                            />
-                        </div>
-
-                        <Sheet>
-                            <SheetTrigger asChild>
-                                <Button variant="outline" className="h-10 gap-2">
-                                    <SlidersHorizontal size={16} />
-                                    Filters
-                                    {(filters.status?.length ||
-                                        filters.payment?.length ||
-                                        filters.type?.length ||
-                                        filters.branch?.length ||
-                                        (filters.hour != null ? 1 : 0)) ? (
-                                        <span className="inline-flex items-center justify-center px-2 ml-1 text-xs rounded-full bg-muted">
-                                            {[
-                                                filters.status?.length ? 1 : 0,
-                                                filters.payment?.length ? 1 : 0,
-                                                filters.type?.length ? 1 : 0,
-                                                filters.branch?.length ? 1 : 0,
-                                                filters.hour != null ? 1 : 0,
-                                            ].reduce((a, b) => a + b, 0)}
-                                        </span>
-                                    ) : null}
-                                </Button>
-                            </SheetTrigger>
-
-                            <SheetContent side="right" className="w-[380px] sm:w-[420px] overflow-y-auto">
-                                <SheetHeader>
-                                    <SheetTitle>Filters</SheetTitle>
-                                </SheetHeader>
-
-                                <div className="mt-5 space-y-6">
-                                    <CheckGroup
-                                        title="Status"
-                                        items={statusOptions}
-                                        selected={filters.status}
-                                        onToggle={(opt) => toggleMulti("status", opt)}
-                                        onClear={() => clearMulti("status")}
-                                    />
-
-                                    <Separator />
-
-                                    <CheckGroup
-                                        title="Payment"
-                                        items={paymentOptions}
-                                        selected={filters.payment}
-                                        onToggle={(opt) => toggleMulti("payment", opt)}
-                                        onClear={() => clearMulti("payment")}
-                                    />
-
-                                    <Separator />
-
-                                    <CheckGroup
-                                        title="Type"
-                                        items={orderTypeOptions}
-                                        selected={filters.type}
-                                        onToggle={(opt) => toggleMulti("type", opt)}
-                                        onClear={() => clearMulti("type")}
-                                    />
-
-                                    <Separator />
-
-                                    <CheckGroup
-                                        title="Branches"
-                                        items={branchOptions}
-                                        selected={filters.branch}
-                                        onToggle={(opt) => toggleMulti("branch", opt)}
-                                        onClear={() => clearMulti("branch")}
-                                        maxHeight={260}
-                                        isLoading={isBranchesLoading}
-                                        emptyText="No branches found."
-                                    />
-
-                                    <Separator />
-
-                                </div>
-
-
-                                <SheetFooter className="gap-2 mt-6">
-                                    <Button variant="outline" className="w-full" onClick={handleReset}>
-                                        Reset
-                                    </Button>
-                                    <Button className="w-full">Done</Button>
-                                </SheetFooter>
-                            </SheetContent>
-
-                        </Sheet>
-                    </div>
-
-                    <button onClick={handleReset} className="flex items-center gap-1 px-3 ml-auto text-sm font-medium text-destructive hover:underline">
-                        <RotateCcw size={14} />
-                        Reset Filters
-                    </button>
-                </div>
-
-
-            </CardHeader> */}
             <CardHeader showBorder={true} className="space-y-4">
                 {/* Row 1: Search + DateRange */}
                 <div className="flex flex-wrap items-center gap-4">
@@ -709,7 +579,7 @@ function Orders() {
                     isLoadingSearchUser={false}
                     refetchSearchUser={() => { }}
                     stats={stats}
-                    showSearch={false}
+                    showSearch={true}
                     showDaysSelect={false}
                     showColumnsToggle={false}
                 />

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { fetchViewOrder } from "../../../ordersTypes/apisOrders";
+import { fetchViewOrder } from "../../../ordersForDashboard/apisOrders";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import BasicTable from "./components/BasicTable";
@@ -461,7 +461,7 @@ export default function OrderViewPage({ params }) {
               </div>
             </div>
 
-            <div className="flex gap-2 justify-between ">
+            <div className="flex gap-2 justify-between">
               <div className="w-[48%]">
                 <p className="mb-1 text-sm font-semibold"></p>
                 <Select

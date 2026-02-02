@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { getStats } from "@/app/[lang]/dashboard/ordersTypes/getStats";
+import { getStats } from "@/app/[lang]/dashboard/ordersForDashboard/getStats";
 import { FaCheck, FaRegCopy, FaPrint } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
 import EditWithVoid from "./EditWithVoid";

@@ -1,4 +1,4 @@
-import { fetchOrders } from '@/app/[lang]/dashboard/ordersTypes/apisOrders';
+import { fetchOrders } from '@/app/[lang]/dashboard/ordersForDashboard/apisOrders';
 import { useQuery } from '@tanstack/react-query';
 
 export const useOrders = (token, apiBaseUrl, dayNumber) => {
