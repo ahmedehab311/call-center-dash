@@ -56,10 +56,6 @@ function Orders() {
 
     const { data: ordersData, isLoading: isOrdersLoading, error, isError } = useOrders(token, apiBaseUrl, from);
     const { data: BranchesData, isLoading: isBranchesLoading, error: errorBranches, isError: isErrorBranches } = useBranches(token, 1, null, apiBaseUrl);
-
-    console.log("ordersData", ordersData);
-    console.log("BranchesData", BranchesData);
-    console.log("filters", filters);
     const branchOptions = useMemo(() => {
         const list = BranchesData?.data || BranchesData || [];
         return (Array.isArray(list) ? list : []).map((b) => ({

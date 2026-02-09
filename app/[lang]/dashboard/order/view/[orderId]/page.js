@@ -147,7 +147,6 @@ export default function OrderViewPage({ params }) {
     OrderDetailsItem,
     refetch: refetchViewOrder,
   });
-  console.log("OrderDetailsItem", OrderDetailsItem);
 
   useEffect(() => {
     if (branches?.length > 0) {

@@ -39,9 +39,7 @@ export function BasicDataTable({
   const [hasSearched, setHasSearched] = useState(false);
   const isOnline = useOnlineStatus();
   const router = useRouter();
-
   const latestSearchRef = useRef("");
-
   const [sorting, setSorting] = useState([]);
   const [columnFilters, setColumnFilters] = useState([]);
   const defaultColumnVisibility = { Restaurant: false };
