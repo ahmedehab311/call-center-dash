@@ -4,7 +4,7 @@ import { Breadcrumbs, BreadcrumbItem } from "@/components/ui/breadcrumbs";
 import { useBreadcrumbHistory } from "@/provider/BreadcrumbHistoryProvider";
 import { usePathname } from "next/navigation";
 import { useOrder } from "@/hooks/OrderContext";
-import { Card } from "./CardSections";
+import { Card } from "./card-sections";
 
 const DynamicBreadcrumbs = () => {
   const { selectedStatus, setSelectedStatus } = useOrder();
