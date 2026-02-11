@@ -297,7 +297,7 @@ function CreateOrder({ params }) {
         section: section.id,
         image: item.image?.startsWith("http")
           ? item.image
-          : `${BASE_URL()}/${subdomain}/${item.image}`,
+          : `${BASE_URL}/${subdomain}/${item.image}`,
       }))
     ) || [];
 

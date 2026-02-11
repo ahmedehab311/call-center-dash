@@ -101,7 +101,7 @@ function ViewAndEditMenu() {
       setValue("status", Menu.status ? 1 : 0);
       setValue("default", Menu.default ? 1 : 0);
       if (Menu.image) {
-        setImagePreview(`${BASE_URL()}/${subdomain}/${Menu.image}`);
+        setImagePreview(`${BASE_URL}/${subdomain}/${Menu.image}`);
       }
     }
   }, [setValue, Menu, subdomain]);

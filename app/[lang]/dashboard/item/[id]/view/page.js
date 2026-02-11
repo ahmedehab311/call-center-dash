@@ -105,7 +105,7 @@ function ViewAndEditItem() {
         });
       }
       if (Item.image) {
-        setImagePreview(`${BASE_URL()}/${subdomain}/${Item.image}`);
+        setImagePreview(`${BASE_URL}/${subdomain}/${Item.image}`);
       }
     }
   }, [setValue, Item, subdomain]);

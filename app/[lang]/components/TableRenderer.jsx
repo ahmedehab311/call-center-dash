@@ -94,7 +94,7 @@ const TableRenderer = ({
                     <TableRow key={section.id}>
                         <TableCell>
                             <Image
-                                src={`${BASE_URL()}/${subdomain}/${section.image}`}
+                                src={`${BASE_URL}/${subdomain}/${section.image}`}
                                 alt={section.name_en}
                                 width={50}
                                 height={50}

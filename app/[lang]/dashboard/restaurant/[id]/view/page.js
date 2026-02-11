@@ -78,7 +78,7 @@ export function ViewAndEditRestaurants() {
             setValue("arName", Restaurant.name_ar);
             setValue("status", Restaurant.status ? 1 : 2);
             if (Restaurant.image) {
-                setImagePreview(`${BASE_URL()}/${subdomain}/${Restaurant.image}`);
+                setImagePreview(`${BASE_URL}/${subdomain}/${Restaurant.image}`);
             }
         }
     }, [setValue, Restaurant, subdomain]);

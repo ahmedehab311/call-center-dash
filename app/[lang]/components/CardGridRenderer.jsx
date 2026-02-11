@@ -87,7 +87,7 @@ function CardGridRenderer({
             {currentItems.map((section) => (
               <div key={section.id} className="border border-gray-200 card bg-popover dark:border-none">
                 <div className="mb-2 font-bold cursor-move drag-handle">
-                  <CardHeader imageUrl={`${BASE_URL()}/${subdomain}/${section.image}`} />
+                  <CardHeader imageUrl={`${BASE_URL}/${subdomain}/${section.image}`} />
                 </div>
                 <CardContent
                   sectionName={section?.name_en}

@@ -60,7 +60,7 @@ export const menuQuery = ({ selectedRestaurantId, priceListId, token, apiBaseUrl
           section: section.id,
           image: item.image?.startsWith("http")
             ? item.image
-            : `${BASE_URL()}/${subdomain}/${item.image}`,
+            : `${BASE_URL}/${subdomain}/${item.image}`,
         }))
       ) || [];
 

@@ -116,7 +116,7 @@ function CondimentViewEdit() {
       setValue("restaurant", Section.restaurant_id);
       setValue("status", Section.status ? 1 : 2);
       if (Section.image) {
-        setImagePreview(`${BASE_URL()}/${subdomain}/${Section.image}`);
+        setImagePreview(`${BASE_URL}/${subdomain}/${Section.image}`);
       }
       if (Section.menu) {
         setValue("menu", {

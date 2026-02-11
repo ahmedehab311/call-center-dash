@@ -89,7 +89,7 @@ export default function SiseForItem({ params: { lang } }) {
       setValue("menuItemId", Size.menu_item_id);
       setValue("status", Size.status ? 1 : 0);
       if (Size.image) {
-        setImagePreview(`${BASE_URL()}/${subdomain}/${Size.image}`);
+        setImagePreview(`${BASE_URL}/${subdomain}/${Size.image}`);
       }
       if (Size.item) {
         setValue("item_id", {
