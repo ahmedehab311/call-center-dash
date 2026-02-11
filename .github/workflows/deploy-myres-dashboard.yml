@@ -86,8 +86,8 @@ jobs:
         uses: appleboy/ssh-action@v1.0.3
         env:
           NEXT_PUBLIC_ENV: ${{ env.NEXT_PUBLIC_ENV }}
-          APP_PATH: ${{ env.APP_PATH }}
-          PORT: ${{ env.PORT }}
+          APP_PATH: "/home/ordrz/myres_test"
+          PORT: "5050"
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
