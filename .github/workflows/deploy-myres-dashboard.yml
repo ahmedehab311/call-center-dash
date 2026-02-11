@@ -97,4 +97,18 @@ jobs:
             rm -rf .next node_modules
 
             # Extract new build
-            tar -xzf /home/o
+            tar -xzf /home/ordrz/deploy.tar.gz -C $APP_PATH
+
+            # PM2 app name
+            APP_NAME="myres-$NEXT_PUBLIC_ENV"
+
+            # Restart or start
+            if pm2 describe $APP_NAME > /dev/null 2>&1; then
+              pm2 restart $APP_NAME
+            else
+              pm2 start npm --name "$APP_NAME" -- start -- -p $PORT
+            fi
+
+            pm2 save
+
+            echo "Deployment completed!"
