@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import { Card } from "@/components/ui/CardSections";
+import { Card } from "@/components/ui/cardSections";
 import { selectStyles } from "@/lib/utils";
 import { menuSchema } from "../../../(createResources)/create-menu/menuSchema";
 import { useForm } from "react-hook-form";

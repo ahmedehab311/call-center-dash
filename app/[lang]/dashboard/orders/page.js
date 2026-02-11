@@ -4,12 +4,12 @@ import Select from "react-select";
 
 import { Search, SlidersHorizontal, RotateCcw, X } from "lucide-react";
 
-import { Input } from "@/components/ui/Input";
+import { Input } from "@/components/ui/input";
 import {
     Card,
     CardHeader,
     CardContent,
-} from "@/components/ui/Card";
+} from "@/components/ui/card";
 import {
     statusOptions,
     paymentOptions,

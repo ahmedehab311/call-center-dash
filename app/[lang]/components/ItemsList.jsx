@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Card } from "@/components/ui/CardSections";
+import { Card } from "@/components/ui/cardSections";
 import Image from "next/image";
 import { useRouter, useParams } from "next/navigation";
 import "@/app/[lang]/dashboard/menus/index.css";

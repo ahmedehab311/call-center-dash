@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardContent,
   CardFooter,
-} from "@/components/ui/CardSections";
+} from "@/components/ui/cardSections";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import StatusHandler from "@/lib/StatusHandler";
 import { useSession } from "@/provider/SessionContext";
