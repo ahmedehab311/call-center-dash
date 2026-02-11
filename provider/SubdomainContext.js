@@ -24,7 +24,7 @@ export const SubdominProvider = ({ children }) => {
 
     const subdomain = detectedSubdomain || host?.split(".")[0];
 
-    const baseUrl = env === "live" ? process.env.NEXT_PUBLIC_API_BASE_PRODUCTION : process.env.NEXT_PUBLIC_API_BASE_DEVELOPMENT;
+    const baseUrl = process.env.NEXT_PUBLIC_API_BASE;
 
     setSubdomin(subdomain);
     Cookies.set("system_name", subdomain, {

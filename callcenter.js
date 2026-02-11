@@ -6,11 +6,7 @@ dotenv.config();
 
 const env = process.env.NEXT_PUBLIC_ENV || 'live'
 
-const ports = {
-  live: process.env.PORT_LIVE,
-  test: process.env.PORT_TEST
-}
-const port = parseInt(ports[env] || "5000", 10);
+const port = parseInt(process.env.PORT || "5050", 10);
 const dev = process.env.NODE_ENV !== "production";
 const hostname = process.env.HOSTNAME;
 const app = next({ dev });

@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
-const prod = process.env.NEXT_PUBLIC_API_BASE_PRODUCTION;
-const dev = process.env.NEXT_PUBLIC_API_BASE_DEVELOPMENT;
+const baseUrl = process.env.NEXT_PUBLIC_API_BASE;
 
 const extractHostname = (url) => new URL(url).hostname;
 const nextConfig = {
@@ -48,14 +47,9 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: extractHostname(prod),
+        hostname: extractHostname(baseUrl),
         pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: extractHostname(dev),
-        pathname: '/**',
-      },
+      }
     ],
   },
 };

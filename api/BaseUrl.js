@@ -1,8 +1,4 @@
-export const BASE_URL = () => {
-  return process.env.NEXT_PUBLIC_ENV === "live"
-    ? process.env.NEXT_PUBLIC_API_BASE_PRODUCTION
-    : process.env.NEXT_PUBLIC_API_BASE_DEVELOPMENT;
-};
+export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE;
 export const getSubdomain = () => {
   if (typeof window === "undefined") return "";
   const host = window.location.hostname;

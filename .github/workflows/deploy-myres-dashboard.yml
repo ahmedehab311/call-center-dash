@@ -1,0 +1,104 @@
+name: Dashboard Build by Branch
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      ####################################################
+      # DEVELOP BRANCH → TEST ENVIRONMENT
+      ####################################################
+      - name: Set TEST environment
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          echo "NEXT_PUBLIC_ENV=test" >> $GITHUB_ENV
+          echo "NODE_ENV=production" >> $GITHUB_ENV
+          echo "APP_PATH=/home/ordrz/myres_test" >> $GITHUB_ENV
+          echo "HOSTNAME=${{ secrets.TEST_HOSTNAME }}" >> $GITHUB_ENV
+          echo "PORT=${{ secrets.PORT_TEST }}" >> $GITHUB_ENV
+          echo "NEXT_PUBLIC_API_BASE=${{ secrets.NEXT_PUBLIC_API_BASE_DEVELOPMENT }}" >> $GITHUB_ENV
+
+      ####################################################
+      # MAIN BRANCH → LIVE ENVIRONMENT
+      ####################################################
+      - name: Set LIVE environment
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "NEXT_PUBLIC_ENV=live" >> $GITHUB_ENV
+          echo "NODE_ENV=production" >> $GITHUB_ENV
+          echo "APP_PATH=/home/ordrz/myres_live" >> $GITHUB_ENV
+          echo "HOSTNAME=${{ secrets.LIVE_HOSTNAME }}" >> $GITHUB_ENV
+          echo "PORT=${{ secrets.PORT_LIVE }}" >> $GITHUB_ENV
+          echo "NEXT_PUBLIC_API_BASE=${{ secrets.NEXT_PUBLIC_API_BASE_PRODUCTION }}" >> $GITHUB_ENV
+
+      - name: Build Next.js app
+        run: npm run build
+
+      - name: Confirm Environment
+        run: |
+          echo "Environment: $NEXT_PUBLIC_ENV"
+          echo "API Base: $NEXT_PUBLIC_API_BASE"
+      ####################################################
+      # DEPLOY TO SERVER
+      ####################################################
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd $APP_PATH
+
+            # Pull latest branch
+            git fetch --all
+            git reset --hard origin/${GITHUB_REF##*/}
+
+            # Install dependencies
+            npm install
+
+            # Export environment variables
+            export NEXT_PUBLIC_ENV=${NEXT_PUBLIC_ENV}
+            export NODE_ENV=production
+            export NEXT_PUBLIC_API_BASE=${NEXT_PUBLIC_API_BASE}
+
+            # Build project
+            npm run build
+
+            # Restart app with forever
+            APP_NAME="myres-$NEXT_PUBLIC_ENV"
+
+            if [ "$NEXT_PUBLIC_ENV" = "test" ]; then
+              APP_PORT=${{ secrets.PORT_TEST }}
+            else
+              APP_PORT=${{ secrets.PORT_LIVE }}
+            fi
+
+            pm2 describe $APP_NAME > /dev/null 2>&1
+
+            if [ $? -eq 0 ]; then
+              pm2 restart $APP_NAME
+            else
+              pm2 start npm --name "$APP_NAME" -- start -- -p $APP_PORT
+            fi
+            
+            pm2 save
+            echo "Deployment completed"
