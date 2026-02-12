@@ -80,9 +80,7 @@ function Complaints() {
   const [showDialog, setShowDialog] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [selectedReasons, setSelectedReasons] = useState([]);
-
   const [selectedStatus, setSelectedStatus] = useState([]);
-
   const [currentPage, setCurrentPage] = useState(0);
   const itemsPerPage = 10;
 
