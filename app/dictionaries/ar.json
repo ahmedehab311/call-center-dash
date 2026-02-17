@@ -19,7 +19,13 @@
   "loading": "جاري التحميل ...",
   "noDataAvailable": "لا توجد بيانات متاحة",
   "SignIn": "تسجيل الدخول",
-
+  "Components": "Components",
+  "Base Ui": "Base UI",
+  "accordion": "Accordion",
+  "alert": "Alert",
+  "avatar": "Avatar",
+  "badge": "Badge",
+  "breadcrumb": "Breadcrumb",
   "button": {
     "admin": "مسؤول",
     "restaurant": "مطعم",

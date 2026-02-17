@@ -264,14 +264,58 @@ const getLocalizedLinks = (language, userRoles = []) => {
           isHide: false,
           label: "callcenter",
         },
-        // {
-        //   title: "Branches",
-        //   icon: GiftCard,
-        //   href: `/${language}/dashboard/branches`,
-        //   isOpen: false,
-        //   isHide: false,
-        //   label: "callcenter",
-        // },
+           {
+        title: "Components",
+        icon: CreateOrder,
+        label: "callcenter",
+        href: "#",
+        child: [
+          {
+            title: "Base Ui",
+            icon: CreateOrder,
+                 label: "callcenter",
+            multi_menu: [
+              {
+                title: "accordion",
+                icon: "heroicons:information-circle",
+                href: "/accordion",
+                     label: "callcenter",
+              },
+              {
+                title: "alert",
+                icon: "heroicons:information-circle",
+                href: "/alert",
+                     label: "callcenter",
+              },
+              {
+                title: "avatar",
+                icon: "heroicons:information-circle",
+                href: "/avatar",
+              },
+              {
+                title: "badge",
+                icon: "heroicons:cube",
+                href: "/badge",
+              },
+              {
+                title: "breadcrumb",
+                icon: "heroicons:cube",
+                href: "/breadcrumb",
+              },
+          
+            ],
+          },
+        
+        ],
+      },
+        {
+          title: "Branches",
+          icon: GiftCard,
+          href: `/${language}/dashboard/branches`,
+          isOpen: false,
+          isHide: false,
+          label: "callcenter",
+        },
       ],
     },
   };

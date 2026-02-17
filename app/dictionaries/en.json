@@ -20,6 +20,13 @@
   "SignIn": "Sign In",
   "loading": "Loading...",
   "noDataAvailable": "No data available",
+    "Components": "Components",
+  "Base Ui": "Base UI",
+  "accordion": "Accordion",
+  "alert": "Alert",
+  "avatar": "Avatar",
+  "badge": "Badge",
+  "breadcrumb": "Breadcrumb",
   "placeholders": {
     "name": "Name",
     "description": "Description",
