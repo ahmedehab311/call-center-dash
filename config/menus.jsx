@@ -264,72 +264,235 @@ const getLocalizedLinks = (language, userRoles = []) => {
           isHide: false,
           label: "callcenter",
         },
-           {
-        title: "Components",
-        icon: CreateOrder,
-        label: "callcenter",
-        href: "#",
-        child: [
-          {
-            title: "Base Ui",
-            icon: CreateOrder,
-                 label: "callcenter",
-            multi_menu: [
-              {
-                title: "accordion",
-                icon: "heroicons:information-circle",
-                href: "/accordion",
-                     label: "callcenter",
-              },
-              {
-                title: "alert",
-                icon: "heroicons:information-circle",
-                href: "/alert",
-                     label: "callcenter",
-              },
-              {
-                title: "avatar",
-                icon: "heroicons:information-circle",
-                href: "/avatar",
-              },
-              {
-                title: "badge",
-                icon: "heroicons:cube",
-                href: "/badge",
-              },
-              {
-                title: "breadcrumb",
-                icon: "heroicons:cube",
-                href: "/breadcrumb",
-              },
-          
-            ],
-          },
-        
-        ],
-      },
+    {
+  title: "Reports",
+  icon: CreateOrder,
+  label: "callcenter",
+  child: [
+    {
+      title: "orders",
+      icon: CreateOrder,
+      label: "callcenter",
+      multi_menu: [
         {
-          title: "Branches",
-          icon: GiftCard,
-          href: `/${language}/dashboard/branches`,
-          isOpen: false,
-          isHide: false,
+          title: "Orders Summary",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/orders-summary`,
+          label: "callcenter",
+        },
+        {
+          title: "Orders by Time",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/orders-by-time`,
+          label: "callcenter",
+        },
+        {
+          title: "Order Type Analysis",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/order-type-analysis`,
           label: "callcenter",
         },
       ],
     },
+
+    // =========================
+    // ITEMS REPORTS
+    // =========================
+    {
+      title: "items",
+      icon: CreateOrder,
+      label: "callcenter",
+      multi_menu: [
+        {
+          title: "Best Selling",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/items/best-selling`,
+          label: "callcenter",
+        },
+        {
+          title: "Item Performance Over Time",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/items/item-performance`,
+          label: "callcenter",
+        },
+        {
+          title: "Low Performing",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/items/low-performing`,
+          label: "callcenter",
+        },
+      ],
+    },
+
+    // =========================
+    // BRANCHES REPORTS
+    // =========================
+    {
+      title: "branches",
+      icon: CreateOrder,
+      label: "callcenter",
+      multi_menu: [
+        {
+          title: "Best Selling",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/branches/best-selling`,
+          label: "callcenter",
+        },
+        {
+          title: "Branch Sales Comparison",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/branches/sales-comparison`,
+          label: "callcenter",
+        },
+        {
+          title: "Branch Growth Analysis",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/branches/growth-analysis`,
+          label: "callcenter",
+        },
+      ],
+    },
+
+    {
+      title: "customers",
+      icon: CreateOrder,
+      label: "callcenter",
+      multi_menu: [
+        {
+          title: "Top Customers",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/customers/top-customers`,
+          label: "callcenter",
+        },
+        {
+          title: "New Customers",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/customers/new-customers`,
+          label: "callcenter",
+        },
+        {
+          title: "Customer Recency",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/customers/customer-recency`,
+          label: "callcenter",
+        },
+        {
+          title: "Customer Analysis",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/customers/customer-analysis`,
+          label: "callcenter",
+        },
+        {
+          title: "Frequency",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/customers/frequency`,
+          label: "callcenter",
+        },
+      ],
+    },
+
+
+    {
+      title: "areas_zones",
+      icon: CreateOrder,
+      label: "callcenter",
+      multi_menu: [
+        {
+          title: "Best Selling Areas",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/areas/best-selling`,
+          label: "callcenter",
+        },
+        {
+          title: "Zone Analysis",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/areas/zone-analysis`,
+          label: "callcenter",
+        },
+        {
+          title: "Area Sales Distribution",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/areas/sales-distribution`,
+          label: "callcenter",
+        },
+      ],
+    },
+
+
+    {
+      title: "recency_engagement",
+      icon: CreateOrder,
+      label: "callcenter",
+      multi_menu: [
+        {
+          title: "Recency",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/recency`,
+          label: "callcenter",
+        },
+      ],
+    },
+
+  ],
+},
+
+        // {
+        //   title: "Branches",
+        //   icon: GiftCard,
+        //   href: `/${language}/dashboard/branches`,
+        //   isOpen: false,
+        //   isHide: false,
+        //   label: "callcenter",
+        // },
+      ],
+    },
   };
+const collectPaths = (links = []) => {
+  const paths = [];
+
+  for (const link of links) {
+    // top-level href
+    if (typeof link?.href === "string" && link.href && link.href !== "#") {
+      paths.push(link.href);
+    }
+
+    // child href
+    if (Array.isArray(link?.child)) {
+      for (const child of link.child) {
+        if (typeof child?.href === "string" && child.href && child.href !== "#") {
+          paths.push(child.href);
+        }
+
+        // multi_menu href
+        if (Array.isArray(child?.multi_menu)) {
+          for (const m of child.multi_menu) {
+            if (typeof m?.href === "string" && m.href && m.href !== "#") {
+              paths.push(m.href);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return paths;
+};
 
 
-  const filteredLinks = config.sidebarNav.classic.filter((link) => {
-    if (link.isHeader) return true;
-    return userRoles.includes(link.label);
-  });
+const filteredLinks = config.sidebarNav.classic.filter((link) => {
+  if (link.isHeader) return true;
+  if (link.isHide) return false;
+
+  if (Array.isArray(link.child) && link.child.length) return true;
+
+  return !!link.label && userRoles.includes(link.label);
+});
 
 
-  const sidebarPaths = filteredLinks
-    .filter((link) => !link.isHeader)
-    .map((link) => link.href);
+  // const sidebarPaths = filteredLinks
+  //   .filter((link) => !link.isHeader)
+  //   .map((link) => link.href);
+const sidebarPaths = collectPaths(filteredLinks);
 
   const extraPaths = userRoles.flatMap(
     (role) => extraAllowedPaths[role] || []

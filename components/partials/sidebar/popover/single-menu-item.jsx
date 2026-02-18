@@ -34,8 +34,11 @@ const SingleMenuItem = ({ item, collapsed, trans, lang }) => {
     if (pathname === `/${lang}/dashboard` || pathname === "/dashboard") {
       return href === `/${lang}/dashboard` || href === `/dashboard`;
     }
+const groupKey = activeMap[match]; 
+if (!groupKey) return false;
 
-    return activeMap[match] && href.includes(activeMap[match]);
+    // return activeMap[match] && href.includes(activeMap[match]);
+    return href.includes(`/dashboard/${groupKey}`) || href.includes(groupKey);
   })();
 
   return (

@@ -27,6 +27,8 @@
   "avatar": "Avatar",
   "badge": "Badge",
   "breadcrumb": "Breadcrumb",
+  "Reports": "Reports",
+  "bestsellers": "bestsellers",
   "placeholders": {
     "name": "Name",
     "description": "Description",
