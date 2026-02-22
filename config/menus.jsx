@@ -295,10 +295,8 @@ const getLocalizedLinks = (language, userRoles = []) => {
       ],
     },
 
-    // =========================
-    // ITEMS REPORTS
-    // =========================
-    {
+
+    { 
       title: "items",
       icon: CreateOrder,
       label: "callcenter",
@@ -306,7 +304,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
         {
           title: "Best Selling",
           icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/items/best-selling`,
+          href: `/${language}/dashboard/reports/items/best-selling`,
           label: "callcenter",
         },
         {
@@ -324,9 +322,6 @@ const getLocalizedLinks = (language, userRoles = []) => {
       ],
     },
 
-    // =========================
-    // BRANCHES REPORTS
-    // =========================
     {
       title: "branches",
       icon: CreateOrder,

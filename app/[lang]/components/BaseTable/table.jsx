@@ -63,7 +63,7 @@ function TableCard({
                 </TableHeader>
                 <TableBody>
                     {currentItems.map((row) => (
-                        <TableRow key={row.id}>
+                        <TableRow key={row.id || row.item_id}>
                             {columns.map(
                                 (col) =>
                                     visibleColumns[col.key] && (
