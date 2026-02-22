@@ -30,7 +30,6 @@ import SidebarLogo from "../logo";
 
     const [activeMultiMenu, setMultiMenu] = useState(null);
     const [activeSubmenu, setActiveSubmenu] = useState(null);
-    console.log("Trans object:", trans);
     const pathname = usePathname();
     const locationName = getDynamicPath(pathname);
 

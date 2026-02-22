@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
+import FilterRepots from "../../components/reportsFiltersCard";
+import ReportsExport from "../../components/reportsExport";
 
 function BestSellingItems() {
     const apiResponse = {
@@ -28,7 +30,13 @@ function BestSellingItems() {
     // Count ordered
     // Total sales
     // Item rank
-
+    const [filters, setFilters] = useState({
+        dateFrom: null,
+        dateTo: null,
+        restaurantId: "",
+        areaId: "",
+        branchId: "",
+    });
     const [currentPage, setCurrentPage] = useState(0);
 
     const limit = apiResponse?.limit ?? 10;
@@ -42,7 +50,7 @@ function BestSellingItems() {
         return allItems.slice(start, start + limit);
     }, [allItems, currentPage, limit]);
 
-
+    console.log('currentItems', currentItems);
     const columns = useMemo(
         () => [
             {
@@ -83,7 +91,8 @@ function BestSellingItems() {
 
     return (
         <>
-            {/* <FilterRepots /> */}
+            <FilterRepots filters={filters} setFilters={setFilters} currentItems={currentItems} />
+           
             <StatusHandler
             // refetch
             // isOnline={isOnline}

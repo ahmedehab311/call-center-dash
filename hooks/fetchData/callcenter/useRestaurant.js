@@ -1,0 +1,30 @@
+import { useQuery } from "@tanstack/react-query";
+// import { fetchRestaurantsList } from "../ApisCallCenter";
+import { fetchRestaurantsList } from "@/app/[lang]/dashboard/[orderType]/apICallCenter/ApisCallCenter";
+import { useSubdomin } from "@/provider/SubdomainContext";
+import { useAuth } from "@/provider/TokenContext";
+
+export function useRestaurants() {
+    const { apiBaseUrl } = useSubdomin();
+    const { token } = useAuth();
+
+    const query = useQuery({
+        queryKey: ["restaurants", apiBaseUrl, token],
+        queryFn: () => fetchRestaurantsList(token, apiBaseUrl),
+        enabled: !!token && !!apiBaseUrl,
+        staleTime: 5 * 60 * 1000,
+    });
+
+
+    const options =
+        query.data?.map(({ id, res_name_en, res_name_ar }) => ({
+            value: id,
+            label: res_name_en || res_name_ar,
+        })) || [];
+
+    return {
+        restaurants: query.data || [],
+        restaurantOptions: options,
+        ...query,
+    };
+}
