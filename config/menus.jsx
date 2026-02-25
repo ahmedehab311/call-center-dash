@@ -264,6 +264,15 @@ const getLocalizedLinks = (language, userRoles = []) => {
           isHide: false,
           label: "callcenter",
         },
+        {
+          title: "Settings",
+          icon: ComplaintIcon,
+          href: `/${language}/dashboard/settings`,
+          isOpen: false,
+          isHide: false,
+          label: "callcenter",
+        },
+    
     {
   title: "Reports",
   icon: CreateOrder,

@@ -1,5 +1,4 @@
 "use client";
-
 import { useMemo, useState } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"

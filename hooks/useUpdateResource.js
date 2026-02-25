@@ -44,5 +44,5 @@ export default function useUpdateResource({
         },
     });
 
-    return { submit: mutation.mutate, loading: mutation.isPending }
+    return { submit: mutation.mutateAsync, loading: mutation.isPending }
 }

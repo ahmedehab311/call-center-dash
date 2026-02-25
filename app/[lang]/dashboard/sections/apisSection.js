@@ -29,9 +29,14 @@ export const fetchAllSections = async (token, apiBaseUrl, name) => {
       throw new Error("Invalid token");
     }
 
-    return data.response?.data;
+    const payload = data.response?.data;
+    if (payload && typeof payload === "object" && payload.data !== undefined) {
+      return payload.data;
+    }
+
+    return payload;
   } catch (error) {
-    console.error("Error fetching menu:", error);
+    console.error("Error fetching section:", error);
     throw error;
   }
 };
@@ -39,9 +44,9 @@ export const fetchAllSections = async (token, apiBaseUrl, name) => {
 
 export const useSections = (token, apiBaseUrl, name) =>
   useQuery({
-    queryKey: ["SectionList", name, apiBaseUrl],
+    queryKey: ["SectionList", name, apiBaseUrl, token],
     queryFn: () => fetchAllSections(token, apiBaseUrl, name),
-    enabled: !!token && !!name,
+    enabled: !!token && !!name && !!apiBaseUrl,
     cacheTime: 0,
     staleTime: 0,
     refetchOnMount: true,
@@ -186,6 +191,21 @@ export const updateResource = async (token, apiBaseUrl, resource, id, body) => {
     return res;
   } catch (error) {
     console.error("Error fetching Cards:", error);
+    throw error;
+  }
+};
+
+export const updateResourceWithoutId = async (token, apiBaseUrl, resource, body) => {
+  try {
+    const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+    const res = await axios.put(
+      `/api/update-without-id/${resource}?api_token=${token}&apiBaseUrl=${cleanApiBaseUrl}&systemName=${systemName}`,
+      body
+    );
+
+    return res;
+  } catch (error) {
+    console.error("Error fetching Cards:", error);  
     throw error;
   }
 };
