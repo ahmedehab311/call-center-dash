@@ -25,6 +25,7 @@ const SingleMenuItem = ({ item, collapsed, trans, lang }) => {
       menu: "menu",
       giftCards: "gift-cards",
       complaints: "complaints",
+      settings: "settings",
     };
     const cleanedPathname = pathname.replace(/^\/[a-z]{2}\//, "/");
     if (/^\/dashboard\/order\/view\/[^/]+$/.test(cleanedPathname)) {

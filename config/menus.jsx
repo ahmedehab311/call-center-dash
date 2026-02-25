@@ -1,89 +1,3 @@
-// import {
-//   DashBoard,
-//   Admin,
-//   Branch,
-//   CreateOrder, Mendeley,
-//   Cube,
-//   Restaurant,
-//   Menu, GiftCard
-// } from "../components/icons/index";
-// const getLocalizedLinks = (language) => {
-//   return {
-//     sidebarNav: {
-//       classic: [
-//         {
-//           isHeader: true,
-//           title: "menu",
-//         },
-//         {
-//           title: "Dashboard",
-//           icon: DashBoard,
-//           href: `/${language}/dashboard`,
-//           isOpen: true,
-//           label: "callcenter",
-//         },
-
-//         {
-//           title: "Create Order",
-//           icon: CreateOrder,
-//           href: `/${language}/dashboard/create-order`,
-//           isOpen: false,
-//           isHide: false, 
-//           label: "callcenter",
-//         },
-//         {
-//           title: "Restaurants",
-//           icon: Restaurant,
-//           href: `/${language}/dashboard/restaurants`,
-//           isOpen: false,
-//           isHide: false,
-//           label: "restaurantManagement",
-//         },
-//         {
-//           title: "Menus",
-//           icon: Menu,
-//           href: `/${language}/dashboard/menus`,
-//           isOpen: false,
-//           isHide: false,
-//           label: "menuManagement",
-//         },
-//         {
-//           title: "Sections",
-//           icon: Mendeley,
-//           href: `/${language}/dashboard/sections`,
-//           isOpen: false,
-//           isHide: false,
-//           label: "menuManagement",
-//         },
-//         {
-//           title: "Items",
-//           icon: Cube,
-//           href: `/${language}/dashboard/items`,
-//           isOpen: false,
-//           isHide: false,
-//           label: "menuManagement",
-//         },
-//         {
-//           title: "Gift Cards",
-//           icon: GiftCard,
-//           href: `/${language}/dashboard/gift-cards`,
-//           isOpen: false,
-//           isHide: false,
-//           label: "giftcards",
-//         },
-//         // {
-//         //   title: "Condiments",
-//         //   icon: Branch,
-//         //   href: `/${language}/dashboard/condiments`,
-//         //   isOpen: false,
-//         //   isHide: false,
-//         // },
-//       ],
-//     },
-//   };
-// };
-
-// export const menusConfig = (language) => getLocalizedLinks(language);
 import {
   DashBoard,
   Admin,
@@ -93,7 +7,7 @@ import {
   Cube,
   Restaurant,
   Menu,
-  GiftCard, ComplaintIcon
+  GiftCard, ComplaintIcon ,SettingsIcon
 } from "../components/icons/index";
 const extraAllowedPaths = {
   callcenter: [
@@ -266,179 +180,179 @@ const getLocalizedLinks = (language, userRoles = []) => {
         },
         {
           title: "Settings",
-          icon: ComplaintIcon,
+          icon: SettingsIcon,
           href: `/${language}/dashboard/settings`,
           isOpen: false,
           isHide: false,
           label: "callcenter",
         },
     
-    {
-  title: "Reports",
-  icon: CreateOrder,
-  label: "callcenter",
-  child: [
-    // {
-    //   title: "orders",
-    //   icon: CreateOrder,
-    //   label: "callcenter",
-    //   multi_menu: [
-    //     {
-    //       title: "Orders Summary",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/orders-summary`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Orders by Time",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/orders-by-time`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Order Type Analysis",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/order-type-analysis`,
-    //       label: "callcenter",
-    //     },
-    //   ],
-    // },
+//     {
+//   title: "Reports",
+//   icon: CreateOrder,
+//   label: "callcenter",
+//   child: [
+//     // {
+//     //   title: "orders",
+//     //   icon: CreateOrder,
+//     //   label: "callcenter",
+//     //   multi_menu: [
+//     //     {
+//     //       title: "Orders Summary",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/orders-summary`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "Orders by Time",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/orders-by-time`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "Order Type Analysis",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/order-type-analysis`,
+//     //       label: "callcenter",
+//     //     },
+//     //   ],
+//     // },
 
 
-    { 
-      title: "items",
-      icon: CreateOrder,
-      label: "callcenter",
-      multi_menu: [
-        {
-          title: "Best Selling",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/items/best-selling`,
-          label: "callcenter",
-        },
-        // {
-        //   title: "Item Performance Over Time",
-        //   icon: "heroicons:information-circle",
-        //   href: `/${language}/dashboard/items/item-performance`,
-        //   label: "callcenter",
-        // },
-        // {
-        //   title: "Low Performing",
-        //   icon: "heroicons:information-circle",
-        //   href: `/${language}/dashboard/items/low-performing`,
-        //   label: "callcenter",
-        // },
-      ],
-    },
+//     { 
+//       title: "items",
+//       icon: CreateOrder,
+//       label: "callcenter",
+//       multi_menu: [
+//         {
+//           title: "Best Selling",
+//           icon: "heroicons:information-circle",
+//           href: `/${language}/dashboard/reports/items/best-selling`,
+//           label: "callcenter",
+//         },
+//         // {
+//         //   title: "Item Performance Over Time",
+//         //   icon: "heroicons:information-circle",
+//         //   href: `/${language}/dashboard/items/item-performance`,
+//         //   label: "callcenter",
+//         // },
+//         // {
+//         //   title: "Low Performing",
+//         //   icon: "heroicons:information-circle",
+//         //   href: `/${language}/dashboard/items/low-performing`,
+//         //   label: "callcenter",
+//         // },
+//       ],
+//     },
 
-    // {
-    //   title: "branches",
-    //   icon: CreateOrder,
-    //   label: "callcenter",
-    //   multi_menu: [
-    //     {
-    //       title: "Best Selling",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/branches/best-selling`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Branch Sales Comparison",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/branches/sales-comparison`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Branch Growth Analysis",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/branches/growth-analysis`,
-    //       label: "callcenter",
-    //     },
-    //   ],
-    // },
+//     // {
+//     //   title: "branches",
+//     //   icon: CreateOrder,
+//     //   label: "callcenter",
+//     //   multi_menu: [
+//     //     {
+//     //       title: "Best Selling",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/branches/best-selling`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "Branch Sales Comparison",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/branches/sales-comparison`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "Branch Growth Analysis",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/branches/growth-analysis`,
+//     //       label: "callcenter",
+//     //     },
+//     //   ],
+//     // },
 
-    // {
-    //   title: "customers",
-    //   icon: CreateOrder,
-    //   label: "callcenter",
-    //   multi_menu: [
-    //     {
-    //       title: "Top Customers",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/customers/top-customers`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "New Customers",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/customers/new-customers`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Customer Recency",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/customers/customer-recency`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Customer Analysis",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/customers/customer-analysis`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Frequency",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/customers/frequency`,
-    //       label: "callcenter",
-    //     },
-    //   ],
-    // },
-
-
-    // {
-    //   title: "areas_zones",
-    //   icon: CreateOrder,
-    //   label: "callcenter",
-    //   multi_menu: [
-    //     {
-    //       title: "Best Selling Areas",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/areas/best-selling`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Zone Analysis",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/areas/zone-analysis`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Area Sales Distribution",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/areas/sales-distribution`,
-    //       label: "callcenter",
-    //     },
-    //   ],
-    // },
+//     // {
+//     //   title: "customers",
+//     //   icon: CreateOrder,
+//     //   label: "callcenter",
+//     //   multi_menu: [
+//     //     {
+//     //       title: "Top Customers",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/customers/top-customers`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "New Customers",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/customers/new-customers`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "Customer Recency",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/customers/customer-recency`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "Customer Analysis",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/customers/customer-analysis`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "Frequency",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/customers/frequency`,
+//     //       label: "callcenter",
+//     //     },
+//     //   ],
+//     // },
 
 
-    // {
-    //   title: "recency_engagement",
-    //   icon: CreateOrder,
-    //   label: "callcenter",
-    //   multi_menu: [
-    //     {
-    //       title: "Recency",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/recency`,
-    //       label: "callcenter",
-    //     },
-    //   ],
-    // },
+//     // {
+//     //   title: "areas_zones",
+//     //   icon: CreateOrder,
+//     //   label: "callcenter",
+//     //   multi_menu: [
+//     //     {
+//     //       title: "Best Selling Areas",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/areas/best-selling`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "Zone Analysis",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/areas/zone-analysis`,
+//     //       label: "callcenter",
+//     //     },
+//     //     {
+//     //       title: "Area Sales Distribution",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/areas/sales-distribution`,
+//     //       label: "callcenter",
+//     //     },
+//     //   ],
+//     // },
 
-  ],
-},
+
+//     // {
+//     //   title: "recency_engagement",
+//     //   icon: CreateOrder,
+//     //   label: "callcenter",
+//     //   multi_menu: [
+//     //     {
+//     //       title: "Recency",
+//     //       icon: "heroicons:information-circle",
+//     //       href: `/${language}/dashboard/recency`,
+//     //       label: "callcenter",
+//     //     },
+//     //   ],
+//     // },
+
+//   ],
+// },
 
         // {
         //   title: "Branches",

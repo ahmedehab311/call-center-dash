@@ -44,7 +44,7 @@ import {
 } from "./apICallCenter/apisUser";
 import { BASE_URL } from "@/api/BaseUrl";
 import { z } from "zod";
-import { useForm, Controller, set } from "react-hook-form";
+import { useForm, Controller, set, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FaChevronDown, FaChevronUp, FaSpinner } from "react-icons/fa";
 import { FaHistory } from "react-icons/fa";
@@ -394,6 +394,8 @@ function CreateOrder({ params }) {
   const [showManualLoading, setShowManualLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [isAutoSearching, setIsAutoSearching] = useState(false);
+  // const [preferredOrderSourceLabel, setPreferredOrderSourceLabel] = useState(null);
+  const [preferredOrderSource, setPreferredOrderSource] = useState(null);
   const contentRefs = useRef({});
   const searchInputRef = useRef(null);
   const isTestEnv = process.env.NEXT_PUBLIC_ENV === "test";
@@ -1121,7 +1123,45 @@ function CreateOrder({ params }) {
     };
   }, []);
 
-  const handleSearch = () => {
+  // const handleSearch = () => {
+  //   setPreferredOrderSource(null);
+  //   setHasSearched(true);
+  //   if (search) {
+  //     setShowManualLoading(true);
+  //     setPhone(search);
+  //     refetch().finally(() => setShowManualLoading(false));
+  //     if (selectedBranch) {
+  //       setSelectedBranchPriceList(selectedBranch.price_list);
+  //     }
+  //   } else {
+  //     setErrorSearchUser("Please enter a valid search.");
+  //   }
+  // };
+
+  const handleSearch = (fromAuto = false) => {
+const isTalabat = String(search).trim() === "1012";
+  const isAuto = fromAuto || isTalabat;
+
+  if (!isAuto) {
+    setPreferredOrderSource(null);
+    if (orderSourceOptions?.length > 0) {
+      const first = orderSourceOptions[0];
+      setOrderSourceSelected(first);
+      setValueCreateOrder("ordersource", first.label, { shouldValidate: true });
+    }
+  } else {
+    // ✅ لو هو 1012 يبقى "طلبات" حتى لو جاي من Enter/نظارة
+    setPreferredOrderSource({ label: "Talabat", nonce: Date.now() });
+
+    const matched = orderSourceOptions?.find(
+      (opt) => normalize(opt.label) === normalize("Talabat")
+    );
+    if (matched) {
+      setOrderSourceSelected(matched);
+      setValueCreateOrder("ordersource", matched.label, { shouldValidate: true });
+    }
+  }
+
     setHasSearched(true);
     if (search) {
       setShowManualLoading(true);
@@ -1134,7 +1174,6 @@ function CreateOrder({ params }) {
       setErrorSearchUser("Please enter a valid search.");
     }
   };
-
   // Auto search from URL param
   useEffect(() => {
     if (isEditMode) return;
@@ -1167,7 +1206,7 @@ function CreateOrder({ params }) {
 
   useEffect(() => {
     if (isAutoSearching && search === "1012") {
-      handleSearch();
+      handleSearch(true);
       setIsAutoSearching(false);
     }
   }, [search, isAutoSearching]);
@@ -1175,6 +1214,18 @@ function CreateOrder({ params }) {
   const handleAutoSearch = () => {
     setSearch("1012");
     setIsAutoSearching(true);
+
+    const pref = { label: "Talabat", nonce: Date.now() };
+    setPreferredOrderSource(pref);
+
+    // ✅ لو Talabat موجودة اختارها فورًا
+    const matched = orderSourceOptions?.find(
+      (opt) => normalize(opt.label) === normalize("Talabat")
+    );
+    if (matched) {
+      setOrderSourceSelected(matched);
+      setValueCreateOrder("ordersource", matched.label, { shouldValidate: true });
+    }
   };
 
   useEffect(() => {
@@ -1249,7 +1300,8 @@ function CreateOrder({ params }) {
   // console.log("selectedUser", selectedUser)
   const handleKeyPress = (e) => {
     if (e.key === "Enter") {
-      handleSearch();
+      const isTalabat = String(search).trim() === "1012";
+      handleSearch(isTalabat);
     }
   };
 
@@ -1690,13 +1742,22 @@ function CreateOrder({ params }) {
 
 
   // order source
-  const orderSourceOptions = orderSource?.map((val) => ({
-    value: val.id,
-    label: val.source_name,
-  }));
-
+  // const orderSourceOptions = orderSource?.map((val) => ({
+  //   value: val.id,
+  //   label: val.source_name,
+  // }));
+  const orderSourceOptions = useMemo(() => {
+    return (orderSource || []).map((val) => ({
+      value: val.id,
+      label: val.source_name,
+    }));
+  }, [orderSource]);
   const [orderSourceSelected, setOrderSourceSelected] = useState(null);
 
+  const currentOrderSource = useWatch({
+    control: controlCreateOrder,
+    name: "ordersource",
+  });
   useEffect(() => {
     if (orderSourceOptions?.length > 0 && !orderSourceSelected) {
       const firstOption = orderSourceOptions[0];
@@ -1707,6 +1768,24 @@ function CreateOrder({ params }) {
       }
     }
   }, [orderSourceOptions]);
+  const normalize = (s) => (s ?? "").toString().trim().toLowerCase();
+
+  useEffect(() => {
+    if (!preferredOrderSource?.label) return;
+    if (!orderSourceOptions?.length) return;
+
+    const target = normalize(preferredOrderSource.label);
+
+    const matched = orderSourceOptions.find(
+      (opt) => normalize(opt.label) === target
+    );
+
+    if (!matched) return;
+
+    // موجود -> اختاره تلقائي
+    setOrderSourceSelected(matched);
+    setValueCreateOrder("ordersource", matched.label, { shouldValidate: true });
+  }, [preferredOrderSource?.nonce, setValueCreateOrder]);
   // console.log("orderSourceSelected", orderSourceSelected);
   // order type
 
@@ -1881,6 +1960,7 @@ function CreateOrder({ params }) {
   const [isOpenUserData, setIsOpenUserData] = useState(true);
   // console.log("apiBaseUrl create order", apiBaseUrl);
   const [visibleItems, setVisibleItems] = useState(20);
+
   const lastOrder = selectedUser?.latest_orders?.reduce((latest, order) => {
     return new Date(order.created_at) > new Date(latest.created_at) ? order : latest;
   }, selectedUser?.latest_orders[0]);
@@ -1890,6 +1970,7 @@ function CreateOrder({ params }) {
   };
 
   const onSubmithandleCreateOrder = async (data) => {
+    console.log("data", data)
     setLodaingCreateOrder(true);
 
     try {
@@ -1957,6 +2038,7 @@ function CreateOrder({ params }) {
         setSelectedAddressArray([]);
         setCartItems([]);
         setIsOpenUserData(true);
+        setPreferredOrderSource(null);
         refetch();
         setTimeout(() => {
           if (searchInputRef.current) {
@@ -2449,7 +2531,7 @@ function CreateOrder({ params }) {
     setIsOpen,
     setIsOpenMainExtra, isItemLoading
   };
-    const createSummary = {
+  const createSummary = {
     payment_method: selectedOrderPaymeny?.value ?? 1,
     notes: getValueCreateOrder("notes") ?? "",
     delivery_fees: Delivery ?? 0,
@@ -2457,7 +2539,7 @@ function CreateOrder({ params }) {
     tax_fees: vatAmount ?? 0,
     total: finalTotal ?? 0,
   };
-    
+
   const handleSearchChannel = (code) => {
     setSearch(code);
     setPhone(code);
@@ -2671,7 +2753,7 @@ function CreateOrder({ params }) {
                   <Search
                     className="w-4 h-4 cursor-pointer text-important"
                     disabled={!isOnline || isEditMode}
-                    onClick={handleSearch}
+             onClick={() => handleSearch(String(search).trim() === "1012")}
                   />
                   {search && (
                     <button
@@ -3342,7 +3424,7 @@ function CreateOrder({ params }) {
                       setCreateOrderDialogOpen={setCreateOrderDialogOpen}
                       handleVoidItems={handleVoidItems}
                       isEditMode={isEditMode}
-                      loadingVoid={loadingVoid} 
+                      loadingVoid={loadingVoid}
                       cartItems={cartItems}
                       createSummary={createSummary}
 
