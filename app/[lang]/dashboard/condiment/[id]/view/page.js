@@ -6,7 +6,7 @@ import { selectStyles } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import useRestaurantFetch from "../../../[orderType]/apICallCenter/hooksFetch/useRestaurantFetch";
+// import { useRestaurantFetch } from "../../../[orderType]/apICallCenter/hooksFetch/useRestaurantFetch";
 import {
   NameFields,
   DescriptionFields,
@@ -68,7 +68,7 @@ function CondimentViewEdit() {
 
   const { theme, color } = useThemeColor();
   const [formInitialized, setFormInitialized] = useState(false);
-  const { restaurantOptions } = useRestaurantFetch();
+  // const { restaurantOptions } = useRestaurantFetch();
   const fileInputRef = useRef(null);
   const [isEditing, setIsEditing] = useState(true);
   const [trans, setTrans] = useState(null);
@@ -102,11 +102,11 @@ function CondimentViewEdit() {
       setFormInitialized(true);
     }
   }, [Section, menuOptions, reset, formInitialized]);
-  useEffect(() => {
-    if (restaurantOptions?.length === 1) {
-      setValue("restaurant", restaurantOptions[0]);
-    }
-  }, [restaurantOptions, setValue]);
+  // useEffect(() => {
+  //   if (restaurantOptions?.length === 1) {
+  //     setValue("restaurant", restaurantOptions[0]);
+  //   }
+  // }, [restaurantOptions, setValue]);
   useEffect(() => {
     if (Section) {
       setValue("enName", Section.name_en);

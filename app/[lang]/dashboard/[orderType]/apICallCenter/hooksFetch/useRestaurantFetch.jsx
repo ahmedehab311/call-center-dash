@@ -33,7 +33,7 @@ import { fetchRestaurantsList } from "../ApisCallCenter";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
 
-export function useRestaurants() {
+export function useRestaurantFetch() {
   const { apiBaseUrl } = useSubdomin();
   const { token } = useAuth();
 

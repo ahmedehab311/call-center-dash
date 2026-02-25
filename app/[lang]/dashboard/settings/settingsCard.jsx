@@ -321,7 +321,7 @@ function ReadOnlyRow({ label, value }) {
 
 function SwitchTile({ label, checked, disabled, onChange }) {
   return (
-    <div className="h-5 px-3 rounded-md  bg-muted/10 flex items-center  gap-5">
+    <div className="h-5  rounded-md  bg-muted/10 flex items-center  gap-5">
       <span className="text-sm font-medium">{label}</span>
       <Switch checked={!!checked} disabled={disabled} onCheckedChange={onChange} />
     </div>

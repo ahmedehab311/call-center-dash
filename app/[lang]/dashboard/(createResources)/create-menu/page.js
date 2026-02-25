@@ -15,7 +15,7 @@ import {
   SubmitButton,
 } from "../../../components/FormFields";
 import { useThemeColor } from "@/hooks/useThemeColor";
-import useRestaurantFetch from "../../[orderType]/apICallCenter/hooksFetch/useRestaurantFetch";
+import { useRestaurantFetch } from "../../[orderType]/apICallCenter/hooksFetch/useRestaurantFetch";
 import { useRouter } from "next/navigation";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/provider/TokenContext";
