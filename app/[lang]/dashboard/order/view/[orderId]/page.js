@@ -23,6 +23,8 @@ import { Button } from "@/components/ui/button";
 import ComplaneOrder from "./components/ComplainOrder";
 import { useThemeColor } from "@/hooks/useThemeColor";
 import { useSession } from "@/provider/SessionContext";
+import { useOneSectionById } from "../../../sections/apisSection";
+import OrderAudit from "./components/orderAudit/orderAudit";
 export default function OrderViewPage({ params }) {
   const { orderId } = params;
   const { apiBaseUrl } = useSubdomin();
@@ -111,7 +113,14 @@ export default function OrderViewPage({ params }) {
     retry: false,
     refetchOnReconnect: true,
   });
-
+  // console.log("orderorderId", orderorderId)
+  const {
+    data: orderAudit,
+    isLoading: isLoadingOrderAudit,
+    error: errorOrderAudit,
+    refetch: refetchOrderAudit,
+  } = useOneSectionById(token, apiBaseUrl, "order-audit-trail", orderorderId);
+  // console.log("orderAudit", orderAudit)
   const { handleInvalidToken } = useSession();
 
   if (errorViewOrder?.message === "Invalid token") {
@@ -326,6 +335,7 @@ export default function OrderViewPage({ params }) {
       if (response) {
         toast.success(response.data.data.message);
         refetchViewOrder();
+        refetchOrderAudit()
       } else {
         toast.error("Something went wrong");
       }
@@ -354,7 +364,7 @@ export default function OrderViewPage({ params }) {
       if (response) {
         toast.success(response.data.data.message);
         refetchViewOrder();
-
+        refetchOrderAudit()
       } else {
         toast.error("Something went wrong");
       }
@@ -386,6 +396,7 @@ export default function OrderViewPage({ params }) {
             setPendingStatus(null)
             toast.success(statusResponse.data.data.message)
             refetchViewOrder()
+            refetchOrderAudit()
           } else {
             toast.error("Failed to update dispatcher")
           }
@@ -404,6 +415,7 @@ export default function OrderViewPage({ params }) {
         if (response) {
           toast.success(response.data.data.message)
           refetchViewOrder()
+          refetchOrderAudit()
         } else {
           toast.error("Something went wrong")
         }
@@ -438,8 +450,8 @@ export default function OrderViewPage({ params }) {
           {/* <Card title="Order Info" className="p-2 shadow-sm rounded-2xl">
               <TransactionsForOrder />
             </Card> */}
+          <OrderAudit orderAudit={orderAudit} isLoadingOrderAudit={isLoadingOrderAudit} errorOrderAudit={errorOrderAudit} refetchOrderAudit={refetchOrderAudit} />
         </div>
-
         <div className="md:w-1/2 w-full flex flex-col gap-4">
 
           <Card title="Order Details" className="px-4 shadow-sm rounded-2xl py-4">

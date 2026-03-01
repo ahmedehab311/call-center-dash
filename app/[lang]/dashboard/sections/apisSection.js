@@ -124,10 +124,37 @@ export const useSectionsById = (token, apiBaseUrl, name, idName, id) =>
 // };
 
 
+// export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
+//   // const systemName = Cookies.get("system_name");
+//   try {
+//     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+//     const res = await fetch(
+//       `/api/one-Section-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&id=${id}&systemName=${systemName}`, {
+//       cache: "no-store",
+//       headers: {
+//         "Cache-Control": "no-store, no-cache, must-revalidate",
+//         Pragma: "no-cache",
+//         Expires: "0",
+//       },
+//     }
+//     );
+
+//     const data = await res.json();
+
+//     if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
+//       throw new Error("Invalid token");
+//     }
+
+//     return data.response?.data;
+//   } catch (error) {
+//     console.error("Error fetching one section by id:", error);
+//     throw error;
+//   }
+// };
 export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
-  // const systemName = Cookies.get("system_name");
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+
     const res = await fetch(
       `/api/one-Section-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&id=${id}&systemName=${systemName}`, {
       cache: "no-store",
@@ -138,20 +165,31 @@ export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
       },
     }
     );
-
     const data = await res.json();
 
-    if (typeof data?.message === "string" && data.message.toLowerCase().includes("invalid token")) {
+    const msg =
+      (typeof data?.message === "string" && data.message) ||
+      (typeof data?.messages === "string" && data.messages) ||
+      (Array.isArray(data) ? "" : "");
+
+    if (typeof msg === "string" && msg.toLowerCase().includes("invalid token")) {
       throw new Error("Invalid token");
     }
 
-    return data.response?.data;
+    if (Array.isArray(data)) return data;
+
+    if (data?.response?.data !== undefined) return data.response.data;
+
+    if (data?.data !== undefined) return data.data;
+
+    return null;
   } catch (error) {
     console.error("Error fetching one section by id:", error);
     throw error;
   }
 };
 
+// export const useOneSectionById = (
 export const useOneSectionById = (token, apiBaseUrl, name, id) =>
   useQuery({
     queryKey: ["OneSectionList", name, id],
