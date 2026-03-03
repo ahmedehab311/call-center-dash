@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Copy, Shield, Check } from "lucide-react";
 import toast from "react-hot-toast";
+import Link from "next/link";
 export function UrlCompact({
     log,
     u,
@@ -19,18 +20,73 @@ export function UrlCompact({
             inputRef.current.focus();
         }
     }, [u.open, u.revealed]);  
-    const copyText = async (txt, logId) => {
-        try {
-            await navigator.clipboard.writeText(txt);
-            setCopiedState((prev) => ({ ...prev, [logId]: true }));
-            setTimeout(() => {
-                setCopiedState((prev) => ({ ...prev, [logId]: false }));
-            }, 3000);
-        } catch (err) {
-            toast.error("Failed to copy URL");
-        }
+  useEffect(() => {
+    if (u.open && !u.revealed && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [u.open, u.revealed]);
 
-    };
+  const markCopied = (logId) => {
+    setCopiedState((prev) => ({ ...prev, [logId]: true }));
+    setTimeout(() => {
+      setCopiedState((prev) => ({ ...prev, [logId]: false }));
+    }, 3000);
+  };
+
+  const fallbackCopyTextToClipboard = (text) => {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+
+    // مهمين جدًا عشان iOS/Safari
+    textArea.setAttribute("readonly", "");
+    textArea.style.position = "fixed";
+    textArea.style.top = "0";
+    textArea.style.left = "0";
+    textArea.style.opacity = "0";
+    textArea.style.pointerEvents = "none";
+
+    document.body.appendChild(textArea);
+
+    // iOS fix
+    textArea.focus();
+    textArea.select();
+    try {
+      textArea.setSelectionRange(0, text.length);
+    } catch {}
+
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+
+    document.body.removeChild(textArea);
+    return ok;
+  };
+
+  const copyText = async (txt, logId) => {
+    if (!txt) return;
+
+    // 1) حاول Clipboard API
+    try {
+      if (navigator.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(txt);
+        markCopied(logId);
+        return;
+      }
+    } catch {
+      // هنكمل fallback
+    }
+
+    // 2) fallback
+    const ok = fallbackCopyTextToClipboard(txt);
+    if (ok) {
+      markCopied(logId);
+    } else {
+      toast?.error?.("Failed to copy URL");
+    }
+  };
     return (
         <>
             {hasUrl && (
@@ -38,7 +94,7 @@ export function UrlCompact({
                     <button
                         type="button"
                         onClick={() => toggleUrlOpen(log.id)}
-                        className="inline-flex items-center gap-2 text-xs"
+                        className="inline-flex items-center justify-center gap-1 text-xs"
                     >
                         <Shield className="h-4 w-4" />
                         {u.open ? "Hide URL" : "Show URL"}
@@ -70,12 +126,12 @@ export function UrlCompact({
                                     </Button>
 
                                     {u.error && (
-                                        <span className="text-xs text-rose-300">{u.error}</span>
+                                        <span className="text-xs text-red-500">{u.error}</span>
                                     )}
                                 </div>
                             ) : (
                                 <div className="flex items-center gap-2 min-w-0">
-                                    <a
+                                    <Link
                                         href={log.url}
                                         target="_blank"
                                         rel="noreferrer"
@@ -83,7 +139,7 @@ export function UrlCompact({
                                         title={log.url}
                                     >
                                         {log.url}
-                                    </a>
+                                    </Link>
 
                                     <button
                                         className="h-7 w-7 p-0"

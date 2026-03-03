@@ -12,7 +12,7 @@ export default function OrderAuditLogsCardRQ({
     isLoadingOrderAudit,
     errorOrderAudit,
 }) {
-    
+
     const logs = Array.isArray(orderAudit) ? orderAudit : [];
     const [userReveal, setUserReveal] = React.useState(() => ({}));
     const [urlState, setUrlState] = React.useState(() => ({}));
@@ -26,19 +26,33 @@ export default function OrderAuditLogsCardRQ({
         return "bg-zinc-500/15 text-zinc-200 border-zinc-500/20";
     };
 
+    const prettyKey = (k) => {
+        if (!k) return "";
+        return String(k).replace(/_/g, " ");
+    };
+
     const prettyValue = (val) => {
-        if (val === null || val === undefined || val === "") return "—";
+        // ✅ مش هنعرض null / undefined / ""
+        if (val === null || val === undefined || val === "") return null;
+
         if (typeof val === "boolean") return val ? "true" : "false";
+        if (typeof val === "number") return String(val);
+
+        // ✅ لو string: شيل underscores
+        if (typeof val === "string") return val.replace(/_/g, " ");
+
         if (typeof val === "object") {
             if (Array.isArray(val)) return `Array(${val.length})`;
             return "Object";
         }
+
         return String(val);
     };
 
     const toPairs = (obj) => {
         if (!obj || typeof obj !== "object" || Array.isArray(obj)) return [];
-        return Object.entries(obj);
+
+        return Object.entries(obj).filter(([_, v]) => !(v === null || v === undefined || v === ""));
     };
     const handleUnlockUser = async (userId) => {
         if (!userId) return;
@@ -75,15 +89,12 @@ export default function OrderAuditLogsCardRQ({
         setUrlState((prev) => {
             const cur = prev[logId] || { open: false, pass: "", revealed: false, error: "" };
 
-            // لو كان مفتوح وهنعمل Hide -> صفّر كل حاجة
             if (cur.open) {
                 return {
                     ...prev,
                     [logId]: { open: false, pass: "", revealed: false, error: "" },
                 };
             }
-
-            // لو كان مقفول وهنعمل Show
             return {
                 ...prev,
                 [logId]: { ...cur, open: true, error: "" },
@@ -172,7 +183,7 @@ export default function OrderAuditLogsCardRQ({
 
                                 {userId ? (
                                     <div className="mt-2 text-xs">
-                                        <div className="flex w-full items-center justify-between">
+                                        <div className="flex w-full items-center gap-2">
 
                                             <div className="flex items-center gap-1 min-w-0">
                                                 <span>Action By:</span>
@@ -181,10 +192,10 @@ export default function OrderAuditLogsCardRQ({
                                                 </span>
                                             </div>
 
-                                            <Button
+                                            <button
                                                 variant="secondary"
                                                 size="sm"
-                                                className="h-7 w-7 p-0 bg-slate-800/60 hover:bg-slate-800"
+                                                className="h-7 w-7 p-0 "
                                                 onClick={async () => {
                                                     if (!userState?.info) await handleUnlockUser(userId);
                                                     toggleUserBlur(userId);
@@ -193,11 +204,11 @@ export default function OrderAuditLogsCardRQ({
                                                 title={userState.revealed ? "Lock" : "Unlock"}
                                             >
                                                 {userState.revealed ? (
-                                                    <Unlock className="h-4 w-4" />
+                                                    <Unlock className="h-4 w-4 text-gray-500 dark:text-gray-300" />
                                                 ) : (
-                                                    <Lock className="h-4 w-4" />
+                                                    <Lock className="h-4 w-4 text-gray-500 dark:text-gray-300" />
                                                 )}
-                                            </Button>
+                                            </button>
 
                                         </div>
                                     </div>
@@ -212,14 +223,17 @@ export default function OrderAuditLogsCardRQ({
                                         <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-2">
                                             <div className="text-[11px]  mb-1">Old</div>
                                             <div className="max-h-28 overflow-auto space-y-1 pr-1">
-                                                {oldPairs.map(([k, v]) => (
-                                                    <div key={k} className="flex items-start justify-between gap-2 text-xs">
-                                                        <span className=" truncate">{k}</span>
-                                                        <span className="text-slate-100/90 text-right break-words max-w-[60%]">
-                                                            {prettyValue(v)}
-                                                        </span>
-                                                    </div>
-                                                ))}
+                                                {oldPairs.map(([k, v]) => {
+                                                    const pv = prettyValue(v);
+                                                    if (pv === null) return null;
+
+                                                    return (
+                                                        <div key={k} className="flex items-start justify-between gap-2 text-xs">
+                                                            <span className="truncate">{prettyKey(k)}</span>
+                                                            <span className="text-right break-words max-w-[60%]">{pv}</span>
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
                                         </div>
                                     )}
@@ -228,14 +242,17 @@ export default function OrderAuditLogsCardRQ({
                                         <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2">
                                             <div className="text-[11px]  mb-1">New</div>
                                             <div className="max-h-28 overflow-auto space-y-1 pr-1">
-                                                {newPairs.map(([k, v]) => (
-                                                    <div key={k} className="flex items-start justify-between gap-2 text-xs">
-                                                        <span className=" truncate">{k}</span>
-                                                        <span className="text-slate-100/90 text-right break-words max-w-[60%]">
-                                                            {prettyValue(v)}
-                                                        </span>
-                                                    </div>
-                                                ))}
+                                              {newPairs.map(([k, v]) => {
+    const pv = prettyValue(v);
+    if (pv === null) return null; // احتياط
+
+    return (
+        <div key={k} className="flex items-start justify-between gap-2 text-xs">
+            <span className="truncate">{prettyKey(k)}</span>
+            <span className="text-right break-words max-w-[60%]">{pv}</span>
+        </div>
+    );
+})}
                                             </div>
                                         </div>
                                     )}
