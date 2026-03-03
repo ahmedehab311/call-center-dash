@@ -10,9 +10,9 @@ function AuditHeader({orderAudit,logs,formatDate}) {
     <>    
      {orderAudit && (
         <CardHeader className="text-sm py-2 px-4">
-     <span className="flex justify-between items-center">
-         {logs.length} Actions{" "}
-      <span className="text-xs  ml-2">
+   <span className="flex justify-between items-center">
+  {logs.length} {logs.length === 1 ? "Action" : "Actions"}
+  <span className="text-xs ml-2">
         Last Updated: {lastUpdated}
       </span>
      </span>

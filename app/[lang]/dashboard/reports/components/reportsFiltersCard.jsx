@@ -5,7 +5,18 @@ import { Card } from "@/components/ui/card";
 import { selectStyles } from '@/lib/utils';
 import { useThemeColor } from '@/hooks/useThemeColor';
 import ReportsExport from './reportsExport';
-function FilterRepots({filters, setFilters,enabledFilters = ["date", "restaurant", "area", "branch"], DatePickerComponent = null,  onApply = null, onReset = null, currentItems = []}) {
+import DateRangeTimePicker from './dateRangeTimePicker';
+function FilterRepots({
+  filters,
+  setFilters,
+  enabledFilters = ["date", "restaurant", "area", "branch"],
+  DatePickerComponent = null,
+  onApply = null,
+  onReset = null,
+  currentItems = [],
+  applyDisabled = false,
+  applyLabel = "Apply",
+}) {
   const { theme, color, setColor } = useThemeColor();
     const showDate = enabledFilters.includes("date");
   const showRestaurant = enabledFilters.includes("restaurant");
@@ -81,8 +92,8 @@ function FilterRepots({filters, setFilters,enabledFilters = ["date", "restaurant
    const handleReset = () => {
     setFilters((prev) => ({
       ...prev,
-      dateFrom: null,
-      dateTo: null,
+dateFrom: "",
+dateTo: "",
       restaurantId: "",
       areaId: "",
       branchId: "",
@@ -101,28 +112,17 @@ function FilterRepots({filters, setFilters,enabledFilters = ["date", "restaurant
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         {/* Date */}
         {showDate && (
-          <div>
-            {/* <label className="text-sm block mb-1">Date</label> */}
-
-            {/* لو عندك DatePicker جاهز مرّره في DatePickerComponent */}
-            {DatePickerComponent ? (
-              <DatePickerComponent
-                dateFrom={filters.dateFrom}
-                dateTo={filters.dateTo}
-                onChange={({ dateFrom, dateTo }) => {
-                  setFilters((prev) => ({
-                    ...prev,
-                    dateFrom,
-                    dateTo,
-                  }));
-                }}
-              />
-            ) : (
-              <div className="text-xs text-gray-500 border rounded px-3 py-2">
-                اربط هنا Date Picker بتاعك (dateFrom/dateTo)
-              </div>
-            )}
-          </div>
+         <DateRangeTimePicker
+  theme={theme}
+  value={{ dateFrom: filters.dateFrom, dateTo: filters.dateTo }}
+  onChange={({ dateFrom, dateTo }) => {
+    setFilters((prev) => ({
+      ...prev,
+      dateFrom,
+      dateTo,
+    }));
+  }}
+/>
         )}
 
         {/* Restaurant */}
@@ -163,11 +163,11 @@ function FilterRepots({filters, setFilters,enabledFilters = ["date", "restaurant
               options={branchOptions}
               value={selectedBranch}
               isLoading={isLoadingBranches}
-              isDisabled={!filters.restaurantId || !filters.areaId} // ✅ لازم Restaurant + Area
+              isDisabled={!filters.restaurantId }
               isClearable
               placeholder={
-                !filters.restaurantId || !filters.areaId
-                  ? "Select restaurant & area first"
+                !filters.restaurantId
+                  ? "Select restaurant"
                   : "Select branch"
                 }
                 onChange={handleBranchChange}
@@ -203,15 +203,18 @@ function FilterRepots({filters, setFilters,enabledFilters = ["date", "restaurant
             Reset
           </button>
 
-          {typeof onApply === "function" && (
-            <button
-              type="button"
-              className="rounded px-3 py-2 text-sm bg-black text-white"
-              onClick={() => onApply(filters)}
-            >
-              Apply
-            </button>
-          )}
+      {typeof onApply === "function" && (
+  <button
+    type="button"
+    className={`rounded px-3 py-2 text-sm ${
+      applyDisabled ? "bg-gray-400 cursor-not-allowed" : "bg-black text-white"
+    }`}
+    disabled={applyDisabled}
+    onClick={() => onApply(filters)}
+  >
+    {applyLabel}
+  </button>
+)}
         </div>
       </div>
     </Card>

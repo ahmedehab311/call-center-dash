@@ -10,7 +10,7 @@ export function useBranchesFetch({ restaurantId, areaId }) {
   const query = useQuery({
     queryKey: ["BranchesList", restaurantId, areaId, apiBaseUrl, token],
     queryFn: () => fetchBranches(restaurantId, areaId, token, apiBaseUrl),
-    enabled: !!apiBaseUrl && !!token && !!restaurantId && !!areaId,
+    enabled: !!apiBaseUrl && !!token && !!restaurantId ,
     retry: false,
     refetchOnReconnect: true,
     refetchOnWindowFocus: false,

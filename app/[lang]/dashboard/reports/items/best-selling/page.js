@@ -5,6 +5,7 @@ import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportsExport from "../../components/reportsExport";
+import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
 
 function BestSellingItems() {
     const apiResponse = {
@@ -23,25 +24,22 @@ function BestSellingItems() {
         total_count: 30,
         limit: 10,
     };
-
-    //returns 
-    //  Item name
-    // Count ordered
-    // Total sales
-    // Item rank
-    const [filters, setFilters] = useState({
-        dateFrom: null,
-        dateTo: null,
+    const [draftFilters, setDraftFilters] = useState({
+        dateFrom: "",
+        dateTo: "",
         restaurantId: "",
         areaId: "",
         branchId: "",
     });
+
+    // أول مرة: null => الصفحة لسه مش جابت داتا
+    const [appliedFilters, setAppliedFilters] = useState(null);
     const [currentPage, setCurrentPage] = useState(0);
 
     const limit = apiResponse?.limit ?? 10;
 
-    const allItems = apiResponse?.items ?? [];
-
+    const allItems = appliedFilters === null ? [] : (apiResponse?.items ?? []);
+    const hasApplied = appliedFilters !== null;
     const pageCount = Math.max(1, Math.ceil(allItems.length / limit));
 
     const currentItems = useMemo(() => {
@@ -87,32 +85,74 @@ function BestSellingItems() {
         }),
         []
     );
+    
+    const isDirty = useMemo(() => {
+        // أول مرة: Apply يبقى شغال عشان يجيب "بدون فلتر"
+        if (appliedFilters === null) return true;
+        return !areFiltersEqual(draftFilters, appliedFilters);
+    }, [draftFilters, appliedFilters]);
 
+    const handleApply = () => {
+        const next = normalizeFilters(draftFilters);
+        setAppliedFilters(next);
+        setCurrentPage(0);
+
+        // مؤقت: بدل الفيتش
+        console.log("APPLY filters =>", next);
+    };
+
+    const handleReset = () => {
+        const empty = {
+            dateFrom: "",
+            dateTo: "",
+            restaurantId: "",
+            areaId: "",
+            branchId: "",
+        };
+        setDraftFilters(empty);
+        setAppliedFilters(null);
+        setCurrentPage(0);
+
+        console.log("RESET => no data");
+    };
     return (
         <>
-            <FilterRepots filters={filters} setFilters={setFilters} currentItems={currentItems} />
-           
-            <StatusHandler
-            // refetch
-            // isOnline={isOnline}
-            // isLoading={isLoading}
-            // error={error}
-            // isEmpty={currentItems.length === 0}
-            // emptyMessage={emptyMessage}
-            // loadingMessage={loadingMessage}
-            // errorMessage={errorMessage}
-            >
-
-                <TableCard columns={columns} visibleColumns={visibleColumns} currentItems={currentItems} />
-
-            </StatusHandler>
-            <PaginationAllItems
+            {/* <FilterRepots filters={filters} setFilters={setFilters} currentItems={currentItems} /> */}
+            <FilterRepots
+                filters={draftFilters}
+                setFilters={setDraftFilters}
                 currentItems={currentItems}
-                currentPage={currentPage}
-                setCurrentPage={setCurrentPage}
-                pageCount={pageCount}
-            // isLoading={isLoadingComplaintsData}
+                onApply={handleApply}
+                onReset={handleReset}
+                applyDisabled={!isDirty}
+                applyLabel={appliedFilters === null ? "Load" : "Apply"}
             />
+            {hasApplied && (
+                <>
+                    <StatusHandler
+                    // refetch
+                    // isOnline={isOnline}
+                    // isLoading={isLoading}
+                    // error={error}
+                    // isEmpty={currentItems.length === 0}
+                    // emptyMessage={emptyMessage}
+                    // loadingMessage={loadingMessage}
+                    // errorMessage={errorMessage}
+                    >
+
+                        <TableCard columns={columns} visibleColumns={visibleColumns} currentItems={currentItems} />
+
+                    </StatusHandler>
+                    <PaginationAllItems
+                        currentItems={currentItems}
+                        currentPage={currentPage}
+                        setCurrentPage={setCurrentPage}
+                        pageCount={pageCount}
+                    // isLoading={isLoadingComplaintsData}
+                    />
+                </>
+            )}
+
         </>
     )
 }
