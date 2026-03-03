@@ -1,4 +1,4 @@
-import {useState ,useMemo} from 'react'
+import { useState, useMemo } from 'react'
 import { useRestaurants, useAreasFetch, useBranchesFetch } from "@/hooks/fetchData/callcenter/index";
 import Select from "react-select";
 import { Card } from "@/components/ui/card";
@@ -18,7 +18,7 @@ function FilterRepots({
   applyLabel = "Apply",
 }) {
   const { theme, color, setColor } = useThemeColor();
-    const showDate = enabledFilters.includes("date");
+  const showDate = enabledFilters.includes("date");
   const showRestaurant = enabledFilters.includes("restaurant");
   const showArea = enabledFilters.includes("area");
   const showBranch = enabledFilters.includes("branch");
@@ -43,7 +43,7 @@ function FilterRepots({
     restaurantId: filters.restaurantId,
     areaId: filters.areaId,
   });
-   const selectedRestaurant = useMemo(() => {
+  const selectedRestaurant = useMemo(() => {
     return (
       restaurantOptions.find((o) => String(o.value) === String(filters.restaurantId)) || null
     );
@@ -68,7 +68,7 @@ function FilterRepots({
     }));
   };
 
-   const handleAreaChange = (opt) => {
+  const handleAreaChange = (opt) => {
     const areaId = opt?.value ? String(opt.value) : "";
 
     setFilters((prev) => ({
@@ -89,11 +89,11 @@ function FilterRepots({
   };
 
 
-   const handleReset = () => {
+  const handleReset = () => {
     setFilters((prev) => ({
       ...prev,
-dateFrom: "",
-dateTo: "",
+      dateFrom: "",
+      dateTo: "",
       restaurantId: "",
       areaId: "",
       branchId: "",
@@ -101,28 +101,27 @@ dateTo: "",
     onReset?.();
   };
 
- const hasLookupError = !!restaurantsError || !!areasError || !!branchesError;
+  const hasLookupError = !!restaurantsError || !!areasError || !!branchesError;
 
-
-  console.log('restaurantOptions',restaurantOptions);
-  console.log('areaOptions',areaOptions);
-  console.log('branchOptions',branchOptions);
+  // console.log('restaurantOptions',restaurantOptions);
+  // console.log('areaOptions',areaOptions);
+  // console.log('branchOptions',branchOptions);
   return (
-     <Card className="mb-4 p-2">
+    <Card className="mb-4 p-2">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         {/* Date */}
         {showDate && (
-         <DateRangeTimePicker
-  theme={theme}
-  value={{ dateFrom: filters.dateFrom, dateTo: filters.dateTo }}
-  onChange={({ dateFrom, dateTo }) => {
-    setFilters((prev) => ({
-      ...prev,
-      dateFrom,
-      dateTo,
-    }));
-  }}
-/>
+          <DateRangeTimePicker
+            theme={theme}
+            value={{ dateFrom: filters.dateFrom, dateTo: filters.dateTo }}
+            onChange={({ dateFrom, dateTo }) => {
+              setFilters((prev) => ({
+                ...prev,
+                dateFrom,
+                dateTo,
+              }));
+            }}
+          />
         )}
 
         {/* Restaurant */}
@@ -136,24 +135,24 @@ dateTo: "",
               isClearable
               placeholder="Select restaurant"
               onChange={handleRestaurantChange}
-        styles={selectStyles(theme, color)}
+              styles={selectStyles(theme, color)}
             />
           </div>
         )}
 
         <div>
-            {/* <label className="text-sm block mb-1">Area</label> */}
-            <Select
-              options={areaOptions}
-              value={selectedArea}
-              isLoading={isLoadingAreas}
-              isClearable
-              placeholder={!filters.restaurantId ? "Select restaurant first" : "Select area"}
-              onChange={handleAreaChange}
-             styles={selectStyles(theme, color)}
-             />
+          {/* <label className="text-sm block mb-1">Area</label> */}
+          <Select
+            options={areaOptions}
+            value={selectedArea}
+            isLoading={isLoadingAreas}
+            isClearable
+            placeholder={!filters.restaurantId ? "Select restaurant first" : "Select area"}
+            onChange={handleAreaChange}
+            styles={selectStyles(theme, color)}
+          />
 
-          </div>
+        </div>
 
         {/* Branch */}
         {showBranch && (
@@ -163,33 +162,33 @@ dateTo: "",
               options={branchOptions}
               value={selectedBranch}
               isLoading={isLoadingBranches}
-              isDisabled={!filters.restaurantId }
+              isDisabled={!filters.restaurantId}
               isClearable
               placeholder={
                 !filters.restaurantId
                   ? "Select restaurant"
                   : "Select branch"
-                }
-                onChange={handleBranchChange}
-                styles={selectStyles(theme, color)}
-                />
+              }
+              onChange={handleBranchChange}
+              styles={selectStyles(theme, color)}
+            />
           </div>
         )}
       </div>
 
       {/* Footer actions (اختياري) */}
       <div className="flex items-center justify-between mt-3">
- <ReportsExport
-                rows={currentItems} 
-                fileName="best-selling-items"
-                headers={["Item name", "Count ordered", "Total sales", "Item rank"]}
-                mapRow={(row) => ({
-                    "Item name": row.item_name_ar || row.item_name_en || "",
-                    "Count ordered": row.total_sold ?? 0,
-                    "Total sales": row.total_sales ?? 0,
-                    "Item rank": row.rank ?? "",
-                })}
-            />
+        <ReportsExport
+          rows={currentItems}
+          fileName="best-selling-items"
+          headers={["Item name", "Count ordered", "Total sales", "Item rank"]}
+          mapRow={(row) => ({
+            "Item name": row.item_name_ar || row.item_name_en || "",
+            "Count ordered": row.total_sold ?? 0,
+            "Total sales": row.total_sales ?? 0,
+            "Item rank": row.rank ?? "",
+          })}
+        />
         <div className="text-xs text-gray-500">
           {hasLookupError ? "في مشكلة في تحميل بعض القوائم (Restaurants/Areas/Branches)." : ""}
         </div>
@@ -199,22 +198,21 @@ dateTo: "",
             type="button"
             className="border rounded px-3 py-2 text-sm"
             onClick={handleReset}
-            >
+          >
             Reset
           </button>
 
-      {typeof onApply === "function" && (
-  <button
-    type="button"
-    className={`rounded px-3 py-2 text-sm ${
-      applyDisabled ? "bg-gray-400 cursor-not-allowed" : "bg-black text-white"
-    }`}
-    disabled={applyDisabled}
-    onClick={() => onApply(filters)}
-  >
-    {applyLabel}
-  </button>
-)}
+          {typeof onApply === "function" && (
+            <button
+              type="button"
+              className={`rounded px-3 py-2 text-sm ${applyDisabled ? "bg-gray-400 cursor-not-allowed" : "bg-black text-white"
+                }`}
+              disabled={applyDisabled}
+              onClick={() => onApply(filters)}
+            >
+              {applyLabel}
+            </button>
+          )}
         </div>
       </div>
     </Card>
