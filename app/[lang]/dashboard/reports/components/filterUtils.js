@@ -20,3 +20,38 @@ export function areFiltersEqual(a, b) {
   );
 }
 
+export function buildReportQuery(params = {}) {
+  const q = new URLSearchParams();
+
+  const add = (key, value) => {
+    if (value === undefined || value === null) return;
+    const v = String(value).trim();
+    if (!v) return;
+    q.set(key, v);
+  };
+
+  // filters
+  add("restaurant_id", params.restaurantId);
+  add("area_id", params.areaId);
+  add("branch_id", params.branchId);
+
+  // dates (سميتهم زي ما السيرفر عايز)
+  add("start_date", params.startDate);
+  add("end_date", params.endDate);
+
+  // pagination
+  add("limit", params.limit);
+  add("offset", params.offset);
+
+  return q.toString(); // "limit=10&offset=20&..."
+}
+
+export function mapUiFiltersToApi(filters) {
+  return {
+    restaurantId: filters?.restaurantId || "",
+    areaId: filters?.areaId || "",
+    branchId: filters?.branchId || "",
+    startDate: filters?.dateFrom || "",
+    endDate: filters?.dateTo || "",
+  };
+}

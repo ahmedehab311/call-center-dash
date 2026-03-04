@@ -6,10 +6,6 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 import { renderTimeViewClock } from "@mui/x-date-pickers/timeViewRenderers";
 import TextField from "@mui/material/TextField";
-
-// props:
-// value: { dateFrom: string|"" , dateTo: string|"" }
-// onChange: (next) => void
 export default function DateRangeTimePicker({ theme = "dark", value, onChange }) {
   const muiTheme = useMemo(
     () =>
@@ -93,7 +89,7 @@ export default function DateRangeTimePicker({ theme = "dark", value, onChange })
           <DateTimePicker
             label="To"
             value={toValue}
-            minDateTime={fromValue || undefined} // ✅ يمنع اختيار To قبل From
+            minDateTime={fromValue || undefined} 
             onChange={handleToChange}
             viewRenderers={{
               hours: renderTimeViewClock,
