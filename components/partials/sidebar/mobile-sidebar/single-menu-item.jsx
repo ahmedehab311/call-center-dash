@@ -36,7 +36,6 @@ const link = normalize(href);
   }
     return activeMap[match] && href.includes(activeMap[match]);
   })();
-console.log("title:", title, "pathname:", pathname, "match:", match, "href:", href);
 
   return (
     <Link href={href} >

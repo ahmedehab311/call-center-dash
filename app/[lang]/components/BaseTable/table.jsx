@@ -13,36 +13,6 @@ function TableCard({
     visibleColumns = {},
     currentItems,
 }) {
-    // const { mutate: handlechangeStatus } = useMutation({
-    //     mutationFn: async (id) => {
-    //         setIsSettingDefaultLoading(true);
-    //         const res = await changeItemStatus(apiBaseUrl, token, id, api)
-    //         if (res?.success && res?.message?.toLowerCase()?.includes("This Item is deleted")) {
-    //             throw new Error(res.message);
-    //         }
-
-    //         if (res?.success && Array.isArray(res.data.messages) && res.data.messages.length > 0) {
-    //             toast.success(res.message || `${api} status changed successfully`);
-    //             return res;
-    //         } else {
-    //             toast.error(res.message || `Error changing ${api}`);
-    //             throw new Error(res.message);
-    //         }
-    //     },
-    //     onSuccess: () => {
-    //         refetch();
-    //     },
-
-    //     onError: (error) => {
-    //         toast.error(error.message);
-    //         console.error("Error Restoring section:", error);
-    //     },
-
-    //     onSettled: () => {
-    //         setIsSettingDefaultLoading(false);
-    //     },
-    // });
-
     return (
         <Card className="p-2">
             <Table>

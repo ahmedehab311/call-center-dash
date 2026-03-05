@@ -1,45 +1,29 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchReport } from "./reportFetcher";
+import { normalizeFilters } from "@/app/[lang]/dashboard/reports/components/filterUtils";
+export function useReportQuery({
+    endpoint,
+    filters,
+    enabled = true,
+    limit = 100,
+    offset = 0,
+    extraParams = {},
+}) {
+    const normalized = normalizeFilters(filters);
 
-/**
- * usage:
- * const { data, isLoading, error, refetch } = useReportQuery({
- *   enabled: hasApplied,
- *   queryFn: ({signal}) => fetchSomething({ ... }),
- *   deps: [appliedFilters, currentPage, limit],
- * })
- */
-export function useReportQuery({ enabled = true, queryFn, deps = [] }) {
-    const [data, setData] = useState(null);
-    const [isLoading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-
-    const abortRef = useRef(null);
-
-    const run = useCallback(async () => {
-        if (!enabled) return;
-
-        // cancel previous
-        if (abortRef.current) abortRef.current.abort();
-        const controller = new AbortController();
-        abortRef.current = controller;
-
-        setLoading(true);
-        setError(null);
-
-        try {
-            const res = await queryFn({ signal: controller.signal });
-            setData(res);
-        } catch (e) {
-            if (e?.name !== "AbortError") setError(e);
-        } finally {
-            setLoading(false);
-        }
-    }, [enabled, queryFn]);
-
-    useEffect(() => {
-        run();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [run, ...deps]);
-
-    return { data, isLoading, error, refetch: run };
+    return useQuery({
+        queryKey: ["report", endpoint, normalized, limit, offset, extraParams],
+        enabled: enabled && !!endpoint,
+        queryFn: () =>
+            fetchReport({
+                endpoint,
+                filters: normalized,
+                limit,
+                offset,
+                extraParams,
+            }),
+        staleTime: 60000,
+        refetchOnWindowFocus: false,
+        retry: 1,
+    });
 }

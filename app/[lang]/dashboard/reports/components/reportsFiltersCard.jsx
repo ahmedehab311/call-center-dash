@@ -10,12 +10,12 @@ function FilterRepots({
   filters,
   setFilters,
   enabledFilters = ["date", "restaurant", "area", "branch"],
-  DatePickerComponent = null,
   onApply = null,
   onReset = null,
   currentItems = [],
   applyDisabled = false,
-  applyLabel = "Apply",
+  applyLabel = "Apply",exportConfig
+  
 }) {
   const { theme, color, setColor } = useThemeColor();
   const showDate = enabledFilters.includes("date");
@@ -109,7 +109,6 @@ function FilterRepots({
   return (
     <Card className="mb-4 p-2">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        {/* Date */}
         {showDate && (
           <DateRangeTimePicker
             theme={theme}
@@ -124,10 +123,8 @@ function FilterRepots({
           />
         )}
 
-        {/* Restaurant */}
         {showRestaurant && (
           <div>
-            {/* <label className="text-sm block mb-1">Restaurant</label> */}
             <Select
               options={restaurantOptions}
               value={selectedRestaurant}
@@ -141,7 +138,6 @@ function FilterRepots({
         )}
 
         <div>
-          {/* <label className="text-sm block mb-1">Area</label> */}
           <Select
             options={areaOptions}
             value={selectedArea}
@@ -154,10 +150,8 @@ function FilterRepots({
 
         </div>
 
-        {/* Branch */}
         {showBranch && (
           <div>
-            {/* <label className="text-sm block mb-1">Branch</label>   */}
             <Select
               options={branchOptions}
               value={selectedBranch}
@@ -176,45 +170,42 @@ function FilterRepots({
         )}
       </div>
 
-      {/* Footer actions (اختياري) */}
-      <div className="flex items-center justify-between mt-3">
-        <ReportsExport
-          rows={currentItems}
-          fileName="best-selling-items"
-          headers={["Item name", "Count ordered", "Total sales", "Item rank"]}
-          mapRow={(row) => ({
-            "Item name": row.item_name_ar || row.item_name_en || "",
-            "Count ordered": row.total_sold ?? 0,
-            "Total sales": row.total_sales ?? 0,
-            "Item rank": row.rank ?? "",
-          })}
-        />
-        <div className="text-xs text-gray-500">
-          {hasLookupError ? "في مشكلة في تحميل بعض القوائم (Restaurants/Areas/Branches)." : ""}
-        </div>
+ <div className="flex items-center justify-between mt-3">
+  {/* ✅ Export جلوبال */}
+  {exportConfig ? (
+    <ReportsExport
+      rows={exportConfig.rows}
+      fileName={exportConfig.fileName || "report"}
+      headers={exportConfig.headers}
+      mapRow={exportConfig.mapRow}
+    />
+  ) : (
+    <div />
+  )}
 
-        <div className="flex gap-2">
-          <button
-            type="button"
-            className="border rounded px-3 py-2 text-sm"
-            onClick={handleReset}
-          >
-            Reset
-          </button>
+  <div className="text-xs">
+    {hasLookupError ? "في مشكلة في تحميل بعض القوائم (Restaurants/Areas/Branches)." : ""}
+  </div>
 
-          {typeof onApply === "function" && (
-            <button
-              type="button"
-              className={`rounded px-3 py-2 text-sm ${applyDisabled ? "bg-gray-400 cursor-not-allowed" : "bg-black text-white"
-                }`}
-              disabled={applyDisabled}
-              onClick={() => onApply(filters)}
-            >
-              {applyLabel}
-            </button>
-          )}
-        </div>
-      </div>
+  <div className="flex gap-2">
+    <button type="button" className="border rounded px-3 py-2 text-sm" onClick={handleReset}>
+      Reset
+    </button>
+
+    {typeof onApply === "function" && (
+      <button
+        type="button"
+        className={`rounded px-3 py-2 text-sm ${
+          applyDisabled ? "bg-gray-400 cursor-not-allowed" : "bg-black text-white"
+        }`}
+        disabled={applyDisabled}
+        onClick={() => onApply(filters)}
+      >
+        {applyLabel}
+      </button>
+    )}
+  </div>
+</div>
     </Card>
   )
 }

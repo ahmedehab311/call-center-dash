@@ -1,19 +1,17 @@
 "use client";
-import { useMemo, useState, useCallback } from "react";
+import { useMemo, useState, useEffect } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
 import FilterRepots from "../../components/reportsFiltersCard";
-import ReportsExport from "../../components/reportsExport";
 import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
-import ReportStatsCard from "../../components/reportStatsCard";
 import ReportBarChartCard from "../../components/reportBarChartCard";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
-import { fetchItemSalesRankingMock } from "./items.mock";
-import ServerPagination from "../../components/serverPagination";
-
+import ReportKpiRow from "../../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
+import ReportDonutCard from "../../components/donutChart";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
 function BestSellingItems() {
-
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -26,143 +24,213 @@ function BestSellingItems() {
     const [currentPage, setCurrentPage] = useState(0);
 
     const hasApplied = appliedFilters !== null;
-    const limit = 10;
 
-    const queryFn = useCallback(async () => {
-        console.log("QUERY RUN =>", { appliedFilters, currentPage, limit });
+    const pageSize = 10;
+    const fetchLimit = 100;
 
-        const res = await fetchItemSalesRankingMock({
-            filters: appliedFilters ?? {},
-            page: currentPage,
-            limit,
-        });
+    const endpoint = "/item-sales/ranking";
 
-        console.log("QUERY RES =>", res);
-        return res;
-    }, [appliedFilters, currentPage]);
-
-    const { data, isLoading, error } = useReportQuery({
+    const { data, isLoading, error, refetch } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {}, // ✅ مهم
         enabled: hasApplied,
-        queryFn,
-        deps: [hasApplied, appliedFilters, currentPage, limit],
+        limit: fetchLimit,
     });
 
-    const items = data?.items ?? [];
-    const totalCount = Number(data?.total_count ?? 0);
-    const pageCount = Math.max(1, Math.ceil(totalCount / limit));
-    // console.log('currentItems', currentItems);
+    const allItems = data?.items ?? [];
+    const totalCount = Number(data?.total_count ?? allItems.length);
+    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
+
+    const pagedItems = useMemo(() => {
+        const start = currentPage * pageSize;
+        return allItems.slice(start, start + pageSize);
+    }, [allItems, currentPage, pageSize]);
+
+    useEffect(() => {
+        if (currentPage > pageCount - 1) setCurrentPage(0);
+    }, [pageCount, currentPage]);
+    const money = (n) => {
+        const x = Number(n ?? 0);
+        return `${x.toLocaleString("en-US")} EGP`;
+    };
+
+    const pct = (n) => {
+        const x = Number(n ?? 0);
+        return `${(x * 100).toFixed(1)}%`;
+    };
+
     const columns = useMemo(
         () => [
             {
-                key: "item_name",
-                label: "Item name",
-                render: (row) => row.item_name_ar || row.item_name_en || "-",
+                key: "item_rank",
+                label: "Rank",
+                center: true,
+                render: (row) => {
+                    const r = row.rank ?? "-";
+                    return (
+                        <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
+                            #{r}
+                        </span>
+                    );
+                },
             },
             {
-                key: "count_ordered",
-                label: "Count ordered",
+                key: "item_name_ar",
+                label: "Item (AR)",
+                render: (row) => row.item_name_ar || "-",
+            },
+            {
+                key: "item_name_en",
+                label: "Item (EN)",
+                render: (row) => row.item_name_en || "-",
+            },
+            {
+                key: "unit_price",
+                label: "Unit Price",
                 center: true,
-                render: (row) => row.total_sold ?? 0,
+                render: (row) => money(row.unit_price),
+            },
+            {
+                key: "qty_sold",
+                label: "Qty Sold",
+                center: true,
+                render: (row) => Number(row.total_sold ?? 0).toLocaleString("en-US"),
             },
             {
                 key: "total_sales",
-                label: "Total sales",
+                label: "Total Sales",
                 center: true,
-                render: (row) => row.total_sales ?? 0,
+                render: (row) => money(row.total_sales),
             },
             {
-                key: "item_rank",
-                label: "Item rank",
+                key: "pct_of_total",
+                label: "% of Total",
                 center: true,
-                render: (row) => row.rank ?? "-",
+                render: (row) => {
+                    const grand = Number(data?.grand_total_sales ?? 0);
+                    const sales = Number(row.total_sales ?? 0);
+                    const p = grand > 0 ? sales / grand : 0;
+                    return pct(p);
+                },
             },
         ],
-        []
+        [data]
     );
     const visibleColumns = useMemo(
         () => ({
-            item_name: true,
-            count_ordered: true,
-            total_sales: true,
             item_rank: true,
+            item_name_ar: true,
+            item_name_en: true,
+            unit_price: true,
+            qty_sold: true,
+            total_sales: true,
+            pct_of_total: true,
         }),
         []
     );
+    const exportConfig = useMemo(() => {
+        return buildExportFromColumns({
+            columns,
+            visibleColumns,
+            rows: allItems,
+            ctx: { data },
+        });
+    }, [columns, visibleColumns, allItems, data]);
     const isDirty = useMemo(() => {
-        if (appliedFilters === null) return true; // أول مرة: Load
+        if (appliedFilters === null) return true;
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters]);
 
     const handleApply = () => {
         const next = normalizeFilters(draftFilters);
-        console.log("APPLY =>", next);
         setAppliedFilters(next);
         setCurrentPage(0);
     };
 
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
+        const empty = { dateFrom: "", dateTo: "", restaurantId: "", areaId: "", branchId: "" };
         setDraftFilters(empty);
         setAppliedFilters(null);
         setCurrentPage(0);
     };
+    const top10BySold = useMemo(() => {
+        return [...allItems]
+            .sort((a, b) => Number(b?.total_sold ?? 0) - Number(a?.total_sold ?? 0))
+            .slice(0, 10);
+    }, [allItems]);
+    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+
+    const showEmptyBeforeLoad = !hasApplied;
 
     return (
         <>
-            {/* <FilterRepots filters={filters} setFilters={setFilters} currentItems={items} /> */}
             <FilterRepots
+                exportConfig={{
+                    ...exportConfig,
+                    fileName: "best-selling-items",
+                }}
                 filters={draftFilters}
                 setFilters={setDraftFilters}
-                currentItems={items}
+                currentItems={allItems}
                 onApply={handleApply}
                 onReset={handleReset}
                 applyDisabled={!isDirty}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
             />
-            {hasApplied && (
+
+
+            {hasData && (
                 <>
+                    <ReportKpiRow data={data} pageSize={pageSize} />
+
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
-                        <ReportStatsCard data={data} title="Items sales — quick stats" />
-                        <ReportBarChartCard data={data} title="Sales by item" />
+                        <ReportHorizontalBarChartCard
+                            data={{ items: top10BySold }}
+                            title="Quantity Sold"
+                            metric="total_sold"
+                            height={320}
+                        />
+                        <ReportDonutCard
+                            data={{ items: allItems }}
+                            title="Sales distribution (Top 5 + Others)"
+                            metric="total_sales"
+                            height={320}
+                        />
                     </div>
-                    <StatusHandler
-                    // refetch
-                    // isLoading={isLoading}
-                    // error={error}
-                    // isEmpty={!isLoading && !error && items.length === 0}
-                    // emptyMessage="No data found"
-                    // loadingMessage="Loading report..."
-                    // errorMessage="Failed to load report"
-                    >
-
-                        <TableCard columns={columns} visibleColumns={visibleColumns} currentItems={items} />
-
-                    </StatusHandler>
-                    {/* <PaginationAllItems
-                        currentItems={items}
-                        currentPage={currentPage}
-                        setCurrentPage={setCurrentPage}
-                        pageCount={pageCount}
-                    // isLoading={isLoadingComplaintsData}
-                    /> */}
-                    <ServerPagination
-                        totalCount={totalCount}
-                        currentPage={currentPage}
-                        setCurrentPage={setCurrentPage}
-                        pageCount={pageCount}
-                        isLoading={isLoading}
-                    />
                 </>
             )}
 
+            <StatusHandler
+                refetch={refetch}
+                isLoading={hasApplied ? isLoading : false}
+                error={hasApplied ? error : null}
+                isEmpty={
+                    showEmptyBeforeLoad
+                        ? true
+                        : !isLoading && !error && allItems.length === 0
+                }
+                emptyMessage={
+                    showEmptyBeforeLoad
+                        ? "اختار الفلاتر واضغط Load لعرض التقرير."
+                        : "مفيش داتا بالفلتر ده."
+                }
+                loadingMessage="Loading report..."
+                errorMessage="Failed to load report"
+            >
+                <TableCard columns={columns} visibleColumns={visibleColumns} currentItems={pagedItems} />
+            </StatusHandler>
+
+            {hasData && (
+                <PaginationAllItems
+                    currentItems={pagedItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isLoading}
+                />
+            )}
         </>
-    )
+    );
 }
 
-export default BestSellingItems
+export default BestSellingItems;
