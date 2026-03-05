@@ -8,6 +8,12 @@ const SingleMenuItem = ({ item, collapsed, lang , trans}) => {
   const { badge, href, title } = item;
   const pathname = usePathname();
   const match = isLocationMatch(pathname);
+  const normalize = (p = "") =>
+  p.replace(/^\/[a-z]{2}\//, "/").replace(/\/+$/, "");
+
+const path = normalize(pathname);
+const link = normalize(href);
+
   const isActive = (() => {
     const activeMap = {
       dashboard: "dashboard",
@@ -18,16 +24,19 @@ const SingleMenuItem = ({ item, collapsed, lang , trans}) => {
       items: "items",
       createOrder: "create-order",
       orders: "orders",
-      menu: "menu",
+      menu: "menu", 
+      reportsItems: "reports/items",
     };
 
     if (pathname === `/${lang}/dashboard` || pathname === "/dashboard") {
       return href === `/${lang}/dashboard` || href === `/dashboard`;
     }
-
+  if (match === "reportsItems") {
+    return link === path;
+  }
     return activeMap[match] && href.includes(activeMap[match]);
   })();
-
+console.log("title:", title, "pathname:", pathname, "match:", match, "href:", href);
 
   return (
     <Link href={href} >

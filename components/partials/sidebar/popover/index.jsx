@@ -14,8 +14,6 @@ import SidebarLogo from "../logo";
   import { usePathname } from "next/navigation";
   import { useSelector } from "react-redux";
   import Link from "next/link";
-  import LayoutLoader from "/components/layout-loader.jsx";
-  import Cookies from "js-cookie";
 
   const PopoverSidebar = ({ trans, lang }) => {
     const { collapsed, sidebarBg } = useSidebar();
@@ -26,21 +24,23 @@ import SidebarLogo from "../logo";
     const allowedModules = roleData?.response?.data || [];
     const { sidebarNav } = menusConfig(currentLang, allowedModules);
     const menus = sidebarNav.classic
-
+const didInitRef = React.useRef(false);
 
     const [activeMultiMenu, setMultiMenu] = useState(null);
     const [activeSubmenu, setActiveSubmenu] = useState(null);
     const pathname = usePathname();
     const locationName = getDynamicPath(pathname);
 
-    const toggleSubmenu = (i) => {
-      if (activeSubmenu === i) {
-        setActiveSubmenu(null);
-      } else {
-        setActiveSubmenu(i);
-      }
-    };
-
+    // const toggleSubmenu = (i) => {
+    //   if (activeSubmenu === i) {
+    //     setActiveSubmenu(null);
+    //   } else {
+    //     setActiveSubmenu(i);
+    //   }
+    // };
+const toggleSubmenu = (i) => {
+  setActiveSubmenu((prev) => (prev === i ? null : i));
+};
     const toggleMultiMenu = (subIndex) => {
       if (activeMultiMenu === subIndex) {
         setMultiMenu(null);
@@ -65,7 +65,8 @@ import SidebarLogo from "../logo";
     //   setMultiMenu(multiMenuIndex);
     // }, [locationName, menus]);
 const initializeMenuState = useCallback(() => {
-  if (activeSubmenu !== null) return;
+  if (didInitRef.current) return; // ✅ مرة واحدة فقط
+  didInitRef.current = true;
 
   let subMenuIndex = null;
   let multiMenuIndex = null;
@@ -92,7 +93,7 @@ const initializeMenuState = useCallback(() => {
 
   if (subMenuIndex !== null) setActiveSubmenu(subMenuIndex);
   if (multiMenuIndex !== null) setMultiMenu(multiMenuIndex);
-}, [locationName, menus, activeSubmenu]);
+}, [locationName, menus]);
 
     React.useEffect(() => {
       initializeMenuState();

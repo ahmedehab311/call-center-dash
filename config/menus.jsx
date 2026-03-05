@@ -7,7 +7,7 @@ import {
   Cube,
   Restaurant,
   Menu,
-  GiftCard, ComplaintIcon ,SettingsIcon
+  GiftCard, ComplaintIcon ,SettingsIcon , ReportsIcon
 } from "../components/icons/index";
 const extraAllowedPaths = {
   callcenter: [
@@ -178,18 +178,9 @@ const getLocalizedLinks = (language, userRoles = []) => {
           isHide: false,
           label: "callcenter",
         },
-        {
-          title: "Settings",
-          icon: SettingsIcon,
-          href: `/${language}/dashboard/settings`,
-          isOpen: false,
-          isHide: false,
-          label: "callcenter",
-        },  
-    
-    {
+          {
   title: "Reports",
-  icon: CreateOrder,
+  icon: ReportsIcon,
   label: "callcenter",
   child: [
     // {
@@ -223,6 +214,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
       title: "items",
       icon: CreateOrder,
       label: "callcenter",
+        href: `/${language}/dashboard/reports/items`,
       multi_menu: [
         {
           title: "Best Selling",
@@ -230,12 +222,12 @@ const getLocalizedLinks = (language, userRoles = []) => {
           href: `/${language}/dashboard/reports/items/best-selling`,
           label: "callcenter",
         },
-        // {
-        //   title: "Item Performance Over Time",
-        //   icon: "heroicons:information-circle",
-        //   href: `/${language}/dashboard/items/item-performance`,
-        //   label: "callcenter",
-        // },
+        {
+          title: "Item Performance Over Time",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/reports/items/item-performance`,
+          label: "callcenter",
+        },
         // {
         //   title: "Low Performing",
         //   icon: "heroicons:information-circle",
@@ -249,6 +241,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
     //   title: "branches",
     //   icon: CreateOrder,
     //   label: "callcenter",
+      // href: `/${language}/dashboard/reports/branches`, 
     //   multi_menu: [
     //     {
     //       title: "Best Selling",
@@ -310,31 +303,32 @@ const getLocalizedLinks = (language, userRoles = []) => {
     // },
 
 
-    // {
-    //   title: "areas_zones",
-    //   icon: CreateOrder,
-    //   label: "callcenter",
-    //   multi_menu: [
-    //     {
-    //       title: "Best Selling Areas",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/areas/best-selling`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Zone Analysis",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/areas/zone-analysis`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Area Sales Distribution",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/areas/sales-distribution`,
-    //       label: "callcenter",
-    //     },
-    //   ],
-    // },
+    {
+      title: "areas_zones",
+      icon: CreateOrder,
+      label: "callcenter",
+      href: `/${language}/dashboard/reports/areas`,
+      multi_menu: [
+        {
+          title: "Best Selling Areas",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/reports/areas/best-selling`,
+          label: "callcenter",
+        },
+        {
+          title: "Zone Analysis",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/areas/zone-analysis`,
+          label: "callcenter",
+        },
+        {
+          title: "Area Sales Distribution",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/areas/sales-distribution`,
+          label: "callcenter",
+        },
+      ],
+    },
 
 
     // {
@@ -353,6 +347,16 @@ const getLocalizedLinks = (language, userRoles = []) => {
 
   ],
 },
+        {
+          title: "Settings",
+          icon: SettingsIcon,
+          href: `/${language}/dashboard/settings`,
+          isOpen: false,
+          isHide: false,
+          label: "callcenter",
+        },  
+    
+  
 
         // {
         //   title: "Branches",
