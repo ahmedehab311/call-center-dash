@@ -5,6 +5,7 @@ export function normalizeFilters(f) {
     restaurantId: f?.restaurantId ? String(f.restaurantId) : "",
     areaId: f?.areaId ? String(f.areaId) : "",
     branchId: f?.branchId ? String(f.branchId) : "",
+    limit: f?.limit ? String(f.limit) : "",
   };
 }
 
@@ -16,7 +17,8 @@ export function areFiltersEqual(a, b) {
     A.dateTo === B.dateTo &&
     A.restaurantId === B.restaurantId &&
     A.areaId === B.areaId &&
-    A.branchId === B.branchId
+    A.branchId === B.branchId &&
+    A.limit === B.limit
   );
 }
 

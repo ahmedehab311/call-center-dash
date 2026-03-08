@@ -12,12 +12,15 @@ import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 function BestSellingItems() {
+    const DEFAULT_FETCH_LIMIT = 100;
+
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
         restaurantId: "",
         areaId: "",
         branchId: "",
+        limit: String(DEFAULT_FETCH_LIMIT),
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
@@ -26,15 +29,17 @@ function BestSellingItems() {
     const hasApplied = appliedFilters !== null;
 
     const pageSize = 10;
-    const fetchLimit = 100;
+    const fetchLimit = DEFAULT_FETCH_LIMIT;
 
     const endpoint = "/item-sales/ranking";
+
+    const appliedLimit = Number(appliedFilters?.limit) || fetchLimit;
 
     const { data, isLoading, error, refetch } = useReportQuery({
         endpoint,
         filters: appliedFilters ?? {}, // ✅ مهم
         enabled: hasApplied,
-        limit: fetchLimit,
+        limit: appliedLimit,
     });
 
     const allItems = data?.items ?? [];
@@ -148,7 +153,14 @@ function BestSellingItems() {
     };
 
     const handleReset = () => {
-        const empty = { dateFrom: "", dateTo: "", restaurantId: "", areaId: "", branchId: "" };
+        const empty = {
+            dateFrom: "",
+            dateTo: "",
+            restaurantId: "",
+            areaId: "",
+            branchId: "",
+            limit: String(DEFAULT_FETCH_LIMIT),
+        };
         setDraftFilters(empty);
         setAppliedFilters(null);
         setCurrentPage(0);
@@ -211,8 +223,8 @@ function BestSellingItems() {
                 }
                 emptyMessage={
                     showEmptyBeforeLoad
-                        ? "اختار الفلاتر واضغط Load لعرض التقرير."
-                        : "مفيش داتا بالفلتر ده."
+                        ? "Apply filters to load the report."
+                        : "No data available for the selected filters."
                 }
                 loadingMessage="Loading report..."
                 errorMessage="Failed to load report"

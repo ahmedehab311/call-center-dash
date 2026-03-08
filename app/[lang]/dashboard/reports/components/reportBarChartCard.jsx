@@ -188,7 +188,6 @@ export default function ReportHorizontalBarChartCard({
         </ResponsiveContainer>
       </div>
 
-      {/* ✅ بدون جراي */}
       <div className="text-xs mt-2">
         * Showing top items
       </div>

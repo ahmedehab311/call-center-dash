@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useRestaurants, useAreasFetch, useBranchesFetch } from "@/hooks/fetchData/callcenter/index";
 import Select from "react-select";
 import { Card } from "@/components/ui/card";
@@ -9,19 +9,28 @@ import DateRangeTimePicker from './dateRangeTimePicker';
 function FilterRepots({
   filters,
   setFilters,
-  enabledFilters = ["date", "restaurant", "area", "branch"],
+  enabledFilters = ["date", "restaurant", "area", "branch", "limit"],
   onApply = null,
   onReset = null,
   currentItems = [],
   applyDisabled = false,
-  applyLabel = "Apply",exportConfig
-  
+  applyLabel = "Apply",
+  exportConfig,
 }) {
-  const { theme, color, setColor } = useThemeColor();
+  const { theme, color } = useThemeColor();
   const showDate = enabledFilters.includes("date");
   const showRestaurant = enabledFilters.includes("restaurant");
   const showArea = enabledFilters.includes("area");
   const showBranch = enabledFilters.includes("branch");
+  const showLimit = enabledFilters.includes("limit");
+
+  const limitOptions = [
+    { value: 10, label: "10" },
+    { value: 30, label: "30" },
+    { value: 50, label: "50" },
+    { value: 100, label: "100" },
+    { value: 200, label: "200" },
+  ];
 
   const {
     restaurantOptions,
@@ -56,13 +65,27 @@ function FilterRepots({
   const selectedBranch = useMemo(() => {
     return branchOptions.find((o) => String(o.value) === String(filters.branchId)) || null;
   }, [branchOptions, filters.branchId]);
+
+  const selectedLimit = useMemo(() => {
+    return (
+      limitOptions.find((o) => String(o.value) === String(filters.limit)) || null
+    );
+  }, [limitOptions, filters.limit]);
+
+  const handleLimitChange = (opt) => {
+    const limit = opt?.value ? String(opt.value) : "";
+    setFilters((prev) => ({
+      ...prev,
+      limit,
+    }));
+  };
+
   const handleRestaurantChange = (opt) => {
     const restaurantId = opt?.value ? String(opt.value) : "";
 
     setFilters((prev) => ({
       ...prev,
       restaurantId,
-      // ✅ reset cascade
       areaId: "",
       branchId: "",
     }));
@@ -74,7 +97,6 @@ function FilterRepots({
     setFilters((prev) => ({
       ...prev,
       areaId,
-      // ✅ reset branch
       branchId: "",
     }));
   };
@@ -97,6 +119,7 @@ function FilterRepots({
       restaurantId: "",
       areaId: "",
       branchId: "",
+      limit: "",
     }));
     onReset?.();
   };
@@ -108,7 +131,7 @@ function FilterRepots({
   // console.log('branchOptions',branchOptions);
   return (
     <Card className="mb-4 p-2">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
         {showDate && (
           <DateRangeTimePicker
             theme={theme}
@@ -168,10 +191,22 @@ function FilterRepots({
             />
           </div>
         )}
+
+        {showLimit && (
+          <div>
+            <Select
+              options={limitOptions}
+              value={selectedLimit}
+              isClearable
+              placeholder="Limit"
+              onChange={handleLimitChange}
+              styles={selectStyles(theme, color)}
+            />
+          </div>
+        )}
       </div>
 
  <div className="flex items-center justify-between mt-3">
-  {/* ✅ Export جلوبال */}
   {exportConfig ? (
     <ReportsExport
       rows={exportConfig.rows}

@@ -103,7 +103,6 @@ function KpiTile({ icon, label, value, sub, className = "" }) {
       </div>
 
       <div className="min-w-0">
-        {/* ✅ بدون أي text لون */}
         <div className="text-xs">{label}</div>
         <div className="text-lg font-semibold leading-tight break-words">{value}</div>
         {sub ? <div className="text-xs mt-1">{sub}</div> : null}
