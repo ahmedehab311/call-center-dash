@@ -219,7 +219,7 @@ function FilterRepots({
   )}
 
   <div className="text-xs">
-    {hasLookupError ? "في مشكلة في تحميل بعض القوائم (Restaurants/Areas/Branches)." : ""}
+    {hasLookupError ? "Error looking up data" : ""}
   </div>
 
   <div className="flex gap-2">

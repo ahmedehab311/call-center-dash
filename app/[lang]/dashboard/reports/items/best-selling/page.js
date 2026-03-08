@@ -221,11 +221,11 @@ function BestSellingItems() {
                         ? true
                         : !isLoading && !error && allItems.length === 0
                 }
-                emptyMessage={
-                    showEmptyBeforeLoad
-                        ? "Apply filters to load the report."
-                        : "No data available for the selected filters."
-                }
+                // emptyMessage={
+                //     showEmptyBeforeLoad
+                //         ? "Apply filters to load the report."
+                //         : "No data available for the selected filters."
+                // }
                 loadingMessage="Loading report..."
                 errorMessage="Failed to load report"
             >

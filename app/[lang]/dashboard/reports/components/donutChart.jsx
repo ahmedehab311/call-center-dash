@@ -50,12 +50,14 @@ export default function ReportDonutCard({
     return { labels, series };
   }, [data, metric]);
 
+  const labelColor = mode === "dark" ? "#fff" : "#000";
+
   const options = {
     chart: { toolbar: { show: false } },
     labels,
     dataLabels: {
       enabled: true,
-      style: { fontSize: "13px", fontWeight: 500 },
+      style: { fontSize: "13px", fontWeight: 500, colors: [labelColor] },
     },
     stroke: { width: 0 },
     colors: [
@@ -71,10 +73,7 @@ export default function ReportDonutCard({
     legend: {
       position: "bottom",
       labels: {
-        colors: `hsl(${
-          theme?.cssVars[mode === "dark" || mode === "system" ? "dark" : "light"]
-            .chartLabel
-        })`,
+        colors: labelColor,
       },
       itemMargin: { horizontal: 10, vertical: 8 },
       markers: {
