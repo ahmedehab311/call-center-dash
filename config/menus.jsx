@@ -183,31 +183,31 @@ const getLocalizedLinks = (language, userRoles = []) => {
   icon: ReportsIcon,
   label: "callcenter",
   child: [
-    // {
-    //   title: "orders",
-    //   icon: CreateOrder,
-    //   label: "callcenter",
-    //   multi_menu: [
-    //     {
-    //       title: "Orders Summary",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/orders-summary`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Orders by Time",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/orders-by-time`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Order Type Analysis",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/order-type-analysis`,
-    //       label: "callcenter",
-    //     },
-    //   ],
-    // },
+    {
+      title: "orders",
+      icon: CreateOrder,
+      label: "callcenter",
+      multi_menu: [
+        {
+          title: "Orders Summary",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/reports/orders/orders-summary`,
+          label: "callcenter",
+        },
+        {
+          title: "Orders by Time",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/reports/orders/orders-by-time`,
+          label: "callcenter",
+        },
+        {
+          title: "Order Type Analysis",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/reports/orders/order-type-analysis`,
+          label: "callcenter",
+        },
+      ],
+    },
 
 
     { 
@@ -303,32 +303,32 @@ const getLocalizedLinks = (language, userRoles = []) => {
     // },
 
 
-    {
-      title: "areas_zones",
-      icon: CreateOrder,
-      label: "callcenter",
-      href: `/${language}/dashboard/reports/areas`,
-      multi_menu: [
-        {
-          title: "Best Selling Areas",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/areas/best-selling`,
-          label: "callcenter",
-        },
-        {
-          title: "Zone Analysis",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/areas/zone-analysis`,
-          label: "callcenter",
-        },
-        {
-          title: "Area Sales Distribution",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/areas/sales-distribution`,
-          label: "callcenter",
-        },
-      ],
-    },
+    // {
+    //   title: "areas_zones",
+    //   icon: CreateOrder,
+    //   label: "callcenter",
+    //   href: `/${language}/dashboard/reports/areas`,
+    //   multi_menu: [
+    //     {
+    //       title: "Best Selling Areas",
+    //       icon: "heroicons:information-circle",
+    //       href: `/${language}/dashboard/reports/areas/best-selling`,
+    //       label: "callcenter",
+    //     },
+    //     {
+    //       title: "Zone Analysis",
+    //       icon: "heroicons:information-circle",
+    //       href: `/${language}/dashboard/areas/zone-analysis`,
+    //       label: "callcenter",
+    //     },
+    //     {
+    //       title: "Area Sales Distribution",
+    //       icon: "heroicons:information-circle",
+    //       href: `/${language}/dashboard/areas/sales-distribution`,
+    //       label: "callcenter",
+    //     },
+    //   ],
+    // },
 
 
     // {

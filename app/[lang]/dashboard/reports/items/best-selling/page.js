@@ -170,9 +170,9 @@ function BestSellingItems() {
             .sort((a, b) => Number(b?.total_sold ?? 0) - Number(a?.total_sold ?? 0))
             .slice(0, 10);
     }, [allItems]);
-    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
 
-    const showEmptyBeforeLoad = !hasApplied;
+    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const shouldShowIntro = !hasApplied;
 
     return (
         <>
@@ -212,25 +212,30 @@ function BestSellingItems() {
                 </>
             )}
 
-            <StatusHandler
-                refetch={refetch}
-                isLoading={hasApplied ? isLoading : false}
-                error={hasApplied ? error : null}
-                isEmpty={
-                    showEmptyBeforeLoad
-                        ? true
-                        : !isLoading && !error && allItems.length === 0
-                }
-                // emptyMessage={
-                //     showEmptyBeforeLoad
-                //         ? "Apply filters to load the report."
-                //         : "No data available for the selected filters."
-                // }
-                loadingMessage="Loading report..."
-                errorMessage="Failed to load report"
-            >
-                <TableCard columns={columns} visibleColumns={visibleColumns} currentItems={pagedItems} />
-            </StatusHandler>
+            <div className="min-h-[260px] flex items-center justify-center">
+                {shouldShowIntro ? (
+                    <div className="w-1/2 text-center">
+                        Apply filters to load the report.
+                    </div>
+                ) : (
+                    <div className="w-full">
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading report"
+                            errorMessage="Failed to load report"
+                        >
+                            <TableCard
+                                columns={columns}
+                                visibleColumns={visibleColumns}
+                                currentItems={pagedItems}
+                            />
+                        </StatusHandler>
+                    </div>
+                )}
+            </div>
 
             {hasData && (
                 <PaginationAllItems
