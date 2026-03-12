@@ -174,11 +174,7 @@ import { Button } from '@/components/ui/button';
                 isLoading={isLoadingBranches}
                 isDisabled={!filters.restaurantId}
                 isClearable
-                placeholder={
-                  !filters.restaurantId
-                    ? "Select restaurant first"
-                    : "Select branch"
-                }
+                placeholder="Select Restaurant first"
                 onChange={handleBranchChange}
                 styles={selectStyles(theme, color)}
               />

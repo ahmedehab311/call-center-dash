@@ -237,7 +237,7 @@ function OrdersByTime() {
             )}
 
             <div className="min-h-[260px] flex items-center justify-center">
-                {shouldShowIntro ? (
+                {showEmptyBeforeLoad ? (
                     <div className="w-1/2 text-center">
                         Apply filters to load the report.
                     </div>

@@ -1,0 +1,312 @@
+"use client";
+
+import { useMemo, useState, useEffect } from "react";
+import TableCard from "@/app/[lang]/components/BaseTable/table";
+import PaginationAllItems from "@/app/[lang]/components/Pagination";
+import StatusHandler from "@/lib/StatusHandler";
+import FilterRepots from "../../components/reportsFiltersCard";
+import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
+import ReportDonutCard from "../../components/donutChart";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
+
+function OrderTypesReport() {
+    const DEFAULT_FETCH_LIMIT = 100;
+
+    const [draftFilters, setDraftFilters] = useState({
+        dateFrom: "",
+        dateTo: "",
+        restaurantId: "",
+        areaId: "",
+        branchId: "",
+        limit: String(DEFAULT_FETCH_LIMIT),
+    });
+
+    const [appliedFilters, setAppliedFilters] = useState(null);
+    const [currentPage, setCurrentPage] = useState(0);
+
+    const hasApplied = appliedFilters !== null;
+    const pageSize = 10;
+    const endpoint = "/order-sales/order-types";
+
+    const { data, isLoading, error, refetch } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+    });
+
+    const allItems = data?.order_types ?? [];
+    const totalCount = allItems.length;
+    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
+
+    const pagedItems = useMemo(() => {
+        const start = currentPage * pageSize;
+        return allItems.slice(start, start + pageSize);
+    }, [allItems, currentPage, pageSize]);
+
+    useEffect(() => {
+        if (currentPage > pageCount - 1) setCurrentPage(0);
+    }, [pageCount, currentPage]);
+
+    const money = (n) => {
+        const x = Number(n ?? 0);
+        return `${x.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })} EGP`;
+    };
+
+    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
+
+    const ORDER_TYPE_LABELS = {
+        "1": "Delivery",
+        "2": "Pickup",
+        "3": "Dine In",
+        "4": "Takeaway",
+        "5": "Drive Thru",
+    };
+
+    const getTypeLabel = (row) => {
+        const rawTypeName = String(row?.type_name ?? "").trim();
+        const deliveryType = String(row?.delivery_type ?? "").trim();
+
+        if (rawTypeName && rawTypeName.toLowerCase() !== "unknown") {
+            return rawTypeName;
+        }
+
+        return ORDER_TYPE_LABELS[deliveryType] || "Unknown";
+    };
+
+    const columns = useMemo(() => {
+        return [
+            {
+                key: "type_name",
+                label: "Order Type",
+                center: true,
+                render: (row) => getTypeLabel(row),
+                exportValue: (row) => getTypeLabel(row),
+            },
+            {
+                key: "orders_count",
+                label: "Orders Count",
+                center: true,
+                render: (row) => Number(row.orders_count ?? 0).toLocaleString("en-US"),
+                exportValue: (row) => Number(row.orders_count ?? 0),
+            },
+            {
+                key: "total_sales",
+                label: "Total Sales",
+                center: true,
+                render: (row) => money(row.total_sales),
+                exportValue: (row) => Number(row.total_sales ?? 0),
+            },
+            {
+                key: "percentage_of_total",
+                label: "% of Total",
+                center: true,
+                render: (row) => pct(row.percentage_of_total),
+                exportValue: (row) => Number(row.percentage_of_total ?? 0),
+            },
+            {
+                key: "average_check",
+                label: "Average Check",
+                center: true,
+                render: (row) => money(row.average_check),
+                exportValue: (row) => Number(row.average_check ?? 0),
+            },
+        ];
+    }, []);
+
+    const visibleColumns = useMemo(
+        () => ({
+            type_name: true,
+            orders_count: true,
+            total_sales: true,
+            percentage_of_total: true,
+            average_check: true,
+        }),
+        []
+    );
+
+    const exportConfig = useMemo(() => {
+        return buildExportFromColumns({
+            columns,
+            visibleColumns,
+            rows: allItems,
+            ctx: { data },
+        });
+    }, [columns, visibleColumns, allItems, data]);
+
+    const isDirty = useMemo(() => {
+        if (appliedFilters === null) return true;
+        return !areFiltersEqual(draftFilters, appliedFilters);
+    }, [draftFilters, appliedFilters]);
+
+    const handleApply = () => {
+        const next = normalizeFilters(draftFilters);
+        setAppliedFilters(next);
+        setCurrentPage(0);
+    };
+
+    const handleReset = () => {
+        const empty = {
+            dateFrom: "",
+            dateTo: "",
+            restaurantId: "",
+            areaId: "",
+            branchId: "",
+            limit: String(DEFAULT_FETCH_LIMIT),
+        };
+        setDraftFilters(empty);
+        setAppliedFilters(null);
+        setCurrentPage(0);
+    };
+
+    const sortedByOrders = useMemo(() => {
+        return [...allItems].sort(
+            (a, b) => Number(b?.orders_count ?? 0) - Number(a?.orders_count ?? 0)
+        );
+    }, [allItems]);
+
+    const highestAverageCheckItem = useMemo(() => {
+        if (!allItems.length) return null;
+
+        return [...allItems].sort(
+            (a, b) => Number(b?.average_check ?? 0) - Number(a?.average_check ?? 0)
+        )[0];
+    }, [allItems]);
+
+    const tiles = useMemo(() => {
+        return [
+            {
+                key: "total-orders",
+                icon: "🧾",
+                label: "Total orders",
+                value: formatNumber(data?.total_orders ?? 0),
+            },
+            {
+                key: "total-sales",
+                icon: "💰",
+                label: "Total sales",
+                value: `${formatNumber(data?.total_sales ?? 0)} EGP`,
+            },
+            {
+                key: "most-popular-type",
+                icon: "⭐",
+                label: "Most popular type",
+                value:
+                    allItems.length > 0
+                        ? getTypeLabel(
+                            allItems.find(
+                                (item) =>
+                                    String(item?.type_name ?? "").trim() ===
+                                    String(data?.most_popular_type ?? "").trim() ||
+                                    getTypeLabel(item) === String(data?.most_popular_type ?? "").trim()
+                            ) || sortedByOrders[0]
+                        )
+                        : "-",
+                sub: sortedByOrders[0]
+                    ? `Orders: ${formatNumber(sortedByOrders[0]?.orders_count ?? 0)}`
+                    : undefined,
+            },
+            {
+                key: "highest-average-check",
+                icon: "🧮",
+                label: "Highest average check",
+                value: highestAverageCheckItem ? money(highestAverageCheckItem.average_check) : "-",
+                sub: highestAverageCheckItem
+                    ? getTypeLabel(highestAverageCheckItem)
+                    : undefined,
+            },
+        ];
+    }, [data, allItems, sortedByOrders, highestAverageCheckItem]);
+
+    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const showEmptyBeforeLoad = !hasApplied;
+
+    return (
+        <>
+            <FilterRepots
+                exportConfig={{
+                    ...exportConfig,
+                    fileName: "order-types-report",
+                }}
+                filters={draftFilters}
+                setFilters={setDraftFilters}
+                currentItems={allItems}
+                onApply={handleApply}
+                onReset={handleReset}
+                applyDisabled={!isDirty}
+                applyLabel={appliedFilters === null ? "Load" : "Apply"}
+                enabledFilters={["date", "restaurant", "area", "branch"]}
+            />
+
+            {hasData && (
+                <>
+                    <ReportKpiRow tiles={tiles} />
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+                        <ReportHorizontalBarChartCard
+                            data={{ items: sortedByOrders }}
+                            title="Order types by orders count"
+                            metric="orders_count"
+                            getLabel={getTypeLabel}
+                            valueLabel="Orders Count"
+                            footer="* Sorted by orders count"
+                            height={320}
+                        />
+
+                        <ReportDonutCard
+                            data={{ items: allItems }}
+                            title="Sales distribution by order type"
+                            metric="total_sales"
+                            getLabel={getTypeLabel}
+                            footer="* Metric: Total Sales"
+                            height={320}
+                        />
+                    </div>
+                </>
+            )}
+
+            <div className="min-h-[260px] flex items-center justify-center">
+                {showEmptyBeforeLoad ? (
+                    <div className="w-1/2 text-center">
+                        Apply filters to load the report.
+                    </div>
+                ) : (
+                    <div className="w-full">
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading report"
+                            errorMessage="Failed to load report"
+                        >
+                            <TableCard
+                                columns={columns}
+                                visibleColumns={visibleColumns}
+                                currentItems={pagedItems}
+                            />
+                        </StatusHandler>
+                    </div>
+                )}
+            </div>
+
+            {hasData && (
+                <PaginationAllItems
+                    currentItems={pagedItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isLoading}
+                />
+            )}
+        </>
+    );
+}
+
+export default OrderTypesReport;

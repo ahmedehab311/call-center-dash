@@ -7,7 +7,7 @@ import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
 import ReportBarChartCard from "../../components/reportBarChartCard";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
-import ReportKpiRow from "../../components/reportStatsCard";
+import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
@@ -37,7 +37,7 @@ function BestSellingItems() {
 
     const { data, isLoading, error, refetch } = useReportQuery({
         endpoint,
-        filters: appliedFilters ?? {}, // ✅ مهم
+        filters: appliedFilters ?? {},
         enabled: hasApplied,
         limit: appliedLimit,
     });
@@ -133,6 +133,94 @@ function BestSellingItems() {
         }),
         []
     );
+
+    const tiles = useMemo(() => {
+    const bestSeller = [...allItems].sort(
+        (a, b) => Number(b?.total_sold ?? 0) - Number(a?.total_sold ?? 0)
+    )[0];
+
+    const topRevenueItem = [...allItems].sort(
+        (a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0)
+    )[0];
+
+    const highestPriceItem = [...allItems].sort(
+        (a, b) => Number(b?.unit_price ?? 0) - Number(a?.unit_price ?? 0)
+    )[0];
+
+    const totalUnitsSold = allItems.reduce(
+        (sum, item) => sum + Number(item?.total_sold ?? 0),
+        0
+    );
+
+    const grandTotalSales = Number(data?.grand_total_sales ?? 0);
+
+    const avgSalesPerItem =
+        totalCount > 0 ? grandTotalSales / totalCount : 0;
+
+    const topItemShare =
+        grandTotalSales > 0
+            ? (Number(topRevenueItem?.total_sales ?? 0) / grandTotalSales) * 100
+            : 0;
+
+    const getItemName = (item) =>
+        item?.item_name_en || item?.item_name_ar || "-";
+
+    return [
+        {
+            key: "ranked-items",
+            icon: "📦",
+            label: "Ranked items",
+            value: formatNumber(totalCount ?? 0),
+        },
+        {
+            key: "gross-sales",
+            icon: "💰",
+            label: "Gross sales",
+            value: `${formatNumber(grandTotalSales)} EGP`,
+        },
+        {
+            key: "units-sold",
+            icon: "🛒",
+            label: "Units sold",
+            value: formatNumber(totalUnitsSold),
+        },
+        {
+            key: "avg-sales-per-item",
+            icon: "📊",
+            label: "Avg. sales / item",
+            value: `${formatNumber(avgSalesPerItem)} EGP`,
+        },
+        {
+            key: "best-seller",
+            icon: "🏆",
+            label: "Best seller",
+            value: getItemName(bestSeller),
+            sub: `Qty sold: ${formatNumber(bestSeller?.total_sold ?? 0)}`,
+        },
+        {
+            key: "top-revenue-item",
+            icon: "📈",
+            label: "Top revenue item",
+            value: getItemName(topRevenueItem),
+            sub: `${formatNumber(topRevenueItem?.total_sales ?? 0)} EGP`,
+        },
+        {
+            key: "highest-price",
+            icon: "💎",
+            label: "Highest price",
+            value: `${formatNumber(highestPriceItem?.unit_price ?? 0)} EGP`,
+            sub: getItemName(highestPriceItem),
+        },
+        {
+            key: "top-item-share",
+            icon: "🎯",
+            label: "Top item share",
+            value: `${topItemShare.toFixed(1)}%`,
+            sub: getItemName(topRevenueItem),
+        },
+    ];
+}, [allItems, data, totalCount]);
+
     const exportConfig = useMemo(() => {
         return buildExportFromColumns({
             columns,
@@ -193,7 +281,7 @@ function BestSellingItems() {
 
             {hasData && (
                 <>
-                    <ReportKpiRow data={data} pageSize={pageSize} />
+                    <ReportKpiRow tiles={tiles} />
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
                         <ReportHorizontalBarChartCard
