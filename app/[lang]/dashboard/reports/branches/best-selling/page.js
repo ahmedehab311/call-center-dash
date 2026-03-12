@@ -1,0 +1,514 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import FilterRepots from "../../components/reportsFiltersCard";
+import ReportKpiRow from "../../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
+import ReportScatterBubbleChartCard from "../../components/reportScatterBubbleChartCard";
+import TableCard from "@/app/[lang]/components/BaseTable/table";
+import PaginationAllItems from "@/app/[lang]/components/Pagination";
+import StatusHandler from "@/lib/StatusHandler";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
+import { normalizeFilters } from "../../components/filterUtils";
+import { areFiltersEqual } from "../../components/filterUtils";
+import { formatNumber } from "../../components/reportStatsCard";
+import ApplyMessage from "../../components/applyMessage";
+function BestSellingBranches() {
+    const DEFAULT_FETCH_LIMIT = 50;
+
+    const [draftFilters, setDraftFilters] = useState({
+        dateFrom: "",
+        dateTo: "",
+        restaurantId: "",
+        areaId: "",
+        branchId: "",
+        limit: String(DEFAULT_FETCH_LIMIT),
+    });
+
+    const [appliedFilters, setAppliedFilters] = useState(null);
+    const [currentPage, setCurrentPage] = useState(0);
+
+    const hasApplied = appliedFilters !== null;
+    const pageSize = 10;
+
+    const endpoint = "/branch-reports/best-selling";
+
+    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
+
+    const { data, isLoading, error, refetch } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        limit: appliedLimit,
+    });
+
+    const allItems = data?.branches ?? [];
+    const totalCount = Number(data?.total_branches ?? allItems.length);
+    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
+
+    const pagedItems = useMemo(() => {
+        const start = currentPage * pageSize;
+        return allItems.slice(start, start + pageSize);
+    }, [allItems, currentPage, pageSize]);
+
+    useEffect(() => {
+        if (currentPage > pageCount - 1) setCurrentPage(0);
+    }, [pageCount, currentPage]);
+
+    const money = (n) => {
+        const x = Number(n ?? 0);
+        return `${x.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })} EGP`;
+    };
+
+    const pct = (n) => {
+        const x = Number(n ?? 0);
+        return `${x.toFixed(1)}%`;
+    };
+
+    const getBranchName = (row) =>
+        row?.branch_name_en || row?.branch_name_ar || `Branch #${row?.branch_id ?? "-"}`;
+
+    const getAddress = (row) => row?.address_en || row?.address_ar || "-";
+
+    const getStatusLabel = (status) => {
+        const value = String(status ?? "").trim();
+        if (value === "1") return "Active";
+        if (value === "0") return "Inactive";
+        return "Unknown";
+    };
+
+    const grandTotalSales = Number(data?.grand_total_sales ?? 0);
+    const grandTotalOrders = Number(data?.grand_total_orders ?? 0);
+
+    const branchesWithMetrics = useMemo(() => {
+        return allItems.map((branch) => {
+            const totalSales = Number(branch?.total_sales ?? 0);
+            const totalOrders = Number(branch?.total_orders ?? 0);
+
+            const average_check = totalOrders > 0 ? totalSales / totalOrders : 0;
+            const orders_share = grandTotalOrders > 0 ? (totalOrders / grandTotalOrders) * 100 : 0;
+            const sales_share = grandTotalSales > 0 ? (totalSales / grandTotalSales) * 100 : 0;
+            const share_delta = sales_share - orders_share;
+
+            return {
+                ...branch,
+                average_check,
+                orders_share,
+                sales_share,
+                share_delta,
+            };
+        });
+    }, [allItems, grandTotalSales, grandTotalOrders]);
+
+    const columns = useMemo(
+        () => [
+            {
+                key: "rank",
+                label: "Rank",
+                center: true,
+                render: (row) => {
+                    const r = row.rank ?? "-";
+                    return (
+                        <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
+                            #{r}
+                        </span>
+                    );
+                },
+                exportValue: (row) => row.rank ?? "",
+            },
+            {
+                key: "branch_name_ar",
+                label: "Branch (AR)",
+                render: (row) => row.branch_name_ar || "-",
+                exportValue: (row) => row.branch_name_ar || "",
+            },
+            {
+                key: "branch_name_en",
+                label: "Branch (EN)",
+                render: (row) => row.branch_name_en || "-",
+                exportValue: (row) => row.branch_name_en || "",
+            },
+            {
+                key: "address",
+                label: "Address",
+                render: (row) => getAddress(row),
+                exportValue: (row) => getAddress(row),
+            },
+            {
+                key: "status",
+                label: "Status",
+                center: true,
+                render: (row) => {
+                    const label = getStatusLabel(row.status);
+                    const isActive = label === "Active";
+
+                    return (
+                        <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold border ${isActive
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    : "bg-slate-50 text-slate-700 border-slate-200"
+                                }`}
+                        >
+                            {label}
+                        </span>
+                    );
+                },
+                exportValue: (row) => getStatusLabel(row.status),
+            },
+            {
+                key: "total_orders",
+                label: "Total Orders",
+                center: true,
+                render: (row) => Number(row.total_orders ?? 0).toLocaleString("en-US"),
+                exportValue: (row) => Number(row.total_orders ?? 0),
+            },
+            {
+                key: "total_sales",
+                label: "Total Sales",
+                center: true,
+                render: (row) => money(row.total_sales),
+                exportValue: (row) => Number(row.total_sales ?? 0),
+            },
+            {
+                key: "average_check",
+                label: "Average Check",
+                center: true,
+                render: (row) => money(row.average_check),
+                exportValue: (row) => Number(row.average_check ?? 0),
+            },
+            {
+                key: "orders_share",
+                label: "Orders Share",
+                center: true,
+                render: (row) => pct(row.orders_share ?? 0),
+                exportValue: (row) => Number(row.orders_share ?? 0),
+            },
+            {
+                key: "sales_share",
+                label: "Sales Share",
+                center: true,
+                render: (row) => pct(row.sales_share ?? 0),
+                exportValue: (row) => Number(row.sales_share ?? 0),
+            },
+            {
+                key: "share_delta",
+                label: "Share Delta",
+                center: true,
+                render: (row) => {
+                    const value = Number(row.share_delta ?? 0);
+                    const positive = value > 0;
+                    const neutral = Math.abs(value) < 0.01;
+
+                    return (
+                        <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold border ${neutral
+                                    ? "bg-sky-50 text-sky-700 border-sky-200"
+                                    : positive
+                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                        : "bg-orange-50 text-orange-700 border-orange-200"
+                                }`}
+                        >
+                            {value > 0 ? "+" : ""}
+                            {value.toFixed(1)}%
+                        </span>
+                    );
+                },
+                exportValue: (row) => Number(row.share_delta ?? 0),
+            },
+        ],
+        [grandTotalSales, grandTotalOrders]
+    );
+
+    const visibleColumns = useMemo(
+        () => ({
+            rank: true,
+            branch_name_ar: true,
+            branch_name_en: true,
+            address: true,
+            status: true,
+            total_orders: true,
+            total_sales: true,
+            average_check: true,
+            orders_share: true,
+            sales_share: true,
+            share_delta: true,
+        }),
+        []
+    );
+
+    const exportConfig = useMemo(() => {
+        return buildExportFromColumns({
+            columns,
+            visibleColumns,
+            rows: branchesWithMetrics,
+            ctx: { data },
+        });
+    }, [columns, visibleColumns, branchesWithMetrics, data]);
+
+    const isDirty = useMemo(() => {
+        if (appliedFilters === null) return true;
+        return !areFiltersEqual(draftFilters, appliedFilters);
+    }, [draftFilters, appliedFilters]);
+
+    const handleApply = () => {
+        const next = normalizeFilters(draftFilters);
+        setAppliedFilters(next);
+        setCurrentPage(0);
+    };
+
+    const handleReset = () => {
+        const empty = {
+            dateFrom: "",
+            dateTo: "",
+            restaurantId: "",
+            areaId: "",
+            branchId: "",
+            limit: String(DEFAULT_FETCH_LIMIT),
+        };
+        setDraftFilters(empty);
+        setAppliedFilters(null);
+        setCurrentPage(0);
+    };
+
+    const sortedBySales = useMemo(() => {
+        return [...branchesWithMetrics].sort(
+            (a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0)
+        );
+    }, [branchesWithMetrics]);
+
+    const sortedByAverageCheck = useMemo(() => {
+        return [...branchesWithMetrics].sort(
+            (a, b) => Number(b?.average_check ?? 0) - Number(a?.average_check ?? 0)
+        );
+    }, [branchesWithMetrics]);
+
+    const top10BySales = useMemo(() => sortedBySales.slice(0, 10), [sortedBySales]);
+    const top10ByAverageCheck = useMemo(
+        () => sortedByAverageCheck.slice(0, 10),
+        [sortedByAverageCheck]
+    );
+
+    const topSalesBranch = sortedBySales[0];
+    const topAvgCheckBranch = sortedByAverageCheck[0];
+    const highestOrdersBranch = useMemo(() => {
+        return [...branchesWithMetrics].sort(
+            (a, b) => Number(b?.total_orders ?? 0) - Number(a?.total_orders ?? 0)
+        )[0];
+    }, [branchesWithMetrics]);
+
+    const activeBranchesCount = useMemo(() => {
+        return branchesWithMetrics.filter((item) => String(item?.status ?? "") === "1").length;
+    }, [branchesWithMetrics]);
+
+    const avgSalesPerBranch = totalCount > 0 ? grandTotalSales / totalCount : 0;
+    const avgOrdersPerBranch = totalCount > 0 ? grandTotalOrders / totalCount : 0;
+    const topBranchShare =
+        grandTotalSales > 0
+            ? (Number(topSalesBranch?.total_sales ?? 0) / grandTotalSales) * 100
+            : 0;
+
+    const tiles = useMemo(() => {
+        return [
+            {
+                key: "ranked-branches",
+                icon: "🏬",
+                label: "Ranked branches",
+                value: formatNumber(totalCount ?? 0),
+            },
+            {
+                key: "gross-sales",
+                icon: "💰",
+                label: "Gross sales",
+                value: `${formatNumber(grandTotalSales)} EGP`,
+            },
+            {
+                key: "total-orders",
+                icon: "🧾",
+                label: "Total orders",
+                value: formatNumber(grandTotalOrders),
+            },
+            {
+                key: "avg-sales-per-branch",
+                icon: "📊",
+                label: "Avg. sales / branch",
+                value: `${formatNumber(avgSalesPerBranch)} EGP`,
+            },
+            {
+                key: "avg-orders-per-branch",
+                icon: "📦",
+                label: "Avg. orders / branch",
+                value: formatNumber(avgOrdersPerBranch),
+            },
+            {
+                key: "top-branch",
+                icon: "🏆",
+                label: "Top branch",
+                value: getBranchName(topSalesBranch),
+                sub: `${formatNumber(topSalesBranch?.total_sales ?? 0)} EGP`,
+            },
+            {
+                key: "highest-average-check",
+                icon: "💎",
+                label: "Highest average check",
+                value: money(topAvgCheckBranch?.average_check ?? 0),
+                sub: getBranchName(topAvgCheckBranch),
+            },
+            {
+                key: "highest-orders-branch",
+                icon: "🚀",
+                label: "Highest orders branch",
+                value: getBranchName(highestOrdersBranch),
+                sub: `Orders: ${formatNumber(highestOrdersBranch?.total_orders ?? 0)}`,
+            },
+            {
+                key: "top-branch-share",
+                icon: "🎯",
+                label: "Top branch share",
+                value: `${topBranchShare.toFixed(1)}%`,
+                sub: getBranchName(topSalesBranch),
+            },
+            {
+                key: "active-branches",
+                icon: "✅",
+                label: "Active branches",
+                value: formatNumber(activeBranchesCount),
+            },
+        ];
+    }, [
+        totalCount,
+        grandTotalSales,
+        grandTotalOrders,
+        avgSalesPerBranch,
+        avgOrdersPerBranch,
+        topSalesBranch,
+        topAvgCheckBranch,
+        highestOrdersBranch,
+        topBranchShare,
+        activeBranchesCount,
+    ]);
+
+    const hasData = hasApplied && !isLoading && !error && branchesWithMetrics.length > 0;
+    const shouldShowIntro = !hasApplied;
+
+    return (
+        <>
+            <FilterRepots
+                exportConfig={{
+                    ...exportConfig,
+                    fileName: "best-selling-branches",
+                }}
+                filters={draftFilters}
+                setFilters={setDraftFilters}
+                currentItems={branchesWithMetrics}
+                onApply={handleApply}
+                onReset={handleReset}
+                applyDisabled={!isDirty}
+                applyLabel={appliedFilters === null ? "Load" : "Apply"}
+                enabledFilters={["date", "restaurant", "area", "branch"]}
+            />
+
+            {hasData && (
+                <>
+                    <ReportKpiRow tiles={tiles} />
+
+                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-3 mb-3">
+                        <ReportHorizontalBarChartCard
+                            data={{ items: top10BySales }}
+                            title="Top branches by total sales"
+                            metric="total_sales"
+                            getLabel={getBranchName}
+                            valueLabel="Total Sales"
+                            footer="* Sorted by total sales"
+                            height={320}
+                        />
+
+                        <ReportHorizontalBarChartCard
+                            data={{ items: top10ByAverageCheck }}
+                            title="Top branches by average check"
+                            metric="average_check"
+                            getLabel={getBranchName}
+                            valueLabel="Average Check"
+                            footer="* Sorted by average check"
+                            height={320}
+                        />
+
+                        <ReportScatterBubbleChartCard
+                            data={{ items: branchesWithMetrics }}
+                            title="Orders Share vs Sales Share"
+                            xMetric="orders_share"
+                            yMetric="sales_share"
+                            zMetric="total_sales"
+                            getLabel={getBranchName}
+                            xLabel="Orders Share %"
+                            yLabel="Sales Share %"
+                            zLabel="Bubble size = Total Sales"
+                            height={320}
+                            footer="Above the balance line = stronger value per order • Below it = lower value per order"
+                        />
+                    </div>
+                </>
+            )}
+
+            <div className="min-h-[260px] flex items-center justify-center">
+                {shouldShowIntro ? (
+                    <ApplyMessage />
+                ) : (
+                    <div className="w-full">
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && branchesWithMetrics.length === 0}
+                            loadingMessage="Loading report"
+                            errorMessage="Failed to load report"
+                        >
+                            <TableCard
+                                columns={columns}
+                                visibleColumns={visibleColumns}
+                                currentItems={pagedItems.map((row) => {
+                                    const totalSales = Number(row?.total_sales ?? 0);
+                                    const totalOrders = Number(row?.total_orders ?? 0);
+
+                                    return {
+                                        ...row,
+                                        average_check:
+                                            totalOrders > 0 ? totalSales / totalOrders : 0,
+                                        orders_share:
+                                            grandTotalOrders > 0
+                                                ? (totalOrders / grandTotalOrders) * 100
+                                                : 0,
+                                        sales_share:
+                                            grandTotalSales > 0
+                                                ? (totalSales / grandTotalSales) * 100
+                                                : 0,
+                                        share_delta:
+                                            (grandTotalSales > 0
+                                                ? (totalSales / grandTotalSales) * 100
+                                                : 0) -
+                                            (grandTotalOrders > 0
+                                                ? (totalOrders / grandTotalOrders) * 100
+                                                : 0),
+                                    };
+                                })}
+                            />
+                        </StatusHandler>
+                    </div>
+                )}
+            </div>
+
+            {hasData && (
+                <PaginationAllItems
+                    currentItems={pagedItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isLoading}
+                />
+            )}
+        </>
+    );
+}
+export default BestSellingBranches;

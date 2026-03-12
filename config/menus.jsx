@@ -222,12 +222,12 @@ const getLocalizedLinks = (language, userRoles = []) => {
           href: `/${language}/dashboard/reports/items/best-selling`,
           label: "callcenter",
         },
-        {
-          title: "Item Performance Over Time",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/items/item-performance`,
-          label: "callcenter",
-        },
+        // {
+        //   title: "Item Performance Over Time",
+        //   icon: "heroicons:information-circle",
+        //   href: `/${language}/dashboard/reports/items/item-performance`,
+        //   label: "callcenter",
+        // },
         // {
         //   title: "Low Performing",
         //   icon: "heroicons:information-circle",
@@ -237,32 +237,32 @@ const getLocalizedLinks = (language, userRoles = []) => {
       ],
     },
 
-    // {
-    //   title: "branches",
-    //   icon: CreateOrder,
-    //   label: "callcenter",
-      // href: `/${language}/dashboard/reports/branches`, 
-    //   multi_menu: [
-    //     {
-    //       title: "Best Selling",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/branches/best-selling`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Branch Sales Comparison",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/branches/sales-comparison`,
-    //       label: "callcenter",
-    //     },
-    //     {
-    //       title: "Branch Growth Analysis",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/branches/growth-analysis`,
-    //       label: "callcenter",
-    //     },
-    //   ],
-    // },
+    {
+      title: "branches",
+      icon: CreateOrder,
+      label: "callcenter",
+      href: `/${language}/dashboard/reports/branches`, 
+      multi_menu: [
+        {
+          title: "Best Selling",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/reports/branches/best-selling`,
+          label: "callcenter",
+        },
+        // {
+        //   title: "Branch Sales Comparison",
+        //   icon: "heroicons:information-circle",
+        //   href: `/${language}/dashboard/branches/sales-comparison`,
+        //   label: "callcenter",
+        // },
+        // {
+        //   title: "Branch Growth Analysis",
+        //   icon: "heroicons:information-circle",
+        //   href: `/${language}/dashboard/branches/growth-analysis`,
+        //   label: "callcenter",
+        // },
+      ],
+    },
 
     // {
     //   title: "customers",

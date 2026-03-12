@@ -11,6 +11,7 @@ import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
+import ApplyMessage from "../../components/applyMessage";
 function BestSellingItems() {
     const DEFAULT_FETCH_LIMIT = 100;
 
@@ -302,9 +303,7 @@ function BestSellingItems() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <div className="w-1/2 text-center">
-                        Apply filters to load the report.
-                    </div>
+                  <ApplyMessage />
                 ) : (
                     <div className="w-full">
                         <StatusHandler

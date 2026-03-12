@@ -8,6 +8,7 @@ import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { formatNumber } from "../../components/reportStatsCard";
 import SummaryRadialCard from "../../components/summaryRadialCard";
 import SummaryDataCard from "../../components/summaryDataCard";
+import ApplyMessage from "../../components/applyMessage";
 
 function OrderSalesSummary() {
     const [draftFilters, setDraftFilters] = useState({
@@ -137,9 +138,7 @@ function OrderSalesSummary() {
 
             <div className="min-h-[220px] flex items-center justify-center">
                 {showIntro ? (
-                    <div className="w-1/2 text-center">
-                        Apply filters to load the summary report.
-                    </div>
+                   <ApplyMessage />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
