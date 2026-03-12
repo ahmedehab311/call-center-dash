@@ -33,7 +33,7 @@ export function getStatusColor(status) {
 
     return colors[status?.toLowerCase()] || "border border-gray-300 text-gray-700 bg-gray-50";
 }
-    function ComplaneOrder({ orderId, userId, complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder, OrderDetails, setShowDialog, showDialog  ,pendingComplaintStatus,
+    function ComplaneOrder({ orderId, userId, orderorderCode,complaintData, refetchViewOrder, isLoadingViewOrder, errorViewOrder, OrderDetails, setShowDialog, showDialog  ,pendingComplaintStatus,
   setPendingComplaintStatus,
   handleChangeStatus, }) {
         const statusColor = getStatusColor(complaintData?.status);
@@ -79,6 +79,7 @@ export function getStatusColor(status) {
                 orderId,
                 description: descText,
                 reason: complaint.label,
+                order_code:orderorderCode
             };
 
 

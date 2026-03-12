@@ -15,10 +15,12 @@ export async function POST(req) {
       orderId: body.orderId,
       userId: body.userId,
       reason: body.reason,
+      order_code: body.order_code,
     };
     if (body.otherReason) {
       payload.otherReason = body.otherReason;
     }
+    console.log("Payload for complaint creation:", payload);
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/complaints?api_token=${api_token}`;
         console.log("url", url);
 

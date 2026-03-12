@@ -39,6 +39,7 @@ export default function OrderViewPage({ params }) {
   const [loadingOrders, setLoadingOrders] = useState([]);
   const [OrderDetailsItem, setOrderDetailsItem] = useState([]);
   const [orderorderId, setOrderorderId] = useState(null);
+  const [orderorderCode, setOrderorderCode] = useState(null);
   const [complaintData, setComplaintData] = useState(null);
   const [showDialog, setShowDialog] = useState(false);
   const [userId, setUserId] = useState(null);
@@ -133,6 +134,7 @@ export default function OrderViewPage({ params }) {
       setOrderDetailsItem(ViewOrder.items);
 
       setOrderorderId(ViewOrder.details.id)
+      setOrderorderCode(ViewOrder.details.order_id)
       setComplaintData(ViewOrder.details.complaint)
       setUserId(ViewOrder.details.user_id)
       setDeliveryType(Number(ViewOrder.details.delivery_type))
@@ -465,7 +467,7 @@ export default function OrderViewPage({ params }) {
               </div>
               <div className="flex  flex-col">
                 <p className=" mb-2">{OrderDetails?.created_at}</p>
-                <ComplaneOrder OrderDetails={OrderDetails} orderId={orderorderId} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} showDialog={showDialog} setShowDialog={setShowDialog} pendingComplaintStatus={pendingComplaintStatus}
+                <ComplaneOrder OrderDetails={OrderDetails} orderId={orderorderId} orderorderCode ={orderorderCode} userId={userId} complaintData={complaintData} isLoadingViewOrder={isLoadingViewOrder} refetchViewOrder={refetchViewOrder} errorViewOrder={errorViewOrder} showDialog={showDialog} setShowDialog={setShowDialog} pendingComplaintStatus={pendingComplaintStatus}
                   setPendingComplaintStatus={setPendingComplaintStatus}
                   handleChangeStatus={handleChangeStatus} />
 

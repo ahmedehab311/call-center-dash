@@ -24,10 +24,7 @@ import { useSubdomin } from "@/provider/SubdomainContext";
 import { useAuth } from "@/provider/TokenContext";
 import { useSections } from "../sections/apisSection";
 import { Card } from "@/components/ui/card";
-import { motion } from "framer-motion";
-import { updateComplain } from "../order/view/[orderId]/components/ComplainOrder/apis";
-import { Input } from "@/components/ui/input";
-import { FaSpinner } from "react-icons/fa";
+import Link from "next/link";
 import IsDataComplaint from "../order/view/[orderId]/components/ComplainOrder/isDataComplaint";
 import { Eye } from "lucide-react";
 import PaginationAllItems from "../../components/Pagination";
@@ -259,8 +256,17 @@ function Complaints() {
           <Dialog open={showDialog} onOpenChange={setShowDialog}>
             <DialogContent size="2xl">
               <DialogHeader>
-                <DialogTitle className="text-important">
+                <DialogTitle className="text-important flex items-center gap-2">
                   {selectedComplaint ? `# ${selectedComplaint.complaint_code}` : ""}
+
+                  {selectedComplaint?.order_code && (
+                    <Link
+                      href={`/en/dashboard/order/view/${selectedComplaint.order_code}`}
+                      className="text-blue-600 underline cursor-pointer hover:text-blue-800"
+                    >
+                      {selectedComplaint.order_code}
+                    </Link>
+                  )}
                 </DialogTitle>
               </DialogHeader>
 
