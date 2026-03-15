@@ -121,8 +121,8 @@ export const SETTINGS_CARDS = [
             switchesBelow: true,
         },
         fields: [
-            { key: "open_at", label: "Open At (24h - HH:mm)", type: "time" },
-            { key: "close_at", label: "Close At (24h - HH:mm)", type: "time" },
+            // { key: "open_at", label: "Open At (24h - HH:mm)", type: "time" },
+            // { key: "close_at", label: "Close At (24h - HH:mm)", type: "time" },
             { key: "business_day_start_time", label: "Business Day Start (24h - HH:mm:ss)", type: "timeSec" },
 
         ],

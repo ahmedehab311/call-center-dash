@@ -122,28 +122,6 @@ function gridColsClass(cols = { base: 1, md: 2, lg: 2 }) {
   const lg = cols.lg ?? md;
   return `grid-cols-${b} md:grid-cols-${md} lg:grid-cols-${lg}`;
 }
-function buildApiPayload(fields, values) {
-  const payload = {};
-  fields.forEach((f) => {
-    if (f.readonly || f.type === "readonly") return;
-if (f.type === "image") {
-  payload[f.key] = values[f.key] || ""; // path القديم
-  payload[`${f.key}__file`] = values[`${f.key}__file`] || null; // File لو اتغيرت
-  payload[`${f.key}__changed`] = !!values[`${f.key}__changed`];
-  return;
-}
-    const v = values[f.key];
-
-    if (f.type === "switch01") payload[f.key] = fromBool01(v);
-    else if (f.type === "number") payload[f.key] = String(v ?? "").trim();
-    else if (f.type === "time") payload[f.key] = String(v ?? ""); // HH:mm
-    else if (f.type === "timeSec")
-        
-      payload[f.key] = normalizeTimeHHMMSS(String(v ?? ""));
-    else payload[f.key] = String(v ?? "");
-  });
-  return payload;
-}
 function buildDirtyApiPayload(fields, values, dirtyFields) {
   const payload = {};
 
@@ -465,7 +443,7 @@ export default function SettingsCard({ card, settingsObj, onSave ,BASE_URL, subd
     mode: "onChange",
   });
 
-  // لو settings اتغيرت من refetch
+
   React.useEffect(() => {
     form.reset(defaultValues);
   }, [defaultValues]); 

@@ -1,0 +1,420 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import FilterRepots from "../../components/reportsFiltersCard";
+import ReportKpiRow from "../../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
+import ReportScatterBubbleChartCard from "../../components/reportScatterBubbleChartCard";
+import TableCard from "@/app/[lang]/components/BaseTable/table";
+import PaginationAllItems from "@/app/[lang]/components/Pagination";
+import StatusHandler from "@/lib/StatusHandler";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
+import { normalizeFilters } from "../../components/filterUtils";
+import { areFiltersEqual } from "../../components/filterUtils";
+import { formatNumber } from "../../components/reportStatsCard";
+import ApplyMessage from "../../components/applyMessage";
+import ReportDonutCard from "../../components/donutChart";
+function BranchComparisonReport() {
+    const DEFAULT_FETCH_LIMIT = 100;
+
+    const [draftFilters, setDraftFilters] = useState({
+        dateFrom: "",
+        dateTo: "",
+        restaurantId: "",
+        areaId: "",
+        branchId: "",
+        limit: String(DEFAULT_FETCH_LIMIT),
+    });
+
+    const [appliedFilters, setAppliedFilters] = useState(null);
+    const [currentPage, setCurrentPage] = useState(0);
+
+    const hasApplied = appliedFilters !== null;
+    const pageSize = 10;
+    const endpoint = "/branch-reports/comparison";
+
+    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
+
+    const { data, isLoading, error, refetch } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        limit: appliedLimit,
+    });
+
+    const allItems = data?.branches ?? [];
+    const totalCount = Number(data?.total_branches ?? allItems.length);
+    const pageCount = Math.max(1, Math.ceil(allItems.length / pageSize));
+
+    const pagedItems = useMemo(() => {
+        const start = currentPage * pageSize;
+        return allItems.slice(start, start + pageSize);
+    }, [allItems, currentPage, pageSize]);
+
+    useEffect(() => {
+        if (currentPage > pageCount - 1) setCurrentPage(0);
+    }, [pageCount, currentPage]);
+
+    const money = (n) => {
+        const x = Number(n ?? 0);
+        return `${x.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })} EGP`;
+    };
+
+    const pct = (n) => {
+        const x = Number(n ?? 0);
+        return `${x.toFixed(2)}%`;
+    };
+
+    const getBranchName = (branch) => {
+        return (
+            String(branch?.branch_name_en ?? "").trim() ||
+            String(branch?.branch_name_ar ?? "").trim() ||
+            `Branch #${branch?.branch_id ?? "-"}`
+        );
+    };
+
+    const getBranchAddress = (branch) => {
+        return (
+            String(branch?.address_en ?? "").trim() ||
+            String(branch?.address_ar ?? "").trim() ||
+            "-"
+        );
+    };
+
+    const getBranchStatus = (branch) => {
+        const raw = String(branch?.status ?? "").trim();
+        if (raw === "1") return "Active";
+        if (raw === "0") return "Inactive";
+        return "Unknown";
+    };
+
+    const rankedBranches = useMemo(() => {
+        return [...allItems]
+            .sort((a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0))
+            .map((item, index) => ({
+                ...item,
+                sales_rank: index + 1,
+            }));
+    }, [allItems]);
+
+    const topPerformerItem = useMemo(() => {
+        if (!rankedBranches.length) return null;
+        return rankedBranches[0];
+    }, [rankedBranches]);
+
+    const highestOrdersBranch = useMemo(() => {
+        if (!allItems.length) return null;
+        return [...allItems].sort(
+            (a, b) => Number(b?.total_orders ?? 0) - Number(a?.total_orders ?? 0)
+        )[0];
+    }, [allItems]);
+
+    const highestAverageCheckBranch = useMemo(() => {
+        if (!allItems.length) return null;
+        return [...allItems].sort(
+            (a, b) => Number(b?.average_check ?? 0) - Number(a?.average_check ?? 0)
+        )[0];
+    }, [allItems]);
+
+    const largestShareBranch = useMemo(() => {
+        if (!allItems.length) return null;
+        return [...allItems].sort(
+            (a, b) =>
+                Number(b?.percentage_of_total ?? 0) - Number(a?.percentage_of_total ?? 0)
+        )[0];
+    }, [allItems]);
+
+    const columns = useMemo(() => {
+        return [
+            {
+                key: "sales_rank",
+                label: "Rank",
+                center: true,
+                render: (row) => (
+                    <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
+                        #{row.sales_rank ?? "-"}
+                    </span>
+                ),
+                exportValue: (row) => row.sales_rank ?? "",
+            },
+            {
+                key: "branch_name_en",
+                label: "Branch",
+                render: (row) => getBranchName(row),
+                exportValue: (row) => getBranchName(row),
+            },
+            {
+                key: "address_en",
+                label: "Address",
+                render: (row) => getBranchAddress(row),
+                exportValue: (row) => getBranchAddress(row),
+            },
+            {
+                key: "total_orders",
+                label: "Orders",
+                center: true,
+                render: (row) =>
+                    Number(row.total_orders ?? 0).toLocaleString("en-US"),
+                exportValue: (row) => Number(row.total_orders ?? 0),
+            },
+            {
+                key: "total_sales",
+                label: "Total Sales",
+                center: true,
+                render: (row) => money(row.total_sales),
+                exportValue: (row) => Number(row.total_sales ?? 0),
+            },
+            {
+                key: "average_check",
+                label: "Average Check",
+                center: true,
+                render: (row) => money(row.average_check),
+                exportValue: (row) => Number(row.average_check ?? 0),
+            },
+            {
+                key: "percentage_of_total",
+                label: "% of Total",
+                center: true,
+                render: (row) => pct(row.percentage_of_total),
+                exportValue: (row) => Number(row.percentage_of_total ?? 0),
+            },
+            {
+                key: "status",
+                label: "Status",
+                center: true,
+                render: (row) => getBranchStatus(row),
+                exportValue: (row) => getBranchStatus(row),
+            },
+        ];
+    }, []);
+
+    const visibleColumns = useMemo(
+        () => ({
+            sales_rank: true,
+            branch_name_en: true,
+            address_en: true,
+            total_orders: true,
+            total_sales: true,
+            average_check: true,
+            percentage_of_total: true,
+            status: true,
+        }),
+        []
+    );
+
+    const tiles = useMemo(() => {
+        return [
+            {
+                key: "total-branches",
+                icon: "🏬",
+                label: "Total branches",
+                value: formatNumber(data?.total_branches ?? 0),
+            },
+            {
+                key: "total-orders",
+                icon: "🧾",
+                label: "Total orders",
+                value: formatNumber(data?.total_all_orders ?? 0),
+            },
+            {
+                key: "total-sales",
+                icon: "💰",
+                label: "Total sales",
+                value: money(data?.total_all_sales ?? 0),
+            },
+            {
+                key: "overall-average-check",
+                icon: "📊",
+                label: "Overall average check",
+                value: money(data?.overall_average_check ?? 0),
+            },
+            {
+                key: "top-performer",
+                icon: "🏆",
+                label: "Top performer",
+                value: topPerformerItem ? getBranchName(topPerformerItem) : "-",
+                sub: topPerformerItem
+                    ? `${pct(topPerformerItem?.percentage_of_total ?? 0)} of total sales`
+                    : undefined,
+            },
+            {
+                key: "highest-orders-branch",
+                icon: "📦",
+                label: "Highest orders",
+                value: highestOrdersBranch ? getBranchName(highestOrdersBranch) : "-",
+                sub: highestOrdersBranch
+                    ? `Orders: ${formatNumber(highestOrdersBranch?.total_orders ?? 0)}`
+                    : undefined,
+            },
+            {
+                key: "highest-average-check",
+                icon: "🧮",
+                label: "Highest average check",
+                value: highestAverageCheckBranch
+                    ? money(highestAverageCheckBranch?.average_check ?? 0)
+                    : "-",
+                sub: highestAverageCheckBranch
+                    ? getBranchName(highestAverageCheckBranch)
+                    : undefined,
+            },
+            {
+                key: "largest-sales-share",
+                icon: "🎯",
+                label: "Largest sales share",
+                value: largestShareBranch
+                    ? pct(largestShareBranch?.percentage_of_total ?? 0)
+                    : "-",
+                sub: largestShareBranch ? getBranchName(largestShareBranch) : undefined,
+            },
+        ];
+    }, [
+        data,
+        topPerformerItem,
+        highestOrdersBranch,
+        highestAverageCheckBranch,
+        largestShareBranch,
+    ]);
+
+    const topBranchesBySales = useMemo(() => {
+        return [...rankedBranches].slice(0, 10);
+    }, [rankedBranches]);
+
+    const topBranchesByOrders = useMemo(() => {
+        return [...allItems]
+            .sort((a, b) => Number(b?.total_orders ?? 0) - Number(a?.total_orders ?? 0))
+            .slice(0, 10);
+    }, [allItems]);
+
+    const exportConfig = useMemo(() => {
+        return buildExportFromColumns({
+            columns,
+            visibleColumns,
+            rows: rankedBranches,
+            ctx: { data },
+        });
+    }, [columns, visibleColumns, rankedBranches, data]);
+
+    const isDirty = useMemo(() => {
+        if (appliedFilters === null) return true;
+        return !areFiltersEqual(draftFilters, appliedFilters);
+    }, [draftFilters, appliedFilters]);
+
+    const handleApply = () => {
+        const next = normalizeFilters(draftFilters);
+        setAppliedFilters(next);
+        setCurrentPage(0);
+    };
+
+    const handleReset = () => {
+        const empty = {
+            dateFrom: "",
+            dateTo: "",
+            restaurantId: "",
+            areaId: "",
+            branchId: "",
+            limit: String(DEFAULT_FETCH_LIMIT),
+        };
+        setDraftFilters(empty);
+        setAppliedFilters(null);
+        setCurrentPage(0);
+    };
+
+    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const shouldShowIntro = !hasApplied;
+
+    return (
+        <>
+            <FilterRepots
+                exportConfig={{
+                    ...exportConfig,
+                    fileName: "branch-comparison-report",
+                }}
+                filters={draftFilters}
+                setFilters={setDraftFilters}
+                currentItems={rankedBranches}
+                onApply={handleApply}
+                onReset={handleReset}
+                applyDisabled={!isDirty}
+                applyLabel={appliedFilters === null ? "Load" : "Apply"}
+                enabledFilters={["date", "restaurant", "area", "branch"]}
+            />
+
+            {hasData && (
+                <>
+                    <ReportKpiRow tiles={tiles} />
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+                        <ReportHorizontalBarChartCard
+                            data={{ items: topBranchesBySales }}
+                            title="Branches by total sales"
+                            metric="total_sales"
+                            getLabel={getBranchName}
+                            valueLabel="Total Sales"
+                            footer="* Sorted by total sales"
+                            height={320}
+                        />
+
+                        <ReportDonutCard
+                            data={{ items: allItems }}
+                            title="Sales distribution by branch"
+                            metric="total_sales"
+                            getLabel={getBranchName}
+                            footer="* Metric: Total Sales"
+                            height={320}
+                        />
+                    </div>
+
+                    {/* <div className="grid grid-cols-1 gap-3 mb-3">
+                        <ReportHorizontalBarChartCard
+                            data={{ items: topBranchesByOrders }}
+                            title="Branches by total orders"
+                            metric="total_orders"
+                            getLabel={getBranchName}
+                            valueLabel="Orders"
+                            footer="* Sorted by total orders"
+                            height={320}
+                        />
+                    </div> */}
+                </>
+            )}
+
+            <div className="min-h-[260px] flex items-center justify-center">
+                {shouldShowIntro ? (
+                    <ApplyMessage />
+                ) : (
+                    <div className="w-full">
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading report"
+                            errorMessage="Failed to load report"
+                        >
+                            <TableCard
+                                columns={columns}
+                                visibleColumns={visibleColumns}
+                                currentItems={pagedItems}
+                            />
+                        </StatusHandler>
+                    </div>
+                )}
+            </div>
+
+            {hasData && (
+                <PaginationAllItems
+                    currentItems={pagedItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isLoading}
+                />
+            )}
+        </>
+    );
+}
+
+export default BranchComparisonReport;

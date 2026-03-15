@@ -189,6 +189,12 @@ const getLocalizedLinks = (language, userRoles = []) => {
       label: "callcenter",
       multi_menu: [
         {
+          title: "Orders Overview",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/reports/orders/overview`,
+          label: "callcenter",
+        },
+        {
           title: "Orders Summary",
           icon: "heroicons:information-circle",
           href: `/${language}/dashboard/reports/orders/orders-summary`,
@@ -211,30 +217,30 @@ const getLocalizedLinks = (language, userRoles = []) => {
 
 
     { 
-      title: "items",
+      title: "best-selling-items",
       icon: CreateOrder,
       label: "callcenter",
-        href: `/${language}/dashboard/reports/items`,
-      multi_menu: [
-        {
-          title: "Best Selling",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/items/best-selling`,
-          label: "callcenter",
-        },
-        // {
-        //   title: "Item Performance Over Time",
-        //   icon: "heroicons:information-circle",
-        //   href: `/${language}/dashboard/reports/items/item-performance`,
-        //   label: "callcenter",
-        // },
-        // {
-        //   title: "Low Performing",
-        //   icon: "heroicons:information-circle",
-        //   href: `/${language}/dashboard/items/low-performing`,
-        //   label: "callcenter",
-        // },
-      ],
+        href: `/${language}/dashboard/reports/items/best-selling`,
+      // multi_menu: [
+      //   {
+      //     title: "Best Selling",
+      //     icon: "heroicons:information-circle",
+      //     href: `/${language}/dashboard/reports/items/best-selling`,
+      //     label: "callcenter",
+      //   },
+      //   // {
+      //   //   title: "Item Performance Over Time",
+      //   //   icon: "heroicons:information-circle",
+      //   //   href: `/${language}/dashboard/reports/items/item-performance`,
+      //   //   label: "callcenter",
+      //   // },
+      //   // {
+      //   //   title: "Low Performing",
+      //   //   icon: "heroicons:information-circle",
+      //   //   href: `/${language}/dashboard/items/low-performing`,
+      //   //   label: "callcenter",
+      //   // },
+      // ],
     },
 
     {
