@@ -250,23 +250,29 @@ const getLocalizedLinks = (language, userRoles = []) => {
       href: `/${language}/dashboard/reports/branches`, 
       multi_menu: [
         {
+          title: "overview",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/reports/branches/overview`,
+          label: "callcenter",
+        },
+        {
           title: "Best Selling",
           icon: "heroicons:information-circle",
           href: `/${language}/dashboard/reports/branches/best-selling`,
           label: "callcenter",
         },
-        // {
-        //   title: "Branch Sales Comparison",
-        //   icon: "heroicons:information-circle",
-        //   href: `/${language}/dashboard/branches/sales-comparison`,
-        //   label: "callcenter",
-        // },
-        // {
-        //   title: "Branch Growth Analysis",
-        //   icon: "heroicons:information-circle",
-        //   href: `/${language}/dashboard/branches/growth-analysis`,
-        //   label: "callcenter",
-        // },
+        {
+          title: "Sales Comparison",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/branches/comparison`,
+          label: "callcenter",
+        },
+        {
+          title: "Growth Analysis",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/branches/growth-analysis`,
+          label: "callcenter",
+        },
       ],
     },
 
