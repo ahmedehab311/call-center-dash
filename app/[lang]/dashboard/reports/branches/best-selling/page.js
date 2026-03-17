@@ -148,8 +148,8 @@ function BestSellingBranches() {
                     return (
                         <span
                             className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold border ${isActive
-                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                    : "bg-slate-50 text-slate-700 border-slate-200"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-slate-50 text-slate-700 border-slate-200"
                                 }`}
                         >
                             {label}
@@ -205,10 +205,10 @@ function BestSellingBranches() {
                     return (
                         <span
                             className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold border ${neutral
-                                    ? "bg-sky-50 text-sky-700 border-sky-200"
-                                    : positive
-                                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                        : "bg-orange-50 text-orange-700 border-orange-200"
+                                ? "bg-sky-50 text-sky-700 border-sky-200"
+                                : positive
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    : "bg-orange-50 text-orange-700 border-orange-200"
                                 }`}
                         >
                             {value > 0 ? "+" : ""}
@@ -392,7 +392,8 @@ function BestSellingBranches() {
 
     const hasData = hasApplied && !isLoading && !error && branchesWithMetrics.length > 0;
     const shouldShowIntro = !hasApplied;
-
+    const showCenteredState =
+        shouldShowIntro || isLoading || !!error || (!isLoading && !error && allItems.length === 0);
     return (
         <>
             <FilterRepots
@@ -452,7 +453,7 @@ function BestSellingBranches() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={showCenteredState ? "min-h-[60vh] flex items-center justify-center" : "flex items-center justify-center"}>
                 {shouldShowIntro ? (
                     <ApplyMessage />
                 ) : (

@@ -228,48 +228,10 @@ const getLocalizedLinks = (language, userRoles = []) => {
       //     href: `/${language}/dashboard/reports/items/best-selling`,
       //     label: "callcenter",
       //   },
-      //   // {
-      //   //   title: "Item Performance Over Time",
-      //   //   icon: "heroicons:information-circle",
-      //   //   href: `/${language}/dashboard/reports/items/item-performance`,
-      //   //   label: "callcenter",
-      //   // },
-      //   // {
-      //   //   title: "Low Performing",
-      //   //   icon: "heroicons:information-circle",
-      //   //   href: `/${language}/dashboard/items/low-performing`,
-      //   //   label: "callcenter",
-      //   // },
+ 
       // ],
     },
-    { 
-      title: "agent summary",
-      icon: CreateOrder,
-      label: "callcenter",
-        href: `/${language}/dashboard/reports/agent-summary`,
-      // multi_menu: [
-      //   {
-      //     title: "Best Selling",
-      //     icon: "heroicons:information-circle",
-      //     href: `/${language}/dashboard/reports/items/best-selling`,
-      //     label: "callcenter",
-      //   },
-      //   // {
-      //   //   title: "Item Performance Over Time",
-      //   //   icon: "heroicons:information-circle",
-      //   //   href: `/${language}/dashboard/reports/items/item-performance`,
-      //   //   label: "callcenter",
-      //   // },
-      //   // {
-      //   //   title: "Low Performing",
-      //   //   icon: "heroicons:information-circle",
-      //   //   href: `/${language}/dashboard/items/low-performing`,
-      //   //   label: "callcenter",
-      //   // },
-      // ],
-    },
-
-    {
+      {
       title: "branches",
       icon: CreateOrder,
       label: "callcenter",
@@ -290,19 +252,24 @@ const getLocalizedLinks = (language, userRoles = []) => {
         {
           title: "Sales Comparison",
           icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/branches/comparison`,
+          href: `/${language}/dashboard/reports/branches/comparison`,
+          label: "callcenter",
+        },
+        {
+          title: "Analysis",
+          icon: "heroicons:information-circle",
+          href: `/${language}/dashboard/reports/branches/analysis`,
           label: "callcenter",
         },
         {
           title: "Growth Analysis",
           icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/branches/growth-analysis`,
+          href: `/${language}/dashboard/reports/branches/growth-analysis`,
           label: "callcenter",
         },
       ],
     },
-
-    {
+     {
       title: "customers",
       icon: CreateOrder,
       label: "callcenter",
@@ -346,9 +313,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
         // },
       ],
     },
-
-
-    {
+      {
       title: "areas",
       icon: CreateOrder,
       label: "callcenter",
@@ -380,21 +345,55 @@ const getLocalizedLinks = (language, userRoles = []) => {
         },
       ],
     },
+    { 
+      title: "agent summary",
+      icon: CreateOrder,
+      label: "callcenter",
+        href: `/${language}/dashboard/reports/agent-summary`,
+      // multi_menu: [
+      //   {
+      //     title: "Best Selling",
+      //     icon: "heroicons:information-circle",
+      //     href: `/${language}/dashboard/reports/items/best-selling`,
+      //     label: "callcenter",
+      //   },
+  
+      // ],
+    },
+    { 
+      title: "delivery summary",
+      icon: CreateOrder,
+      label: "callcenter",
+        href: `/${language}/dashboard/reports/delivery-summary`,
+      // multi_menu: [
+      //   {
+      //     title: "Best Selling",
+      //     icon: "heroicons:information-circle",
+      //     href: `/${language}/dashboard/reports/items/best-selling`,
+      //     label: "callcenter",
+      //   },
+      //   // {
+      //   //   title: "Item Performance Over Time",
+      //   //   icon: "heroicons:information-circle",
+      //   //   href: `/${language}/dashboard/reports/items/item-performance`,
+      //   //   label: "callcenter",
+      //   // },
+      //   // {
+      //   //   title: "Low Performing",
+      //   //   icon: "heroicons:information-circle",
+      //   //   href: `/${language}/dashboard/items/low-performing`,
+      //   //   label: "callcenter",
+      //   // },
+      // ],
+    },
+
+  
+
+   
 
 
-    // {
-    //   title: "recency_engagement",
-    //   icon: CreateOrder,
-    //   label: "callcenter",
-    //   multi_menu: [
-    //     {
-    //       title: "Recency",
-    //       icon: "heroicons:information-circle",
-    //       href: `/${language}/dashboard/recency`,
-    //       label: "callcenter",
-    //     },
-    //   ],
-    // },
+  
+
 
   ],
 },

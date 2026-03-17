@@ -1,0 +1,395 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import FilterRepots from "../../components/reportsFiltersCard";
+import ReportKpiRow from "../../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
+import TableCard from "@/app/[lang]/components/BaseTable/table";
+import PaginationAllItems from "@/app/[lang]/components/Pagination";
+import StatusHandler from "@/lib/StatusHandler";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
+import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
+import { formatNumber } from "../../components/reportStatsCard";
+import ApplyMessage from "../../components/applyMessage";
+import BranchInsightsCard from "../../components/branchInsightsCard";
+function BranchAnalysisReport() {
+    const DEFAULT_FETCH_LIMIT = 50;
+
+    const [draftFilters, setDraftFilters] = useState({
+        dateFrom: "",
+        dateTo: "",
+        restaurantId: "",
+        areaId: "",
+        branchId: "",
+        limit: String(DEFAULT_FETCH_LIMIT),
+    });
+
+    const [appliedFilters, setAppliedFilters] = useState(null);
+    const [currentPage, setCurrentPage] = useState(0);
+
+    const hasApplied = appliedFilters !== null;
+    const pageSize = 10;
+    const endpoint = "/branch-analysis/analysis";
+
+    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
+
+    const { data, isLoading, error, refetch } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        limit: appliedLimit,
+    });
+
+    const allItems = data?.branches ?? [];
+    const totalCount = Number(data?.total_branches ?? allItems.length);
+    const totalCustomersAll = Number(data?.total_customers_all ?? 0);
+    const totalOrdersAll = Number(data?.total_orders_all ?? 0);
+    const totalSalesAll = Number(data?.total_sales_all ?? 0);
+
+    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
+
+    const getBranchName = (row) =>
+        row?.branch_name_en || row?.branch_name_ar || `Branch #${row?.branch_id ?? "-"}`;
+
+    const money = (n) => {
+        const x = Number(n ?? 0);
+        return `${x.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })} EGP`;
+    };
+
+    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
+
+    const sortedBySales = useMemo(() => {
+        return [...allItems].sort(
+            (a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0)
+        );
+    }, [allItems]);
+
+    const sortedByOrders = useMemo(() => {
+        return [...allItems].sort(
+            (a, b) => Number(b?.total_orders ?? 0) - Number(a?.total_orders ?? 0)
+        );
+    }, [allItems]);
+
+    const sortedByCustomers = useMemo(() => {
+        return [...allItems].sort(
+            (a, b) => Number(b?.unique_customers ?? 0) - Number(a?.unique_customers ?? 0)
+        );
+    }, [allItems]);
+
+    const bestSalesBranch = sortedBySales[0] ?? null;
+    const worstSalesBranch =
+        [...sortedBySales].sort(
+            (a, b) => Number(a?.total_sales ?? 0) - Number(b?.total_sales ?? 0)
+        )[0] ?? null;
+
+    const topOrdersBranch = sortedByOrders[0] ?? null;
+    const topCustomersBranch = sortedByCustomers[0] ?? null;
+
+    const avgOrdersPerBranch = useMemo(() => {
+        if (!totalCount) return 0;
+        return totalOrdersAll / totalCount;
+    }, [totalCount, totalOrdersAll]);
+
+    const avgSalesPerBranch = useMemo(() => {
+        if (!totalCount) return 0;
+        return totalSalesAll / totalCount;
+    }, [totalCount, totalSalesAll]);
+
+    const pagedItems = useMemo(() => {
+        const start = currentPage * pageSize;
+        return sortedBySales.slice(start, start + pageSize);
+    }, [sortedBySales, currentPage, pageSize]);
+
+    useEffect(() => {
+        if (currentPage > pageCount - 1) setCurrentPage(0);
+    }, [pageCount, currentPage]);
+
+    const columns = useMemo(() => {
+        return [
+            {
+                key: "rank",
+                label: "Rank",
+                center: true,
+                render: (row) => {
+                    const rank = Number(row?.rank ?? 0);
+                    return (
+                        <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
+                            #{rank || "-"}
+                        </span>
+                    );
+                },
+                exportValue: (row) => Number(row?.rank ?? 0),
+            },
+            {
+                key: "branch_name_en",
+                label: "Branch (EN)",
+                render: (row) => row?.branch_name_en || "-",
+                exportValue: (row) => row?.branch_name_en || "",
+            },
+            {
+                key: "branch_name_ar",
+                label: "Branch (AR)",
+                render: (row) => row?.branch_name_ar || "-",
+                exportValue: (row) => row?.branch_name_ar || "",
+            },
+            {
+                key: "unique_customers",
+                label: "Customers",
+                center: true,
+                render: (row) =>
+                    Number(row?.unique_customers ?? 0).toLocaleString("en-US"),
+                exportValue: (row) => Number(row?.unique_customers ?? 0),
+            },
+            {
+                key: "customer_percentage",
+                label: "Customers %",
+                center: true,
+                render: (row) => pct(row?.customer_percentage),
+                exportValue: (row) => Number(row?.customer_percentage ?? 0),
+            },
+            {
+                key: "total_orders",
+                label: "Orders",
+                center: true,
+                render: (row) =>
+                    Number(row?.total_orders ?? 0).toLocaleString("en-US"),
+                exportValue: (row) => Number(row?.total_orders ?? 0),
+            },
+            {
+                key: "order_percentage",
+                label: "Orders %",
+                center: true,
+                render: (row) => pct(row?.order_percentage),
+                exportValue: (row) => Number(row?.order_percentage ?? 0),
+            },
+            {
+                key: "total_sales",
+                label: "Total Sales",
+                center: true,
+                render: (row) => money(row?.total_sales),
+                exportValue: (row) => Number(row?.total_sales ?? 0),
+            },
+            {
+                key: "sales_percentage",
+                label: "Sales %",
+                center: true,
+                render: (row) => pct(row?.sales_percentage),
+                exportValue: (row) => Number(row?.sales_percentage ?? 0),
+            },
+        ];
+    }, []);
+
+    const visibleColumns = useMemo(
+        () => ({
+            rank: true,
+            branch_name_en: true,
+            branch_name_ar: true,
+            unique_customers: true,
+            customer_percentage: true,
+            total_orders: true,
+            order_percentage: true,
+            total_sales: true,
+            sales_percentage: true,
+        }),
+        []
+    );
+
+    const exportConfig = useMemo(() => {
+        return buildExportFromColumns({
+            columns,
+            visibleColumns,
+            rows: sortedBySales,
+            ctx: { data },
+        });
+    }, [columns, visibleColumns, sortedBySales, data]);
+
+    const tiles = useMemo(() => {
+        return [
+            {
+                key: "total-branches",
+                icon: "🏢",
+                label: "Total branches",
+                value: formatNumber(totalCount),
+            },
+            {
+                key: "total-customers",
+                icon: "👥",
+                label: "Total customers",
+                value: formatNumber(totalCustomersAll),
+            },
+            {
+                key: "total-orders",
+                icon: "🧾",
+                label: "Total orders",
+                value: formatNumber(totalOrdersAll),
+            },
+            {
+                key: "total-sales",
+                icon: "💰",
+                label: "Total sales",
+                value: money(totalSalesAll),
+            },
+            {
+                key: "best-performer",
+                icon: "🏆",
+                label: "Best performer",
+                value: bestSalesBranch ? getBranchName(bestSalesBranch) : "-",
+                sub: bestSalesBranch
+                    ? `Sales: ${money(bestSalesBranch?.total_sales ?? 0)}`
+                    : undefined,
+            },
+            {
+                key: "worst-performer",
+                icon: "📉",
+                label: "Worst performer",
+                value: worstSalesBranch ? getBranchName(worstSalesBranch) : "-",
+                sub: worstSalesBranch
+                    ? `Sales: ${money(worstSalesBranch?.total_sales ?? 0)}`
+                    : undefined,
+            },
+            {
+                key: "avg-orders-per-branch",
+                icon: "📊",
+                label: "Avg. orders / branch",
+                value: formatNumber(avgOrdersPerBranch),
+            },
+            {
+                key: "avg-sales-per-branch",
+                icon: "💎",
+                label: "Avg. sales / branch",
+                value: money(avgSalesPerBranch),
+            },
+        ];
+    }, [
+        totalCount,
+        totalCustomersAll,
+        totalOrdersAll,
+        totalSalesAll,
+        bestSalesBranch,
+        worstSalesBranch,
+        avgOrdersPerBranch,
+        avgSalesPerBranch,
+    ]);
+
+    const isDirty = useMemo(() => {
+        if (appliedFilters === null) return true;
+        return !areFiltersEqual(draftFilters, appliedFilters);
+    }, [draftFilters, appliedFilters]);
+
+    const handleApply = () => {
+        const next = normalizeFilters(draftFilters);
+        setAppliedFilters(next);
+        setCurrentPage(0);
+    };
+
+    const handleReset = () => {
+        const empty = {
+            dateFrom: "",
+            dateTo: "",
+            restaurantId: "",
+            areaId: "",
+            branchId: "",
+            limit: String(DEFAULT_FETCH_LIMIT),
+        };
+        setDraftFilters(empty);
+        setAppliedFilters(null);
+        setCurrentPage(0);
+    };
+
+    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const shouldShowIntro = !hasApplied;
+    const showCenteredState =
+        shouldShowIntro || isLoading || !!error || (!isLoading && !error && allItems.length === 0);
+    return (
+        <>
+            <FilterRepots
+                exportConfig={{
+                    ...exportConfig,
+                    fileName: "branch-analysis-report",
+                }}
+                filters={draftFilters}
+                setFilters={setDraftFilters}
+                currentItems={sortedBySales}
+                onApply={handleApply}
+                onReset={handleReset}
+                applyDisabled={!isDirty}
+                applyLabel={appliedFilters === null ? "Load" : "Apply"}
+                enabledFilters={["date", "restaurant", "area", "branch"]}
+            />
+
+            {hasData && (
+                <>
+                    <ReportKpiRow tiles={tiles} />
+
+                    <BranchInsightsCard
+                        topSalesBranch={bestSalesBranch}
+                        topOrdersBranch={topOrdersBranch}
+                        topCustomersBranch={topCustomersBranch}
+                        money={money}
+                        getBranchName={getBranchName}
+                    />
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 my-2">
+                        <ReportHorizontalBarChartCard
+                            data={{ items: sortedBySales }}
+                            title="Total sales by branch"
+                            metric="total_sales"
+                            getLabel={getBranchName}
+                            valueLabel="Total Sales"
+                            footer="* Sorted by total sales"
+                            height={320}
+                        />
+
+                        <ReportHorizontalBarChartCard
+                            data={{ items: sortedByOrders }}
+                            title="Total orders by branch"
+                            metric="total_orders"
+                            getLabel={getBranchName}
+                            valueLabel="Total Orders"
+                            footer="* Sorted by total orders"
+                            height={320}
+                        />
+                    </div>
+                </>
+            )}
+
+            <div className={showCenteredState ? "min-h-[60vh] flex items-center justify-center" : "flex items-center justify-center"}>
+                {shouldShowIntro ? (
+                    <ApplyMessage />
+                ) : (
+                    <div className="w-full">
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading branch analysis"
+                            errorMessage="Failed to load branch analysis report"
+                        >
+                            <TableCard
+                                columns={columns}
+                                visibleColumns={visibleColumns}
+                                currentItems={pagedItems}
+                            />
+                        </StatusHandler>
+                    </div>
+                )}
+            </div>
+
+            {hasData && (
+                <PaginationAllItems
+                    currentItems={pagedItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isLoading}
+                />
+            )}
+        </>
+    );
+}
+
+export default BranchAnalysisReport;

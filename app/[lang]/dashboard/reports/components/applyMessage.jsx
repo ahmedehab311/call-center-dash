@@ -2,9 +2,11 @@ import React from 'react'
 
 function ApplyMessage() {
   return (
-    <div className="w-1/2 text-center">
-                       Apply filters to load the report.
-                    </div>
+  <div className="w-full flex justify-center">
+      <div className="capitalize text-lg">
+        Apply filters to load the report.
+      </div>
+    </div>
   )
 }
 
