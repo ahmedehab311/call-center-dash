@@ -242,6 +242,32 @@ const getLocalizedLinks = (language, userRoles = []) => {
       //   // },
       // ],
     },
+    { 
+      title: "agent summary",
+      icon: CreateOrder,
+      label: "callcenter",
+        href: `/${language}/dashboard/reports/agent-summary`,
+      // multi_menu: [
+      //   {
+      //     title: "Best Selling",
+      //     icon: "heroicons:information-circle",
+      //     href: `/${language}/dashboard/reports/items/best-selling`,
+      //     label: "callcenter",
+      //   },
+      //   // {
+      //   //   title: "Item Performance Over Time",
+      //   //   icon: "heroicons:information-circle",
+      //   //   href: `/${language}/dashboard/reports/items/item-performance`,
+      //   //   label: "callcenter",
+      //   // },
+      //   // {
+      //   //   title: "Low Performing",
+      //   //   icon: "heroicons:information-circle",
+      //   //   href: `/${language}/dashboard/items/low-performing`,
+      //   //   label: "callcenter",
+      //   // },
+      // ],
+    },
 
     {
       title: "branches",

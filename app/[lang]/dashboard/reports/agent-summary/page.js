@@ -1,0 +1,377 @@
+
+"use client";
+import React, { useEffect, useMemo, useState } from "react";
+
+// import FilterRepots from "../../components/reportsFiltersCard";
+import FilterRepots from "../components/reportsFiltersCard";
+import TableCard from "@/app/[lang]/components/BaseTable/table"
+import PaginationAllItems from "@/app/[lang]/components/Pagination"
+import StatusHandler from "@/lib/StatusHandler"
+import { areFiltersEqual, normalizeFilters } from "../components/filterUtils";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import ReportKpiRow, { formatNumber } from "../components/reportStatsCard";
+import ApplyMessage from "../components/applyMessage";
+import { buildExportFromColumns } from "../components/tableExportUtils";
+import ReportGroupedBarChartCard from "../components/reportGroupedBarChartCard";
+import ReportVerticalBarChartCard from "../components/reportVerticalBarChartCard";
+
+function AgentsSummaryReport() {
+    const DEFAULT_FETCH_LIMIT = 100;
+
+    const [draftFilters, setDraftFilters] = useState({
+        dateFrom: "",
+        dateTo: "",
+        restaurantId: "",
+        areaId: "",
+        branchId: "",
+        limit: String(DEFAULT_FETCH_LIMIT),
+    });
+
+    const [appliedFilters, setAppliedFilters] = useState(null);
+    const [currentPage, setCurrentPage] = useState(0);
+
+    const hasApplied = appliedFilters !== null;
+    const pageSize = 10;
+    const endpoint = "/agent-reports/summary";
+
+    const { data, isLoading, error, refetch } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+    });
+
+    const allItems = data?.agents ?? [];
+    const totalCount = Number(data?.total_agents ?? allItems.length);
+    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
+
+    const pagedItems = useMemo(() => {
+        const start = currentPage * pageSize;
+        return allItems.slice(start, start + pageSize);
+    }, [allItems, currentPage, pageSize]);
+
+    useEffect(() => {
+        if (currentPage > pageCount - 1) setCurrentPage(0);
+    }, [pageCount, currentPage]);
+
+    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
+
+    const score = (n) => Number(n ?? 0).toFixed(1);
+
+    const columns = useMemo(() => {
+        return [
+            {
+                key: "agent_name",
+                label: "Agent",
+                render: (row) => row.agent_name || "-",
+                exportValue: (row) => row.agent_name || "",
+            },
+            {
+                key: "orders_created",
+                label: "Orders Created",
+                center: true,
+                render: (row) => Number(row.orders_created ?? 0).toLocaleString("en-US"),
+                exportValue: (row) => Number(row.orders_created ?? 0),
+            },
+            {
+                key: "orders_created_percentage",
+                label: "Created %",
+                center: true,
+                render: (row) => pct(row.orders_created_percentage),
+                exportValue: (row) => Number(row.orders_created_percentage ?? 0),
+            },
+            {
+                key: "orders_updated",
+                label: "Orders Updated",
+                center: true,
+                render: (row) => Number(row.orders_updated ?? 0).toLocaleString("en-US"),
+                exportValue: (row) => Number(row.orders_updated ?? 0),
+            },
+            {
+                key: "orders_updated_percentage",
+                label: "Updated %",
+                center: true,
+                render: (row) => pct(row.orders_updated_percentage),
+                exportValue: (row) => Number(row.orders_updated_percentage ?? 0),
+            },
+            {
+                key: "total_orders_involved",
+                label: "Total Involved",
+                center: true,
+                render: (row) => Number(row.total_orders_involved ?? 0).toLocaleString("en-US"),
+                exportValue: (row) => Number(row.total_orders_involved ?? 0),
+            },
+            {
+                key: "performance_score",
+                label: "Performance Score",
+                center: true,
+                render: (row) => score(row.performance_score),
+                exportValue: (row) => Number(row.performance_score ?? 0),
+            },
+        ];
+    }, []);
+
+    const visibleColumns = useMemo(
+        () => ({
+            agent_name: true,
+            orders_created: true,
+            orders_created_percentage: true,
+            orders_updated: true,
+            orders_updated_percentage: true,
+            total_orders_involved: true,
+            performance_score: true,
+        }),
+        []
+    );
+
+    const exportConfig = useMemo(() => {
+        return buildExportFromColumns({
+            columns,
+            visibleColumns,
+            rows: allItems,
+            ctx: { data },
+        });
+    }, [columns, visibleColumns, allItems, data]);
+
+    const isDirty = useMemo(() => {
+        if (appliedFilters === null) return true;
+        return !areFiltersEqual(draftFilters, appliedFilters);
+    }, [draftFilters, appliedFilters]);
+
+    const handleApply = () => {
+        const next = normalizeFilters(draftFilters);
+        setAppliedFilters(next);
+        setCurrentPage(0);
+    };
+
+    const handleReset = () => {
+        const empty = {
+            dateFrom: "",
+            dateTo: "",
+            restaurantId: "",
+            areaId: "",
+            branchId: "",
+            limit: String(DEFAULT_FETCH_LIMIT),
+        };
+
+        setDraftFilters(empty);
+        setAppliedFilters(null);
+        setCurrentPage(0);
+    };
+
+    const sortedByCreated = useMemo(() => {
+        return [...allItems].sort(
+            (a, b) => Number(b?.orders_created ?? 0) - Number(a?.orders_created ?? 0)
+        );
+    }, [allItems]);
+
+    const sortedByInvolved = useMemo(() => {
+        return [...allItems].sort(
+            (a, b) =>
+                Number(b?.total_orders_involved ?? 0) - Number(a?.total_orders_involved ?? 0)
+        );
+    }, [allItems]);
+
+    const sortedByScore = useMemo(() => {
+        return [...allItems].sort(
+            (a, b) => Number(b?.performance_score ?? 0) - Number(a?.performance_score ?? 0)
+        );
+    }, [allItems]);
+
+    const avgPerformanceScore = useMemo(() => {
+        if (!allItems.length) return 0;
+
+        const total = allItems.reduce(
+            (sum, item) => sum + Number(item?.performance_score ?? 0),
+            0
+        );
+
+        return total / allItems.length;
+    }, [allItems]);
+
+    const topCreatedAgent = sortedByCreated[0] ?? null;
+    const topScoreAgent = sortedByScore[0] ?? null;
+    const lowestScoreAgent = sortedByScore.length
+        ? sortedByScore[sortedByScore.length - 1]
+        : null;
+
+    const topAgentShare =
+        Number(data?.grand_total_orders ?? 0) > 0
+            ? (Number(topScoreAgent?.total_orders_involved ?? 0) /
+                Number(data?.grand_total_orders ?? 0)) *
+            100
+            : 0;
+
+    const chartData = useMemo(() => {
+        return sortedByInvolved.map((item) => ({
+            ...item,
+            label: item?.agent_name || "-",
+        }));
+    }, [sortedByInvolved]);
+
+    const scoreChartData = useMemo(() => {
+        return [...sortedByScore]
+            .slice(0, 10)
+            .map((item) => ({
+                ...item,
+                label: item?.agent_name || "-",
+            }));
+    }, [sortedByScore]);
+
+    const tiles = useMemo(() => {
+        return [
+            {
+                key: "total-agents",
+                icon: "🧑",
+                label: "Total agents",
+                value: formatNumber(data?.total_agents ?? 0),
+            },
+            {
+                key: "orders-created-all",
+                icon: "🆕",
+                label: "Orders created",
+                value: formatNumber(data?.total_orders_created_all ?? 0),
+            },
+            {
+                key: "orders-updated-all",
+                icon: "🔄",
+                label: "Orders updated",
+                value: formatNumber(data?.total_orders_updated_all ?? 0),
+            },
+            {
+                key: "grand-total-orders",
+                icon: "📦",
+                label: "Grand total orders",
+                value: formatNumber(data?.grand_total_orders ?? 0),
+            },
+            {
+                key: "best-performer",
+                icon: "🏆",
+                label: "Best performer",
+                value: data?.best_performer || topScoreAgent?.agent_name || "-",
+                sub: topScoreAgent ? `Score: ${score(topScoreAgent.performance_score)}` : undefined,
+            },
+            {
+                key: "worst-performer",
+                icon: "📉",
+                label: "Worst performer",
+                value: data?.worst_performer || lowestScoreAgent?.agent_name || "-",
+                sub: lowestScoreAgent ? `Score: ${score(lowestScoreAgent.performance_score)}` : undefined,
+            },
+            {
+                key: "avg-performance-score",
+                icon: "📊",
+                label: "Avg. performance",
+                value: score(avgPerformanceScore),
+            },
+            {
+                key: "top-agent-share",
+                icon: "🎯",
+                label: "Top performer share",
+                value: `${topAgentShare.toFixed(1)}%`,
+                sub: topScoreAgent?.agent_name || "-",
+            },
+            {
+                key: "top-created-agent",
+                icon: "⭐",
+                label: "Most created orders",
+                value: topCreatedAgent?.agent_name || "-",
+                sub: `Created: ${formatNumber(topCreatedAgent?.orders_created ?? 0)}`,
+            },
+        ];
+    }, [
+        data,
+        avgPerformanceScore,
+        topScoreAgent,
+        lowestScoreAgent,
+        topAgentShare,
+        topCreatedAgent,
+    ]);
+
+    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const showIntro = !hasApplied;
+
+    return (
+        <>
+            <FilterRepots
+                exportConfig={{
+                    ...exportConfig,
+                    fileName: "agents-summary-report",
+                }}
+                filters={draftFilters}
+                setFilters={setDraftFilters}
+                currentItems={allItems}
+                onApply={handleApply}
+                onReset={handleReset}
+                applyDisabled={!isDirty}
+                applyLabel={appliedFilters === null ? "Load" : "Apply"}
+                enabledFilters={["date", "restaurant", "area", "branch"]}
+            />
+
+            {hasData && (
+                <>
+                    <ReportKpiRow tiles={tiles} />
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+                        <ReportGroupedBarChartCard
+                            data={{ items: chartData }}
+                            title="Created vs Updated by agent"
+                            metricA="orders_created"
+                            metricB="orders_updated"
+                            metricALabel="Orders Created"
+                            metricBLabel="Orders Updated"
+                            getLabel={(row) => row?.agent_name || "-"}
+                            footer="* Comparing creation and update activity per agent"
+                            height={320}
+                        />
+
+                        <ReportVerticalBarChartCard
+                            data={{ items: scoreChartData }}
+                            title="Performance score by agent"
+                            metric="performance_score"
+                            getLabel={(row) => row?.agent_name || "-"}
+                            valueLabel="Performance Score"
+                            footer="* Top 10 agents by performance score"
+                            height={320}
+                        />
+                    </div>
+                </>
+            )}
+
+            <div className="min-h-[260px] flex items-center justify-center">
+                {showIntro ? (
+                    <ApplyMessage />
+                ) : (
+                    <div className="w-full">
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading report"
+                            errorMessage="Failed to load report"
+                        >
+                            <TableCard
+                                columns={columns}
+                                visibleColumns={visibleColumns}
+                                currentItems={pagedItems}
+                            />
+                        </StatusHandler>
+                    </div>
+                )}
+            </div>
+
+            {hasData && (
+                <PaginationAllItems
+                    currentItems={pagedItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isLoading}
+                />
+            )}
+        </>
+    );
+}
+
+export default AgentsSummaryReport;

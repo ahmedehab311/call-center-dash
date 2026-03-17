@@ -2,7 +2,7 @@ import { apiClient } from "@/app/[lang]/dashboard/reports/components/apiClient";
 import { buildReportQuery, mapUiFiltersToApi } from "@/app/[lang]/dashboard/reports/components/filterUtils";
 
 export async function fetchReport({
-    endpoint,        // مثال: "/item-sales/ranking"
+    endpoint,   
     filters,
     limit = 100,
     offset = 0,
@@ -18,7 +18,7 @@ export async function fetchReport({
         ...extraParams,
     });
 
-    // ✅ endpoint: "/item-sales/ranking" => "item-sales/ranking"
+
     const cleanEndpoint = endpoint.replace(/^\//, "");
 
     const url = query ? `/${cleanEndpoint}?${query}` : `/${cleanEndpoint}`;
