@@ -97,7 +97,7 @@ function ReportGroupedBarChartCard({
             </div>
 
             {footer ? (
-                <div className="mt-3 text-xs opacity-80">{footer}</div>
+                <div className="mt-3 text-xs ">{footer}</div>
             ) : null}
         </div>
     );

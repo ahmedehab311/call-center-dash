@@ -4,8 +4,6 @@ import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportScatterBubbleChartCard from "../../components/reportScatterBubbleChartCard";
-import TableCard from "@/app/[lang]/components/BaseTable/table";
-import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
@@ -335,13 +333,11 @@ function BranchOverviewReport() {
                                         </div>
 
                                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                                            <ReportHorizontalBarChartCard
+                                            <ReportDonutCard
                                                 data={{ items: salesContributionItems }}
                                                 title="Sales distribution by branch"
                                                 metric="total_sales"
                                                 getLabel={getBranchName}
-                                                variant="donut"
-                                                valueLabel="Sales Share"
                                                 footer="* Top 5 branches + Others"
                                                 height={340}
                                             />
@@ -349,9 +345,9 @@ function BranchOverviewReport() {
                                             <ReportScatterBubbleChartCard
                                                 data={{ items: mergedBranches }}
                                                 title="Performance matrix"
-                                                xKey="total_orders"
-                                                yKey="average_check"
-                                                zKey="total_sales"
+                                                xMetric="total_orders"
+                                                yMetric="average_check"
+                                                zMetric="total_sales"
                                                 getLabel={getBranchName}
                                                 xLabel="Orders"
                                                 yLabel="Average Check"
@@ -363,42 +359,15 @@ function BranchOverviewReport() {
                                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                                             <ReportGroupedBarChartCard
                                                 data={{ items: growthBranches }}
-                                                title="Sales: current vs previous period"
-                                                getLabel={getBranchName}
-                                                bars={[
-                                                    {
-                                                        key: "current_period_sales",
-                                                        name: "Current Sales",
-                                                    },
-                                                    {
-                                                        key: "previous_period_sales",
-                                                        name: "Previous Sales",
-                                                    },
-                                                ]}
-                                                footer="* Comparing branch sales across two periods"
-                                                height={360}
-                                            />
-
-                                            <ReportGroupedBarChartCard
-                                                data={{ items: growthBranches }}
                                                 title="Orders: current vs previous period"
                                                 getLabel={getBranchName}
-                                                bars={[
-                                                    {
-                                                        key: "current_period_orders",
-                                                        name: "Current Orders",
-                                                    },
-                                                    {
-                                                        key: "previous_period_orders",
-                                                        name: "Previous Orders",
-                                                    },
-                                                ]}
+                                                metricA="current_period_orders"
+                                                metricB="previous_period_orders"
+                                                metricALabel="Current Orders"
+                                                metricBLabel="Previous Orders"
                                                 footer="* Comparing branch orders across two periods"
                                                 height={360}
                                             />
-                                        </div>
-
-                                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                                             <ReportDivergingBarChartCard
                                                 data={{ items: growthBranches }}
                                                 title="Sales growth by branch"
@@ -409,6 +378,10 @@ function BranchOverviewReport() {
                                                 footer="* Positive vs negative sales growth"
                                                 height={360}
                                             />
+
+                                        </div>
+
+                                        <div className=" gap-4">
 
                                             <BranchOverviewInsightsCard
                                                 comparisonBranches={comparisonBranches}

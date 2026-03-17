@@ -1,0 +1,351 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import FilterRepots from "../../components/reportsFiltersCard";
+import ReportKpiRow from "../../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
+import ReportDonutCard from "../../components/donutChart";
+import TableCard from "@/app/[lang]/components/BaseTable/table"
+import PaginationAllItems from "@/app/[lang]/components/Pagination"
+import StatusHandler from "@/lib/StatusHandler"
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
+import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
+import { formatNumber } from "../../components/reportStatsCard";
+import ApplyMessage from "../../components/applyMessage";
+
+function TopCustomersReport() {
+    const DEFAULT_FETCH_LIMIT = 100;
+
+    const [draftFilters, setDraftFilters] = useState({
+        dateFrom: "",
+        dateTo: "",
+        restaurantId: "",
+        areaId: "",
+        branchId: "",
+        limit: String(DEFAULT_FETCH_LIMIT),
+    });
+
+    const [appliedFilters, setAppliedFilters] = useState(null);
+    const [currentPage, setCurrentPage] = useState(0);
+
+    const hasApplied = appliedFilters !== null;
+
+    const pageSize = 10;
+    const endpoint = "/customer-reports/top-customers";
+
+    const { data, isLoading, error, refetch } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+    });
+
+    const customers = data?.customers ?? [];
+
+    const totalCustomers = Number(data?.total_customers ?? customers.length);
+    const grandTotalPurchase = Number(data?.grand_total_purchase ?? 0);
+
+    const pageCount = Math.max(1, Math.ceil(totalCustomers / pageSize));
+
+    const pagedItems = useMemo(() => {
+        const start = currentPage * pageSize;
+        return customers.slice(start, start + pageSize);
+    }, [customers, currentPage]);
+
+    useEffect(() => {
+        if (currentPage > pageCount - 1) setCurrentPage(0);
+    }, [pageCount]);
+
+    const money = (n) => {
+        const x = Number(n ?? 0);
+        return `${x.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        })} EGP`;
+    };
+
+    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
+
+    const getCustomerName = (row) =>
+        row?.customer_name || row?.phone || `Customer #${row?.user_id ?? "-"}`;
+
+    const sortedByPurchase = useMemo(() => {
+        return [...customers].sort(
+            (a, b) => Number(b?.total_purchase ?? 0) - Number(a?.total_purchase ?? 0)
+        );
+    }, [customers]);
+
+    const sortedByOrders = useMemo(() => {
+        return [...customers].sort(
+            (a, b) => Number(b?.order_count ?? 0) - Number(a?.order_count ?? 0)
+        );
+    }, [customers]);
+
+    const totalOrders = useMemo(() => {
+        return customers.reduce(
+            (sum, c) => sum + Number(c?.order_count ?? 0),
+            0
+        );
+    }, [customers]);
+
+    const avgPurchasePerCustomer =
+        totalCustomers > 0 ? grandTotalPurchase / totalCustomers : 0;
+
+    const topCustomer = sortedByPurchase[0];
+    const highestOrdersCustomer = sortedByOrders[0];
+
+    const topCustomerShare =
+        grandTotalPurchase > 0
+            ? (Number(topCustomer?.total_purchase ?? 0) / grandTotalPurchase) * 100
+            : 0;
+
+    const tiles = useMemo(() => {
+        return [
+            {
+                key: "ranked-customers",
+                icon: "👥",
+                label: "Ranked customers",
+                value: formatNumber(totalCustomers),
+            },
+            {
+                key: "grand-total",
+                icon: "💰",
+                label: "Grand total purchase",
+                value: money(grandTotalPurchase),
+            },
+            {
+                key: "total-orders",
+                icon: "🧾",
+                label: "Total orders",
+                value: formatNumber(totalOrders),
+            },
+            {
+                key: "avg-purchase",
+                icon: "📊",
+                label: "Avg purchase / customer",
+                value: money(avgPurchasePerCustomer),
+            },
+            {
+                key: "top-customer",
+                icon: "🏆",
+                label: "Top customer",
+                value: getCustomerName(topCustomer),
+                sub: topCustomer
+                    ? money(topCustomer?.total_purchase ?? 0)
+                    : undefined,
+            },
+            {
+                key: "highest-orders",
+                icon: "📦",
+                label: "Highest orders",
+                value: getCustomerName(highestOrdersCustomer),
+                sub: highestOrdersCustomer
+                    ? `${formatNumber(highestOrdersCustomer?.order_count ?? 0)} orders`
+                    : undefined,
+            },
+            {
+                key: "top-customer-share",
+                icon: "🎯",
+                label: "Top customer share",
+                value: pct(topCustomerShare),
+                sub: getCustomerName(topCustomer),
+            },
+        ];
+    }, [customers]);
+
+    const top5Customers = useMemo(() => {
+        const topFive = [...sortedByPurchase].slice(0, 5);
+        const rest = [...sortedByPurchase].slice(5);
+
+        if (!rest.length) return topFive;
+
+        const othersPurchase = rest.reduce(
+            (sum, item) => sum + Number(item?.total_purchase ?? 0),
+            0
+        );
+
+        return [
+            ...topFive,
+            {
+                user_id: "others",
+                customer_name: "Others",
+                total_purchase: othersPurchase,
+            },
+        ];
+    }, [sortedByPurchase]);
+
+    const columns = useMemo(() => [
+        {
+            key: "rank",
+            label: "Rank",
+            center: true,
+            render: (row) => (
+                <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
+                    #{row?.rank ?? "-"}
+                </span>
+            ),
+        },
+        {
+            key: "customer_name",
+            label: "Customer",
+            render: (row) => getCustomerName(row),
+        },
+        {
+            key: "phone",
+            label: "Phone",
+            center: true,
+            render: (row) => row?.phone || "-",
+        },
+        {
+            key: "order_count",
+            label: "Orders",
+            center: true,
+            render: (row) =>
+                Number(row?.order_count ?? 0).toLocaleString("en-US"),
+        },
+        {
+            key: "total_purchase",
+            label: "Total Purchase",
+            center: true,
+            render: (row) => money(row?.total_purchase),
+        },
+        {
+            key: "pct_of_total",
+            label: "% of Total",
+            center: true,
+            render: (row) => {
+                const purchase = Number(row?.total_purchase ?? 0);
+                const share =
+                    grandTotalPurchase > 0
+                        ? (purchase / grandTotalPurchase) * 100
+                        : 0;
+                return pct(share);
+            },
+        },
+    ], [customers]);
+
+    const visibleColumns = useMemo(() => ({
+        rank: true,
+        customer_name: true,
+        phone: true,
+        order_count: true,
+        total_purchase: true,
+        pct_of_total: true,
+    }), []);
+
+    const exportConfig = useMemo(() => {
+        return buildExportFromColumns({
+            columns,
+            visibleColumns,
+            rows: customers,
+            ctx: { data },
+        });
+    }, [columns, visibleColumns, customers]);
+
+    const isDirty = useMemo(() => {
+        if (appliedFilters === null) return true;
+        return !areFiltersEqual(draftFilters, appliedFilters);
+    }, [draftFilters, appliedFilters]);
+
+    const handleApply = () => {
+        const next = normalizeFilters(draftFilters);
+        setAppliedFilters(next);
+        setCurrentPage(0);
+    };
+
+    const handleReset = () => {
+        const empty = {
+            dateFrom: "",
+            dateTo: "",
+            restaurantId: "",
+            areaId: "",
+            branchId: "",
+            limit: String(DEFAULT_FETCH_LIMIT),
+        };
+        setDraftFilters(empty);
+        setAppliedFilters(null);
+        setCurrentPage(0);
+    };
+
+    const hasData = hasApplied && !isLoading && !error && customers.length > 0;
+    const shouldShowIntro = !hasApplied;
+
+    return (
+        <>
+            <FilterRepots
+                exportConfig={{
+                    ...exportConfig,
+                    fileName: "top-customers",
+                }}
+                filters={draftFilters}
+                setFilters={setDraftFilters}
+                currentItems={customers}
+                onApply={handleApply}
+                onReset={handleReset}
+                applyDisabled={!isDirty}
+                applyLabel={appliedFilters === null ? "Load" : "Apply"}
+            />
+
+            {hasData && (
+                <>
+                    <ReportKpiRow tiles={tiles} />
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+                        <ReportHorizontalBarChartCard
+                            data={{ items: sortedByPurchase }}
+                            title="Top customers by purchase"
+                            metric="total_purchase"
+                            getLabel={getCustomerName}
+                            valueLabel="Total Purchase"
+                            height={320}
+                        />
+
+                        <ReportDonutCard
+                            data={{ items: top5Customers }}
+                            title="Purchase distribution (Top 5 + Others)"
+                            metric="total_purchase"
+                            getLabel={getCustomerName}
+                            height={320}
+                        />
+                    </div>
+                </>
+            )}
+
+            <div className="min-h-[260px] flex items-center justify-center">
+                {shouldShowIntro ? (
+                    <ApplyMessage />
+                ) : (
+                    <div className="w-full">
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && customers.length === 0}
+                            loadingMessage="Loading report"
+                            errorMessage="Failed to load report"
+                        >
+                            <TableCard
+                                columns={columns}
+                                visibleColumns={visibleColumns}
+                                currentItems={pagedItems}
+                            />
+                        </StatusHandler>
+                    </div>
+                )}
+            </div>
+
+            {hasData && (
+                <PaginationAllItems
+                    currentItems={pagedItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isLoading}
+                />
+            )}
+        </>
+    );
+}
+
+export default TopCustomersReport;
