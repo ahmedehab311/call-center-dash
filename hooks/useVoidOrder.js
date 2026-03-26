@@ -29,8 +29,6 @@ export function useVoidOrder({
     const [cartItems, setCartItems] = useState([]);
     const [loadingVoid, setLoadingVoid] = useState(false);
 
-    console.log("cartItems useVoidOrder", cartItems);
-    console.log("OrderDetailsItem", OrderDetailsItem);
 
     useEffect(() => {
         if (OrderDetailsItem?.length > 0) {

@@ -7,10 +7,12 @@ import { Lock, Unlock, EyeOff, Clock } from "lucide-react";
 import AuditLogSkeleton from "./auditLogSkeleton";
 import { UrlCompact } from "./components/uRLCompact";
 import AuditHeader from "./components/auditHeader";
+import AgentNameByUserId from "./components/agentNameByUserId";
 export default function OrderAuditLogsCardRQ({
     orderAudit,
     isLoadingOrderAudit,
-    errorOrderAudit,
+    errorOrderAudit, token,
+    apiBaseUrl,
 }) {
 
     const logs = Array.isArray(orderAudit) ? orderAudit : [];
@@ -32,13 +34,11 @@ export default function OrderAuditLogsCardRQ({
     };
 
     const prettyValue = (val) => {
-        // ✅ مش هنعرض null / undefined / ""
         if (val === null || val === undefined || val === "") return null;
 
         if (typeof val === "boolean") return val ? "true" : "false";
         if (typeof val === "number") return String(val);
 
-        // ✅ لو string: شيل underscores
         if (typeof val === "string") return val.replace(/_/g, " ");
 
         if (typeof val === "object") {
@@ -108,7 +108,63 @@ export default function OrderAuditLogsCardRQ({
             [logId]: { ...(prev[logId] || {}), pass, error: "" },
         }));
     };
+    const startRevealUser = (revealKey) => {
+        if (!revealKey) return;
 
+        setUserReveal((prev) => {
+            const current = prev[revealKey] || {};
+
+            if (current.loading || current.revealed) return prev;
+
+            return {
+                ...prev,
+                [revealKey]: {
+                    ...current,
+                    requested: true,
+                    loading: true,
+                    revealed: false,
+                    name: "",
+                    error: "",
+                },
+            };
+        });
+    };
+
+    const setUserLoading = (revealKey, loading) => {
+        setUserReveal((prev) => ({
+            ...prev,
+            [revealKey]: {
+                ...(prev[revealKey] || {}),
+                loading,
+            },
+        }));
+    };
+    const setUserLoaded = (revealKey, name) => {
+        setUserReveal((prev) => ({
+            ...prev,
+            [revealKey]: {
+                ...(prev[revealKey] || {}),
+                loading: false,
+                revealed: true,
+                requested: true,
+                name,
+                error: "",
+            },
+        }));
+    };
+
+    const setUserError = (revealKey) => {
+        setUserReveal((prev) => ({
+            ...prev,
+            [revealKey]: {
+                ...(prev[revealKey] || {}),
+                loading: false,
+                revealed: false,
+                requested: false,
+                error: "Failed to load",
+            },
+        }));
+    };
     const unlockUrl = (logId) => {
         const pass = urlState?.[logId]?.pass || "";
         // if (pass !== "1234") {
@@ -152,7 +208,16 @@ export default function OrderAuditLogsCardRQ({
                     !errorOrderAudit &&
                     logs.map((log) => {
                         const userId = log?.user_id;
-                        const userState = userReveal?.[userId] || { revealed: false, loading: false, info: null };
+                        // const userState = userReveal?.[userId] || { revealed: false, loading: false, info: null };
+                        const revealKey = log?.id;
+
+                        const userState = userReveal?.[revealKey] || {
+                            requested: false,
+                            revealed: false,
+                            loading: false,
+                            name: "",
+                            error: "",
+                        };
 
                         const oldPairs = toPairs(log?.old_values);
                         const newPairs = toPairs(log?.new_values);
@@ -184,36 +249,63 @@ export default function OrderAuditLogsCardRQ({
                                 {userId ? (
                                     <div className="mt-2 text-xs">
                                         <div className="flex w-full items-center gap-2">
-
                                             <div className="flex items-center gap-1 min-w-0">
                                                 <span>Action By:</span>
+
                                                 <span className={userState.revealed ? "" : "blur-sm select-none"}>
-                                                    {userId}
+                                                    {userState.revealed ? userState.name : userId}
                                                 </span>
+
+                                                {userState.loading && (
+                                                    <span className="inline-flex items-center gap-1 text-[10px] text-slate-400">
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-current animate-bounce [animation-delay:-0.3s]" />
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-current animate-bounce [animation-delay:-0.15s]" />
+                                                        <span className="h-1.5 w-1.5 rounded-full bg-current animate-bounce" />
+                                                    </span>
+                                                )}
                                             </div>
 
-                                            <button
-                                                variant="secondary"
-                                                size="sm"
-                                                className="h-7 w-7 p-0 "
-                                                onClick={async () => {
-                                                    if (!userState?.info) await handleUnlockUser(userId);
-                                                    toggleUserBlur(userId);
-                                                }}
-                                                disabled={userState.loading}
-                                                title={userState.revealed ? "Lock" : "Unlock"}
-                                            >
-                                                {userState.revealed ? (
-                                                    <Unlock className="h-4 w-4 text-gray-500 dark:text-gray-300" />
-                                                ) : (
+                                            {!userState.revealed && (
+                                                <button
+                                                    type="button"
+                                                    className="h-7 w-7 p-0 inline-flex items-center justify-center"
+                                                    onClick={() => startRevealUser(revealKey)}
+                                                    disabled={userState.loading}
+                                                    title="Unlock"
+                                                >
                                                     <Lock className="h-4 w-4 text-gray-500 dark:text-gray-300" />
-                                                )}
-                                            </button>
+                                                </button>
+                                            )}
 
+                                            {userState.revealed && (
+                                                <span
+                                                    className="h-7 w-7 inline-flex items-center justify-center"
+                                                    title="Loaded"
+                                                >
+                                                    <Unlock className="h-4 w-4 text-emerald-500" />
+                                                </span>
+                                            )}
                                         </div>
+
+                                        {userState.requested && !userState.revealed && (
+                                            <AgentNameByUserId
+                                                key={revealKey}
+                                                token={token}
+                                                apiBaseUrl={apiBaseUrl}
+                                                userId={userId}
+                                                onLoadingChange={(loading) => setUserLoading(revealKey, loading)}
+                                                onLoaded={(name) => setUserLoaded(revealKey, name)}
+                                                onError={() => setUserError(revealKey)}
+                                            />
+                                        )}
+
+                                        {userState.error && (
+                                            <div className="mt-1 text-[10px] text-rose-400">
+                                                {userState.error}
+                                            </div>
+                                        )}
                                     </div>
                                 ) : null}
-
                                 {(showOld || showNew) && <Separator className="my-2 bg-slate-700/40" />}
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -242,17 +334,17 @@ export default function OrderAuditLogsCardRQ({
                                         <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2">
                                             <div className="text-[11px]  mb-1">New</div>
                                             <div className="max-h-28 overflow-auto space-y-1 pr-1">
-                                              {newPairs.map(([k, v]) => {
-    const pv = prettyValue(v);
-    if (pv === null) return null; // احتياط
+                                                {newPairs.map(([k, v]) => {
+                                                    const pv = prettyValue(v);
+                                                    if (pv === null) return null; // احتياط
 
-    return (
-        <div key={k} className="flex items-start justify-between gap-2 text-xs">
-            <span className="truncate">{prettyKey(k)}</span>
-            <span className="text-right break-words max-w-[60%]">{pv}</span>
-        </div>
-    );
-})}
+                                                    return (
+                                                        <div key={k} className="flex items-start justify-between gap-2 text-xs">
+                                                            <span className="truncate">{prettyKey(k)}</span>
+                                                            <span className="text-right break-words max-w-[60%]">{pv}</span>
+                                                        </div>
+                                                    );
+                                                })}
                                             </div>
                                         </div>
                                     )}

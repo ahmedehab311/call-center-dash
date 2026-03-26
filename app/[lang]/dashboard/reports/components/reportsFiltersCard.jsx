@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useRestaurants, useAreasFetch, useBranchesFetch } from "@/hooks/fetchData/callcenter/index";
+import { useRestaurants, useAreasFetch, useBranches } from "@/hooks/fetchData/callcenter/index";
 import Select from "react-select";
 import { Card } from "@/components/ui/card";
 import { selectStyles } from '@/lib/utils';
@@ -7,6 +7,11 @@ import { useThemeColor } from '@/hooks/useThemeColor';
 import ReportsExport from './reportsExport';
 import DateRangeTimePicker from './dateRangeTimePicker';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/provider/TokenContext';
+import { useSubdomin } from '@/provider/SubdomainContext';
+import Cookies from "js-cookie"
+import { useSections } from '../../sections/apisSection';
+
   function FilterRepots({
     filters,
     setFilters,
@@ -17,6 +22,10 @@ import { Button } from '@/components/ui/button';
     exportConfig
   }) {
     const { theme, color } = useThemeColor();
+     const { apiBaseUrl } = useSubdomin();
+  const { token } = useAuth();
+
+const systemName = Cookies.get("system_name") || ""
     const showDate = enabledFilters.includes("date");
     const showRestaurant = enabledFilters.includes("restaurant");
     const showArea = enabledFilters.includes("area");
@@ -48,14 +57,19 @@ import { Button } from '@/components/ui/button';
       error: areasError,
     } = useAreasFetch();
 
-    const {
-      branchOptions,
-      isLoading: isLoadingBranches,
-      error: branchesError,
-    } = useBranchesFetch({
-      restaurantId: filters.restaurantId,
-      areaId: filters.areaId,
-    });
+
+  const {
+    data: Branches,
+     isLoading: isLoadingBranches,
+   error: branchesError,
+    refetch,
+  } = useSections(token, apiBaseUrl, "branches", filters.restaurantId, filters.areaId);
+console.log("Branches", Branches);
+
+      const branchOptions = Branches?.map((b) => ({
+    value: b.id,
+    label: b.name_en || b.name_ar || b.name || `Branch #${b.id}`,
+  }));
     const selectedRestaurant = useMemo(() => {
       return (
         restaurantOptions.find((o) => String(o.value) === String(filters.restaurantId)) || null
@@ -65,11 +79,13 @@ import { Button } from '@/components/ui/button';
     const selectedArea = useMemo(() => {
       return areaOptions.find((o) => String(o.value) === String(filters.areaId)) || null;
     }, [areaOptions, filters.areaId]);
-
-    const selectedBranch = useMemo(() => {
-      return branchOptions.find((o) => String(o.value) === String(filters.branchId)) || null;
-    }, [branchOptions, filters.branchId]);
-
+const selectedBranch = useMemo(() => {
+  return (
+    (branchOptions || []).find(
+      (o) => String(o.value) === String(filters.branchId)
+    ) || null
+  );
+}, [branchOptions, filters.branchId]);
     const selectedLimit = useMemo(() => {
       return (
         limitOptions.find((o) => String(o.value) === String(filters.limit)) || null
@@ -132,7 +148,7 @@ import { Button } from '@/components/ui/button';
 
     // console.log('restaurantOptions',restaurantOptions);
     // console.log('areaOptions',areaOptions);
-    console.log('branchOptions',branchOptions);
+    // console.log('branchOptions',branchOptions);
     return (
       <Card className="mb-4 p-2">
         <div
@@ -169,12 +185,13 @@ import { Button } from '@/components/ui/button';
   {showBranch && (
             <div>
               <Select
-                options={branchOptions}
+                // options={branchOptions}
+                options={isLoadingBranches ? [] : branchOptions}
                 value={selectedBranch}
                 isLoading={isLoadingBranches}
-                isDisabled={!filters.restaurantId}
+                // isDisabled={!filters.restaurantId}
                 isClearable
-                placeholder="Select Restaurant first"
+                placeholder="All Branches"
                 onChange={handleBranchChange}
                 styles={selectStyles(theme, color)}
               />

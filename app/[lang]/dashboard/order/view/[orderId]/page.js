@@ -115,18 +115,19 @@ export default function OrderViewPage({ params }) {
     refetchOnReconnect: true,
   });
   // console.log("orderorderId", orderorderId)
+
   const {
     data: orderAudit,
     isLoading: isLoadingOrderAudit,
     error: errorOrderAudit,
     refetch: refetchOrderAudit,
   } = useOneSectionById(token, apiBaseUrl, "order-audit-trail", orderorderId);
-  // console.log("orderAudit", orderAudit)
+
   const { handleInvalidToken } = useSession();
 
   if (errorViewOrder?.message === "Invalid token") {
     handleInvalidToken();
-  }
+  } 
   useEffect(() => {
     if (ViewOrder) {
       setOrder(ViewOrder);
@@ -209,9 +210,7 @@ export default function OrderViewPage({ params }) {
     }
   }, [DeliveryOptions, OrderDetails?.delivery?.delivery_id]);
 
-  // 👇 كود موحد ومرن بين الحالتين
   useEffect(() => {
-    // الحالة 1️⃣: لو الشكوى اتقفلت (بقت resolved)
     if (pendingComplaintStatus && complaintData?.status !== "open") {
       const applyPendingStatus = async () => {
         try {
@@ -235,7 +234,6 @@ export default function OrderViewPage({ params }) {
           console.error("Error applying pending complaint status:", error);
           toast.error("Failed to apply pending status. Please try again.");
         } finally {
-          // فقط بعد محاولة التنفيذ نحذفها
           setPendingComplaintStatus(null);
         }
       };
@@ -243,7 +241,6 @@ export default function OrderViewPage({ params }) {
       applyPendingStatus();
     }
 
-    // الحالة 2️⃣: لو اتقفل الديالوج ولسه الشكوى مفتوحة → نحذف المؤقت
     if (!showDialog && pendingComplaintStatus && complaintData?.status === "open") {
       console.log("Dialog closed while complaint still open → clearing pendingComplaintStatus");
       setPendingComplaintStatus(null);
@@ -257,58 +254,7 @@ export default function OrderViewPage({ params }) {
     }
   }, [showDialog, pendingComplaintStatus, complaintData?.status])
 
-  // const handleChangeStatus = async (selected) => {
-  //   if (selected.value === selectedStatus?.value) {
-  //     return;
-  //   }
-
-
-  //   if (selected.value === "In-way" && !selectedDelivery) {
-  //     setPendingStatus(selected)
-  //     toast.error("Please choose a dispatcher first")
-  //     dispatcherRef.current?.focus()
-  //     dispatcherRef.current?.openMenu()
-  //     return
-  //   }
-
-  //   if ((selected.value === 'Rejected' || selected.value === 'Canceled' || selected.value === "Delivered") && complaintData?.status === "open") {
-  //     setPendingComplaintStatus(selected)
-  //     toast.error("Please close the open complaint first");
-  //     setShowDialog(true)
-  //     return;
-  //   }
-  //   if (pendingComplaintStatus) {
-
-  //     setSelectedStatus(pendingComplaintStatus.value);
-  //   }
-  //   setSelectedStatus(selected);
-
-  //   try {
-  //     const response = await updateStatusOrder(
-  //       apiBaseUrl,
-  //       token,
-  //       orderId,
-  //       selected.value
-  //     );
-  //     response.data;
-
-  //     if (response) {
-  //       toast.success(response.data.data.message);
-  //       refetchViewOrder();
-  //       // console.log("selectedStatus.value",selectedStatus.value);
-
-  //     } else {
-  //       toast.error("Something went wrong");
-  //     }
-
-  //   } catch (error) {
-  //     console.error("Error updating user Status:", error);
-  //     toast.error("Failed to update address. Please try again.");
-  //   }
-  // };
-
   const handleChangeStatus = async (selected, force = false) => {
-    // console.log("🔹 handleChangeStatus called with:", { selected, force, complaintStatus: complaintData?.status });
 
     if (selected.value === selectedStatus?.value) return;
 
@@ -452,7 +398,8 @@ export default function OrderViewPage({ params }) {
           {/* <Card title="Order Info" className="p-2 shadow-sm rounded-2xl">
               <TransactionsForOrder />
             </Card> */}
-          <OrderAudit orderAudit={orderAudit} isLoadingOrderAudit={isLoadingOrderAudit} errorOrderAudit={errorOrderAudit} refetchOrderAudit={refetchOrderAudit} />
+          <OrderAudit orderAudit={orderAudit} isLoadingOrderAudit={isLoadingOrderAudit} errorOrderAudit={errorOrderAudit} refetchOrderAudit={refetchOrderAudit}   token={token}
+  apiBaseUrl={apiBaseUrl} />
         </div>
         <div className="md:w-1/2 w-full flex flex-col gap-4">
 

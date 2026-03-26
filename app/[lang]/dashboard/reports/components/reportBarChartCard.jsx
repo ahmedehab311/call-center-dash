@@ -271,12 +271,18 @@ export default function ReportHorizontalBarChartCard({
               axisLine={{ stroke: axisColor, opacity: 0.4 }}
               tickLine={{ stroke: axisColor, opacity: 0.4 }}
             />
-            <Tooltip
-              formatter={(v) => [v, valueLabel]}
-              labelFormatter={(label, payload) =>
-                payload?.[0]?.payload?.fullName || tooltipLabel || label
-              }
-            />
+         <Tooltip
+  formatter={(v) => [
+    Number(v ?? 0).toLocaleString("de-DE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }),
+    valueLabel,
+  ]}
+  labelFormatter={(label, payload) =>
+    payload?.[0]?.payload?.fullName || tooltipLabel || label
+  }
+/>
             <Bar dataKey="value" fill="hsl(var(--primary))" radius={[8, 8, 8, 8]} />
           </BarChart>
         </ResponsiveContainer>

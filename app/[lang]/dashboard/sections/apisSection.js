@@ -5,21 +5,72 @@ import Cookies from "js-cookie"
 const systemName = Cookies.get("system_name") || ""
 
 
-export const fetchAllSections = async (token, apiBaseUrl, name) => {
+// export const fetchAllSections = async (token, apiBaseUrl, name) => {
+//   try {
+//     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+//     const response = await fetch(
+//       `/api/sections?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`, {
+//       cache: "no-store",
+//       headers: {
+//         "Cache-Control": "no-store, no-cache, must-revalidate",
+//         Pragma: "no-cache",
+//         Expires: "0",
+//       },
+//     }
+//     )
+//     const data = await response.json();
+//     // console.log("sections", sections);
+
+//     const message = data?.message;
+//     if (
+//       typeof message === "string" &&
+//       message.toLowerCase().includes("invalid token")
+//     ) {
+//       throw new Error("Invalid token");
+//     }
+
+//     const payload = data.response?.data;
+//     if (payload && typeof payload === "object" && payload.data !== undefined) {
+//       return payload.data;
+//     }
+
+//     return payload;
+//   } catch (error) {
+//     console.error("Error fetching section:", error);
+//     throw error;
+//   }
+// };
+export const fetchAllSections = async (
+  token,
+  apiBaseUrl,
+  name,
+  restaurantId,
+  areaId,
+  systemName
+) => {
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
-    const response = await fetch(
-      `/api/sections?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`, {
+
+    let url = `/api/sections?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`;
+
+    if (restaurantId) {
+      url += `&restaurantId=${restaurantId}`;
+    }
+
+    if (areaId) {
+      url += `&areaId=${areaId}`;
+    }
+
+    const response = await fetch(url, {
       cache: "no-store",
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate",
         Pragma: "no-cache",
         Expires: "0",
       },
-    }
-    )
+    });
+
     const data = await response.json();
-    // console.log("sections", sections);
 
     const message = data?.message;
     if (
@@ -41,11 +92,10 @@ export const fetchAllSections = async (token, apiBaseUrl, name) => {
   }
 };
 
-
-export const useSections = (token, apiBaseUrl, name) =>
+export const useSections = (token, apiBaseUrl, name, restaurantId, areaId) =>
   useQuery({
-    queryKey: ["SectionList", name, apiBaseUrl, token],
-    queryFn: () => fetchAllSections(token, apiBaseUrl, name),
+    queryKey: ["SectionList", name, apiBaseUrl, token, restaurantId, areaId],
+    queryFn: () => fetchAllSections(token, apiBaseUrl, name, restaurantId, areaId, systemName),
     enabled: !!token && !!name && !!apiBaseUrl,
     cacheTime: 0,
     staleTime: 0,

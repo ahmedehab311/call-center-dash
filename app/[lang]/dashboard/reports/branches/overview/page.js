@@ -48,7 +48,7 @@ function BranchOverviewReport() {
 
     const money = (n) => {
         const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
+        return `${x.toLocaleString("de-DE", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         })} EGP`;
@@ -319,8 +319,13 @@ function BranchOverviewReport() {
                                                 valueLabel="Total Sales"
                                                 footer="* Sorted by total sales"
                                                 height={340}
+                                                valueFormatter={(v) =>
+                                                    Number(v ?? 0).toLocaleString("de-DE", {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    })
+                                                }
                                             />
-
                                             <ReportVerticalBarChartCard
                                                 data={{ items: sortedByOrders }}
                                                 title="Orders by branch"
@@ -334,12 +339,17 @@ function BranchOverviewReport() {
 
                                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                                             <ReportDonutCard
-                                                data={{ items: salesContributionItems }}
+                                                data={{ items: sortedBySales }}
                                                 title="Sales distribution by branch"
                                                 metric="total_sales"
                                                 getLabel={getBranchName}
                                                 footer="* Top 5 branches + Others"
-                                                height={340}
+                                                valueFormatter={(v) =>
+                                                    Number(v ?? 0).toLocaleString("de-DE", {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2,
+                                                    })
+                                                }
                                             />
 
                                             <ReportScatterBubbleChartCard

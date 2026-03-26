@@ -37,6 +37,7 @@ export const fetchBranches = async (restaurantId, area, token, apiBaseUrl) => {
   }
 };
 
+
 export const fetchMenu = async (restaurantId, priceList, token, apiBaseUrl) => {
   try {
     const response = await axios.get(

@@ -1,3 +1,6 @@
+// import { useBranches } from "./useBranch";
+
 export { useRestaurants } from "./useRestaurant";
 export { useAreasFetch } from "./useArea";
-export { useBranchesFetch } from "./useBranch";
+export { useBranches } from "./useBranch";
+// export useBranches

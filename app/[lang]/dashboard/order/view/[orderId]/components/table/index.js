@@ -31,6 +31,9 @@ export default function TableBasic({ OrderDetailsItem, loadingOrders }) {
                                     {item?.info?.size_en || item?.name?.item_name}
                                 </TableCell>
                  <TableCell className="text-center">{item?.special || "—"}</TableCell>
+                                {/* <TableCell>
+                                    {parseFloat(item?.info?.price?.price|| 0).toFixed(2)}
+                                </TableCell> */}
                                 <TableCell>
                                     {parseFloat(item?.sub_total || 0).toFixed(2)}
                                 </TableCell>
