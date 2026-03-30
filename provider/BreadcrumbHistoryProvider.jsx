@@ -20,8 +20,15 @@ export const BreadcrumbHistoryProvider = ({ children }) => {
     "/en/dashboard/restaurants",
     "/en/dashboard/gift-cards",
     "/en/dashboard/complaints",
+    "/en/dashboard/reports",
   ];
+const shouldReset = (pathname) => {
+  if (resetPaths.includes(pathname)) return true;
 
+  if (pathname.startsWith("/en/dashboard/reports/")) return true;
+
+  return false;
+};
   const formatLabel = (path) => {
     if (!path) return '';
     const parts = path.split('/').filter(Boolean);
@@ -56,7 +63,7 @@ export const BreadcrumbHistoryProvider = ({ children }) => {
 
     setBreadcrumbsList((prev) => {
 
-      if (resetPaths.includes(pathname)) {
+      if (shouldReset(pathname)) {
         const newList = [
           { label: formatLabel(pathname), path: pathname },
         ];

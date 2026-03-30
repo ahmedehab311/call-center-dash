@@ -22,7 +22,17 @@ const NestedSubMenu = ({
 }) => {
   const pathname = usePathname();
   const locationName = getDynamicPath(pathname);
+const isSubItemActive = (subItem) => {
+  if (Array.isArray(subItem?.multi_menu) && subItem.multi_menu.length > 0) {
+    return subItem.multi_menu.some((m) => getDynamicPath(m.href) === locationName);
+  }
 
+  if (typeof subItem?.href === "string" && subItem.href) {
+    return getDynamicPath(subItem.href) === locationName;
+  }
+
+  return false;
+};
   return (
     <Collapsible open={activeSubmenu === index}>
       <CollapsibleContent className="CollapsibleContent">
@@ -35,7 +45,7 @@ const NestedSubMenu = ({
                   "block pl-9 first:pt-4 last:pb-4 relative before:absolute first:before:top-4 before:top-0 before:left-4 before:w-[3px]",
                   {
                     "before:bg-primary first:before:h-[calc(100%-16px)] before:h-full":
-                      isLocationMatch(subItem.href, locationName)
+                     isSubItemActive(subItem)
                       ,
                   }
                 )}

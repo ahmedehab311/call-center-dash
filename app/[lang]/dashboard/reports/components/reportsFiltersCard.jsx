@@ -12,32 +12,32 @@ import { useSubdomin } from '@/provider/SubdomainContext';
 import Cookies from "js-cookie"
 import { useSections } from '../../sections/apisSection';
 
-  function FilterRepots({
-    filters,
-    setFilters,
-    enabledFilters = ["date", "restaurant", "area", "branch", "limit"],
-    onApply = null,
-    onReset = null,
-    applyDisabled = false,
-    exportConfig
-  }) {
-    const { theme, color } = useThemeColor();
-     const { apiBaseUrl } = useSubdomin();
+function FilterRepots({
+  filters,
+  setFilters,
+  enabledFilters = ["date", "restaurant", "area", "branch", "limit"],
+  onApply = null,
+  onReset = null,
+  applyDisabled = false,
+  exportConfig
+}) {
+  const { theme, color } = useThemeColor();
+  const { apiBaseUrl } = useSubdomin();
   const { token } = useAuth();
 
-const systemName = Cookies.get("system_name") || ""
-    const showDate = enabledFilters.includes("date");
-    const showRestaurant = enabledFilters.includes("restaurant");
-    const showArea = enabledFilters.includes("area");
-    const showBranch = enabledFilters.includes("branch");
-    const showLimit = enabledFilters.includes("limit");
+  const systemName = Cookies.get("system_name") || ""
+  const showDate = enabledFilters.includes("date");
+  const showRestaurant = enabledFilters.includes("restaurant");
+  const showArea = enabledFilters.includes("area");
+  const showBranch = enabledFilters.includes("branch");
+  const showLimit = enabledFilters.includes("limit");
 
-    const limitOptions = [
-      { value: 10, label: "10" },
-      { value: 30, label: "30" },
-      { value: 50, label: "50" },
-      { value: 100, label: "100" },
-    ];
+  const limitOptions = [
+    { value: 10, label: "10" },
+    { value: 30, label: "30" },
+    { value: 50, label: "50" },
+    { value: 100, label: "100" },
+  ];
   const visibleFiltersCount = [
     showDate,
     showRestaurant,
@@ -45,221 +45,241 @@ const systemName = Cookies.get("system_name") || ""
     showBranch,
     showLimit,
   ].filter(Boolean).length;
-    const {
-      restaurantOptions,
-      isLoading: isLoadingRestaurants,
-      error: restaurantsError,
-    } = useRestaurants();
+  const {
+    restaurantOptions,
+    isLoading: isLoadingRestaurants,
+    error: restaurantsError,
+  } = useRestaurants();
 
-    const {
-      areaOptions,
-      isLoading: isLoadingAreas,
-      error: areasError,
-    } = useAreasFetch();
+  const {
+    areaOptions,
+    isLoading: isLoadingAreas,
+    error: areasError,
+  } = useAreasFetch();
 
 
   const {
     data: Branches,
-     isLoading: isLoadingBranches,
-   error: branchesError,
+    isLoading: isLoadingBranches,
+    error: branchesError,
     refetch,
   } = useSections(token, apiBaseUrl, "branches", filters.restaurantId, filters.areaId);
-console.log("Branches", Branches);
+  console.log("Branches", Branches);
 
-      const branchOptions = Branches?.map((b) => ({
+  const branchOptions = Branches?.map((b) => ({
     value: b.id,
     label: b.name_en || b.name_ar || b.name || `Branch #${b.id}`,
   }));
-    const selectedRestaurant = useMemo(() => {
-      return (
-        restaurantOptions.find((o) => String(o.value) === String(filters.restaurantId)) || null
-      );
-    }, [restaurantOptions, filters.restaurantId]);
-
-    const selectedArea = useMemo(() => {
-      return areaOptions.find((o) => String(o.value) === String(filters.areaId)) || null;
-    }, [areaOptions, filters.areaId]);
-const selectedBranch = useMemo(() => {
-  return (
-    (branchOptions || []).find(
-      (o) => String(o.value) === String(filters.branchId)
-    ) || null
-  );
-}, [branchOptions, filters.branchId]);
-    const selectedLimit = useMemo(() => {
-      return (
-        limitOptions.find((o) => String(o.value) === String(filters.limit)) || null
-      );
-    }, [limitOptions, filters.limit]);
-
-    const handleLimitChange = (opt) => {
-      const limit = opt?.value ? String(opt.value) : "";
-      setFilters((prev) => ({
-        ...prev,
-        limit,
-      }));
-    };
-
-    const handleRestaurantChange = (opt) => {
-      const restaurantId = opt?.value ? String(opt.value) : "";
-
-      setFilters((prev) => ({
-        ...prev,
-        restaurantId,
-        areaId: "",
-        branchId: "",
-      }));
-    };
-
-    const handleAreaChange = (opt) => {
-      const areaId = opt?.value ? String(opt.value) : "";
-
-      setFilters((prev) => ({
-        ...prev,
-        areaId,
-        branchId: "",
-      }));
-    };
-
-    const handleBranchChange = (opt) => {
-      const branchId = opt?.value ? String(opt.value) : "";
-
-      setFilters((prev) => ({
-        ...prev,
-        branchId,
-      }));
-    };
-
-
-    const handleReset = () => {
-      setFilters((prev) => ({
-        ...prev,
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-        limit: "",
-      }));
-      onReset?.();
-    };
-
-    const hasLookupError = !!restaurantsError || !!areasError || !!branchesError;
-
-    // console.log('restaurantOptions',restaurantOptions);
-    // console.log('areaOptions',areaOptions);
-    // console.log('branchOptions',branchOptions);
+  const selectedBranchData = useMemo(() => {
     return (
-      <Card className="mb-4 p-2">
-        <div
-    className="grid grid-cols-1 gap-3 md:[grid-template-columns:repeat(var(--filters-cols),minmax(0,1fr))]"
-    style={{ "--filters-cols": visibleFiltersCount }}
-  >
-          {showDate && (
-            <DateRangeTimePicker
-              theme={theme}
-              value={{ dateFrom: filters.dateFrom, dateTo: filters.dateTo }}
-              onChange={({ dateFrom, dateTo }) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  dateFrom,
-                  dateTo,
-                }));
-              }}
-            />
-          )}
+      (Branches || []).find(
+        (b) => String(b.id) === String(filters.branchId)
+      ) || null
+    );
+  }, [Branches, filters.branchId]);
+  const displayedAreaOptions = useMemo(() => {
+    if (selectedBranchData?.areas?.length) {
+      return selectedBranchData.areas.map((a) => ({
+        value: a.id,
+        label: a.name_en || a.name_ar || a.name || `Area #${a.id}`,
+      }));
+    }
 
-          {showRestaurant && (
-            <div>
-              <Select
-                options={restaurantOptions}
-                value={selectedRestaurant}
-                isLoading={isLoadingRestaurants}
-                isClearable
-                placeholder="All Restaurants"
-                onChange={handleRestaurantChange}
-                styles={selectStyles(theme, color)}
-              />
-            </div>
-          )}
-  {showBranch && (
-            <div>
-              <Select
-                // options={branchOptions}
-                options={isLoadingBranches ? [] : branchOptions}
-                value={selectedBranch}
-                isLoading={isLoadingBranches}
-                // isDisabled={!filters.restaurantId}
-                isClearable
-                placeholder="All Branches"
-                onChange={handleBranchChange}
-                styles={selectStyles(theme, color)}
-              />
-            </div>
-          )}
+    return areaOptions;
+  }, [selectedBranchData, areaOptions]);
+  const selectedRestaurant = useMemo(() => {
+    return (
+      restaurantOptions.find((o) => String(o.value) === String(filters.restaurantId)) || null
+    );
+  }, [restaurantOptions, filters.restaurantId]);
+
+  const selectedArea = useMemo(() => {
+    return (
+      displayedAreaOptions.find((o) => String(o.value) === String(filters.areaId)) || null
+    );
+  }, [displayedAreaOptions, filters.areaId]);
+  const selectedBranch = useMemo(() => {
+    return (
+      (branchOptions || []).find(
+        (o) => String(o.value) === String(filters.branchId)
+      ) || null
+    );
+  }, [branchOptions, filters.branchId]);
+  const selectedLimit = useMemo(() => {
+    return (
+      limitOptions.find((o) => String(o.value) === String(filters.limit)) || null
+    );
+  }, [limitOptions, filters.limit]);
+
+  const handleLimitChange = (opt) => {
+    const limit = opt?.value ? String(opt.value) : "";
+    setFilters((prev) => ({
+      ...prev,
+      limit,
+    }));
+  };
+
+  const handleRestaurantChange = (opt) => {
+    const restaurantId = opt?.value ? String(opt.value) : "";
+
+    setFilters((prev) => ({
+      ...prev,
+      restaurantId,
+      areaId: "",
+      branchId: "",
+    }));
+  };
+
+  const handleAreaChange = (opt) => {
+    const areaId = opt?.value ? String(opt.value) : "";
+
+    setFilters((prev) => ({
+      ...prev,
+      areaId,
+      branchId: "",
+    }));
+  };
+
+  const handleBranchChange = (opt) => {
+    const branchId = opt?.value ? String(opt.value) : "";
+
+    setFilters((prev) => ({
+      ...prev,
+      branchId,
+       areaId: "",
+    }));
+  };
+
+
+  const handleReset = () => {
+    setFilters((prev) => ({
+      ...prev,
+      dateFrom: "",
+      dateTo: "",
+      restaurantId: "",
+      areaId: "",
+      branchId: "",
+      limit: "",
+    }));
+    onReset?.();
+  };
+
+  const hasLookupError = !!restaurantsError || !!areasError || !!branchesError;
+
+  // console.log('restaurantOptions',restaurantOptions);
+  // console.log('areaOptions',areaOptions);
+  // console.log('branchOptions',branchOptions);
+  return (
+    <Card className="mb-4 p-2">
+      <div
+        className="grid grid-cols-1 gap-3 md:[grid-template-columns:repeat(var(--filters-cols),minmax(0,1fr))]"
+        style={{ "--filters-cols": visibleFiltersCount }}
+      >
+        {showDate && (
+          <DateRangeTimePicker
+            theme={theme}
+            value={{ dateFrom: filters.dateFrom, dateTo: filters.dateTo }}
+            onChange={({ dateFrom, dateTo }) => {
+              setFilters((prev) => ({
+                ...prev,
+                dateFrom,
+                dateTo,
+              }));
+            }}
+          />
+        )}
+
+        {showRestaurant && (
           <div>
             <Select
-              options={areaOptions}
-              value={selectedArea}
-              isLoading={isLoadingAreas}
+              options={restaurantOptions}
+              value={selectedRestaurant}
+              isLoading={isLoadingRestaurants}
               isClearable
-              placeholder="All Areas"
-              onChange={handleAreaChange}
+              placeholder="All Restaurants"
+              onChange={handleRestaurantChange}
               styles={selectStyles(theme, color)}
             />
-
           </div>
+        )}
+        {showBranch && (
+          <div>
+            <Select
+              // options={branchOptions}
+              options={isLoadingBranches ? [] : branchOptions}
+              value={selectedBranch}
+              isLoading={isLoadingBranches}
+              // isDisabled={!filters.restaurantId}
+              isClearable
+              placeholder="All Branches"
+              onChange={handleBranchChange}
+              styles={selectStyles(theme, color)}
+            />
+          </div>
+        )}
+        <div>
+          <Select
+            options={displayedAreaOptions}
+            value={selectedArea}
+            isLoading={isLoadingAreas}
+            isClearable
+            placeholder="All Areas"
+            onChange={handleAreaChange}
+            styles={selectStyles(theme, color)}
+          />
 
-        
-
-          {showLimit && (
-            <div>
-              <Select
-                options={limitOptions}
-                value={selectedLimit}
-                isClearable
-                placeholder="Limit"
-                onChange={handleLimitChange}
-                styles={selectStyles(theme, color)}
-              />
-            </div>
-          )}
         </div>
 
-  <div className="flex items-center justify-between mt-3">
-    {exportConfig ? (
-      <ReportsExport
-        rows={exportConfig.rows}
-        fileName={exportConfig.fileName || "report"}
-        headers={exportConfig.headers}
-        mapRow={exportConfig.mapRow}
-      />
-    ) : (
-      <div />
-    )}
 
-    <div className="text-xs">
-      {hasLookupError ? "Error looking up data" : ""}
-    </div>
 
-    <div className="flex gap-2">
-      <Button  color="destructive" variant="outline" onClick={handleReset}>
-        Reset
-      </Button>
+        {showLimit && (
+          <div>
+            <Select
+              options={limitOptions}
+              value={selectedLimit}
+              isClearable
+              placeholder="Limit"
+              onChange={handleLimitChange}
+              styles={selectStyles(theme, color)}
+            />
+          </div>
+        )}
+      </div>
 
-      {typeof onApply === "function" && (
-        <Button
-          type="button"
-          disabled={applyDisabled}
-          onClick={() => onApply(filters)}
-        >
-         Apply
-        </Button>
-      )}
-    </div>
-  </div>
-      </Card>
-    )
-  }
+      <div className="flex items-center justify-between mt-3">
+        {exportConfig ? (
+          <ReportsExport
+            rows={exportConfig.rows}
+            fileName={exportConfig.fileName || "report"}
+            headers={exportConfig.headers}
+            mapRow={exportConfig.mapRow}
+          />
+        ) : (
+          <div />
+        )}
+
+        <div className="text-xs">
+          {hasLookupError ? "Error looking up data" : ""}
+        </div>
+
+        <div className="flex gap-2">
+          <Button color="destructive" variant="outline" onClick={handleReset}>
+            Reset
+          </Button>
+
+          {typeof onApply === "function" && (
+            <Button
+              type="button"
+              disabled={applyDisabled}
+              onClick={() => onApply(filters)}
+            >
+              Apply
+            </Button>
+          )}
+        </div>
+      </div>
+    </Card>
+  )
+}
 
 export default FilterRepots

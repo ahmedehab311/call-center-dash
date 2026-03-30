@@ -31,13 +31,6 @@ const didInitRef = React.useRef(false);
     const pathname = usePathname();
     const locationName = getDynamicPath(pathname);
 
-    // const toggleSubmenu = (i) => {
-    //   if (activeSubmenu === i) {
-    //     setActiveSubmenu(null);
-    //   } else {
-    //     setActiveSubmenu(i);
-    //   }
-    // };
 const toggleSubmenu = (i) => {
   setActiveSubmenu((prev) => (prev === i ? null : i));
 };
@@ -48,24 +41,9 @@ const toggleSubmenu = (i) => {
         setMultiMenu(subIndex);
       }
     };
-    // const initializeMenuState = useCallback(() => {
-    //   let subMenuIndex = null;
-    //   let multiMenuIndex = null;
-    //   menus.forEach((item, i) => {
-    //     if (item?.child) {
-    //       item.child.forEach((childItem, j) => {
-    //         if (isLocationMatch(childItem.href, locationName)) {
-    //           subMenuIndex = i;
-    //           multiMenuIndex = j;
-    //         }
-    //       });
-    //     }
-    //   });
-    //   setActiveSubmenu(subMenuIndex);
-    //   setMultiMenu(multiMenuIndex);
-    // }, [locationName, menus]);
+
 const initializeMenuState = useCallback(() => {
-  if (didInitRef.current) return; // ✅ مرة واحدة فقط
+  if (didInitRef.current) return; 
   didInitRef.current = true;
 
   let subMenuIndex = null;
