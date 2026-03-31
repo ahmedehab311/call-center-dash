@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useParams } from 'next/navigation';
 import { useRestaurants, useAreasFetch, useBranches } from "@/hooks/fetchData/callcenter/index";
 import Select from "react-select";
 import { Card } from "@/components/ui/card";
@@ -19,11 +20,12 @@ function FilterRepots({
   onApply = null,
   onReset = null,
   applyDisabled = false,
-  exportConfig
+  exportConfig, maxLimit = 100,
 }) {
   const { theme, color } = useThemeColor();
   const { apiBaseUrl } = useSubdomin();
   const { token } = useAuth();
+  const { lang } = useParams();
 
   const systemName = Cookies.get("system_name") || ""
   const showDate = enabledFilters.includes("date");
@@ -32,12 +34,16 @@ function FilterRepots({
   const showBranch = enabledFilters.includes("branch");
   const showLimit = enabledFilters.includes("limit");
 
-  const limitOptions = [
+  const allLimitOptions = [
     { value: 10, label: "10" },
-    { value: 30, label: "30" },
+    { value: 25, label: "25" },
     { value: 50, label: "50" },
     { value: 100, label: "100" },
   ];
+
+  const limitOptions = allLimitOptions.filter(
+    (opt) => Number(opt.value) <= Number(maxLimit)
+  );
   const visibleFiltersCount = [
     showDate,
     showRestaurant,
@@ -63,7 +69,7 @@ function FilterRepots({
     isLoading: isLoadingBranches,
     error: branchesError,
     refetch,
-  } = useSections(token, apiBaseUrl, "branches", filters.restaurantId, filters.areaId);
+  } = useSections(token, apiBaseUrl, "branches", filters.restaurantId, "");
   console.log("Branches", Branches);
 
   const branchOptions = Branches?.map((b) => ({
@@ -78,15 +84,18 @@ function FilterRepots({
     );
   }, [Branches, filters.branchId]);
   const displayedAreaOptions = useMemo(() => {
-    if (selectedBranchData?.areas?.length) {
-      return selectedBranchData.areas.map((a) => ({
-        value: a.id,
-        label: a.name_en || a.name_ar || a.name || `Area #${a.id}`,
-      }));
+    if (filters.branchId) {
+      if (selectedBranchData?.areas?.length) {
+        return selectedBranchData.areas.map((a) => ({
+          value: a.id,
+          label: a.name_en || a.name_ar || a.area_name_en || a.area_name_ar || a.name || `Area #${a.id}`,
+        }));
+      }
+      return [];
     }
 
     return areaOptions;
-  }, [selectedBranchData, areaOptions]);
+  }, [selectedBranchData, areaOptions, filters.branchId]);
   const selectedRestaurant = useMemo(() => {
     return (
       restaurantOptions.find((o) => String(o.value) === String(filters.restaurantId)) || null
@@ -136,7 +145,6 @@ function FilterRepots({
     setFilters((prev) => ({
       ...prev,
       areaId,
-      branchId: "",
     }));
   };
 
@@ -146,7 +154,7 @@ function FilterRepots({
     setFilters((prev) => ({
       ...prev,
       branchId,
-       areaId: "",
+      areaId: "",
     }));
   };
 
@@ -226,6 +234,11 @@ function FilterRepots({
             placeholder="All Areas"
             onChange={handleAreaChange}
             styles={selectStyles(theme, color)}
+            noOptionsMessage={() =>
+              filters.branchId
+                ? (lang === 'ar' ? "لا توجد مناطق في هذا الفرع" : "No areas in this branch")
+                : (lang === 'ar' ? "لا توجد نتائج" : "No results found")
+            }
           />
 
         </div>

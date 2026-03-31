@@ -9,13 +9,13 @@ export default function ReportsExport({
   headers = [],
   mapRow,
 }) {
-  const [format, setFormat] = useState("xlsx"); 
-const formats = [
-  { value: "xlsx", label: "Excel (.xlsx)" },
-  { value: "xls", label: "Excel (.xls)" },
-  { value: "csv", label: "CSV (.csv)" },
-  { value: "txt", label: "TXT (.txt)" },
-];
+  const [format, setFormat] = useState("xlsx");
+  const formats = [
+    { value: "xlsx", label: "Excel (.xlsx)" },
+    { value: "xls", label: "Excel (.xls)" },
+    { value: "csv", label: "CSV (.csv)" },
+    { value: "txt", label: "TXT (.txt)" },
+  ];
   const exportData = useMemo(() => {
     if (!rows?.length) return [];
     return rows.map((r) => mapRow(r));
@@ -42,9 +42,16 @@ const formats = [
     }
 
     if (format === "txt") {
-      // TXT (tab-separated)
-      const headerLine = headers.join("\t");
-      const lines = exportData.map((obj) => headers.map((h) => obj[h] ?? "").join("\t"));
+      // Find max length for each column for better alignment in plain text
+      const colWidths = headers.map((h) => {
+        const lengths = [h.length, ...exportData.map((obj) => String(obj[h] ?? "").length)];
+        return Math.max(...lengths) + 2; // +2 for spacing
+      });
+
+      const headerLine = headers.map((h, i) => h.padEnd(colWidths[i])).join("");
+      const lines = exportData.map((obj) =>
+        headers.map((h, i) => String(obj[h] ?? "").padEnd(colWidths[i])).join("")
+      );
       const txt = [headerLine, ...lines].join("\n");
       downloadBlob(new Blob([txt], { type: "text/plain;charset=utf-8;" }), `${fileName}.txt`);
       return;
@@ -67,7 +74,7 @@ const formats = [
   };
 
   return (
-  <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3">
       <div className="flex border rounded-lg overflow-hidden">
         {formats.map((f) => (
           <button
@@ -75,10 +82,9 @@ const formats = [
             type="button"
             onClick={() => setFormat(f.value)}
             className={`px-4 py-2 text-sm transition 
-              ${
-                format === f.value
-                  ? "bg-black text-white"
-                  : "bg-white text-gray-700 hover:bg-gray-100"
+              ${format === f.value
+                ? "bg-black text-white"
+                : "bg-white text-gray-700 hover:bg-gray-100"
               }`}
           >
             {f.label}

@@ -668,7 +668,7 @@ export default function OverViewOrders() {
                 onApply={handleApply}
                 onReset={handleReset}
                 applyDisabled={!isDirty}
-                enabledFilters={["date", "restaurant", "area", "branch", "limit"]}
+                enabledFilters={["date", "restaurant", "area", "branch"]}
             />
 
             {!hasApplied ? (

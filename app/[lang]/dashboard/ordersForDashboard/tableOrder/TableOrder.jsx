@@ -374,8 +374,12 @@ export function BasicDataTable({
     refetchSearchUser()
   };
 
+  const getOrderUrl = (orderId) => {
+    return `/${language}/dashboard/order/view/${orderId}`;
+  };
+
   const handleEditOrderClick = (orderId) => {
-    const url = `/${language}/dashboard/order/view/${orderId}`;
+    const url = getOrderUrl(orderId);
     router.push(url);
   };
   return (
@@ -411,6 +415,7 @@ export function BasicDataTable({
         isLoading={isLoadingorders}
         isLoadingSearchUser={isLoadingSearchUser}
         errororders={errororders}
+        getRowHref={(row) => getOrderUrl(row["Invoice Id"])}
         onRowClick={(row) => handleEditOrderClick(row["Invoice Id"])}
       />
 

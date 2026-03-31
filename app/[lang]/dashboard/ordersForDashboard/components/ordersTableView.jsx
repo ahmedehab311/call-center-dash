@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/table";
 import { flexRender } from "@tanstack/react-table";
 import StatusHandler from "@/lib/StatusHandler";
+import Link from "next/link";
 
 export default function OrdersTableView({
     table,
@@ -65,11 +66,22 @@ export default function OrdersTableView({
                             data-state={row.getIsSelected() && "selected"}
                             onClick={() => onRowClick?.(row.original)}
                         >
+                            {/*                             
                             {row.getVisibleCells().map((cell) => (
                                 <TableCell key={cell.id}>
                                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                 </TableCell>
-                            ))}
+                            ))} */}
+                            <Link
+                                href={`/en/dashboard/order/view/${row.original["Invoice Id"]}`}
+                                className="contents"
+                            >
+                                {row.getVisibleCells().map((cell) => (
+                                    <TableCell key={cell.id}>
+                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                    </TableCell>
+                                ))}
+                            </Link>
                         </TableRow>
                     ))}
                 </StatusHandler>

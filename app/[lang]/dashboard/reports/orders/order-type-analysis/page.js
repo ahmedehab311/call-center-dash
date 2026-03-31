@@ -274,7 +274,7 @@ function OrderTypesReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {showEmptyBeforeLoad ? (
-                <ApplyMessage />
+                    <ApplyMessage />
                 ) : (
                     <div className="w-full">
                         <StatusHandler

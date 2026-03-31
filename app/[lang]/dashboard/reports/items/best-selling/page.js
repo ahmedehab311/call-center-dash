@@ -79,6 +79,7 @@ function BestSellingItems() {
                         </span>
                     );
                 },
+                exportValue: (row) => row.rank ?? "",
             },
             {
                 key: "item_name_ar",
@@ -136,91 +137,91 @@ function BestSellingItems() {
     );
 
     const tiles = useMemo(() => {
-    const bestSeller = [...allItems].sort(
-        (a, b) => Number(b?.total_sold ?? 0) - Number(a?.total_sold ?? 0)
-    )[0];
+        const bestSeller = [...allItems].sort(
+            (a, b) => Number(b?.total_sold ?? 0) - Number(a?.total_sold ?? 0)
+        )[0];
 
-    const topRevenueItem = [...allItems].sort(
-        (a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0)
-    )[0];
+        const topRevenueItem = [...allItems].sort(
+            (a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0)
+        )[0];
 
-    const highestPriceItem = [...allItems].sort(
-        (a, b) => Number(b?.unit_price ?? 0) - Number(a?.unit_price ?? 0)
-    )[0];
+        const highestPriceItem = [...allItems].sort(
+            (a, b) => Number(b?.unit_price ?? 0) - Number(a?.unit_price ?? 0)
+        )[0];
 
-    const totalUnitsSold = allItems.reduce(
-        (sum, item) => sum + Number(item?.total_sold ?? 0),
-        0
-    );
+        const totalUnitsSold = allItems.reduce(
+            (sum, item) => sum + Number(item?.total_sold ?? 0),
+            0
+        );
 
-    const grandTotalSales = Number(data?.grand_total_sales ?? 0);
+        const grandTotalSales = Number(data?.grand_total_sales ?? 0);
 
-    const avgSalesPerItem =
-        totalCount > 0 ? grandTotalSales / totalCount : 0;
+        const avgSalesPerItem =
+            totalCount > 0 ? grandTotalSales / totalCount : 0;
 
-    const topItemShare =
-        grandTotalSales > 0
-            ? (Number(topRevenueItem?.total_sales ?? 0) / grandTotalSales) * 100
-            : 0;
+        const topItemShare =
+            grandTotalSales > 0
+                ? (Number(topRevenueItem?.total_sales ?? 0) / grandTotalSales) * 100
+                : 0;
 
-    const getItemName = (item) =>
-        item?.item_name_en || item?.item_name_ar || "-";
+        const getItemName = (item) =>
+            item?.item_name_en || item?.item_name_ar || "-";
 
-    return [
-        {
-            key: "ranked-items",
-            icon: "📦",
-            label: "Ranked items",
-            value: formatNumber(totalCount ?? 0),
-        },
-        {
-            key: "gross-sales",
-            icon: "💰",
-            label: "Gross sales",
-            value: `${formatNumber(grandTotalSales)} EGP`,
-        },
-        {
-            key: "units-sold",
-            icon: "🛒",
-            label: "Units sold",
-            value: formatNumber(totalUnitsSold),
-        },
-        {
-            key: "avg-sales-per-item",
-            icon: "📊",
-            label: "Avg. sales / item",
-            value: `${formatNumber(avgSalesPerItem)} EGP`,
-        },
-        {
-            key: "best-seller",
-            icon: "🏆",
-            label: "Best seller",
-            value: getItemName(bestSeller),
-            sub: `Qty sold: ${formatNumber(bestSeller?.total_sold ?? 0)}`,
-        },
-        {
-            key: "top-revenue-item",
-            icon: "📈",
-            label: "Top revenue item",
-            value: getItemName(topRevenueItem),
-            sub: `${formatNumber(topRevenueItem?.total_sales ?? 0)} EGP`,
-        },
-        {
-            key: "highest-price",
-            icon: "💎",
-            label: "Highest price",
-            value: `${formatNumber(highestPriceItem?.unit_price ?? 0)} EGP`,
-            sub: getItemName(highestPriceItem),
-        },
-        {
-            key: "top-item-share",
-            icon: "🎯",
-            label: "Top item share",
-            value: `${topItemShare.toFixed(1)}%`,
-            sub: getItemName(topRevenueItem),
-        },
-    ];
-}, [allItems, data, totalCount]);
+        return [
+            {
+                key: "ranked-items",
+                icon: "📦",
+                label: "Ranked items",
+                value: formatNumber(totalCount ?? 0),
+            },
+            {
+                key: "gross-sales",
+                icon: "💰",
+                label: "Gross sales",
+                value: `${formatNumber(grandTotalSales)} EGP`,
+            },
+            {
+                key: "units-sold",
+                icon: "🛒",
+                label: "Units sold",
+                value: formatNumber(totalUnitsSold),
+            },
+            {
+                key: "avg-sales-per-item",
+                icon: "📊",
+                label: "Avg. sales / item",
+                value: `${formatNumber(avgSalesPerItem)} EGP`,
+            },
+            {
+                key: "best-seller",
+                icon: "🏆",
+                label: "Best seller",
+                value: getItemName(bestSeller),
+                sub: `Qty sold: ${formatNumber(bestSeller?.total_sold ?? 0)}`,
+            },
+            {
+                key: "top-revenue-item",
+                icon: "📈",
+                label: "Top revenue item",
+                value: getItemName(topRevenueItem),
+                sub: `${formatNumber(topRevenueItem?.total_sales ?? 0)} EGP`,
+            },
+            {
+                key: "highest-price",
+                icon: "💎",
+                label: "Highest price",
+                value: `${formatNumber(highestPriceItem?.unit_price ?? 0)} EGP`,
+                sub: getItemName(highestPriceItem),
+            },
+            {
+                key: "top-item-share",
+                icon: "🎯",
+                label: "Top item share",
+                value: `${topItemShare.toFixed(1)}%`,
+                sub: getItemName(topRevenueItem),
+            },
+        ];
+    }, [allItems, data, totalCount]);
 
     const exportConfig = useMemo(() => {
         return buildExportFromColumns({
@@ -277,6 +278,8 @@ function BestSellingItems() {
                 onReset={handleReset}
                 applyDisabled={!isDirty}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
+                enabledFilters={["date", "restaurant", "area", "branch"]}
+                maxLimit={DEFAULT_FETCH_LIMIT}
             />
 
 
@@ -303,7 +306,7 @@ function BestSellingItems() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                  <ApplyMessage />
+                    <ApplyMessage />
                 ) : (
                     <div className="w-full">
                         <StatusHandler

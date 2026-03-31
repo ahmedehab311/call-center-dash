@@ -185,6 +185,7 @@ function TopCustomersReport() {
                     #{row?.rank ?? "-"}
                 </span>
             ),
+            exportValue: (row) => row.rank ?? "",
         },
         {
             key: "customer_name",

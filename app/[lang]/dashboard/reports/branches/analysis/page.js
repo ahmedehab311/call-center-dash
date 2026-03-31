@@ -318,6 +318,7 @@ function BranchAnalysisReport() {
                 applyDisabled={!isDirty}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
+                maxLimit={DEFAULT_FETCH_LIMIT}
             />
 
             {hasData && (
