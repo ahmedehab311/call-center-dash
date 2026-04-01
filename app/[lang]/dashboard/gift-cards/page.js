@@ -43,9 +43,12 @@ import { AddGiftCardSchema, addGiftCardsBatchSchema } from "./shcemas/giftCardSc
 import AddCardsBatchDialog from "../../components/giftCards/dialogs/addCardsBatchDialog";
 import AddCardDialog from "../../components/giftCards/dialogs/AddCardDialog";
 import AddNavigationButton from "../../components/BaseTable/addNavigationButton";
+import { useRouter } from "next/navigation";
+import { Coins } from "lucide-react";
 function GiftCards() {
   const [existingCardNumbers, setExistingCardNumbers] = useState([]);
   const addCardSchema = AddGiftCardSchema(existingCardNumbers);
+  const router = useRouter();
   const {
     register,
     handleSubmit: handleSubmitAddGift,
@@ -434,7 +437,7 @@ function GiftCards() {
     },
   ];
 
-  
+
   const handleRemoveGiftCard = (id) => {
     console.log("Remove gift card with id:", id);
     toast.success("Removed Successfully!");
@@ -538,13 +541,22 @@ function GiftCards() {
           >
             Generate cards
           </Button>
+
           {openCreateCardsBatch && (
             <AddCardsBatchDialog  {...addCardsBatchProps} />
           )}
         </div>
 
         <div className="flex gap-4 items-center">
-
+          <Button
+            variant="outline"
+            className="flex items-center gap-2 capitalize"
+            disabled={lodaingFetchCards}
+            onClick={() => router.push("/en/dashboard/gift-cards/currency")}
+          >
+            <Coins className="h-4 w-4" />
+            currencies
+          </Button>
           <VisibleColumnsSelector
             visibleColumns={visibleColumns}
             setVisibleColumns={setVisibleColumns}
@@ -615,7 +627,7 @@ function GiftCards() {
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-3">
 
-                  
+
                       <Dialog>
                         <DialogTrigger asChild>
                           <button
@@ -679,7 +691,7 @@ export default GiftCards
 
 
 
-    {/* <Dialog>
+{/* <Dialog>
                         <DialogTrigger asChild>
                           <Edit2 className="h-5 w-5 cursor-pointer hover:text-primary" onClick={() => setSelectedCardId(row.id)} />
                         </DialogTrigger>

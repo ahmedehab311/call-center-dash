@@ -304,8 +304,9 @@ function AgentsSummaryReport() {
                 onApply={handleApply}
                 onReset={handleReset}
                 applyDisabled={!isDirty}
+                resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
-                enabledFilters={["date", "restaurant", "area", "branch",'limit']}
+                enabledFilters={["date", "restaurant", "area", "branch", 'limit']}
             />
 
             {hasData && (
@@ -326,7 +327,7 @@ function AgentsSummaryReport() {
                         />
 
                         <ReportVerticalBarChartCard
-                            data={{ items: scoreChartData }}    
+                            data={{ items: scoreChartData }}
                             title="Performance score by agent"
                             metric="performance_score"
                             getLabel={(row) => row?.agent_name || "-"}

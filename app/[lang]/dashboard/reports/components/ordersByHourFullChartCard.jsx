@@ -273,10 +273,10 @@ export default function OrdersByHourFullChartCard({
                 const row = ctx?.payload;
                 return [
                   <>
+                    <div>Hour: {row?.display_hour || "-"}</div>
                     <div>Orders: {Number(row?.orders_count ?? 0)}</div>
                     <div>Sales: {formatMoneyFull(row?.total_sales)}</div>
                     <div>% of total: {formatPct(row?.percentage_of_total)}</div>
-                    <div>Hour: {row?.display_hour || "-"}</div>
                   </>,
                   "Details",
                 ];

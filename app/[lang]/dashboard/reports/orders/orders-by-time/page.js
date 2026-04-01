@@ -191,6 +191,7 @@ function OrdersByTime() {
         onApply={handleApply}
         onReset={handleReset}
         applyDisabled={!isDirty}
+        resetDisabled={!hasApplied}
         applyLabel={appliedFilters === null ? "Load" : "Apply"}
         enabledFilters={["date", "restaurant", "area", "branch"]}
         maxLimit={DEFAULT_FETCH_LIMIT}

@@ -285,6 +285,7 @@ function TopCustomersReport() {
                 onApply={handleApply}
                 onReset={handleReset}
                 applyDisabled={!isDirty}
+                resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
             />
 

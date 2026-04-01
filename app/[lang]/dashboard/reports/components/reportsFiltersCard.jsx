@@ -20,6 +20,7 @@ function FilterRepots({
   onApply = null,
   onReset = null,
   applyDisabled = false,
+  resetDisabled = false,
   exportConfig, maxLimit = 100,
 }) {
   const { theme, color } = useThemeColor();
@@ -276,7 +277,7 @@ function FilterRepots({
         </div>
 
         <div className="flex gap-2">
-          <Button color="destructive" variant="outline" onClick={handleReset}>
+          <Button color="destructive" variant="outline" onClick={handleReset} disabled={resetDisabled}>
             Reset
           </Button>
 
