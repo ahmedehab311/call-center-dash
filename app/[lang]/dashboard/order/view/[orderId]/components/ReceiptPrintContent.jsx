@@ -1,13 +1,4 @@
 import React, { forwardRef } from "react";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
-
 function formatMoney(value) {
     return parseFloat(value || 0).toFixed(2);
 }
