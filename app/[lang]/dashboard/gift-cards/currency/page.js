@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState,useEffect } from "react";
 import { Check, Edit2, Trash2, Plus } from "lucide-react";
 
 
@@ -23,8 +23,10 @@ import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import VisibleColumnsSelector from "@/app/[lang]/components/VisibleColumnsSelector";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
 
-function CurrencyPage() {
+function CurrencyForGiftCards() {
     const [currentPage, setCurrentPage] = useState(0);
+    const [searchTerm, setSearchTerm] = useState("");
+
     const [currencies, setCurrencies] = useState([
         {
             id: 1,
@@ -40,6 +42,20 @@ function CurrencyPage() {
             created_at: "2026-04-01 11:30:00",
             status: false,
         },
+        {
+            id: 3,
+            currency: "جنيه مصري",
+            rate: 7,
+            created_at: "2026-04-01 12:00:00",
+            status: true,
+        },
+        {
+            id: 4,
+            currency: "دولار أمريكي",
+            rate: 12,
+            created_at: "2026-04-01 01:00:00",
+            status: true,
+        },
     ]);
 
     const [formData, setFormData] = useState({
@@ -52,24 +68,46 @@ function CurrencyPage() {
 
     const itemsPerPage = 10;
 
-    const currentItems =
-        currencies?.slice(
-            currentPage * itemsPerPage,
-            (currentPage + 1) * itemsPerPage
-        ) || [];
-
     const defaultColumns = {
         currency: true,
         rate: true,
         created_at: true,
         status: true,
-        action: true,
     };
 
     const { visibleColumns, setVisibleColumns } = useVisibleColumns(
         "gift-currency-col",
         defaultColumns
     );
+
+    const normalizeText = (text) => {
+        return String(text || "")
+            .toLowerCase()
+            .trim()
+            .normalize("NFKD");
+    };
+
+    const filteredCurrencies = useMemo(() => {
+        const keyword = normalizeText(searchTerm);
+
+        if (!keyword) return currencies;
+
+        return currencies.filter((item) =>
+            normalizeText(item.currency).includes(keyword)
+        );
+    }, [currencies, searchTerm]);
+
+    const pageCount = Math.ceil(filteredCurrencies.length / itemsPerPage);
+
+    const currentItems =
+        filteredCurrencies?.slice(
+            currentPage * itemsPerPage,
+            (currentPage + 1) * itemsPerPage
+        ) || [];
+
+    useEffect(() => {
+        setCurrentPage(0);
+    }, [searchTerm]);
 
     const resetForm = () => {
         setFormData({
@@ -85,20 +123,6 @@ function CurrencyPage() {
         }));
     };
 
-    const handleAddCurrency = () => {
-        if (!formData.currency.trim() || !formData.rate) return;
-
-        const newCurrency = {
-            id: Date.now(),
-            currency: formData.currency.trim(),
-            rate: Number(formData.rate),
-            created_at: new Date().toLocaleString("sv-SE").replace("T", " "),
-            status: true,
-        };
-
-        setCurrencies((prev) => [newCurrency, ...prev]);
-        resetForm();
-    };
 
     const handleStartEditRate = (row) => {
         setEditingId(row.id);
@@ -112,9 +136,9 @@ function CurrencyPage() {
             prev.map((item) =>
                 item.id === id
                     ? {
-                        ...item,
-                        rate: Number(editingRate),
-                    }
+                          ...item,
+                          rate: Number(editingRate),
+                      }
                     : item
             )
         );
@@ -128,14 +152,6 @@ function CurrencyPage() {
         setEditingRate("");
     };
 
-    const handleDelete = (id) => {
-        setCurrencies((prev) => prev.filter((item) => item.id !== id));
-
-        if (editingId === id) {
-            handleCancelEditRate();
-        }
-    };
-
     const handleToggleStatus = (id, checked) => {
         setCurrencies((prev) =>
             prev.map((item) =>
@@ -144,137 +160,29 @@ function CurrencyPage() {
         );
     };
 
-    const columns = useMemo(
-        () => [
-            {
-                key: "currency",
-                label: "Currency",
-                render: (row) => (
-                    <span className="text-important font-medium">{row.currency}</span>
-                ),
-            },
-            {
-                key: "rate",
-                label: "Rate",
-                render: (row) =>
-                    editingId === row.id ? (
-                        <Input
-                            type="number"
-                            value={editingRate}
-                            autoFocus
-                            onChange={(e) => setEditingRate(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    handleSubmitRate(row.id);
-                                }
-                                if (e.key === "Escape") {
-                                    handleCancelEditRate();
-                                }
-                            }}
-                            className="h-9 w-24"
-                        />
-                    ) : (
-                        <span className="text-important">{row.rate}</span>
-                    ),
-            },
-            {
-                key: "created_at",
-                label: "Created At",
-                render: (row) => (
-                    <span className="text-important">{row.created_at}</span>
-                ),
-            },
-            {
-                key: "status",
-                label: "Status",
-                center: true,
-                render: (row) => (
-                    <div className="flex ">
-                        <Switch
-                            checked={row.status}
-                            onCheckedChange={(checked) =>
-                                handleToggleStatus(row.id, checked)
-                            }
-                        />
-                    </div>
-                ),
-            },
-            {
-                key: "action",
-                label: "Actions",
-                center: true,
-                render: (row) => (
-                    <div className="flex justify-end gap-3">
-                        {editingId === row.id ? (
-                            <button onClick={() => handleSubmitRate(row.id)}>
-                                <Check className="h-4 w-4 cursor-pointer hover:text-green-600" />
-                            </button>
-                        ) : (
-                            <button onClick={() => handleStartEditRate(row)}>
-                                <Edit2 className="h-4 w-4 cursor-pointer hover:text-primary" />
-                            </button>
-                        )}
-
-                        <button onClick={() => handleDelete(row.id)}>
-                            <Trash2 className="h-4 w-4 cursor-pointer hover:text-red-500" />
-                        </button>
-                    </div>
-                ),
-            },
-        ],
-        [editingId, editingRate]
-    );
-
     return (
         <>
-            <div className="flex justify-between mb-4 items-center">
-                {/* <h2 className="text-xl font-semibold text-important">
-                    Gift Cards Currency
-                </h2> */}
+           <div className="flex justify-between mb-2 items-center gap-3 flex-wrap">
 
-                <div className="ml-auto flex items-end justify-end">
-                    <VisibleColumnsSelector
-                        visibleColumns={visibleColumns}
-                        setVisibleColumns={setVisibleColumns}
-                        excluded={[]}
-                        isLoading={false}
-                    />
-                </div>
-            </div>
-            {/* 
-      <CardTable className="p-4 mb-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <Input
-            placeholder="Currency"
-            value={formData.currency}
-            onChange={(e) => handleChange("currency", e.target.value)}
-          />
+    <div className="w-[250px]">
+        <Input
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search currency"
+            className="h-10"
+        />
+    </div>
 
-          <Input
-            type="number"
-            placeholder="Rate"
-            value={formData.rate}
-            onChange={(e) => handleChange("rate", e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleAddCurrency();
-              }
-            }}
-          />
+    <div>
+        <VisibleColumnsSelector
+            visibleColumns={visibleColumns}
+            setVisibleColumns={setVisibleColumns}
+            excluded={[]}
+            isLoading={false}
+        />
+    </div>
 
-          <Button
-            className="capitalize flex items-center gap-2"
-            onClick={handleAddCurrency}
-          >
-            <Plus className="h-4 w-4" />
-            add currency
-          </Button>
-        </div>
-
-        <p className="text-sm text-muted-foreground mt-3">
-          Example: if Egyptian Pound = 5, then 1 pound equals 5 coins.
-        </p>
-      </CardTable> */}
+</div>
 
             <CardTable className="p-2">
                 <Table className="rounded-lg border border-default-200 shadow-sm">
@@ -286,85 +194,103 @@ function CurrencyPage() {
                             {visibleColumns.status && (
                                 <TableHead className="text-center">Status</TableHead>
                             )}
-                            {visibleColumns.action && (
-                                <TableHead className="text-right">Actions</TableHead>
-                            )}
                         </TableRow>
                     </TableHeader>
 
                     <TableBody>
-                        {currentItems?.map((row) => (
-                            <TableRow key={row.id}>
-                                {visibleColumns.currency && (
-                                    <TableCell className="text-important">
-                                        {row.currency}
-                                    </TableCell>
-                                )}
+                        {currentItems?.length ? (
+                            currentItems.map((row) => (
+                                <TableRow key={row.id}>
+                                    {visibleColumns.currency && (
+                                        <TableCell className="text-important font-medium">
+                                            {row.currency}
+                                        </TableCell>
+                                    )}
 
-                                {visibleColumns.rate && (
-                                    <TableCell className="text-important">
-                                        {editingId === row.id ? (
-                                            <Input
-                                                type="number"
-                                                value={editingRate}
-                                                autoFocus
-                                                onChange={(e) => setEditingRate(e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === "Enter") {
-                                                        handleSubmitRate(row.id);
+                              {visibleColumns.rate && (
+    <TableCell className="text-important w-[140px] min-w-[140px]">
+        <div className="w-[120px]">
+            {editingId === row.id ? (
+                <div className="flex items-center gap-2 w-full">
+                    <Input
+                        type="number"
+                        value={editingRate}
+                        autoFocus
+                        onChange={(e) => setEditingRate(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                                handleSubmitRate(row.id);
+                            }
+                            if (e.key === "Escape") {
+                                handleCancelEditRate();
+                            }
+                        }}
+                        className="h-9 w-[72px]"
+                    />
+
+                    <button
+                        type="button"
+                        onClick={() => handleSubmitRate(row.id)}
+                        className="shrink-0"
+                    >
+                        <Check className="h-4 w-4 cursor-pointer hover:text-green-600" />
+                    </button>
+                </div>
+            ) : (
+                <div className="flex items-center gap-2 w-full">
+                    <span className="min-w-[20px]">{row.rate}</span>
+
+                    <button
+                        type="button"
+                        onClick={() => handleStartEditRate(row)}
+                        title={`Edit rate for ${row.currency}`}
+                        className="shrink-0"
+                    >
+                        <Edit2 className="h-4 w-4 cursor-pointer hover:text-primary" />
+                    </button>
+                </div>
+            )}
+        </div>
+    </TableCell>
+)}
+
+                                    {visibleColumns.created_at && (
+                                        <TableCell className="text-important">
+                                            {row.created_at}
+                                        </TableCell>
+                                    )}
+
+                                    {visibleColumns.status && (
+                                        <TableCell>
+                                            <div className="">
+                                                <Switch
+                                                    checked={row.status}
+                                                    onCheckedChange={(checked) =>
+                                                        handleToggleStatus(row.id, checked)
                                                     }
-                                                    if (e.key === "Escape") {
-                                                        handleCancelEditRate();
-                                                    }
-                                                }}
-                                                className="h-9 w-24"
-                                            />
-                                        ) : (
-                                            row.rate
-                                        )}
-                                    </TableCell>
-                                )}
-
-                                {visibleColumns.created_at && (
-                                    <TableCell className="text-important">
-                                        {row.created_at}
-                                    </TableCell>
-                                )}
-
-                                {visibleColumns.status && (
-                                    <TableCell>
-                                        <div className="flex ">
-                                            <Switch
-                                                checked={row.status}
-                                                onCheckedChange={(checked) =>
-                                                    handleToggleStatus(row.id, checked)
-                                                }
-                                            />
-                                        </div>
-                                    </TableCell>
-                                )}
-
-                                {visibleColumns.action && (
-                                    <TableCell className="text-right">
-                                        <div className="flex justify-end gap-3">
-                                            {editingId === row.id ? (
-                                                <button onClick={() => handleSubmitRate(row.id)}>
-                                                    <Check className="h-4 w-4 cursor-pointer hover:text-green-600" />
-                                                </button>
-                                            ) : (
-                                                <button onClick={() => handleStartEditRate(row)}>
-                                                    <Edit2 className="h-4 w-4 cursor-pointer hover:text-primary" />
-                                                </button>
-                                            )}
-
-                                            <button onClick={() => handleDelete(row.id)}>
-                                                <Trash2 className="h-4 w-4 cursor-pointer hover:text-red-500" />
-                                            </button>
-                                        </div>
-                                    </TableCell>
-                                )}
+                                                />
+                                            </div>
+                                        </TableCell>
+                                    )}
+                                </TableRow>
+                            ))
+                        ) : (
+                            <TableRow>
+                                <TableCell
+                                    colSpan={
+                                        [
+                                            visibleColumns.currency,
+                                            visibleColumns.rate,
+                                            visibleColumns.created_at,
+                                            visibleColumns.status,
+                                        ].filter(Boolean).length
+                                    }
+                                    className="text-center py-6 text-muted-foreground"
+                                >
+                                    No currencies found
+                                </TableCell>
                             </TableRow>
-                        ))}
+                        )}
                     </TableBody>
                 </Table>
 
@@ -372,7 +298,7 @@ function CurrencyPage() {
                     currentItems={currentItems}
                     currentPage={currentPage}
                     setCurrentPage={setCurrentPage}
-                    pageCount={Math.ceil(currencies?.length / itemsPerPage)}
+                    pageCount={pageCount}
                     isLoading={false}
                 />
             </CardTable>
@@ -380,4 +306,4 @@ function CurrencyPage() {
     );
 }
 
-export default CurrencyPage;
+export default CurrencyForGiftCards;
