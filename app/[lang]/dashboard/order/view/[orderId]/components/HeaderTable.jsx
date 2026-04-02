@@ -60,25 +60,6 @@ export default function HeaderTable({ OrderDetails, OrderDetailsItem, handleEdit
         }
     };
 
-    // Use a callback ref to handle the dynamic mounting of DialogContent
-
-
-    const setContentRef = (node) => {
-        if (observerRef.current) {
-            observerRef.current.disconnect();
-            observerRef.current = null;
-        }
-
-        if (node) {
-            const observer = new ResizeObserver((entries) => {
-                for (let entry of entries) {
-                    setWrapperHeight(entry.contentRect.height * 0.78);
-                }
-            });
-            observer.observe(node);
-            observerRef.current = observer;
-        }
-    };
     const handlePrintReceipt = useReactToPrint({
         contentRef: printRef,
         documentTitle: `order-${OrderDetails?.order_id || OrderDetails?.id || "receipt"}`,
@@ -149,11 +130,43 @@ const handleDownloadPdf = async () => {
             {isTestEnv ? (
 
                 <div className="flex gap-2 items-center">
-      
+                    {/* <Dialog>
+                <DialogTrigger asChild>
+                    <Button variant="outline" className="text-sm font-medium">
+                        <FaPrint />
+                    </Button>
+                </DialogTrigger>
+                  <DialogContent className="sm:max-w-[850px] w-full p-4" hiddenCloseIcon={true} >
+                  <div style={{ overflow: 'hidden', height: wrapperHeight }}>
+                    <div ref={setContentRef} style={{ transform: 'scale(0.78)', transformOrigin: 'top left', width: `${100 / 0.78}%` }}>
+                      <div className="flex justify-between items-center gap-2 p-2 border rounded-md">
+                        {OrderDetails?.check_id && (
+                          <p className="text-md font-semibold">Check: #{OrderDetails?.check_id}</p>
+                        )}
+                        <p className="text-md font-semibold">Name: {OrderDetails?.user?.name || ""}</p>
+                        <p className="text-md font-semibold">Phone: {OrderDetails?.user_data?.phone || ""}</p>
+                      </div>
+
+                      <div className="mt-4">
+                        <TableBasic OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} />
+                        <DataOrderPrice OrderDetails={OrderDetails} loadingOrders={loadingOrders} />
+                      </div>
+                    </div>
+                  </div>
+                </DialogContent>
+            </Dialog> */}
+                    {/* <PrintDialog OrderDetails={OrderDetails} OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders} /> */}
+                    {/* <ReceiptPreviewDialogCreate  OrderDetails={OrderDetails} OrderDetailsItem={OrderDetailsItem} loadingOrders={loadingOrders}  /> */}
                     <Button className="w-full" variant="outline" onClick={handlePrintReceipt}>
                            <FaPrint />
                     </Button>
-       
+                    {/* <div className="hidden">
+                  <ReceiptPdfContent
+                            ref={pdfRef}
+                            OrderDetails={OrderDetails}
+                            OrderDetailsItem={OrderDetailsItem}
+                        />
+                    </div> */}
                     <div className="hidden">
                         <ReceiptPrintContent
                             ref={printRef}
