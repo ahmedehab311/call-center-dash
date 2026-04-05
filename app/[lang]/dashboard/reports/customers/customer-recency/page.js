@@ -292,7 +292,7 @@ function CustomerRecencyReport() {
             <div className="min-h-[260px] flex items-center justify-center">
 
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the customer recency report." />
                 ) : (
                     <div className="w-full">
 
@@ -301,8 +301,8 @@ function CustomerRecencyReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && customers.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading customer recency report"
+                            errorMessage="Failed to load customer recency report"
                         >
                             <TableCard
                                 columns={columns}

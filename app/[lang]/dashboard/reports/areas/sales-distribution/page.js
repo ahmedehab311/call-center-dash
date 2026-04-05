@@ -355,7 +355,7 @@ export default function AreaDistributionReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the areas sales distribution report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -363,8 +363,8 @@ export default function AreaDistributionReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading areas sales distribution report"
+                            errorMessage="Failed to load areas sales distribution report"
                         >
                             <TableCard
                                 columns={columns}

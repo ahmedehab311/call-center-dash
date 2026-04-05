@@ -274,7 +274,7 @@ function OrderTypesReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {showEmptyBeforeLoad ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the order type analysis report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -282,8 +282,8 @@ function OrderTypesReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading order type analysis report"
+                            errorMessage="Failed to load order type analysis report"
                         >
                             <TableCard
                                 columns={columns}

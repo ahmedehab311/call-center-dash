@@ -309,9 +309,9 @@ export default function AreasOverviewReport() {
                 </>
             )}
 
-            <div className="flex items-center justify-center">
+            <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the areas overview report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -319,8 +319,8 @@ export default function AreasOverviewReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && !hasAnyAreaData}
-                            loadingMessage="Loading overview"
-                            errorMessage="Failed to load overview"
+                            loadingMessage="Loading areas overview report"
+                            errorMessage="Failed to load areas overview report"
                         >
                             <div />
                         </StatusHandler>

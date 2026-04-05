@@ -341,7 +341,7 @@ function AgentsSummaryReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {showIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the agent summary report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -349,8 +349,8 @@ function AgentsSummaryReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading agent summary report"
+                            errorMessage="Failed to load agent summary report"
                         >
                             <TableCard
                                 columns={columns}

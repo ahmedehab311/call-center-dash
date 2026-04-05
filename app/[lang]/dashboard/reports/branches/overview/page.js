@@ -296,7 +296,7 @@ function BranchOverviewReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {showIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the branches overview report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -304,8 +304,8 @@ function BranchOverviewReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && !hasData}
-                            loadingMessage="Loading branch overview"
-                            errorMessage="Failed to load branch overview"
+                            loadingMessage="Loading branches overview report"
+                            errorMessage="Failed to load branches overview report"
                         >
                             <div className="space-y-4">
                                 {hasData && (
@@ -352,7 +352,7 @@ function BranchOverviewReport() {
                                                 }
                                             />
 
-                                            <ReportScatterBubbleChartCard
+                                            {/* <ReportScatterBubbleChartCard
                                                 data={{ items: mergedBranches }}
                                                 title="Performance matrix"
                                                 xMetric="total_orders"
@@ -363,7 +363,28 @@ function BranchOverviewReport() {
                                                 yLabel="Average Check"
                                                 zLabel="Total Sales"
                                                 height={340}
-                                            />
+                                            /> */}
+                                            <ReportScatterBubbleChartCard
+  data={{
+    items: comparison.branches.map((branch) => ({
+      ...branch,
+      x: (branch.total_orders / comparison.total_all_orders) * 100,
+      y: branch.average_check,
+      z: branch.total_sales,
+    })),
+  }}
+  title="Performance matrix"
+  xMetric="x"   
+  yMetric="y"
+  zMetric="z"
+  xLabel="Orders Share"
+  yLabel="Average Check"
+  zLabel="Total Sales"
+  xType="percent"
+  yType="number"
+  zType="currency"
+  getLabel={(item) => item.branch_name_ar || item.branch_name_en}
+/>
                                         </div>
 
                                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">

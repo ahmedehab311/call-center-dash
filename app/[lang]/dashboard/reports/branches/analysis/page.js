@@ -360,7 +360,7 @@ function BranchAnalysisReport() {
 
             <div className={showCenteredState ? "min-h-[60vh] flex items-center justify-center" : "flex items-center justify-center"}>
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the branches analysis report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -368,7 +368,7 @@ function BranchAnalysisReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading branch analysis"
+                            loadingMessage="Loading branch analysis report"
                             errorMessage="Failed to load branch analysis report"
                         >
                             <TableCard

@@ -332,7 +332,7 @@ function CustomerOverviewReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the customers overview report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -340,8 +340,8 @@ function CustomerOverviewReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!hasData}
-                            loadingMessage="Loading customer overview"
-                            errorMessage="Failed to load customer overview"
+                            loadingMessage="Loading customers overview report"
+                            errorMessage="Failed to load customers overview report"
                         >
                             <div className="space-y-4">
                                 {hasData && (

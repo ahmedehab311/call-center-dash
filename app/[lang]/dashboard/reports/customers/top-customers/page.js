@@ -316,7 +316,7 @@ function TopCustomersReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the top customers report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -324,8 +324,8 @@ function TopCustomersReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && customers.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading top customers report"
+                            errorMessage="Failed to load top customers report"
                         >
                             <TableCard
                                 columns={columns}

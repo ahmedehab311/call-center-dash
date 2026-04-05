@@ -349,7 +349,7 @@ export default function BestSellingAreasReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the areas best-selling report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -357,8 +357,8 @@ export default function BestSellingAreasReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading areas best-selling report"
+                            errorMessage="Failed to load areas best-selling report"
                         >
                             <TableCard
                                 columns={columns}

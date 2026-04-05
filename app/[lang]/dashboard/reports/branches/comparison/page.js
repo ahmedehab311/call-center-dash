@@ -129,17 +129,17 @@ function BranchComparisonReport() {
 
     const columns = useMemo(() => {
         return [
-            {
-                key: "sales_rank",
-                label: "Rank",
-                center: true,
-                render: (row) => (
-                    <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
-                        #{row.sales_rank ?? "-"}
-                    </span>
-                ),
-                exportValue: (row) => row.sales_rank ?? "",
-            },
+            // {
+            //     key: "sales_rank",
+            //     label: "Rank",
+            //     center: true,
+            //     render: (row) => (
+            //         <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
+            //             #{row.sales_rank ?? "-"}
+            //         </span>
+            //     ),
+            //     exportValue: (row) => row.sales_rank ?? "",
+            // },
             {
                 key: "branch_name_en",
                 label: "Branch",
@@ -193,7 +193,7 @@ function BranchComparisonReport() {
 
     const visibleColumns = useMemo(
         () => ({
-            sales_rank: true,
+            // sales_rank: true,
             branch_name_en: true,
             address_en: true,
             total_orders: true,
@@ -384,7 +384,7 @@ function BranchComparisonReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the branches comparison report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -392,8 +392,8 @@ function BranchComparisonReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading branches comparison report"
+                            errorMessage="Failed to load branches comparison report"
                         >
                             <TableCard
                                 columns={columns}

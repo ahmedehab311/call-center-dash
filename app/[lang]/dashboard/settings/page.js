@@ -10,7 +10,7 @@ import { SETTINGS_CARDS } from "./settingsConfig";
 import { BASE_URL } from "@/api/BaseUrl";
 import useUpdateResourceWithoutId from "@/hooks/editApis/useUpdateResourceWithoutId";
 import StatusHandler from "@/lib/StatusHandler";
-function settings({ params: { lang } }) {
+function Settings({ params: { lang } }) {
   const { token } = useAuth();
   const { apiBaseUrl, subdomain } = useSubdomin();
 
@@ -51,4 +51,4 @@ function settings({ params: { lang } }) {
   );
 }
 
-export default settings
+export default Settings

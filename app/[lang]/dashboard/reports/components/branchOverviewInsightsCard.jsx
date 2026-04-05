@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-
+import { TrendingUp, TrendingDown } from "lucide-react";
 function InsightItem({ icon, label, value, subValue, tone = "blue" }) {
     const toneMap = {
         blue: "bg-blue-500/10 border-blue-500/20 text-blue-700",
@@ -61,7 +61,13 @@ function BranchOverviewInsightsCard({
                 Number(a?.orders_growth_percentage ?? 0)
         )[0];
     }, [growthBranches]);
-
+    const getTrendIcon = (value) => {
+        if (value > 0)
+            return <TrendingUp className="w-5 h-5 text-emerald-500" />;
+        if (value < 0)
+            return <TrendingDown className="w-5 h-5 text-red-500" />;
+        return null;
+    };
     return (
         <div className="rounded-3xl border p-4 h-full">
             <div className="mb-4">
@@ -117,7 +123,8 @@ function BranchOverviewInsightsCard({
                 />
 
                 <InsightItem
-                    icon="📈"
+                    // icon="📈"
+                    icon={getTrendIcon(bestGrowthBranch?.sales_growth_percentage)}
                     label="Best sales growth"
                     value={getBranchName(bestGrowthBranch)}
                     subValue={
@@ -129,7 +136,8 @@ function BranchOverviewInsightsCard({
                 />
 
                 <InsightItem
-                    icon="📉"
+                    // icon="📉"
+                    icon={getTrendIcon(worstGrowthBranch?.sales_growth_percentage)}
                     label="Weakest sales growth"
                     value={getBranchName(worstGrowthBranch)}
                     subValue={
@@ -141,7 +149,8 @@ function BranchOverviewInsightsCard({
                 />
 
                 <InsightItem
-                    icon="🚀"
+                    // icon="🚀"
+                    icon={getTrendIcon(strongestOrdersGrowthBranch?.orders_growth_percentage)}
                     label="Strongest orders growth"
                     value={getBranchName(strongestOrdersGrowthBranch)}
                     subValue={

@@ -314,7 +314,7 @@ function DeliveryPerformanceReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the delivery summary report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -322,8 +322,8 @@ function DeliveryPerformanceReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load delivery performance report"
+                            loadingMessage="Loading delivery summary report"
+                            errorMessage="Failed to load delivery summary report"
                         >
                             <TableCard
                                 columns={columns}

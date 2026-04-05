@@ -199,9 +199,9 @@ function OrdersByTime() {
 
       {hasData && <ReportKpiRow tiles={tiles} />}
 
-      <div className="flex items-center justify-center mt-3">
+      <div className="min-h-[260px] flex items-center justify-center mt-3">
         {showEmptyBeforeLoad ? (
-          <ApplyMessage />
+          <ApplyMessage message="Apply filters to load the orders by time report." />
         ) : (
           <div className="w-full">
             <StatusHandler
@@ -209,8 +209,8 @@ function OrdersByTime() {
               isLoading={isLoading}
               error={error}
               isEmpty={!isLoading && !error && allItems.length === 0}
-              loadingMessage="Loading report"
-              errorMessage="Failed to load report"
+              loadingMessage="Loading orders by time report"
+              errorMessage="Failed to load orders by time report"
             >
               <OrdersByHourFullChartCard
                 title="Orders by hour"

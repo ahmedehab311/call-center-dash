@@ -289,7 +289,7 @@ function NewCustomersReport() {
             <div className="min-h-[260px] flex items-center justify-center">
 
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the new customers report." />
                 ) : (
                     <div className="w-full">
 
@@ -298,8 +298,8 @@ function NewCustomersReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && customers.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading new customers report"
+                            errorMessage="Failed to load new customers report"
                         >
                             <TableCard
                                 columns={columns}

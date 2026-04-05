@@ -360,8 +360,8 @@ import { ReportOrderTypeSplitCard } from "../../components/reportOrderTypeSplitC
 //                             isLoading={isLoading}
 //                             error={error}
 //                             isEmpty={!isLoading && !error && hourlyItems.length === 0}
-//                             loadingMessage="Loading overview"
-//                             errorMessage="Failed to load overview"
+//                             loadingMessage="Loading orders overview report"
+//                             errorMessage="Failed to load orders overview report"
 //                         >
 //                             <TableCard
 //                                 columns={columns}
@@ -671,19 +671,21 @@ export default function OverViewOrders() {
                 enabledFilters={["date", "restaurant", "area", "branch"]}
             />
 
-            {!hasApplied ? (
-                <ApplyMessage />
-            ) : (
-                <StatusHandler
-                    refetch={refetch}
-                    isLoading={isLoading}
-                    error={error}
-                    isEmpty={!isLoading && !error && !hasData}
-                    loadingMessage="Loading overview"
-                    errorMessage="Failed to load overview"
-                >
-                    {hasData && (
-                        <>
+            <div className="min-h-[260px] flex items-center justify-center">
+                {!hasApplied ? (
+                    <ApplyMessage message="Apply filters to load the orders overview report." />
+                ) : (
+                    <div className="w-full">
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && !hasData}
+                            loadingMessage="Loading overview"
+                            errorMessage="Failed to load overview"
+                        >
+                            {hasData && (
+                            <>
                             <ReportKpiRow tiles={tiles} />
 
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
@@ -718,7 +720,9 @@ export default function OverViewOrders() {
                         </>
                     )}
                 </StatusHandler>
-            )}
+                    </div>
+                )}
+            </div>
         </>
     );
 }

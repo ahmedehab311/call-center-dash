@@ -470,7 +470,7 @@ function BranchGrowthReport() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the branches growth analysis report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -478,8 +478,8 @@ function BranchGrowthReport() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading branches growth analysis report"
+                            errorMessage="Failed to load branches growth analysis report"
                         >
                             <TableCard
                                 columns={columns}

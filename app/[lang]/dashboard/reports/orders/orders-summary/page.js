@@ -136,9 +136,9 @@ function OrderSalesSummary() {
                 </div>
             )}
 
-            <div className="min-h-[220px] flex items-center justify-center">
+            <div className="min-h-[260px] flex items-center justify-center">
                 {showIntro ? (
-                   <ApplyMessage />
+                   <ApplyMessage message="Apply filters to load the orders summary report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -146,8 +146,8 @@ function OrderSalesSummary() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={false}
-                            loadingMessage="Loading summary"
-                            errorMessage="Failed to load summary"
+                            loadingMessage="Loading orders summary report"
+                            errorMessage="Failed to load orders summary report"
                         >
                             <div />
                         </StatusHandler>

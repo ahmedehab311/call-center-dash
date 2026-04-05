@@ -457,7 +457,7 @@ function BestSellingBranches() {
 
             <div className={showCenteredState ? "min-h-[60vh] flex items-center justify-center" : "flex items-center justify-center"}>
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the branches best-selling report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -465,8 +465,8 @@ function BestSellingBranches() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && branchesWithMetrics.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading branches best-selling report"
+                            errorMessage="Failed to load branches best-selling report"
                         >
                             <TableCard
                                 columns={columns}

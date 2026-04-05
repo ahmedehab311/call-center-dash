@@ -13,7 +13,7 @@ import Image from "next/image";
 import { Textarea } from "@/components/ui/textarea";
 import { selectStyles } from "@/lib/utils";
 import { useThemeColor } from "@/hooks/useThemeColor";
-
+import { Controller } from "react-hook-form";
 /* =========================
    Helpers: value conversions
 ========================= */
@@ -43,23 +43,23 @@ function buildCardSchema(fields) {
   const shape = {};
 
   fields.forEach((f) => {
-    if (f.readonly || f.type === "readonly" ) {
+    if (f.readonly || f.type === "readonly") {
       shape[f.key] = z.any().optional();
       return;
     }
-if (f.type === "image") {
-  shape[f.key] = z.any().optional(); // هنvalidate بعدين لو احتجت (typesafe مش مهم دلوقتي)
-  shape[`${f.key}__file`] = z.any().optional(); // هنخزن الـ File هنا
-  shape[`${f.key}__changed`] = z.boolean().optional();
-  return;
-}
+    if (f.type === "image") {
+      shape[f.key] = z.any().optional(); // هنvalidate بعدين لو احتجت (typesafe مش مهم دلوقتي)
+      shape[`${f.key}__file`] = z.any().optional(); // هنخزن الـ File هنا
+      shape[`${f.key}__changed`] = z.boolean().optional();
+      return;
+    }
     switch (f.type) {
       case "switch01":
         shape[f.key] = z.boolean();
         break;
-case "textarea":
-  shape[f.key] = z.string().trim().optional();
-  break;
+      case "textarea":
+        shape[f.key] = z.string().trim().optional();
+        break;
       case "number":
         shape[f.key] = z
           .string()
@@ -107,10 +107,10 @@ function buildDefaultValues(fields, settingsObj) {
     else if (f.type === "time") defaults[f.key] = toTimeHHMM(raw);
     else if (f.type === "timeSec") defaults[f.key] = normalizeTimeHHMMSS(raw);
     else if (f.type === "image") {
-  defaults[f.key] = raw ?? "";                 
-  defaults[`${f.key}__file`] = null;           
-  defaults[`${f.key}__changed`] = false;       
-}
+      defaults[f.key] = raw ?? "";
+      defaults[`${f.key}__file`] = null;
+      defaults[`${f.key}__changed`] = false;
+    }
     else defaults[f.key] = raw ?? "";
   });
   return defaults;
@@ -210,14 +210,31 @@ function ImageField({ label, apiPath, BASE_URL, subdomain, isEditing, form, fiel
     const f = e.target.files?.[0];
     if (!f) return;
 
-    setValue(`${fieldKey}__file`, f, { shouldValidate: true });
-    setValue(`${fieldKey}__changed`, true, { shouldValidate: true });
-  };
+    setValue(`${fieldKey}__file`, f, {
+      shouldValidate: true,
+      shouldDirty: true,
+      shouldTouch: true,
+    });
 
-  const onClearSelection = () => {
-    setValue(`${fieldKey}__file`, null, { shouldValidate: true });
-    setValue(`${fieldKey}__changed`, false, { shouldValidate: true });
+    setValue(`${fieldKey}__changed`, true, {
+      shouldValidate: true,
+      shouldDirty: true,
+      shouldTouch: true,
+    });
   };
+ const onClearSelection = () => {
+  setValue(`${fieldKey}__file`, null, {
+    shouldValidate: true,
+    shouldDirty: true,
+    shouldTouch: true,
+  });
+
+  setValue(`${fieldKey}__changed`, false, {
+    shouldValidate: true,
+    shouldDirty: true,
+    shouldTouch: true,
+  });
+};
 
   return (
     <div className="py-2">
@@ -310,7 +327,7 @@ function SwitchTile({ label, checked, disabled, onChange }) {
    Field renderer (edit mode)
 ========================= */
 function FieldRow({ field, form, disabled }) {
-      const { theme, color } = useThemeColor();
+  const { theme, color } = useThemeColor();
   const { register, setValue, watch, formState } = form;
   const err = formState.errors?.[field.key]?.message;
   const value = watch(field.key);
@@ -321,13 +338,17 @@ function FieldRow({ field, form, disabled }) {
     case "switch01":
       return (
         <div className="space-y-2 flex">
-          <SwitchTile
-            label={field.label}
-            checked={!!value}
-            disabled={disabled}
-            onChange={(checked) =>
-              setValue(field.key, checked, { shouldValidate: true, shouldDirty: true, shouldTouch: true })
-            }
+          <Controller
+            name={field.key}
+            control={form.control}
+            render={({ field: controllerField }) => (
+              <SwitchTile
+                label={field.label}
+                checked={!!controllerField.value}
+                disabled={disabled}
+                onChange={(checked) => controllerField.onChange(checked)}
+              />
+            )}
           />
           {err ? <div className="text-xs text-red-500">{String(err)}</div> : null}
         </div>
@@ -352,25 +373,25 @@ function FieldRow({ field, form, disabled }) {
             }
             className="text-sm z-[50]"
             classNamePrefix="react-select"
-               styles={selectStyles(theme, color)}
+            styles={selectStyles(theme, color)}
           />
           {err ? <div className="text-xs text-red-500">{String(err)}</div> : null}
         </div>
       );
     }
-case "textarea":
-  return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium">{field.label}</label>
-      <Textarea
-        disabled={disabled}
-        {...register(field.key)}
-        className="min-h-[90px] w-full rounded-md  px-3 py-2 text-sm"
-        placeholder={field.placeholder}
-      />
-      {err ? <div className="text-xs text-red-500">{String(err)}</div> : null}
-    </div>
-  );
+    case "textarea":
+      return (
+        <div className="space-y-2">
+          <label className="text-sm font-medium">{field.label}</label>
+          <Textarea
+            disabled={disabled}
+            {...register(field.key)}
+            className="min-h-[90px] w-full rounded-md  px-3 py-2 text-sm"
+            placeholder={field.placeholder}
+          />
+          {err ? <div className="text-xs text-red-500">{String(err)}</div> : null}
+        </div>
+      );
     case "time":
       return (
         <div className="space-y-2">
@@ -428,7 +449,7 @@ case "textarea":
 /* =========================
    Main card component
 ========================= */
-export default function SettingsCard({ card, settingsObj, onSave ,BASE_URL, subdomain, loading  }) {
+export default function SettingsCard({ card, settingsObj, onSave, BASE_URL, subdomain, loading }) {
   const [isEditing, setIsEditing] = React.useState(false);
 
   const schema = React.useMemo(() => buildCardSchema(card.fields), [card.fields]);
@@ -446,7 +467,7 @@ export default function SettingsCard({ card, settingsObj, onSave ,BASE_URL, subd
 
   React.useEffect(() => {
     form.reset(defaultValues);
-  }, [defaultValues]); 
+  }, [defaultValues]);
 
   const handleEdit = () => setIsEditing(true);
 
@@ -454,172 +475,172 @@ export default function SettingsCard({ card, settingsObj, onSave ,BASE_URL, subd
     form.reset(defaultValues);
     setIsEditing(false);
   };
-const handleSubmit = form.handleSubmit(async (values) => {
-  if (!form.formState.isDirty) return;
+  const handleSubmit = form.handleSubmit(async (values) => {
+    if (!form.formState.isDirty) return;
 
-  const payload = buildDirtyApiPayload(
-    card.fields,
-    values,
-    form.formState.dirtyFields
-  );
+    const payload = buildDirtyApiPayload(
+      card.fields,
+      values,
+      form.formState.dirtyFields
+    );
 
-  if (Object.keys(payload).length === 0) return;
+    if (Object.keys(payload).length === 0) return;
 
-  await onSave?.(card.id, payload);
+    await onSave?.(card.id, payload);
 
-  setIsEditing(false);
-});
-const cardReadOnly = !!card.readOnlyCard; 
+    setIsEditing(false);
+  });
+  const cardReadOnly = !!card.readOnlyCard;
   const normalFields = card.fields.filter((f) => f.type !== "switch01");
   const switchFields = card.fields.filter((f) => f.type === "switch01");
   const layout = card.layout || {};
   const switchesBelow = layout.switchesBelow !== false;
-const normalGridClass = `grid ${gridColsClass(layout.cols)} gap-4`;
-const switchesGridClass = `flex justify-between items-center flex-wrap gap-4`;
+  const normalGridClass = `grid ${gridColsClass(layout.cols)} gap-4`;
+  const switchesGridClass = `flex justify-between items-center flex-wrap gap-4`;
   return (
     <Card className="w-full">
       <CardHeader className="flex flex-row items-center justify-between gap-3">
         <CardTitle className="text-base">{card.title}</CardTitle>
 
-   {!isEditing ? (
-  cardReadOnly ? null : (
-    <Button variant="outline" size="sm" onClick={handleEdit}>
-      <Pencil className="h-4 w-4" />
-    </Button>
-  )
-) : (
-  <div className="flex items-center gap-2">
-    <Button
-      size="sm"
-      onClick={handleSubmit}
-      disabled={!form.formState.isValid || !form.formState.isDirty || loading}
-    >
-      <Save className="h-4 w-4 mr-2" />
-      Save changes
-    </Button>
-    <Button size="sm" variant="outline" onClick={handleCancel}>
-      <X className="h-4 w-4" />
-    </Button>
-  </div>
-)}
+        {!isEditing ? (
+          cardReadOnly ? null : (
+            <Button variant="outline" size="sm" onClick={handleEdit}>
+              <Pencil className="h-4 w-4" />
+            </Button>
+          )
+        ) : (
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              onClick={handleSubmit}
+              disabled={!form.formState.isValid || !form.formState.isDirty || loading}
+            >
+              <Save className="h-4 w-4 mr-2" />
+              Save changes
+            </Button>
+            <Button size="sm" variant="outline" onClick={handleCancel}>
+              <X className="h-4 w-4" />
+            </Button>
+          </div>
+        )}
       </CardHeader>
 
-    <CardContent className="space-y-6">
-  {!switchesBelow ? (
-    <div className={normalGridClass}>
-      {card.fields.map((f) => {
-        const raw = settingsObj?.[f.key];
+      <CardContent className="space-y-6">
+        {!switchesBelow ? (
+          <div className={normalGridClass}>
+            {card.fields.map((f) => {
+              const raw = settingsObj?.[f.key];
 
-        // image field (view/edit)
-        if (f.type === "image") {
-          const apiPath = raw ? String(raw) : "";
-          return (
-            <FieldContainer key={f.key}>
-              <ImageField
-                label={f.label}
-                apiPath={apiPath}
-                BASE_URL={BASE_URL}
-                subdomain={subdomain}
-                isEditing={isEditing}
-                form={form}
-                fieldKey={f.key}
-              />
-            </FieldContainer>
-          );
-        }
+              // image field (view/edit)
+              if (f.type === "image") {
+                const apiPath = raw ? String(raw) : "";
+                return (
+                  <FieldContainer key={f.key}>
+                    <ImageField
+                      label={f.label}
+                      apiPath={apiPath}
+                      BASE_URL={BASE_URL}
+                      subdomain={subdomain}
+                      isEditing={isEditing}
+                      form={form}
+                      fieldKey={f.key}
+                    />
+                  </FieldContainer>
+                );
+              }
 
-        // readonly mode
-        if (!isEditing || f.readonly || f.type === "readonly") {
-          // switches in view => tile disabled
-          if (f.type === "switch01") {
-            return (
-              <SwitchTile
-                key={f.key}
-                label={f.label}
-                checked={toBool01(settingsObj?.[f.key])}
-                disabled={true}
-                onChange={() => {}}
-              />
-            );
-          }
+              // readonly mode
+              if (!isEditing || f.readonly || f.type === "readonly") {
+                // switches in view => tile disabled
+                if (f.type === "switch01") {
+                  return (
+                    <SwitchTile
+                      key={f.key}
+                      label={f.label}
+                      checked={toBool01(settingsObj?.[f.key])}
+                      disabled={true}
+                      onChange={() => { }}
+                    />
+                  );
+                }
 
-          return (
-            <FieldContainer key={f.key}>
-              <ReadOnlyRow label={f.label} value={raw ?? ""} />
-            </FieldContainer>
-          );
-        }
+                return (
+                  <FieldContainer key={f.key}>
+                    <ReadOnlyRow label={f.label} value={raw ?? ""} />
+                  </FieldContainer>
+                );
+              }
 
-        // edit mode => use FieldRow for everything (switch/text/number/select...)
-        return (
-          <FieldContainer key={f.key}>
-            <FieldRow field={f} form={form} disabled={!isEditing} />
-          </FieldContainer>
-        );
-      })}
-    </div>
-  ) : (
-    <>
-      {/* ✅ CASE 2: switches BELOW fields (current behavior) */}
-      <div className={normalGridClass}>
-        {normalFields.map((f) => {
-          const raw = settingsObj?.[f.key];
-
-          if (f.type === "image") {
-            const apiPath = raw ? String(raw) : "";
-            return (
-              <FieldContainer key={f.key}>
-                <ImageField
-                  label={f.label}
-                  apiPath={apiPath}
-                  BASE_URL={BASE_URL}
-                  subdomain={subdomain}
-                  isEditing={isEditing}
-                  form={form}
-                  fieldKey={f.key}
-                />
-              </FieldContainer>
-            );
-          }
-
-          if (!isEditing || f.readonly || f.type === "readonly") {
-            return (
-              <FieldContainer key={f.key}>
-                <ReadOnlyRow label={f.label} value={raw ?? ""} />
-              </FieldContainer>
-            );
-          }
-
-          return (
-            <FieldContainer key={f.key}>
-              <FieldRow field={f} form={form} disabled={!isEditing} />
-            </FieldContainer>
-          );
-        })}
-      </div>
-
-      {switchFields.length > 0 ? (
-        <div className={switchesGridClass}>
-          {!isEditing
-            ? switchFields.map((f) => (
-                <SwitchTile
-                  key={f.key}
-                  label={f.label}
-                  checked={toBool01(settingsObj?.[f.key])}
-                  disabled={true}
-                  onChange={() => {}}
-                />
-              ))
-            : switchFields.map((f) => (
+              // edit mode => use FieldRow for everything (switch/text/number/select...)
+              return (
                 <FieldContainer key={f.key}>
                   <FieldRow field={f} form={form} disabled={!isEditing} />
                 </FieldContainer>
-              ))}
-        </div>
-      ) : null}
-    </>
-  )}
-</CardContent>
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            {/* ✅ CASE 2: switches BELOW fields (current behavior) */}
+            <div className={normalGridClass}>
+              {normalFields.map((f) => {
+                const raw = settingsObj?.[f.key];
+
+                if (f.type === "image") {
+                  const apiPath = raw ? String(raw) : "";
+                  return (
+                    <FieldContainer key={f.key}>
+                      <ImageField
+                        label={f.label}
+                        apiPath={apiPath}
+                        BASE_URL={BASE_URL}
+                        subdomain={subdomain}
+                        isEditing={isEditing}
+                        form={form}
+                        fieldKey={f.key}
+                      />
+                    </FieldContainer>
+                  );
+                }
+
+                if (!isEditing || f.readonly || f.type === "readonly") {
+                  return (
+                    <FieldContainer key={f.key}>
+                      <ReadOnlyRow label={f.label} value={raw ?? ""} />
+                    </FieldContainer>
+                  );
+                }
+
+                return (
+                  <FieldContainer key={f.key}>
+                    <FieldRow field={f} form={form} disabled={!isEditing} />
+                  </FieldContainer>
+                );
+              })}
+            </div>
+
+            {switchFields.length > 0 ? (
+              <div className={switchesGridClass}>
+                {!isEditing
+                  ? switchFields.map((f) => (
+                    <SwitchTile
+                      key={f.key}
+                      label={f.label}
+                      checked={toBool01(settingsObj?.[f.key])}
+                      disabled={true}
+                      onChange={() => { }}
+                    />
+                  ))
+                  : switchFields.map((f) => (
+                    <FieldContainer key={f.key}>
+                      <FieldRow field={f} form={form} disabled={!isEditing} />
+                    </FieldContainer>
+                  ))}
+              </div>
+            ) : null}
+          </>
+        )}
+      </CardContent>
     </Card>
   );
 }

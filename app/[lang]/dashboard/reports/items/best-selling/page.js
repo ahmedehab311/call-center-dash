@@ -307,7 +307,7 @@ function BestSellingItems() {
 
             <div className="min-h-[260px] flex items-center justify-center">
                 {shouldShowIntro ? (
-                    <ApplyMessage />
+                    <ApplyMessage message="Apply filters to load the best-selling items report." />
                 ) : (
                     <div className="w-full">
                         <StatusHandler
@@ -315,8 +315,8 @@ function BestSellingItems() {
                             isLoading={isLoading}
                             error={error}
                             isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading report"
-                            errorMessage="Failed to load report"
+                            loadingMessage="Loading best-selling items report"
+                            errorMessage="Failed to load best-selling items report"
                         >
                             <TableCard
                                 columns={columns}
