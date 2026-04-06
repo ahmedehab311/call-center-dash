@@ -8,21 +8,71 @@ function InsightItem({ icon, label, value, subValue, tone = "blue" }) {
         purple: "bg-violet-500/10 border-violet-500/20 text-violet-700",
         red: "bg-rose-500/10 border-rose-500/20 text-rose-700",
     };
+    function extractNumber(value) {
+        if (value == null) return null;
+
+        if (typeof value === "number") {
+            return Number.isNaN(value) ? null : value;
+        }
+
+        if (typeof value === "string") {
+            const cleaned = value
+                .replace(/,/g, "")
+                .replace(/[^\d+-.]/g, "");
+
+            if (!cleaned || cleaned === "-" || cleaned === "+" || cleaned === "." || cleaned === "-." || cleaned === "+.") {
+                return null;
+            }
+
+            const parsed = Number(cleaned);
+            return Number.isNaN(parsed) ? null : parsed;
+        }
+
+        return null;
+    }
+
+
+    const valueNumber = extractNumber(value);
+    const subValueNumber = extractNumber(subValue);
+
+    const negativeNumber =
+        (valueNumber !== null && valueNumber < 0)
+            ? valueNumber
+            : (subValueNumber !== null && subValueNumber < 0 ? subValueNumber : null);
+
+    const hasNegative = negativeNumber !== null;
 
     return (
         <div className="rounded-2xl border p-4">
             <div className="flex items-start gap-3">
                 <div
-                    className={`h-11 w-11 shrink-0 rounded-xl border flex items-center justify-center text-lg ${toneMap[tone]}`}
+                    className={`h-11 w-11 shrink-0 rounded-xl border flex items-center justify-center text-lg ${hasNegative
+                            ? "bg-red-500/10 border-red-500/20 text-red-600"
+                            : toneMap[tone]
+                        }`}
                 >
-                    {icon}
+                    {hasNegative ? <TrendingDown className="w-5 h-5" /> : icon}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                    <div className="text-sm opacity-70 mb-1">{label}</div>
-                    <div className="text-base font-semibold break-words">{value || "-"}</div>
+                    <div className="text-sm opacity-70 mb-1" >{label}</div>
+
+                    <div
+                        className={`text-base font-semibold break-words ${valueNumber !== null && valueNumber < 0 ? "text-red-600" : ""
+                            }`}
+                    >
+                        {value || "-"}
+                    </div>
+
                     {subValue ? (
-                        <div className="text-sm opacity-70 mt-1">{subValue}</div>
+                        <div
+                            className={`text-sm mt-1 ${subValueNumber !== null && subValueNumber < 0
+                                    ? "text-red-600"
+                                    : "opacity-70"
+                                }`}
+                        >
+                            {subValue}
+                        </div>
                     ) : null}
                 </div>
             </div>

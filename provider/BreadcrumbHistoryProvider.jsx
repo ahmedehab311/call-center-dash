@@ -21,11 +21,13 @@ export const BreadcrumbHistoryProvider = ({ children }) => {
     "/en/dashboard/gift-cards",
     "/en/dashboard/complaints",
     "/en/dashboard/reports",
+    "/en/dashboard/settings",
   ];
 const shouldReset = (pathname) => {
   if (resetPaths.includes(pathname)) return true;
 
   if (pathname.startsWith("/en/dashboard/reports/")) return true;
+  if (pathname.startsWith("/en/dashboard/settings/")) return true;
 
   return false;
 };

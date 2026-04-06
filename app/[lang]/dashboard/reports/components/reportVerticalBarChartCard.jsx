@@ -32,7 +32,7 @@ function ReportVerticalBarChartCard({
     const axisLineColor = isDark ? "rgba(226,232,240,0.35)" : "rgba(15,23,42,0.35)";
     const gridColor = isDark ? "rgba(148,163,184,0.22)" : "rgba(71,85,105,0.18)";
     const titleColor = isDark ? "#F8FAFC" : "#0F172A";
-    const footerColor = isDark ? "#CBD5E1" : "#475569";
+    // const footerColor = isDark ? "#CBD5E1" : "#475569";
 
     const tooltipBg = isDark ? "#0F172A" : "#FFFFFF";
     const tooltipBorder = isDark ? "#334155" : "#E2E8F0";
@@ -129,7 +129,7 @@ function ReportVerticalBarChartCard({
             {footer ? (
                 <div
                     className="mt-3 text-xs"
-                    style={{ color: footerColor }}
+                // style={{ color: footerColor }}
                 >
                     {footer}
                 </div>
