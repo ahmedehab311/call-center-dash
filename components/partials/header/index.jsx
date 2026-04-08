@@ -52,8 +52,8 @@ const Header = ({ handleOpenSearch, trans }) => {
     return (
       <ClassicHeader
         className={cn("has-sticky-header rounded-md   ", {
-          "ltr:xl:ml-[14px] rtl:xl:mr-[60px] ": collapsed,
-          "ltr:xl:ml-[190px] rtl:xl:mr-[220px] ": !collapsed,
+          "ltr:xl:ml-[14px] rtl:xl:mr-[14px] ": collapsed,
+          "ltr:xl:ml-[190px] rtl:xl:mr-[270px] ": !collapsed,
 
           "sticky top-6": navbarType === "sticky",
         })}

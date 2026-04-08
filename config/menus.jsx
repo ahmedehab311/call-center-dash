@@ -7,7 +7,7 @@ import {
   Cube,
   Restaurant,
   Menu,
-  GiftCard, ComplaintIcon ,SettingsIcon , ReportsIcon
+  GiftCard, ComplaintIcon, SettingsIcon, ReportsIcon
 } from "../components/icons/index";
 const extraAllowedPaths = {
   callcenter: [
@@ -178,163 +178,178 @@ const getLocalizedLinks = (language, userRoles = []) => {
           isHide: false,
           label: "callcenter",
         },
-          {
-  title: "Reports",
-  icon: ReportsIcon,
-  label: "callcenter",
-  child: [
-    {
-      title: "orders",
-      icon: CreateOrder,
-      label: "callcenter",
-      multi_menu: [
         {
-          title: "Overview",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/orders/overview`,
+          title: "Reports",
+          icon: ReportsIcon,
           label: "callcenter",
-        },
-        {
-          title: "Summary",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/orders/orders-summary`,
-          label: "callcenter",
-        },
-        {
-          title: "Orders by Time",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/orders/orders-by-time`,
-          label: "callcenter",
-        },
-        {
-          title: "Order Type Analysis",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/orders/order-type-analysis`,
-          label: "callcenter",
-        },
-      ],
-    },
+          child: [
+            {
+              title: "orders",
+              icon: CreateOrder,
+              label: "callcenter",
+              multi_menu: [
+                {
+                  title: "Overview",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/orders/overview`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Summary",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/orders/orders-summary`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Orders by Time",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/orders/orders-by-time`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Order Type Analysis",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/orders/order-type-analysis`,
+                  label: "callcenter",
+                },
+              ],
+            },
+            {
+              title: "items",
+              icon: CreateOrder,
+              label: "callcenter",
+              href: `/${language}/dashboard/reports/items/best-selling`,
+              multi_menu: [
+                {
+                  title: "best selling items",
+                  icon: "heroicons:information-circle",
+                  label: "callcenter",
+                  href: `/${language}/dashboard/reports/items/best-selling`,
+                },
 
+              ],
+            },
+            
+            {
+              title: "branches",
+              icon: CreateOrder,
+              label: "callcenter",
+              href: `/${language}/dashboard/reports/branches`,
+              multi_menu: [
+                {
+                  title: "overview",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/branches/overview`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Best Selling",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/branches/best-selling`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Sales Comparison",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/branches/comparison`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Analysis",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/branches/analysis`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Growth Analysis",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/branches/growth-analysis`,
+                  label: "callcenter",
+                },
+              ],
+            },
+            {
+              title: "customers",
+              icon: CreateOrder,
+              label: "callcenter",
+              multi_menu: [
+                {
+                  title: "overview",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/customers/overview`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Top Customers",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/customers/top-customers`,
+                  label: "callcenter",
+                },
+                {
+                  title: "New Customers",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/customers/new-customers`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Customers Recency",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/customers/customer-recency`,
+                  label: "callcenter",
+                },
 
-    { 
-      title: "best-selling-items",
-      icon: CreateOrder,
-      label: "callcenter",
-        href: `/${language}/dashboard/reports/items/best-selling`,
+              ],
+            },
+            {
+              title: "areas",
+              icon: CreateOrder,
+              label: "callcenter",
+              href: `/${language}/dashboard/reports/areas`,
+              multi_menu: [
+                {
+                  title: "overview",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/areas/overview`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Best Selling",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/areas/best-selling`,
+                  label: "callcenter",
+                },
+                {
+                  title: "Sales Distribution",
+                  icon: "heroicons:information-circle",
+                  href: `/${language}/dashboard/reports/areas/sales-distribution`,
+                  label: "callcenter",
+                },
+              ],
+            },
+            {
+              title: "agent summary",
+              icon: CreateOrder,
+              label: "callcenter",
+              href: `/${language}/dashboard/reports/agent-summary`,
 
-    },
-      {
-      title: "branches",
-      icon: CreateOrder,
-      label: "callcenter",
-      href: `/${language}/dashboard/reports/branches`, 
-      multi_menu: [
-        {
-          title: "overview",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/branches/overview`,
-          label: "callcenter",
-        },
-        {
-          title: "Best Selling",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/branches/best-selling`,
-          label: "callcenter",
-        },
-        {
-          title: "Sales Comparison",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/branches/comparison`,
-          label: "callcenter",
-        },
-        {
-          title: "Analysis",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/branches/analysis`,
-          label: "callcenter",
-        },
-        {
-          title: "Growth Analysis",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/branches/growth-analysis`,
-          label: "callcenter",
-        },
-      ],
-    },
-     {
-      title: "customers",
-      icon: CreateOrder,
-      label: "callcenter",
-      multi_menu: [
-          {
-          title: "overview",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/customers/overview`,
-          label: "callcenter",
-        },
-        {
-          title: "Top Customers",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/customers/top-customers`,
-          label: "callcenter",
-        },
-        {
-          title: "New Customers",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/customers/new-customers`,
-          label: "callcenter",
-        },
-        {
-          title: "Customers Recency",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/customers/customer-recency`,
-          label: "callcenter",
-        },
+            },
+            {
+              title: "delivery summary",
+              icon: CreateOrder,
+              label: "callcenter",
+              href: `/${language}/dashboard/reports/delivery-summary`,
 
-      ],
-    },
-      {
-      title: "areas",
-      icon: CreateOrder,
-      label: "callcenter",
-      href: `/${language}/dashboard/reports/areas`,
-      multi_menu: [
-           {
-          title: "overview",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/areas/overview`,
-          label: "callcenter",
-        },
-        {
-          title: "Best Selling",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/areas/best-selling`,
-          label: "callcenter",
-        },
-        {
-          title: "Sales Distribution",
-          icon: "heroicons:information-circle",
-          href: `/${language}/dashboard/reports/areas/sales-distribution`,
-          label: "callcenter",
-        },
-      ],
-    },
-    { 
-      title: "agent summary",
-      icon: CreateOrder,
-      label: "callcenter",
-        href: `/${language}/dashboard/reports/agent-summary`,
+            },
+            {
+              title: "gift cards summary",
+              icon: CreateOrder,
+              label: "callcenter",
+              href: `/${language}/dashboard/reports/gift-cards/summary`,
 
-    },
-    { 
-      title: "delivery summary",
-      icon: CreateOrder,
-      label: "callcenter",
-        href: `/${language}/dashboard/reports/delivery-summary`,
- 
-    },
-  ],
-},
+            },
+      
+          ],
+        },
         // {
         //   title: "Settings",
         //   icon: SettingsIcon,
@@ -343,92 +358,92 @@ const getLocalizedLinks = (language, userRoles = []) => {
         //   isHide: false,
         //   label: "callcenter",
         // },  
-    {
-  title: "Settings",
-  icon: SettingsIcon,
-  label: "callcenter",
-  child: [
-    {
-      title: "App",
-      icon: "heroicons:information-circle",
-      href: `/${language}/dashboard/settings/app`,
-      label: "callcenter",
-    },
-    {
-      title: "Authentication",
-      icon: "heroicons:information-circle",
-      href: `/${language}/dashboard/settings/authentication`,
-      label: "callcenter",
-    },
-    {
-      title: "Restaurants",
-      icon: "heroicons:information-circle",
-      href: `/${language}/dashboard/settings/restaurants`,
-      label: "callcenter",
-    },
-    {
-      title: "Payments",
-      icon: "heroicons:information-circle",
-      href: `/${language}/dashboard/settings/payments`,
-      label: "callcenter",
-    },
-    {
-      title: "System",
-      icon: "heroicons:information-circle",
-      href: `/${language}/dashboard/settings/system`,
-      label: "callcenter",
-    },
-  ],
-}
+        {
+          title: "Settings",
+          icon: SettingsIcon,
+          label: "callcenter",
+          child: [
+            {
+              title: "App",
+              icon: "heroicons:information-circle",
+              href: `/${language}/dashboard/settings/app`,
+              label: "callcenter",
+            },
+            {
+              title: "Authentication",
+              icon: "heroicons:information-circle",
+              href: `/${language}/dashboard/settings/authentication`,
+              label: "callcenter",
+            },
+            {
+              title: "Restaurants",
+              icon: "heroicons:information-circle",
+              href: `/${language}/dashboard/settings/restaurants`,
+              label: "callcenter",
+            },
+            {
+              title: "Payments",
+              icon: "heroicons:information-circle",
+              href: `/${language}/dashboard/settings/payments`,
+              label: "callcenter",
+            },
+            {
+              title: "System",
+              icon: "heroicons:information-circle",
+              href: `/${language}/dashboard/settings/system`,
+              label: "callcenter",
+            },
+          ],
+        }
       ],
     },
   };
-const collectPaths = (links = []) => {
-  const paths = [];
+  const collectPaths = (links = []) => {
+    const paths = [];
 
-  for (const link of links) {
-    // top-level href
-    if (typeof link?.href === "string" && link.href && link.href !== "#") {
-      paths.push(link.href);
-    }
+    for (const link of links) {
+      // top-level href
+      if (typeof link?.href === "string" && link.href && link.href !== "#") {
+        paths.push(link.href);
+      }
 
-    // child href
-    if (Array.isArray(link?.child)) {
-      for (const child of link.child) {
-        if (typeof child?.href === "string" && child.href && child.href !== "#") {
-          paths.push(child.href);
-        }
+      // child href
+      if (Array.isArray(link?.child)) {
+        for (const child of link.child) {
+          if (typeof child?.href === "string" && child.href && child.href !== "#") {
+            paths.push(child.href);
+          }
 
-        // multi_menu href
-        if (Array.isArray(child?.multi_menu)) {
-          for (const m of child.multi_menu) {
-            if (typeof m?.href === "string" && m.href && m.href !== "#") {
-              paths.push(m.href);
+          // multi_menu href
+          if (Array.isArray(child?.multi_menu)) {
+            for (const m of child.multi_menu) {
+              if (typeof m?.href === "string" && m.href && m.href !== "#") {
+                paths.push(m.href);
+              }
             }
           }
         }
       }
     }
-  }
 
-  return paths;
-};
+    return paths;
+  };
 
 
-const filteredLinks = config.sidebarNav.classic.filter((link) => {
-  if (link.isHeader) return true;
-  if (link.isHide) return false;
+  const filteredLinks = config.sidebarNav.classic.filter((link) => {
+    if (link.isHeader) return true;
+    if (link.isHide) return false;
 
-  if (Array.isArray(link.child) && link.child.length) return true;
+    if (Array.isArray(link.child) && link.child.length) return true;
 
-  return !!link.label && userRoles.includes(link.label);
-});
+    return !!link.label && userRoles.includes(link.label);
+  });
 
 
   // const sidebarPaths = filteredLinks
   //   .filter((link) => !link.isHeader)
   //   .map((link) => link.href);
-const sidebarPaths = collectPaths(filteredLinks);
+  const sidebarPaths = collectPaths(filteredLinks);
 
   const extraPaths = userRoles.flatMap(
     (role) => extraAllowedPaths[role] || []

@@ -79,3 +79,8 @@ body {
   .dialog-content {
     scrollbar-gutter: stable;
   }
+
+  .rtl-content {
+  direction: rtl;
+  text-align: right;
+}

@@ -1,0 +1,382 @@
+"use client";
+
+import { useMemo, useState, useEffect } from "react";
+import TableCard from "@/app/[lang]/components/BaseTable/table";
+import PaginationAllItems from "@/app/[lang]/components/Pagination";
+import StatusHandler from "@/lib/StatusHandler";
+import FilterRepots from "../../components/reportsFiltersCard";
+import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
+import ReportDonutCard from "../../components/donutChart";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
+import ApplyMessage from "../../components/applyMessage";
+
+function GiftCardsSummary() {
+  const DEFAULT_FETCH_LIMIT = 100;
+
+  const [draftFilters, setDraftFilters] = useState({
+    dateFrom: "",
+    dateTo: "",
+    restaurantId: "",
+    areaId: "",
+    branchId: "",
+    limit: String(DEFAULT_FETCH_LIMIT),
+  });
+
+  const [appliedFilters, setAppliedFilters] = useState(null);
+  const [currentPage, setCurrentPage] = useState(0);
+
+  const hasApplied = appliedFilters !== null;
+  const pageSize = 10;
+  const fetchLimit = DEFAULT_FETCH_LIMIT;
+
+  const endpoint = "/gift-cards/summary";
+
+  const appliedLimit = Number(appliedFilters?.limit) || fetchLimit;
+
+  const { data, isLoading, error, refetch } = useReportQuery({
+    endpoint,
+    filters: appliedFilters ?? {},
+    enabled: hasApplied,
+    limit: appliedLimit,
+  });
+
+  const allItems = data?.card_groups ?? [];
+  const totalCount = Number(data?.total_results ?? allItems.length);
+  const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
+
+  const pagedItems = useMemo(() => {
+    const start = currentPage * pageSize;
+    return allItems.slice(start, start + pageSize);
+  }, [allItems, currentPage, pageSize]);
+
+  useEffect(() => {
+    if (currentPage > pageCount - 1) setCurrentPage(0);
+  }, [pageCount, currentPage]);
+
+  const money = (n) => {
+    const x = Number(n ?? 0);
+    return `${x.toLocaleString("en-US", {
+      maximumFractionDigits: 2,
+    })} Coins`;
+  };
+
+  const pct = (n) => {
+    const x = Number(n ?? 0);
+    return `${x.toFixed(2)}%`;
+  };
+
+  const columns = useMemo(
+    () => [
+      {
+        key: "rank",
+        label: "Rank",
+        center: true,
+        render: (row) => {
+          const r = row.rank ?? "-";
+          return (
+            <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
+              #{r}
+            </span>
+          );
+        },
+        exportValue: (row) => row.rank ?? "",
+      },
+      {
+        key: "card_group",
+        label: "Card Group",
+        render: (row) => row.card_group || "-",
+      },
+      {
+        key: "total_cards",
+        label: "Total Cards",
+        center: true,
+        render: (row) => Number(row.total_cards ?? 0).toLocaleString("en-US"),
+      },
+      {
+        key: "total_coins_issued",
+        label: "Issued Value",
+        center: true,
+        render: (row) => money(row.total_coins_issued),
+      },
+      {
+        key: "total_spent",
+        label: "Spent",
+        center: true,
+        render: (row) => money(row.total_spent),
+      },
+      {
+        key: "remaining_balance",
+        label: "Remaining",
+        center: true,
+        render: (row) => money(row.remaining_balance),
+      },
+      {
+        key: "utilization_rate",
+        label: "Utilization",
+        center: true,
+        render: (row) => pct(row.utilization_rate),
+      },
+      {
+        key: "used_cards",
+        label: "Used Cards",
+        center: true,
+        render: (row) => Number(row.used_cards ?? 0).toLocaleString("en-US"),
+      },
+      {
+        key: "unused_cards",
+        label: "Unused Cards",
+        center: true,
+        render: (row) => Number(row.unused_cards ?? 0).toLocaleString("en-US"),
+      },
+      {
+        key: "used_percentage",
+        label: "Used %",
+        center: true,
+        render: (row) => pct(row.used_percentage),
+      },
+    ],
+    []
+  );
+
+  const visibleColumns = useMemo(
+    () => ({
+      rank: true,
+      card_group: true,
+      total_cards: true,
+      total_coins_issued: true,
+      total_spent: true,
+      remaining_balance: true,
+      utilization_rate: true,
+      used_cards: true,
+      unused_cards: true,
+      used_percentage: true,
+    }),
+    []
+  );
+
+  const tiles = useMemo(() => {
+    const totalCardsIssued = Number(data?.total_cards_issued ?? 0);
+    const totalValueIssued = Number(data?.total_value_issued ?? 0);
+    const totalSpentAll = Number(data?.total_spent_all ?? 0);
+    const totalRemainingAll = Number(data?.total_remaining_all ?? 0);
+    const overallUtilizationRate = Number(data?.overall_utilization_rate ?? 0);
+    const totalUsedCards = Number(data?.total_used_cards ?? 0);
+    const totalUnusedCards = Number(data?.total_unused_cards ?? 0);
+    const totalCardGroups = Number(data?.total_card_groups ?? 0);
+
+    const usedCardsPct =
+      totalCardsIssued > 0 ? (totalUsedCards / totalCardsIssued) * 100 : 0;
+
+    const unusedCardsPct =
+      totalCardsIssued > 0 ? (totalUnusedCards / totalCardsIssued) * 100 : 0;
+
+    const bestPerformer = data?.best_performer || "-";
+    const worstPerformer = data?.worst_performer || "-";
+
+    return [
+      {
+        key: "total-card-groups",
+        icon: "🎟️",
+        label: "Card groups",
+        value: formatNumber(totalCardGroups),
+      },
+      {
+        key: "total-cards-issued",
+        icon: "🪪",
+        label: "Cards issued",
+        value: formatNumber(totalCardsIssued),
+      },
+      {
+        key: "total-value-issued",
+        icon: "💰",
+        label: "Value issued",
+        value: `${formatNumber(totalValueIssued)} Coins`,
+      },
+      {
+        key: "total-spent",
+        icon: "💸",
+        label: "Total spent",
+        value: `${formatNumber(totalSpentAll)} Coins`,
+      },
+      {
+        key: "total-remaining",
+        icon: "🏦",
+        label: "Remaining balance",
+        value: `${formatNumber(totalRemainingAll)} Coins`,
+      },
+      {
+        key: "utilization-rate",
+        icon: "📊",
+        label: "Utilization rate",
+        value: `${overallUtilizationRate.toFixed(2)}%`,
+      },
+      {
+        key: "used-cards",
+        icon: "✅",
+        label: "Used cards",
+        value: formatNumber(totalUsedCards),
+        sub: `${usedCardsPct.toFixed(2)}% of issued cards`,
+      },
+      {
+        key: "unused-cards",
+        icon: "🕘",
+        label: "Unused cards",
+        value: formatNumber(totalUnusedCards),
+        sub: `${unusedCardsPct.toFixed(2)}% of issued cards`,
+      },
+      {
+        key: "best-performer",
+        icon: "🏆",
+        label: "Best performer",
+        value: bestPerformer,
+      },
+      {
+        key: "worst-performer",
+        icon: "📉",
+        label: "Worst performer",
+        value: worstPerformer,
+      },
+    ];
+  }, [data]);
+
+  const exportConfig = useMemo(() => {
+    return buildExportFromColumns({
+      columns,
+      visibleColumns,
+      rows: allItems,
+      ctx: { data },
+    });
+  }, [columns, visibleColumns, allItems, data]);
+
+  const isDirty = useMemo(() => {
+    if (appliedFilters === null) return true;
+    return !areFiltersEqual(draftFilters, appliedFilters);
+  }, [draftFilters, appliedFilters]);
+
+  const handleApply = () => {
+    const next = normalizeFilters(draftFilters);
+    setAppliedFilters(next);
+    setCurrentPage(0);
+  };
+
+  const handleReset = () => {
+    const empty = {
+      dateFrom: "",
+      dateTo: "",
+      restaurantId: "",
+      areaId: "",
+      branchId: "",
+      limit: String(DEFAULT_FETCH_LIMIT),
+    };
+    setDraftFilters(empty);
+    setAppliedFilters(null);
+    setCurrentPage(0);
+  };
+
+  const topGroupsByIssued = useMemo(() => {
+    return [...allItems]
+      .sort(
+        (a, b) =>
+          Number(b?.total_coins_issued ?? 0) - Number(a?.total_coins_issued ?? 0)
+      )
+      .slice(0, 10);
+  }, [allItems]);
+
+  const usageDistributionData = useMemo(() => {
+    return [
+      {
+        name: "Used Cards",
+        value: Number(data?.total_used_cards ?? 0),
+      },
+      {
+        name: "Unused Cards",
+        value: Number(data?.total_unused_cards ?? 0),
+      },
+    ];
+  }, [data]);
+
+  const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+  const shouldShowIntro = !hasApplied;
+
+  return (
+    <>
+      <FilterRepots
+        exportConfig={{
+          ...exportConfig,
+          fileName: "gift-cards-summary",
+        }}
+        filters={draftFilters}
+        setFilters={setDraftFilters}
+        currentItems={allItems}
+        onApply={handleApply}
+        onReset={handleReset}
+        applyDisabled={!isDirty}
+        resetDisabled={!hasApplied}
+        applyLabel={appliedFilters === null ? "Load" : "Apply"}
+        enabledFilters={["date", "restaurant", "area", "branch"]}
+        maxLimit={DEFAULT_FETCH_LIMIT}
+      />
+
+    {hasData && (
+  <>
+    <ReportKpiRow tiles={tiles} />
+
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+      <ReportHorizontalBarChartCard
+        data={{ items: topGroupsByIssued }}
+        title="Top Card Groups by Issued Value"
+        metric="total_coins_issued"
+        labelKey="card_group"
+        height={320}
+      />
+<ReportDonutCard
+  data={{ items: allItems }}
+  title="Issued Value Distribution (Top 5 + Others)"
+  metric="total_coins_issued"
+  labelKey="card_group"
+  height={320}
+/>
+    </div>
+  </>
+)}
+
+      <div className="min-h-[260px] flex items-center justify-center">
+        {shouldShowIntro ? (
+          <ApplyMessage message="Apply filters to load the gift cards summary report." />
+        ) : (
+          <div className="w-full">
+            <StatusHandler
+              refetch={refetch}
+              isLoading={isLoading}
+              error={error}
+              isEmpty={!isLoading && !error && allItems.length === 0}
+              loadingMessage="Loading gift cards summary report"
+              errorMessage="Failed to load gift cards summary report"
+            >
+              <TableCard
+                columns={columns}
+                visibleColumns={visibleColumns}
+                currentItems={pagedItems}
+              />
+            </StatusHandler>
+          </div>
+        )}
+      </div>
+
+      {hasData && (
+        <PaginationAllItems
+          currentItems={pagedItems}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          pageCount={pageCount}
+          isLoading={isLoading}
+        />
+      )}
+    </>
+  );
+}
+
+export default GiftCardsSummary;

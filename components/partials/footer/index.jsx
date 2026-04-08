@@ -26,8 +26,8 @@ const Footer = ({ handleOpenSearch }) => {
       <div className="pl-5 pr-2 xl:ml-[86px]  xl:mr-[6px] xl:px-0 mt-2">
         <FooterLayout
           className={cn(" rounded-md border", {
-            "ltr:xl:ml-[14px] rtl:xl:mr-[81px]": collapsed,
-            "ltr:xl:ml-[190px] rtl:xl:mr-[220px]": !collapsed,
+            "ltr:xl:ml-[14px] rtl:xl:mr-[14px]": collapsed,
+            "ltr:xl:ml-[190px] rtl:xl:mr-[270px]": !collapsed,
             "sticky bottom-0": footerType === "sticky",
           })}
         >

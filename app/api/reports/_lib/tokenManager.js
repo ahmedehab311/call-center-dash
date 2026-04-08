@@ -30,9 +30,9 @@ async function requestNewToken() {
   const expiresIn = Number(data?.expires_in || 1800);
   expiresAt = Date.now() + Math.max(0, (expiresIn - 60)) * 1000;
 
-//   console.log("[TOKEN] token saved?", !!cachedToken);
-//   console.log("[TOKEN] expiresIn:", expiresIn);
-//   console.log("[TOKEN] expiresAt:", expiresAt);
+  console.log("[TOKEN] token saved?", !!cachedToken);
+  console.log("[TOKEN] expiresIn:", expiresIn);
+  console.log("[TOKEN] expiresAt:", expiresAt);
 
   return cachedToken;
 }

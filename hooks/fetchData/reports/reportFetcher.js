@@ -23,7 +23,6 @@ export async function fetchReport({
 
     const url = query ? `/${cleanEndpoint}?${query}` : `/${cleanEndpoint}`;
 
-    console.log("[CLIENT][REQ]", url);
 
     const res = await apiClient.get(url);
 

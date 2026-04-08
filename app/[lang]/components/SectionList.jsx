@@ -180,7 +180,7 @@ function SectionList({
     mutationFn: async (id) => {
       setIsSettingDefaultLoading(true);
       const res = await changeItemStatus(apiBaseUrl, token, id, apis)
-      if (res?.success && res?.message?.toLowerCase()?.includes("This Item is deleted")) {
+      if (res?.success && res?.message?.toLowerCase()?.includes("This Item is changed")) {
         throw new Error(res.message);
       }
 
