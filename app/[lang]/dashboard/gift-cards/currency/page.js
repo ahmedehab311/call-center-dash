@@ -227,14 +227,14 @@ function CurrencyForGiftCards() {
                     />
                 </div>
 
-                <div>
+                {/* <div>
                     <VisibleColumnsSelector
                         visibleColumns={visibleColumns}
                         setVisibleColumns={setVisibleColumns}
                         excluded={[]}
                         isLoading={false}
                     />
-                </div>
+                </div> */}
             </div>
 
             <CardTable className="p-2">

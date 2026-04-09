@@ -347,6 +347,13 @@ const getLocalizedLinks = (language, userRoles = []) => {
               href: `/${language}/dashboard/reports/gift-cards/summary`,
 
             },
+            {
+              title: "source summary",
+              icon: CreateOrder,
+              label: "callcenter",
+              href: `/${language}/dashboard/reports/source/summary`,
+
+            },
       
           ],
         },

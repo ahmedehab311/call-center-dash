@@ -54,8 +54,8 @@ export default function ReportHorizontalBarChartCard({
     <Card className="p-3 h-full flex flex-col">
       <div className="font-medium mb-2 shrink-0">{title}</div>
 
-      <div className="w-full flex-1 min-h-0" style={{ minHeight: height }}>
-        <ResponsiveContainer width="100%" height="100%">
+    <div className="w-full" style={{ height }}>
+  <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
             layout="vertical"
