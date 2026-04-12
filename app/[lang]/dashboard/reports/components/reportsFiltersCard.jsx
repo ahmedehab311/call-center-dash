@@ -272,9 +272,9 @@ function FilterRepots({
           <div />
         )}
 
-        <div className="text-xs">
+        {/* <div className="text-xs">
           {hasLookupError ? "Error looking up data" : ""}
-        </div>
+        </div> */}
 
         <div className="flex gap-2">
           <Button color="destructive" variant="outline" onClick={handleReset} disabled={resetDisabled}>

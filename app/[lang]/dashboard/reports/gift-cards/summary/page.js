@@ -183,12 +183,34 @@ function GiftCardsSummary() {
         label: "Card groups",
         value: formatNumber(totalCardGroups),
       },
+          {
+        key: "used-cards",
+        icon: "✅",
+        label: "Used cards",
+        value: formatNumber(totalUsedCards),
+        sub: `${usedCardsPct.toFixed(2)}% of issued cards`,
+      },
+      {
+        key: "unused-cards",
+        icon: "🕘",
+        label: "Unused cards",
+        value: formatNumber(totalUnusedCards),
+        sub: `${unusedCardsPct.toFixed(2)}% of issued cards`,
+      },
       {
         key: "total-cards-issued",
         icon: "🪪",
         label: "Cards issued",
         value: formatNumber(totalCardsIssued),
       },
+      
+        {
+        key: "utilization-rate",
+        icon: "📊",
+        label: "Utilization rate",
+        value: `${overallUtilizationRate.toFixed(2)}%`,
+      },
+  
       {
         key: "total-value-issued",
         icon: "💰",
@@ -207,26 +229,7 @@ function GiftCardsSummary() {
         label: "Remaining balance",
         value: `${formatNumber(totalRemainingAll)} Coins`,
       },
-      {
-        key: "utilization-rate",
-        icon: "📊",
-        label: "Utilization rate",
-        value: `${overallUtilizationRate.toFixed(2)}%`,
-      },
-      {
-        key: "used-cards",
-        icon: "✅",
-        label: "Used cards",
-        value: formatNumber(totalUsedCards),
-        sub: `${usedCardsPct.toFixed(2)}% of issued cards`,
-      },
-      {
-        key: "unused-cards",
-        icon: "🕘",
-        label: "Unused cards",
-        value: formatNumber(totalUnusedCards),
-        sub: `${unusedCardsPct.toFixed(2)}% of issued cards`,
-      },
+  
       {
         key: "best-performer",
         icon: "🏆",

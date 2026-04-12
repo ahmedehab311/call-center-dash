@@ -391,6 +391,7 @@ function CreateOrder({ params }) {
   const [orderId, setOrderId] = useState(null);
   const [orderCheck, setOrderCheck] = useState(null);
   const [orderData, setOrderData] = useState(null);
+  const [didAutoOpenAddressCardAfterSearch, setDidAutoOpenAddressCardAfterSearch] = useState(false);
   const [showManualLoading, setShowManualLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [isAutoSearching, setIsAutoSearching] = useState(false);
@@ -1141,7 +1142,7 @@ function CreateOrder({ params }) {
   const handleSearch = (fromAuto = false) => {
 const isTalabat = String(search).trim() === "1012";
   const isAuto = fromAuto || isTalabat;
-
+setDidAutoOpenAddressCardAfterSearch(false);
   if (!isAuto) {
     setPreferredOrderSource(null);
     if (orderSourceOptions?.length > 0) {
@@ -1174,6 +1175,7 @@ const isTalabat = String(search).trim() === "1012";
       setErrorSearchUser("Please enter a valid search.");
     }
   };
+  
   // Auto search from URL param
   useEffect(() => {
     if (isEditMode) return;
@@ -1808,32 +1810,123 @@ const isTalabat = String(search).trim() === "1012";
     }
   }, [deliveryMethod]);
 
+  // useEffect(() => {
+  //   const currentSelectedBranchId = getValueCreateOrder("branches");
+  //   const deliveryBranch = selectedAddress?.branch?.[0]?.id || null;
+  //   // console.log("selectedAddress",selectedAddress);
+
+  //   if (deliveryMethod === "pickup") {
+  //     if (selectedBranchId && selectedBranchId !== currentSelectedBranchId) {
+  //       setValueCreateOrder("branches", selectedBranchId, {
+  //         shouldValidate: true,
+  //       });
+  //     }
+  //   }
+
+  //   if (deliveryMethod === "delivery") {
+  //     if (deliveryBranch && deliveryBranch !== currentSelectedBranchId) {
+  //       setValueCreateOrder("branches", deliveryBranch, {
+  //         shouldValidate: true,
+  //       });
+  //       setSelectedBranchId(deliveryBranch);
+  //       setSelectedBranch(null);
+  //       setSelectedBranchName("");
+  //       setSelectedBranchInSelected(null);
+  //       setSelectedBranchId(null);
+  //     }
+  //   }
+  // }, [selectedBranchId, deliveryMethod, selectedAddress, setValueCreateOrder]);
+
+//     const selectedAddressForTest = useMemo(() => {
+//   if (!selectedAddress) return selectedAddress;
+
+//   return {
+//     ...selectedAddress,
+//     branch: [],
+//   };
+// }, [selectedAddress]);
+  const deliveryAddressBranchOptions = useMemo(() => {
+  if (!selectedAddress?.branch?.length) return [];
+
+  return selectedAddress.branch.map((branch) => ({
+    value: branch.id,
+    label: branch.name_en || branch.name_ar || branch.name || `Branch #${branch.id}`,
+    priceList: branch.price_list,
+    deliveryFees: branch.delivery_fees,
+  }));
+}, [selectedAddress]);
+
+const createOrderDialogBranchOptions =
+  selectedOrderType?.value === 1
+    ? deliveryAddressBranchOptions
+    : branchOptions;
+
+ const hasNoBranchesForSelectedDeliveryAddress =
+  deliveryMethod === "delivery" &&
+  !!selectedAddress &&
+  deliveryAddressBranchOptions.length === 0;
+  const isCheckoutDisabledBecauseNoBranches = hasNoBranchesForSelectedDeliveryAddress;
   useEffect(() => {
-    const currentSelectedBranchId = getValueCreateOrder("branches");
-    const deliveryBranch = selectedAddress?.branch?.[0]?.id || null;
-    // console.log("selectedAddress",selectedAddress);
+  if (
+    !didAutoOpenAddressCardAfterSearch &&
+    hasSearched &&
+    deliveryMethod === "delivery" &&
+    selectedAddress &&
+    (!selectedAddress?.branch || selectedAddress.branch.length === 0)
+  ) {
+    setIsOpenAddress(true);
+    setDidAutoOpenAddressCardAfterSearch(true);
+  }
+}, [
+  didAutoOpenAddressCardAfterSearch,
+  hasSearched,
+  deliveryMethod,
+  selectedAddress,
+]);
+  useEffect(() => {
+  const currentSelectedBranchId = getValueCreateOrder("branches");
+  const firstDeliveryBranch = deliveryAddressBranchOptions?.[0] || null;
 
-    if (deliveryMethod === "pickup") {
-      if (selectedBranchId && selectedBranchId !== currentSelectedBranchId) {
-        setValueCreateOrder("branches", selectedBranchId, {
+  if (deliveryMethod === "pickup") {
+    if (selectedBranchId && selectedBranchId !== currentSelectedBranchId) {
+      setValueCreateOrder("branches", selectedBranchId, {
+        shouldValidate: true,
+      });
+    }
+    return;
+  }
+
+  if (deliveryMethod === "delivery") {
+    if (firstDeliveryBranch) {
+      if (firstDeliveryBranch.value !== currentSelectedBranchId) {
+        setValueCreateOrder("branches", firstDeliveryBranch.value, {
           shouldValidate: true,
         });
       }
-    }
 
-    if (deliveryMethod === "delivery") {
-      if (deliveryBranch && deliveryBranch !== currentSelectedBranchId) {
-        setValueCreateOrder("branches", deliveryBranch, {
-          shouldValidate: true,
-        });
-        setSelectedBranchId(deliveryBranch);
-        setSelectedBranch(null);
-        setSelectedBranchName("");
-        setSelectedBranchInSelected(null);
-        setSelectedBranchId(null);
-      }
+      setSelectedBranchIdCreateOrder(firstDeliveryBranch.value);
+      setSelectedBranchPriceList(firstDeliveryBranch.priceList);
+      setSavedBranch(firstDeliveryBranch);
+      setSelectedBranchInSelected(firstDeliveryBranch);
+      setSelectedBranchName(firstDeliveryBranch.label);
+    } else {
+      setValueCreateOrder("branches", "", {
+        shouldValidate: true,
+      });
+
+      setSelectedBranchIdCreateOrder(null);
+      setSelectedBranchInSelected(null);
+      setSelectedBranchName("");
+      setSavedBranch(null);
     }
-  }, [selectedBranchId, deliveryMethod, selectedAddress, setValueCreateOrder]);
+  }
+}, [
+  selectedBranchId,
+  deliveryMethod,
+  deliveryAddressBranchOptions,
+  getValueCreateOrder,
+  setValueCreateOrder,
+]);
   useEffect(() => {
     // if (deliveryMethod === "delivery" && selectedUser?.address?.length > 0) {
     //   setSelectedAddress(selectedUser.address[0]);
@@ -2461,6 +2554,7 @@ const isTalabat = String(search).trim() === "1012";
     }
   };
 
+
   const orderProps = {
     createOrderDialogOpen,
     setCreateOrderDialogOpen,
@@ -2476,7 +2570,7 @@ const isTalabat = String(search).trim() === "1012";
     color,
     selectedOrderType,
     selectedAddress,
-    branchOptions,
+    branchOptions: createOrderDialogBranchOptions,
     selectedBranch,
     setSelectedBranchIdCreateOrder,
     setSelectedBranchPriceList,
@@ -3039,7 +3133,18 @@ const isTalabat = String(search).trim() === "1012";
                               checked={selectedAddress?.id === address.id}
                               readOnly
                             />
-                            <span>{address.address_name}</span>
+                            {/* <span>{address.address_name}</span> */}
+                            <div className="flex items-center gap-2 flex-wrap">
+  <span>{address.address_name}</span>
+
+  {deliveryMethod === "delivery" &&
+  selectedAddress?.id === address.id &&
+  (!selectedAddress?.branch || selectedAddress.branch.length === 0) && (
+    <span className="text-sm text-red-500">
+      no branches linked to this address
+    </span>
+  )}
+</div>
                           </label>
 
                           {/* الأزرار */}
@@ -3416,10 +3521,11 @@ const isTalabat = String(search).trim() === "1012";
                       loadingVoid={loadingVoid}
                       cartItems={cartItems}
                       createSummary={createSummary}
-
-                    />
-                  ) : (
-                    <CancelOrderAlertWithoutVoid
+                      isCheckoutDisabledBecauseNoBranches ={isCheckoutDisabledBecauseNoBranches }
+                      
+                      />
+                    ) : (
+                      <CancelOrderAlertWithoutVoid
                       handleCacelOrder={handleCacelOrder}
                       setCreateOrderDialogOpen={setCreateOrderDialogOpen}
                       handleVoidItems={handleVoidItems}
@@ -3427,6 +3533,7 @@ const isTalabat = String(search).trim() === "1012";
                       loadingVoid={loadingVoid}
                       cartItems={cartItems}
                       createSummary={createSummary}
+                      isCheckoutDisabledBecauseNoBranches ={isCheckoutDisabledBecauseNoBranches }
 
                     />
                   )}

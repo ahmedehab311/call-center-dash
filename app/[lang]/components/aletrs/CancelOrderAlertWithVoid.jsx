@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import ReceiptPreviewDialog from "../../dashboard/[orderType]/components/callcenter/dialogs/order/ReceiptPreviewDialog";
-function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, handleVoidItems, isEditMode, loadingVoid, cartItems, createSummary }) {
+function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, handleVoidItems, isEditMode, loadingVoid, cartItems, createSummary,isCheckoutDisabledBecauseNoBranches }) {
     const [openReceipt, setOpenReceipt] = useState(false);
     return (
         <>
@@ -22,6 +22,7 @@ function CancelOrderAlertWithVoid({ handleCacelOrder, setCreateOrderDialogOpen, 
                     className="w-full"
                     color="success"
                     onClick={() => setCreateOrderDialogOpen(true)}
+                    disabled={isCheckoutDisabledBecauseNoBranches}
                 >
                     Checkout
                 </Button>

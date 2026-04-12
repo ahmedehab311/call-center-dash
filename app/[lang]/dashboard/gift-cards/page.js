@@ -95,14 +95,6 @@ function GiftCards() {
     refetch: refCard,
   } = useOneSectionById(token, apiBaseUrl, "gift-cards", selectedCardId);
 
-  const {
-    data: giftCardCurrency,
-    isLoading: lodaingFetchGiftCardCurrency,
-    isFetching: isFetchingGiftCardCurrency,
-    error: errorFetchGiftCardCurrency,
-    refetch: refGiftCardCurrency,
-  } = useSections(token, apiBaseUrl, "gift-card-currency");
-console.log("giftCardCurrency",giftCardCurrency);
 
   const inputRef = useRef(null);
   const [file, setFile] = useState(null)
