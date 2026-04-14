@@ -3,155 +3,165 @@ import React, { useMemo, useState, useCallback } from "react";
 
 import { cn, isLocationMatch, getDynamicPath } from "@/lib/utils";
 import SidebarLogo from "../logo";
-  import { menusConfig } from "@/config/menus";
-  // import MenuLabel from "../common/menu-label";
-  import SingleMenuItem from "./single-menu-item";
-  import SubMenuHandler from "./sub-menu-handler";
-  import NestedSubMenu from "../common/nested-menus";
-  import { useSidebar, useThemeStore } from "@/store";
-  import { Separator } from "@/components/ui/separator";
-  import { ScrollArea } from "@/components/ui/scroll-area";
-  import { usePathname } from "next/navigation";
-  import { useSelector } from "react-redux";
-  import Link from "next/link";
+import { menusConfig } from "@/config/menus";
+import MenuLabel from "../common/menu-label";
+import SingleMenuItem from "./single-menu-item";
+import SubMenuHandler from "./sub-menu-handler";
+import NestedSubMenu from "../common/nested-menus";
+import { useSidebar, useThemeStore } from "@/store";
+import { Separator } from "@/components/ui/separator";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { usePathname } from "next/navigation";
+import { useSelector } from "react-redux";
+import Link from "next/link";
 
-  const PopoverSidebar = ({ trans, lang }) => {
-    const { collapsed, sidebarBg } = useSidebar();
-    const { layout, isRtl } = useThemeStore();
-    const currentLang = useSelector((state) => state.language.language);
 
-    const { roleData, loading, error } = useSelector((state) => state.systemRole);
-    const allowedModules = roleData?.response?.data || [];
-    const { sidebarNav } = menusConfig(currentLang, allowedModules);
-    const menus = sidebarNav.classic
-const didInitRef = React.useRef(false);
+const PopoverSidebar = ({ trans, lang }) => {
+  const { collapsed, sidebarBg } = useSidebar();
+  const { layout, isRtl } = useThemeStore();
+  const currentLang = useSelector((state) => state.language.language);
 
-    const [activeMultiMenu, setMultiMenu] = useState(null);
-    const [activeSubmenu, setActiveSubmenu] = useState(null);
-    const pathname = usePathname();
-    const locationName = getDynamicPath(pathname);
+  const { roleData } = useSelector((state) => state.systemRole);
+  const allowedModules = roleData?.response?.data || [];
 
-const toggleSubmenu = (i) => {
-  setActiveSubmenu((prev) => (prev === i ? null : i));
-};
-    const toggleMultiMenu = (subIndex) => {
-      if (activeMultiMenu === subIndex) {
-        setMultiMenu(null);
-      } else {
-        setMultiMenu(subIndex);
-      }
-    };
+  const { sidebarNav } = menusConfig(currentLang, allowedModules);
+  const menus = sidebarNav?.classic || [];
 
-const initializeMenuState = useCallback(() => {
-  if (didInitRef.current) return; 
-  didInitRef.current = true;
+  const [activeSubmenu, setActiveSubmenu] = useState(null);
+  const [activeMultiMenu, setMultiMenu] = useState(null);
 
+  const toggleSubmenu = (i) => {
+    if (activeSubmenu === i) {
+      setActiveSubmenu(null);
+    } else {
+      setActiveSubmenu(i);
+    }
+  };
+
+  const toggleMultiMenu = (subIndex) => {
+    if (activeMultiMenu === subIndex) {
+      setMultiMenu(null);
+    } else {
+      setMultiMenu(subIndex);
+    }
+  };
+
+  const pathname = usePathname();
+  const locationName = getDynamicPath(pathname);
+React.useEffect(() => {
   let subMenuIndex = null;
   let multiMenuIndex = null;
 
   menus.forEach((item, i) => {
-    item?.child?.forEach((childItem, j) => {
-      if (typeof childItem?.href === "string" && childItem.href) {
-        if (getDynamicPath(childItem.href) === locationName) {
+    if (Array.isArray(item?.child)) {
+      item.child.forEach((childItem, j) => {
+        if (
+          typeof childItem?.href === "string" &&
+          childItem.href &&
+          isLocationMatch(childItem.href, locationName)
+        ) {
           subMenuIndex = i;
-          multiMenuIndex = j;
         }
-      }
 
-      childItem?.multi_menu?.forEach((m) => {
-        if (typeof m?.href === "string" && m.href) {
-          if (getDynamicPath(m.href) === locationName) {
-            subMenuIndex = i;
-            multiMenuIndex = j;
-          }
+        if (Array.isArray(childItem?.multi_menu)) {
+          childItem.multi_menu.forEach((multiItem) => {
+            if (
+              typeof multiItem?.href === "string" &&
+              multiItem.href &&
+              isLocationMatch(multiItem.href, locationName)
+            ) {
+              subMenuIndex = i;
+              multiMenuIndex = j;
+            }
+          });
         }
       });
-    });
+    }
   });
 
-  if (subMenuIndex !== null) setActiveSubmenu(subMenuIndex);
-  if (multiMenuIndex !== null) setMultiMenu(multiMenuIndex);
-}, [locationName, menus]);
+  setActiveSubmenu(subMenuIndex);
+  setMultiMenu(multiMenuIndex);
+}, [locationName]);
+  return (
+    <div
+      className={cn("fixed top-0 border-r", {
+        "w-[248px]": !collapsed,
+        "w-[72px]": collapsed,
+        "m-6 bottom-0 bg-card rounded-md": layout === "semibox",
+        "h-full bg-card": layout !== "semibox",
+      })}
+    >
+      {sidebarBg !== "none" && (
+        <div
+          className="absolute left-0 top-0 z-[-1] w-full h-full bg-cover bg-center opacity-[0.07]"
+          style={{ backgroundImage: `url(${sidebarBg})` }}
+        />
+      )}
 
-    React.useEffect(() => {
-      initializeMenuState();
-    }, [initializeMenuState]);
+      <SidebarLogo collapsed={collapsed} sidebar={true} />
+      <Separator />
 
-
-    return (
-      <div
-        className={cn("fixed  top-0  border-r  ", {
-          "w-[248px]": !collapsed,
-          "w-[72px]": collapsed,
-          "m-6 bottom-0   bg-card rounded-md": layout === "semibox",
-          "h-full   bg-card ": layout !== "semibox",
+      <ScrollArea
+        className={cn("sidebar-menu h-[calc(100%-80px)]", {
+          "px-4": !collapsed,
         })}
       >
-        {sidebarBg !== "none" && (
-          <div
-            className=" absolute left-0 top-0   z-[-1] w-full h-full bg-cover bg-center opacity-[0.07]"
-            style={{ backgroundImage: `url(${sidebarBg})` }}
-          ></div>
-        )}
-        <SidebarLogo collapsed={collapsed} sidebar={true} />
-        <Separator />
-        <ScrollArea
-          className={cn("sidebar-menu  h-[calc(100%-80px)] ", {
-            "px-4": !collapsed,
+        <ul
+          dir={isRtl ? "rtl" : "ltr"}
+          className={cn("space-y-1", {
+            "space-y-2 text-center": collapsed,
           })}
         >
-          <ul
-            dir={isRtl ? "rtl" : "ltr"}
-            className={cn(" space-y-1", {
-              " space-y-2 text-center": collapsed,
-            })}
-          >
-            {menus.map((item, i) => (
-              <li key={`menu_key_${i}`}>
-                {!item.child && !item.isHeader && (
-                  <Link href={item.href}>
-                    <SingleMenuItem
-                      item={item}
-                      collapsed={collapsed}
-                      trans={trans}
-                      lang={currentLang}
-                    />
-                  </Link>
-                )}
+          {menus.map((item, i) => (
+            <li key={`menu_key_${i}`}>
+              {!item.child && !item.isHeader && item.href && (
+                <Link href={item.href}>
+                  <SingleMenuItem
+                    item={item}
+                    collapsed={collapsed}
+                    trans={trans}
+                    lang={currentLang}
+                  />
+                </Link>
+              )}
 
+              {item.isHeader && !item.child && !collapsed && (
+                <MenuLabel item={item} trans={trans} />
+              )}
 
-                {item.child && (
-                  <>
-                    <SubMenuHandler
-                      item={item}
-                      toggleSubmenu={toggleSubmenu}
-                      index={i}
+              {item.child && (
+                <>
+                  <SubMenuHandler
+                    item={item}
+                    toggleSubmenu={toggleSubmenu}
+                    index={i}
+                    activeSubmenu={activeSubmenu}
+                    collapsed={collapsed}
+                    menuTitle={item.title}
+                    trans={trans}
+                    lang={currentLang}
+                  />
+
+                  {!collapsed && (
+                    <NestedSubMenu
+                      toggleMultiMenu={toggleMultiMenu}
+                      activeMultiMenu={activeMultiMenu}
                       activeSubmenu={activeSubmenu}
+                      item={item}
+                      index={i}
                       collapsed={collapsed}
-                      menuTitle={item.title}
                       trans={trans}
                       lang={currentLang}
                     />
-                    {!collapsed && (
-                      <NestedSubMenu
-                        toggleMultiMenu={toggleMultiMenu}
-                        activeMultiMenu={activeMultiMenu}
-                        activeSubmenu={activeSubmenu}
-                        item={item}
-                        index={i}
-                        collapsed={collapsed}
-                        trans={trans}
-                        lang={currentLang}
-                      />
-                    )}
-                  </>
-                )}
-              </li>
-            ))}
-          </ul>
-        </ScrollArea>
-      </div>
-    );
-  };
+                  )}
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      </ScrollArea>
+    </div>
+  );
+};
 
 export default PopoverSidebar;

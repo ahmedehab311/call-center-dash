@@ -4,7 +4,7 @@ import { cn, isLocationMatch } from "@/lib/utils";
 import { useSidebar, useThemeStore } from "@/store";
 import SidebarLogo from "../logo";
 import { menusConfig } from "@/config/menus";
-// import MenuLabel from "../common/menu-label";
+import MenuLabel from "../common/menu-label";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePathname } from "next/navigation";
@@ -12,7 +12,6 @@ import SingleMenuItem from "./single-menu-item";
 import SubMenuHandler from "./sub-menu-handler";
 import NestedSubMenu from "../common/nested-menus";
 import { useSelector } from "react-redux";
-import Cookies from "js-cookie";
 const MobileSidebar = ({ trans, collapsed, className }) => {
   const { sidebarBg, mobileMenu, setMobileMenu } = useSidebar();
   const [activeSubmenu, setActiveSubmenu] = useState(null);
@@ -105,9 +104,9 @@ const MobileSidebar = ({ trans, collapsed, className }) => {
                 )}
 
                 {/* menu label */}
-                {/* {item.isHeader && !item.child && !collapsed && (
+                {item.isHeader && !item.child && !collapsed && (
                     <MenuLabel item={item} />
-                  )} */}
+                  )}
 
                 {/* sub menu */}
                 {item.child && (

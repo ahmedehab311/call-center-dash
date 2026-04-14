@@ -1,5 +1,5 @@
 /** @type {import('next').NextConfig} */
-const baseUrl = process.env.NEXT_PUBLIC_API_BASE || "https://main.myres.me" ;
+const baseUrl = process.env.NEXT_PUBLIC_API_BASE || "https://staging.myres.me" ;
 
 const extractHostname = (url) => new URL(url).hostname;
 const nextConfig = {

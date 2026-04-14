@@ -71,7 +71,6 @@ function FilterRepots({
     error: branchesError,
     refetch,
   } = useSections(token, apiBaseUrl, "branches", filters.restaurantId, "");
-  console.log("Branches", Branches);
 
   const branchOptions = Branches?.map((b) => ({
     value: b.id,
