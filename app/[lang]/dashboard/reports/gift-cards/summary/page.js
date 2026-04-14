@@ -14,7 +14,7 @@ import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 
 function GiftCardsSummary() {
-  const DEFAULT_FETCH_LIMIT = 100;
+  const DEFAULT_FETCH_LIMIT = 10;
 
   const [draftFilters, setDraftFilters] = useState({
     dateFrom: "",
@@ -24,37 +24,38 @@ function GiftCardsSummary() {
     branchId: "",
     limit: String(DEFAULT_FETCH_LIMIT),
   });
-
   const [appliedFilters, setAppliedFilters] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
-
+  
   const hasApplied = appliedFilters !== null;
-  const pageSize = 10;
   const fetchLimit = DEFAULT_FETCH_LIMIT;
-
+  
   const endpoint = "/gift-cards/summary";
-
-  const appliedLimit = Number(appliedFilters?.limit) || fetchLimit;
-
-  const { data, isLoading, error, refetch } = useReportQuery({
+  
+  const appliedPageSize = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
+ 
+  const {data, isLoading, isFetching, error, refetch  } = useReportQuery({
     endpoint,
     filters: appliedFilters ?? {},
     enabled: hasApplied,
-    limit: appliedLimit,
+     useLegacyPagination: false,
+extraParams: {
+  page: currentPage + 1,
+  page_size: appliedPageSize,
+}
   });
 
-  const allItems = data?.card_groups ?? [];
-  const totalCount = Number(data?.total_results ?? allItems.length);
-  const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
+const allItems = data?.card_groups ?? [];
+const pageCount = Number(data?.total_pages ?? 1);
+const totalCount = Number(data?.total_results ?? 0);
 
-  const pagedItems = useMemo(() => {
-    const start = currentPage * pageSize;
-    return allItems.slice(start, start + pageSize);
-  }, [allItems, currentPage, pageSize]);
-
-  useEffect(() => {
-    if (currentPage > pageCount - 1) setCurrentPage(0);
-  }, [pageCount, currentPage]);
+const displayedItems = allItems;
+useEffect(() => {
+  if (!data || !data.total_pages) return;
+  if (currentPage > data.total_pages - 1) {
+    setCurrentPage(0);
+  }
+}, [data, currentPage]);
 
   const money = (n) => {
     const x = Number(n ?? 0);
@@ -300,8 +301,8 @@ function GiftCardsSummary() {
       },
     ];
   }, [data]);
-
-  const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+const isInitialLoading = isLoading && !data;
+  const hasData = hasApplied  && !error && allItems.length > 0;
   const shouldShowIntro = !hasApplied;
 
   return (
@@ -319,7 +320,7 @@ function GiftCardsSummary() {
         applyDisabled={!isDirty}
         resetDisabled={!hasApplied}
         applyLabel={appliedFilters === null ? "Load" : "Apply"}
-        enabledFilters={["date", "restaurant", "area", "branch"]}
+        enabledFilters={["date", "restaurant", "area", "branch", "limit"]}
         maxLimit={DEFAULT_FETCH_LIMIT}
       />
 
@@ -351,18 +352,19 @@ function GiftCardsSummary() {
           <ApplyMessage message="Apply filters to load the gift cards summary report." />
         ) : (
           <div className="w-full">
-            <StatusHandler
-              refetch={refetch}
-              isLoading={isLoading}
-              error={error}
-              isEmpty={!isLoading && !error && allItems.length === 0}
-              loadingMessage="Loading gift cards summary report"
-              errorMessage="Failed to load gift cards summary report"
-            >
+        <StatusHandler
+  refetch={refetch}
+  isLoading={isInitialLoading}
+  error={error}
+  isEmpty={!isInitialLoading && !error && allItems.length === 0}
+  loadingMessage="Loading gift cards summary report"
+  errorMessage="Failed to load gift cards summary report"
+>
               <TableCard
                 columns={columns}
                 visibleColumns={visibleColumns}
-                currentItems={pagedItems}
+                currentItems={displayedItems}
+                isFetching={isFetching}
               />
             </StatusHandler>
           </div>
@@ -370,13 +372,13 @@ function GiftCardsSummary() {
       </div>
 
       {hasData && (
-        <PaginationAllItems
-          currentItems={pagedItems}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          pageCount={pageCount}
-          isLoading={isLoading}
-        />
+      <PaginationAllItems
+  currentItems={displayedItems}
+  currentPage={currentPage}
+  setCurrentPage={setCurrentPage}
+  pageCount={pageCount}
+  isLoading={isFetching}
+/>
       )}
     </>
   );

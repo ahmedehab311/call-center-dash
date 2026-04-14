@@ -44,8 +44,9 @@ export function buildReportQuery(params = {}) {
   // pagination
   add("limit", params.limit);
   add("offset", params.offset);
-
-  return q.toString(); // "limit=10&offset=20&..."
+add("page", params.page);
+add("page_size", params.page_size);
+  return q.toString();  
 }
 
 export function mapUiFiltersToApi(filters) {

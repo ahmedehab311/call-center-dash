@@ -12,7 +12,6 @@ import { useAuth } from '@/provider/TokenContext';
 import { useSubdomin } from '@/provider/SubdomainContext';
 import Cookies from "js-cookie"
 import { useSections } from '../../sections/apisSection';
-
 function FilterRepots({
   filters,
   setFilters,
@@ -42,9 +41,7 @@ function FilterRepots({
     { value: 100, label: "100" },
   ];
 
-  const limitOptions = allLimitOptions.filter(
-    (opt) => Number(opt.value) <= Number(maxLimit)
-  );
+  const limitOptions = allLimitOptions
   const visibleFiltersCount = [
     showDate,
     showRestaurant,
@@ -272,8 +269,8 @@ function FilterRepots({
         )}
 
         {/* <div className="text-xs">
-          {hasLookupError ? "Error looking up data" : ""}
-        </div> */}
+            {hasLookupError ? "Error looking up data" : ""}
+          </div> */}
 
         <div className="flex gap-2">
           <Button color="destructive" variant="outline" onClick={handleReset} disabled={resetDisabled}>
