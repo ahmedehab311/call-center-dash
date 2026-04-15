@@ -1,5 +1,4 @@
 "use client";
-
 import { useMemo, useState, useEffect } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
@@ -260,12 +259,11 @@ useEffect(() => {
     return !areFiltersEqual(draftFilters, appliedFilters);
   }, [draftFilters, appliedFilters]);
 
-  const handleApply = () => {
-    const next = normalizeFilters(draftFilters);
-    setAppliedFilters(next);
-    setCurrentPage(0);
-  };
-
+const handleApply = (filtersToApply = draftFilters) => {
+  const next = normalizeFilters(filtersToApply);
+  setAppliedFilters(next);
+  setCurrentPage(0);
+};
   const handleReset = () => {
     const empty = {
       dateFrom: "",

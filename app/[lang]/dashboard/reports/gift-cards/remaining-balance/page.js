@@ -1,0 +1,429 @@
+"use client";
+import { useMemo, useState, useEffect } from "react";
+import TableCard from "@/app/[lang]/components/BaseTable/table";
+import PaginationAllItems from "@/app/[lang]/components/Pagination";
+import StatusHandler from "@/lib/StatusHandler";
+import FilterRepots from "../../components/reportsFiltersCard";
+import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
+import ReportDonutCard from "../../components/donutChart";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
+import ApplyMessage from "../../components/applyMessage";
+
+function GiftCardsRemainingBalance() {
+  const DEFAULT_FETCH_LIMIT = 10;
+
+  const [draftFilters, setDraftFilters] = useState({
+    dateFrom: "",
+    dateTo: "",
+    restaurantId: "",
+    areaId: "",
+    branchId: "",
+    limit: String(DEFAULT_FETCH_LIMIT),
+  });
+
+  const [appliedFilters, setAppliedFilters] = useState(null);
+  const [currentPage, setCurrentPage] = useState(0);
+
+  const hasApplied = appliedFilters !== null;
+  const endpoint = "/gift-cards/remaining-balance";
+  const appliedPageSize = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
+
+  const { data, isLoading, isFetching, error, refetch } = useReportQuery({
+    endpoint,
+    filters: appliedFilters ?? {},
+    enabled: hasApplied,
+    useLegacyPagination: false,
+    extraParams: {
+      page: currentPage + 1,
+      page_size: appliedPageSize,
+    },
+  });
+
+  const allItems = data?.cards ?? [];
+  const pageCount = Number(data?.total_pages ?? 1);
+  const totalCount = Number(data?.total_results ?? 0);
+  const displayedItems = allItems;
+
+  useEffect(() => {
+    if (!data || !data.total_pages) return;
+    if (currentPage > data.total_pages - 1) {
+      setCurrentPage(0);
+    }
+  }, [data, currentPage]);
+
+  const money = (n) => {
+    const x = Number(n ?? 0);
+    return `${x.toLocaleString("en-US", {
+      maximumFractionDigits: 2,
+    })} Coins`;
+  };
+
+  const formatDateTime = (value) => {
+    if (!value) return "-";
+
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+
+    return date.toLocaleString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const columns = useMemo(
+    () => [
+      {
+        key: "card_number",
+        label: "Card Number",
+        render: (row) => row.card_number || "-",
+      },
+      {
+        key: "card_group",
+        label: "Card Group",
+        render: (row) => row.card_group || "-",
+      },
+      {
+        key: "coins",
+        label: "Issued Value",
+        center: true,
+        render: (row) => money(row.coins),
+        exportValue: (row) => Number(row.coins ?? 0),
+      },
+      {
+        key: "spent",
+        label: "Spent",
+        center: true,
+        render: (row) => money(row.spent),
+        exportValue: (row) => Number(row.spent ?? 0),
+      },
+      {
+        key: "remaining",
+        label: "Remaining",
+        center: true,
+        render: (row) => money(row.remaining),
+        exportValue: (row) => Number(row.remaining ?? 0),
+      },
+      {
+        key: "created_at",
+        label: "Created At",
+        center: true,
+        render: (row) => formatDateTime(row.created_at),
+        exportValue: (row) => row.created_at ?? "",
+      },
+      {
+        key: "expired_at",
+        label: "Expiry Date",
+        center: true,
+        render: (row) => formatDateTime(row.expired_at),
+        exportValue: (row) => row.expired_at ?? "",
+      },
+      {
+        key: "is_expired",
+        label: "Status",
+        center: true,
+        render: (row) => {
+          const expired = Boolean(row.is_expired);
+          return (
+            <span
+              className={`inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold ${
+                expired
+                  ? "border-red-200 bg-red-50 text-red-700"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-700"
+              }`}
+            >
+              {expired ? "Expired" : "Active"}
+            </span>
+          );
+        },
+        exportValue: (row) => (row.is_expired ? "Expired" : "Active"),
+      },
+      {
+        key: "days_until_expiry",
+        label: "Days Until Expiry",
+        center: true,
+        render: (row) => {
+          if (row.is_expired) return "Expired";
+          if (row.days_until_expiry === null || row.days_until_expiry === undefined) {
+            return "-";
+          }
+          return Number(row.days_until_expiry).toLocaleString("en-US");
+        },
+        exportValue: (row) =>
+          row.days_until_expiry === null || row.days_until_expiry === undefined
+            ? ""
+            : row.days_until_expiry,
+      },
+    ],
+    []
+  );
+
+  const visibleColumns = useMemo(
+    () => ({
+      card_number: true,
+      card_group: true,
+      coins: true,
+      spent: true,
+      remaining: true,
+      created_at: true,
+      expired_at: true,
+      is_expired: true,
+      days_until_expiry: true,
+    }),
+    []
+  );
+
+  const groupedByCardGroup = useMemo(() => {
+    const map = new Map();
+
+    allItems.forEach((item) => {
+      const key = item?.card_group || "Unknown";
+      const current = map.get(key) || {
+        card_group: key,
+        total_remaining: 0,
+        cards_count: 0,
+      };
+
+      current.total_remaining += Number(item?.remaining ?? 0);
+      current.cards_count += 1;
+
+      map.set(key, current);
+    });
+
+    return Array.from(map.values());
+  }, [allItems]);
+
+  const topGroupsByRemaining = useMemo(() => {
+    return [...groupedByCardGroup]
+      .sort(
+        (a, b) =>
+          Number(b?.total_remaining ?? 0) - Number(a?.total_remaining ?? 0)
+      )
+      .slice(0, 10);
+  }, [groupedByCardGroup]);
+
+  const expiryDistributionData = useMemo(() => {
+    const expiredCount = allItems.filter((item) => Boolean(item?.is_expired)).length;
+    const activeCount = allItems.length - expiredCount;
+
+    return [
+      { status: "Expired", count: expiredCount },
+      { status: "Active", count: activeCount },
+    ];
+  }, [allItems]);
+
+  const tiles = useMemo(() => {
+    const currentPageCards = allItems.length;
+    const matchingCards = Number(data?.total_results ?? 0);
+    const totalRemainingValue = Number(data?.total_remaining_value ?? 0);
+
+    const totalIssuedCurrentPage = allItems.reduce(
+      (sum, item) => sum + Number(item?.coins ?? 0),
+      0
+    );
+
+    const totalSpentCurrentPage = allItems.reduce(
+      (sum, item) => sum + Number(item?.spent ?? 0),
+      0
+    );
+
+    const expiredCards = allItems.filter((item) => Boolean(item?.is_expired)).length;
+    const activeCards = currentPageCards - expiredCards;
+    const distinctGroups = new Set(
+      allItems.map((item) => item?.card_group || "Unknown")
+    ).size;
+
+    const utilizationRate =
+      totalIssuedCurrentPage > 0
+        ? (totalSpentCurrentPage / totalIssuedCurrentPage) * 100
+        : 0;
+
+    return [
+      {
+        key: "matching-cards",
+        icon: "🪪",
+        label: "Matching cards",
+        value: formatNumber(matchingCards),
+        sub: `${formatNumber(currentPageCards)} shown on this page`,
+      },
+      {
+        key: "total-remaining-value",
+        icon: "🏦",
+        label: "Total remaining value",
+        value: `${formatNumber(totalRemainingValue)} Coins`,
+      },
+      {
+        key: "issued-value-current-page",
+        icon: "💰",
+        label: "Issued value",
+        value: `${formatNumber(totalIssuedCurrentPage)} Coins`,
+        sub: "Based on current page",
+      },
+      {
+        key: "spent-current-page",
+        icon: "💸",
+        label: "Spent value",
+        value: `${formatNumber(totalSpentCurrentPage)} Coins`,
+        sub: "Based on current page",
+      },
+      {
+        key: "expired-cards",
+        icon: "⛔",
+        label: "Expired cards",
+        value: formatNumber(expiredCards),
+        sub:
+          currentPageCards > 0
+            ? `${((expiredCards / currentPageCards) * 100).toFixed(2)}% of current page`
+            : "0.00% of current page",
+      },
+      {
+        key: "active-cards",
+        icon: "✅",
+        label: "Active cards",
+        value: formatNumber(activeCards),
+        sub:
+          currentPageCards > 0
+            ? `${((activeCards / currentPageCards) * 100).toFixed(2)}% of current page`
+            : "0.00% of current page",
+      },
+      {
+        key: "distinct-groups",
+        icon: "🎟️",
+        label: "Card groups",
+        value: formatNumber(distinctGroups),
+        sub: "Groups on current page",
+      },
+      {
+        key: "utilization-rate",
+        icon: "📊",
+        label: "Utilization rate",
+        value: `${utilizationRate.toFixed(2)}%`,
+        sub: "Spent / issued on current page",
+      },
+    ];
+  }, [allItems, data]);
+
+  const exportConfig = useMemo(() => {
+    return buildExportFromColumns({
+      columns,
+      visibleColumns,
+      rows: allItems,
+      ctx: { data },
+    });
+  }, [columns, visibleColumns, allItems, data]);
+
+  const isDirty = useMemo(() => {
+    if (appliedFilters === null) return true;
+    return !areFiltersEqual(draftFilters, appliedFilters);
+  }, [draftFilters, appliedFilters]);
+
+  const handleApply = (filtersToApply = draftFilters) => {
+    const next = normalizeFilters(filtersToApply);
+    setAppliedFilters(next);
+    setCurrentPage(0);
+  };
+
+  const handleReset = () => {
+    const empty = {
+      dateFrom: "",
+      dateTo: "",
+      restaurantId: "",
+      areaId: "",
+      branchId: "",
+      limit: String(DEFAULT_FETCH_LIMIT),
+    };
+    setDraftFilters(empty);
+    setAppliedFilters(null);
+    setCurrentPage(0);
+  };
+
+  const isInitialLoading = isLoading && !data;
+  const hasData = hasApplied && !error && allItems.length > 0;
+  const shouldShowIntro = !hasApplied;
+
+  return (
+    <>
+      <FilterRepots
+        exportConfig={{
+          ...exportConfig,
+          fileName: "gift-cards-remaining-balance",
+        }}
+        filters={draftFilters}
+        setFilters={setDraftFilters}
+        currentItems={allItems}
+        onApply={handleApply}
+        onReset={handleReset}
+        applyDisabled={!isDirty}
+        resetDisabled={!hasApplied}
+        applyLabel={appliedFilters === null ? "Load" : "Apply"}
+        enabledFilters={["date", "restaurant", "area", "branch", "limit"]}
+        maxLimit={DEFAULT_FETCH_LIMIT}
+      />
+
+      {hasData && (
+        <>
+          <ReportKpiRow tiles={tiles} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+            <ReportHorizontalBarChartCard
+              data={{ items: topGroupsByRemaining }}
+              title="Top Card Groups by Remaining Balance"
+              metric="total_remaining"
+              labelKey="card_group"
+              height={320}
+            />
+
+            <ReportDonutCard
+              data={{ items: expiryDistributionData }}
+              title="Cards by Expiry Status"
+              metric="count"
+              labelKey="status"
+              height={320}
+            />
+          </div>
+        </>
+      )}
+
+      <div className="min-h-[260px] flex items-center justify-center">
+        {shouldShowIntro ? (
+          <ApplyMessage message="Apply filters to load the gift cards remaining balance report." />
+        ) : (
+          <div className="w-full">
+            <StatusHandler
+              refetch={refetch}
+              isLoading={isInitialLoading}
+              error={error}
+              isEmpty={!isInitialLoading && !error && allItems.length === 0}
+              loadingMessage="Loading remaining balance report"
+              errorMessage="Failed to load remaining balance report"
+            >
+              <TableCard
+                columns={columns}
+                visibleColumns={visibleColumns}
+                currentItems={displayedItems}
+                isFetching={isFetching}
+              />
+            </StatusHandler>
+          </div>
+        )}
+      </div>
+
+      {hasData && (
+        <PaginationAllItems
+          currentItems={displayedItems}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          pageCount={pageCount}
+          isLoading={isFetching}
+        />
+      )}
+    </>
+  );
+}
+
+export default GiftCardsRemainingBalance;

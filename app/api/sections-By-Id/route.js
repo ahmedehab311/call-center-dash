@@ -12,11 +12,6 @@ export async function GET(req) {
     const VERSION = process.env.NEXT_PUBLIC_VERSION;
     const url = `${apiBaseUrl}/${VERSION}/${AGENT}/${name}?${idName}=${id}&api_token=${token}`;
 
-    // console.log("➡️ Fetching:", url);
-    console.log("➡️ Fetching:", url);
-    console.log("➡️ idName:", idName);
-    console.log("➡️ name:", name);
-
     const response = await fetch(url, {
       method: "GET",
       headers: {

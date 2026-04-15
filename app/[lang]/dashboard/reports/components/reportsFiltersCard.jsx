@@ -118,11 +118,17 @@ function FilterRepots({
   }, [limitOptions, filters.limit]);
 
   const handleLimitChange = (opt) => {
-    const limit = opt?.value ? String(opt.value) : "";
-    setFilters((prev) => ({
-      ...prev,
-      limit,
-    }));
+    const limit = opt?.value ? String(opt.value) : String(maxLimit || 10);
+
+    setFilters((prev) => {
+      const next = {
+        ...prev,
+        limit,
+      };
+
+      onApply?.(next);
+      return next;
+    });
   };
 
   const handleRestaurantChange = (opt) => {
@@ -164,7 +170,7 @@ function FilterRepots({
       restaurantId: "",
       areaId: "",
       branchId: "",
-      limit: "",
+      limit: String(maxLimit || 10),
     }));
     onReset?.();
   };

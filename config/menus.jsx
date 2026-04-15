@@ -406,13 +406,13 @@ const getLocalizedLinks = (language, userRoles = []) => {
               label: "callcenter",
               // href: `/${language}/dashboard/reports/gift cards`,
               multi_menu: [
-                {
-                  title: "overview",
-                  icon: CreateOrder,
-                  label: "callcenter",
-                  href: `/${language}/dashboard/reports/gift-cards/overview`,
+                // {
+                //   title: "overview",
+                //   icon: CreateOrder,
+                //   label: "callcenter",
+                //   href: `/${language}/dashboard/reports/gift-cards/overview`,
 
-                },
+                // },
                 {
                   title: "summary",
                   icon: CreateOrder,

@@ -125,7 +125,7 @@ import { Card } from "@/components/ui/card";
                     visibleColumns[col.key] && (
                       <TableCell
                         key={col.key}
-                        className={col.center ? "text-center" : ""}
+                        className={col.center ? "" : ""}
                       >
                         {col.render(row)}
                       </TableCell>

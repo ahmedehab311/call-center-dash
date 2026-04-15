@@ -1,31 +1,79 @@
-import { useState, useEffect } from "react"
+// import { useState, useEffect } from "react"
 
+
+// export default function useVisibleColumns(storageKey, defaultColumns) {
+
+//     const getInitial = () => {
+//         try {
+//             const saved = localStorage.getItem(storageKey);
+//             return saved ? JSON.parse(saved) : defaultColumns;
+//         } catch {
+//             return defaultColumns;
+//         }
+//     }
+//     const [visibleColumns, setVisibleColumns] = useState(getInitial);
+
+//     const isDefault = () => Object.keys(defaultColumns).every(
+//         (key) => visibleColumns[key] === defaultColumns[key]
+//     );
+
+//     useEffect(() => {
+
+//         if (isDefault()) {
+//             localStorage.removeItem(storageKey);
+//         } else {
+//             localStorage.setItem(storageKey, JSON.stringify(visibleColumns));
+//         }
+//     }, [visibleColumns, defaultColumns, storageKey]);
+
+
+//     return { visibleColumns, setVisibleColumns }
+// }
+
+import { useEffect, useMemo, useState } from "react";
 
 export default function useVisibleColumns(storageKey, defaultColumns) {
+  const mergedInitial = useMemo(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      const parsed = saved ? JSON.parse(saved) : {};
 
-    const getInitial = () => {
-        try {
-            const saved = localStorage.getItem(storageKey);
-            return saved ? JSON.parse(saved) : defaultColumns;
-        } catch {
-            return defaultColumns;
-        }
+      return {
+        ...defaultColumns,
+        ...parsed,
+      };
+    } catch {
+      return defaultColumns;
     }
-    const [visibleColumns, setVisibleColumns] = useState(getInitial);
+  }, [storageKey, defaultColumns]);
 
-    const isDefault = () => Object.keys(defaultColumns).every(
-        (key) => visibleColumns[key] === defaultColumns[key]
+  const [visibleColumns, setVisibleColumns] = useState(mergedInitial);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      const parsed = saved ? JSON.parse(saved) : {};
+
+      setVisibleColumns({
+        ...defaultColumns,
+        ...parsed,
+      });
+    } catch {
+      setVisibleColumns(defaultColumns);
+    }
+  }, [storageKey, defaultColumns]);
+
+  useEffect(() => {
+    const isDefault = Object.keys(defaultColumns).every(
+      (key) => visibleColumns[key] === defaultColumns[key]
     );
 
-    useEffect(() => {
+    if (isDefault) {
+      localStorage.removeItem(storageKey);
+    } else {
+      localStorage.setItem(storageKey, JSON.stringify(visibleColumns));
+    }
+  }, [visibleColumns, defaultColumns, storageKey]);
 
-        if (isDefault()) {
-            localStorage.removeItem(storageKey);
-        } else {
-            localStorage.setItem(storageKey, JSON.stringify(visibleColumns));
-        }
-    }, [visibleColumns, defaultColumns, storageKey]);
-
-
-    return { visibleColumns, setVisibleColumns }
+  return { visibleColumns, setVisibleColumns };
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState ,useMemo } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import {
   Table,
@@ -78,7 +78,11 @@ function GiftCards() {
   const isOnline = useOnlineStatus();
   const { handleInvalidToken } = useSession();
   const [wasOffline, setWasOffline] = useState(false);
-
+const searchInputRef = useRef(null);
+const searchTimerRef = useRef(null);
+const [searchCardNumber, setSearchCardNumber] = useState("");
+const [searchedCardId, setSearchedCardId] = useState(null);
+const [debouncedSearchCardNumber, setDebouncedSearchCardNumber] = useState("");
   const {
     data: Cards,
     isLoading: lodaingFetchCards,
@@ -94,6 +98,19 @@ function GiftCards() {
     error: errorFetchCard,
     refetch: refCard,
   } = useOneSectionById(token, apiBaseUrl, "gift-cards", selectedCardId);
+const {
+  data: searchedCard,
+  isLoading: loadingSearchCard,
+  isFetching: isFetchingSearchCard,
+  error: errorSearchCard,
+  refetch: refetchSearchCard,
+  
+} = useOneSectionById(
+  token,
+  apiBaseUrl,
+  "gift-cards/search",
+  debouncedSearchCardNumber
+);
 
 
   const inputRef = useRef(null);
@@ -104,18 +121,20 @@ function GiftCards() {
   const [openCreateCard, setOpenCreateCard] = useState(false);
   const [openCreateCardsBatch, setOpenCreateCardsBatch] = useState(false);
   const [loadingAddGiftCard, setLoadingAddGiftCard] = useState(false);
-  const [loadingAddGiftCardsBatch, setLoadingAddGiftCardsBatch] = useState(false);
+  const [loadingAddGiftCardsBatch, setLoadingAddGiftCardsBatch] = useState(false); 
   const { theme } = useTheme();
   const validTypes = [
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-excel",
   ];
   const itemsPerPage = 10;
-  const muiDarkTheme = createTheme({
+const muiDarkTheme = useMemo(() => {
+  return createTheme({
     palette: {
       mode: theme === "dark" ? "dark" : "light",
     },
   });
+}, [theme]);
 
   const currentItems = Cards?.slice(
     currentPage * itemsPerPage,
@@ -128,6 +147,8 @@ function GiftCards() {
     card_group: true,
     used: true,
     spent: true,
+    balance: true,
+    currency: true,
     created_at: true,
     updated_at: true,
     expired_at: true,
@@ -149,36 +170,56 @@ function GiftCards() {
     }
   }, [Cards]);
 
-  useEffect(() => {
-    if (!isOnline) {
-      setWasOffline(true);
-    } else if (isOnline && wasOffline) {
-      toast.success("Online now!");
-      refetch();
-      setWasOffline(false);
-    }
-  }, [isOnline, wasOffline]);
+useEffect(() => {
+  if (!isOnline) {
+    setWasOffline(true);
+  } else if (isOnline && wasOffline) {
+    toast.success("Online now!");
+    refetchAllCards();
+    setWasOffline(false);
+  }
+}, [isOnline, wasOffline, refetchAllCards]);
   useEffect(() => {
     if (errorFetchCards?.message === "Invalid token") {
       handleInvalidToken();
     }
   }, [errorFetchCards, handleInvalidToken]);
-  // useEffect(() => {
-  //   if (Card) {
-  //     resetAddGiftBatch({
-  //       cardsbalance: Card.coins,
-  //       cardsspent: Card.spent,
-  //       cardsGroup: Card.card_group,
-  //       expiredAt: Card.expired_at ? Card.expired_at.split(" ")[0] : ""
-  //     });
-  //   }
-  // }, [Card, resetAddGiftBatch]);
+
 
   useEffect(() => {
     if (cardCodeValue) {
       setValueAddGift("cardCode", cardCodeValue);
     }
   }, [cardCodeValue]);
+
+
+  useEffect(() => {
+  if (searchTimerRef.current) {
+    clearTimeout(searchTimerRef.current);
+  }
+
+  if (!searchCardNumber.trim()) {
+    setDebouncedSearchCardNumber("");
+    return;
+  }
+
+  searchTimerRef.current = setTimeout(() => {
+    setDebouncedSearchCardNumber(searchCardNumber.trim());
+
+    requestAnimationFrame(() => {
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
+    });
+  }, 400);
+
+  return () => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+  };
+}, [searchCardNumber]);
+
+
   const validateFile = (file) => {
     if (!file) return;
     if (validTypes.includes(file.type)) {
@@ -317,7 +358,23 @@ function GiftCards() {
       setLoadingAddGiftCardsBatch(false)
     }
   };
+const handleSearchChange = (e) => {
+  const value = e.target.value;
+  setSearchCardNumber(value);
+};
 
+const handleSearchFocus = () => {
+  searchInputRef.current?.select();
+};
+const hasSearch = !!debouncedSearchCardNumber;
+
+const searchedRows = searchedCard
+  ? Array.isArray(searchedCard)
+    ? searchedCard
+    : [searchedCard]
+  : [];
+
+const rowsToRender = hasSearch ? searchedRows : currentItems;
   const addCardProps = {
     openCreateCard,
     setOpenCreateCard,
@@ -351,99 +408,6 @@ function GiftCards() {
     lodaingFetchCards,
   };
 
-
-  const giftCardsColumns = [
-    {
-      key: "card_number",
-      label: "Card Number",
-      render: (row) => row.card_number,
-    },
-    {
-      key: "coins",
-      label: "Coins",
-      render: (row) => row.coins,
-    },
-    {
-      key: "card_group",
-      label: "Card Group",
-      render: (row) => row.card_group,
-    },
-    {
-      key: "spent",
-      label: "Spent",
-      render: (row) => row.spent,
-    },
-    {
-      key: "used",
-      label: "Used",
-      render: (row) => (row.used ? "true" : "false"),
-    },
-    {
-      key: "created_at",
-      label: "Created At",
-      render: (row) => row.created_at,
-    },
-    {
-      key: "expired_at",
-      label: "Expired At",
-      render: (row) => row.expired_at,
-    },
-    {
-      key: "action",
-      label: "Actions",
-      center: true,
-      render: (row) => (
-        <div className="flex justify-end gap-3">
-          <button
-            onClick={() => {
-              setSelectedCardId(row.id);
-              refCard();
-            }}
-          >
-            <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
-          </button>
-          <Dialog>
-            <DialogTrigger asChild>
-            </DialogTrigger>
-
-            <DialogContent hiddenCloseIcon size="4xl">
-              <DialogHeader className="flex items-center justify-between mb-3">
-                <DialogTitle className="text-important">
-                  Transactions
-                </DialogTitle>
-
-                <DialogPrimitive.Close>
-                  <X className="h-4 w-4 cursor-pointer" />
-                </DialogPrimitive.Close>
-              </DialogHeader>
-
-              <StatusHandler
-                refetch={refCard}
-                isOnline={isOnline}
-                isLoading={lodaingFetchCard || isFetchingCard}
-                error={errorFetchCard}
-                isEmpty={Card?.transactions?.length === 0}
-                emptyMessage={`No Card transactions found`}
-                loadingMessage={`Loading Card transactions`}
-                errorMessage={`Error loading Card transactions`}
-              >
-                {Card?.transactions && Card.transactions.length > 0 && (
-                  <TransactionsCard Card={Card} lodaingFetchCard={lodaingFetchCard} />
-                )}
-              </StatusHandler>
-            </DialogContent>
-          </Dialog>
-        </div>
-      ),
-    },
-  ];
-
-
-  const handleRemoveGiftCard = (id) => {
-    console.log("Remove gift card with id:", id);
-    toast.success("Removed Successfully!");
-
-  }
   return (
     <>
       <div className="flex justify-between mb-2 items-center">
@@ -547,7 +511,14 @@ function GiftCards() {
             <AddCardsBatchDialog  {...addCardsBatchProps} />
           )}
         </div>
-
+<Input
+  ref={searchInputRef}
+  value={searchCardNumber}
+  onChange={handleSearchChange}
+  onFocus={handleSearchFocus}
+  placeholder="Search by Card Number"
+  className="w-[280px] ml-1"
+/>
         <div className="flex gap-4 items-center">
           <Button
             variant="outline"
@@ -558,30 +529,34 @@ function GiftCards() {
             <Coins className="h-4 w-4" />
             currencies
           </Button>
-          <VisibleColumnsSelector
+          {/* <VisibleColumnsSelector
             visibleColumns={visibleColumns}
             setVisibleColumns={setVisibleColumns}
             excluded={["card_number"]}
             isLoading={lodaingFetchCards}
-          />
+          /> */}
           {/* add card */}
 
-          <AddNavigationButton setOpen={setOpenCreateCard} isLoading={lodaingFetchCards} label='card' />
-          {openCreateCard && (
-            <AddCardDialog {...addCardProps} />
-          )}
+        <AddNavigationButton
+  setOpen={setOpenCreateCard}
+  isLoading={lodaingFetchCards}
+  label="card"
+/>
+
+<AddCardDialog {...addCardProps} />
         </div>
       </div >
       <CardTable className="p-2">
-        <StatusHandler
-          refetch
-          isOnline={isOnline}
-          isLoading={lodaingFetchCards}
-          error={errorFetchCards}
-          isEmpty={Cards?.length === 0}
-          emptyMessage={`No gift Cards found`}
-          loadingMessage={`Loading gift Cards`}
-          errorMessage={`Error loading gift Cards`}>
+    <StatusHandler
+  refetch={hasSearch ? refetchSearchCard : refetchAllCards}
+  isOnline={isOnline}
+  isLoading={hasSearch ? (loadingSearchCard || isFetchingSearchCard) : lodaingFetchCards}
+  error={hasSearch ? errorSearchCard : errorFetchCards}
+  isEmpty={rowsToRender?.length === 0}
+  emptyMessage={hasSearch ? `No card found` : `No gift Cards found`}
+  loadingMessage={hasSearch ? `Searching card...` : `Loading gift Cards`}
+  errorMessage={hasSearch ? `Error searching card` : `Error loading gift Cards`}
+>
           <Table className="rounded-lg border border-default-200 shadow-sm">
             <TableHeader className="bg-gray-200 dark:bg-gray-900">
               <TableRow>
@@ -589,7 +564,8 @@ function GiftCards() {
                 {visibleColumns.coins && <TableHead>Coins</TableHead>}
                 {visibleColumns.card_group && <TableHead>Card Group</TableHead>}
                 {visibleColumns.spent && <TableHead>spent</TableHead>}
-                {visibleColumns.used && <TableHead>Used</TableHead>}
+                {visibleColumns.balance && <TableHead>balance</TableHead>}
+                {visibleColumns.currency && <TableHead>current Currency</TableHead>}
                 {visibleColumns.created_at && <TableHead>Created At</TableHead>}
                 {visibleColumns.expired_at && <TableHead>Expired At</TableHead>}
                 <TableHead className="text-right">Actions</TableHead>
@@ -598,24 +574,30 @@ function GiftCards() {
 
 
             <TableBody>
-              {currentItems?.map((row) => (
+              {rowsToRender?.map((row) => (
                 <TableRow key={row.id} >
                   {visibleColumns.card_number && (
                     <TableCell className="text-important">{row.card_number}</TableCell>
                   )}
-                  {visibleColumns.coins && (
-                    <TableCell className="text-important">{row.coins}</TableCell>
-                  )}
+             {visibleColumns.spent && (
+  <TableCell className="text-important">
+    {Number(row.spent).toFixed(3)}
+  </TableCell>
+)}
                   {visibleColumns.card_group && (
                     <TableCell className="text-important">{row.card_group}</TableCell>
                   )}
                   {visibleColumns.spent && (
                     <TableCell className="text-important">{row.spent}</TableCell>
                   )}
-                  {visibleColumns.used && (
-                    <TableCell className="text-important">
-                      {row.used ? "true" : "false"}
-                    </TableCell>
+                 {visibleColumns.balance && (
+  <TableCell className="text-important">
+    {Number(row.balance).toFixed(3)}
+  </TableCell>
+)}
+
+                  {visibleColumns.currency && (
+                    <TableCell className="text-important">{row.currency}</TableCell>
                   )}
 
                   {visibleColumns.created_at && (
@@ -675,13 +657,15 @@ function GiftCards() {
               ))}
             </TableBody>
           </Table>
-          <PaginationAllItems
-            currentItems={currentItems}
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-            pageCount={Math.ceil(Cards?.length / itemsPerPage)}
-            isLoading={lodaingFetchCards}
-          />
+        {!hasSearch && (
+  <PaginationAllItems
+    currentItems={currentItems}
+    currentPage={currentPage}
+    setCurrentPage={setCurrentPage}
+    pageCount={Math.ceil(Cards?.length / itemsPerPage)}
+    isLoading={lodaingFetchCards}
+  />
+)}
         </StatusHandler>
       </CardTable>
     </ >

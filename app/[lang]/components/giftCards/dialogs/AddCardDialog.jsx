@@ -40,7 +40,8 @@ export default function AddCardDialog({
     generateDigitsNumber
 }) {
     return (
-        <Dialog open={openCreateCard} onOpenChange={setOpenCreateCard}>
+        <Dialog  open={openCreateCard}
+  onOpenChange={(open) => setOpenCreateCard(open)}>
             <DialogContent size="lg">
                 <DialogHeader>
                     <DialogTitle className="text-important">Add New Card</DialogTitle>
