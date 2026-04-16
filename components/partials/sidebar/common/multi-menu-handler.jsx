@@ -24,7 +24,7 @@ const MultiMenuHandler = ({
         }
       )}
     >
-      <span className="flex-1">{translate(subItem.title, trans)}</span>
+      <span className="flex-1 capitalize">{translate(subItem.title, trans)}</span>
       <div className="flex-none">
         <span
           className={cn(

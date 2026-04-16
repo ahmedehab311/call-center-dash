@@ -67,7 +67,7 @@ function LockLink({ href, children, subItem, trans }) {
       <span className="text-sm flex space-x-3 items-center transition-all duration-150 opacity-50 cursor-not-allowed">
         <span className="h-2 w-2 rounded-full border border-default-600 inline-block flex-none"></span>
         <div className="flex-1 truncate flex text-default-600">
-          <div className="flex-1 truncate">
+          <div className="flex-1 truncate capitalize">
             {translate(subItem.title, trans)}
           </div>
           <Badge className="leading-0 capitalize flex-none px-1 text-xs font-normal">
@@ -99,7 +99,7 @@ const SubMenuItem = ({ subItem, trans }) => {
           }
         )}
       >
-        <span className="flex-1 truncate">
+        <span className="flex-1 truncate capitalize">
           {translate(subItem.title, trans)}
         </span>
       </div>
