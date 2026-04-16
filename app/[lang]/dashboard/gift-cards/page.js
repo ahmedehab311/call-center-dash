@@ -10,8 +10,9 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronDown, Columns3, RefreshCcw } from "lucide-react";
+import { ChevronDown, Columns3, RefreshCcw , Eye, Upload, X ,Coins } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Card as CardTable } from "@/components/ui/card";
@@ -24,7 +25,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Edit2, Trash2, Eye, Upload, X } from "lucide-react";
+import { Edit2, Trash2} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import toast from "react-hot-toast";
 import { useSections, useOneSectionById } from "../sections/apisSection";
@@ -33,34 +34,47 @@ import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import PaginationAllItems from "../../components/Pagination";
 import { useAuth } from "@/provider/TokenContext";
-import VisibleColumnsSelector from "../../components/VisibleColumnsSelector";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
 import { addCard, addCardsBatch } from "./apis";
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import {  createTheme } from '@mui/material/styles';
 import { useTheme } from "next-themes";
 import TransactionsCard from "./components/transactionsDialog/transactionsCard";
 import { AddGiftCardSchema, addGiftCardsBatchSchema } from "./shcemas/giftCardSchemas";
 import AddCardsBatchDialog from "../../components/giftCards/dialogs/addCardsBatchDialog";
 import AddCardDialog from "../../components/giftCards/dialogs/AddCardDialog";
 import AddNavigationButton from "../../components/BaseTable/addNavigationButton";
-import { useRouter } from "next/navigation";
-import { Coins } from "lucide-react";
+import TableCard from "@/app/[lang]/components/BaseTable/table";
+import dayjs from "dayjs";
 function GiftCards() {
   const [existingCardNumbers, setExistingCardNumbers] = useState([]);
   const addCardSchema = AddGiftCardSchema(existingCardNumbers);
   const router = useRouter();
-  const {
-    register,
-    handleSubmit: handleSubmitAddGift,
-    control: controlAddGift,
-    formState: { errors },
-    setValue: setValueAddGift,
-    watch: watchAddGift,
-    reset,
-  } = useForm({
-    resolver: zodResolver(addCardSchema),
 
-  });
+  const getTodayCardGroup = () => {
+  const today = new Date();
+  return `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
+};
+
+const getTomorrowStart = () => {
+  return dayjs().add(1, "day").startOf("day").format("YYYY-MM-DD HH:mm:ss");
+};
+  const {
+  register,
+  handleSubmit: handleSubmitAddGift,
+  control: controlAddGift,
+  formState: { errors },
+  setValue: setValueAddGift,
+  watch: watchAddGift,
+  reset,
+} = useForm({
+  resolver: zodResolver(addCardSchema),
+  defaultValues: {
+    cardCode: "",
+    cardsbalance: "",
+    cardsGroup: getTodayCardGroup(),
+    expiredAt: getTomorrowStart(),
+  },
+});
   const {
     register: registerAddGiftBatch,
     handleSubmit: handleSubmitAddGiftBatch,
@@ -71,6 +85,12 @@ function GiftCards() {
     watch: watchAddGiftBatch
   } = useForm({
     resolver: zodResolver(addGiftCardsBatchSchema),
+     defaultValues: {
+    count: "",
+    cardsbalance: "",
+    cardsGroup: getTodayCardGroup(),
+    expiredAt: getTomorrowStart(),
+  },
   });
 
   const { token } = useAuth();
@@ -83,12 +103,29 @@ const searchTimerRef = useRef(null);
 const [searchCardNumber, setSearchCardNumber] = useState("");
 const [searchedCardId, setSearchedCardId] = useState(null);
 const [debouncedSearchCardNumber, setDebouncedSearchCardNumber] = useState("");
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 10;
+
   const {
-    data: Cards,
-    isLoading: lodaingFetchCards,
-    error: errorFetchCards,
-    refetch: refetchAllCards,
-  } = useSections(token, apiBaseUrl, "gift-cards");
+  data: Cards,
+  isLoading: lodaingFetchCards,
+  error: errorFetchCards,
+  refetch: refetchAllCards,
+   isFetching: isFetchingCards,
+} = useSections(
+  token,
+  apiBaseUrl,
+  "gift-cards",
+  undefined,
+  undefined,
+  {
+    page: currentPage + 1,
+    pageSize: itemsPerPage,
+  }
+);
+
+const currentItems = Cards?.data || [];
+const pageCount = Number(Cards?.last_page || 1);
   const [selectedCardId, setSelectedCardId] = useState(null);
 
   const {
@@ -114,10 +151,11 @@ const {
 
 
   const inputRef = useRef(null);
+  const cardCodeInputRef =useRef(null);
   const [file, setFile] = useState(null)
   const [error, setError] = useState('')
   const [cardCodeValue, setCardCodeValue] = useState("");
-  const [currentPage, setCurrentPage] = useState(0);
+
   const [openCreateCard, setOpenCreateCard] = useState(false);
   const [openCreateCardsBatch, setOpenCreateCardsBatch] = useState(false);
   const [loadingAddGiftCard, setLoadingAddGiftCard] = useState(false);
@@ -127,7 +165,7 @@ const {
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-excel",
   ];
-  const itemsPerPage = 10;
+
 const muiDarkTheme = useMemo(() => {
   return createTheme({
     palette: {
@@ -136,39 +174,146 @@ const muiDarkTheme = useMemo(() => {
   });
 }, [theme]);
 
-  const currentItems = Cards?.slice(
-    currentPage * itemsPerPage,
-    (currentPage + 1) * itemsPerPage
-  ) || [];
+const defaultColumns = useMemo(() => ({
+  card_number: true,
+  coins: true,
+  card_group: true,
+  used: true,
+  spent: true,
+  balance: true,
+  currency: true,
+  created_at: true,
+  updated_at: true,
+  expired_at: true,
+  status: true,
+  actions: true,
+}), []);
 
-  const defaultColumns = {
-    card_number: true,
-    coins: true,
-    card_group: true,
-    used: true,
-    spent: true,
-    balance: true,
-    currency: true,
-    created_at: true,
-    updated_at: true,
-    expired_at: true,
-  };
 
   const { visibleColumns, setVisibleColumns } = useVisibleColumns('cards-col', defaultColumns)
+const columns = useMemo(
+  () => [
+    {
+      key: "card_number",
+      label: "Card Number",
+      render: (row) => row.card_number,
+    },
+    {
+      key: "card_group",
+      label: "Card Group",
+      render: (row) => row.card_group,
+    },
+    {
+      key: "coins",
+      label: "Coins",
+      render: (row) => Number(row.coins).toFixed(3),
+    },
+    {
+      key: "spent",
+      label: "Spent",
+      render: (row) => row.spent,
+    },
+    {
+      key: "balance",
+      label: "Balance",
+      render: (row) => Number(row.balance).toFixed(3),
+    },
+    {
+      key: "created_at",
+      label: "Created At",
+      render: (row) => row.created_at,
+    },
+    {
+      key: "expired_at",
+      label: "Expired At",
+      render: (row) => row.expired_at,
+    },
+    {
+  key: "status",
+  label: "Status",
+  center: true,
+  // render: (row) => (row.active ? "Active" : "Inactive"),
+render: (row) => (
+  <span
+    className={`px-3 py-1 rounded-full text-xs font-medium
+      ${
+        row.active
+          ? "bg-green-100 text-green-700"
+          : "bg-orange-100 text-orange-700"
+      }
+    `}
+  >
+    {row.active ? "Active" : "Inactive"}
+  </span>
+),
+},
+    {
+      key: "actions",
+      label: "Transactions",
+      center: true,
+      render: (row) => (
+        <div className="flex justify-end gap-3">
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                onClick={() => {
+                  setSelectedCardId(row.id);
+                  refCard();
+                }}
+              >
+                <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
+              </button>
+            </DialogTrigger>
 
+            <DialogContent hiddenCloseIcon={true} size="4xl">
+              <DialogHeader className="flex items-center justify-between mb-3">
+                <DialogTitle className="text-important">
+                  Transactions
+                </DialogTitle>
+                <DialogPrimitive.Close className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                  <X className="h-4 w-4" />
+                  <span className="sr-only">Close</span>
+                </DialogPrimitive.Close>
+              </DialogHeader>
+
+              <StatusHandler
+                refetch={refCard}
+                isOnline={isOnline}
+                isLoading={lodaingFetchCard || isFetchingCard}
+                error={errorFetchCard}
+                isEmpty={Card?.transactions?.length === 0}
+                emptyMessage={`No Card transactions found`}
+                loadingMessage={`Loading Card transactions`}
+                errorMessage={`Error loading Card transactions`}
+              >
+                {Card?.transactions && Card.transactions.length > 0 && (
+                  <TransactionsCard
+                    Card={Card}
+                    lodaingFetchCard={lodaingFetchCard}
+                  />
+                )}
+              </StatusHandler>
+            </DialogContent>
+          </Dialog>
+        </div>
+      ),
+    },
+  ],
+  [Card, errorFetchCard, isFetchingCard, isOnline, lodaingFetchCard, refCard]
+);
   // useEffect(() => {
   //   if (selectedCardId) {
   // refCard();
   //   }
   // }, [selectedCardId]);
 
-  useEffect(() => {
-    if (Cards?.length) {
-      setExistingCardNumbers(
-        Cards.map((c) => c.card_number?.toString())
-      );
-    }
-  }, [Cards]);
+ useEffect(() => {
+  if (currentItems.length) {
+    setExistingCardNumbers(
+      currentItems.map((c) => c.card_number?.toString())
+    );
+  }
+}, [currentItems]);
 
 useEffect(() => {
   if (!isOnline) {
@@ -179,6 +324,7 @@ useEffect(() => {
     setWasOffline(false);
   }
 }, [isOnline, wasOffline, refetchAllCards]);
+
   useEffect(() => {
     if (errorFetchCards?.message === "Invalid token") {
       handleInvalidToken();
@@ -186,11 +332,9 @@ useEffect(() => {
   }, [errorFetchCards, handleInvalidToken]);
 
 
-  useEffect(() => {
-    if (cardCodeValue) {
-      setValueAddGift("cardCode", cardCodeValue);
-    }
-  }, [cardCodeValue]);
+useEffect(() => {
+  setValueAddGift("cardCode", cardCodeValue, { shouldValidate: true });
+}, [cardCodeValue, setValueAddGift]);
 
 
   useEffect(() => {
@@ -219,7 +363,40 @@ useEffect(() => {
   };
 }, [searchCardNumber]);
 
+useEffect(() => {
+  if (openCreateCard) {
+    const defaultGroup = getTodayCardGroup();
+    const defaultExpiredAt = getTomorrowStart();
 
+    setCardCodeValue("");
+    reset({
+      cardCode: "",
+      cardsbalance: "",
+      cardsGroup: defaultGroup,
+      expiredAt: defaultExpiredAt,
+    });
+  }
+}, [openCreateCard, reset]);
+useEffect(() => {
+  if (openCreateCard) {
+    const timer = setTimeout(() => {
+      cardCodeInputRef.current?.focus();
+      cardCodeInputRef.current?.select?.();
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }
+}, [openCreateCard]);
+useEffect(() => {
+  if (openCreateCardsBatch) {
+    resetAddGiftBatch({
+      count: "",
+      cardsbalance: "",
+      cardsGroup: getTodayCardGroup(),
+      expiredAt: getTomorrowStart(),
+    });
+  }
+}, [openCreateCardsBatch, resetAddGiftBatch]);
   const validateFile = (file) => {
     if (!file) return;
     if (validTypes.includes(file.type)) {
@@ -279,9 +456,15 @@ useEffect(() => {
         }
       };
 
-      const amount = data.cardsbalance
-        ? parseFloat(data.cardsbalance)
-        : null;
+      // const amount = data.cardsbalance
+      //   ? parseFloat(data.cardsbalance)
+      //   : null;
+      const amount =
+  data.cardsbalance !== "" &&
+  data.cardsbalance !== null &&
+  data.cardsbalance !== undefined
+    ? parseFloat(data.cardsbalance)
+    : null;
 
       const cleaned = {
         card_number: data.cardCode,
@@ -289,12 +472,18 @@ useEffect(() => {
         card_group: data.cardsGroup,
         expired_at: formatDate(data.expiredAt),
       };
-      setCardCodeValue('')
       const res = await addCard(token, apiBaseUrl, cleaned);
       refetchAllCards()
       toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
+      setCardCodeValue('')
       setOpenCreateCard(false);
-      reset();
+      // reset();
+      reset({
+  cardCode: "",
+  cardsbalance: "",
+  cardsGroup: getTodayCardGroup(),
+  expiredAt: getTomorrowStart(),
+});
     }
     catch (error) {
       console.error("❌ Add Gift Card Error:", error);
@@ -375,6 +564,13 @@ const searchedRows = searchedCard
   : [];
 
 const rowsToRender = hasSearch ? searchedRows : currentItems;
+
+const isInitialLoading =
+  hasSearch
+    ? (loadingSearchCard && rowsToRender.length === 0)
+    : (lodaingFetchCards && rowsToRender.length === 0);
+
+
   const addCardProps = {
     openCreateCard,
     setOpenCreateCard,
@@ -411,7 +607,7 @@ const rowsToRender = hasSearch ? searchedRows : currentItems;
   return (
     <>
       <div className="flex justify-between mb-2 items-center">
-        <div className="flex gap-4 items-center">
+        <div className="flex gap-2 items-center">
           <Dialog>
             <DialogTrigger asChild>
               <Button className="flex gap-1 items-center capitalize border border-primary hover:text-black dark:hover:text-white" variant="outline" color="orange" disabled={lodaingFetchCards}  >
@@ -498,7 +694,6 @@ const rowsToRender = hasSearch ? searchedRows : currentItems;
             </DialogContent>
           </Dialog>
 
-          {/* add  cards  batch */}
           <Button
             className="capitalize"
             disabled={lodaingFetchCards}
@@ -508,18 +703,47 @@ const rowsToRender = hasSearch ? searchedRows : currentItems;
           </Button>
 
           {openCreateCardsBatch && (
-            <AddCardsBatchDialog  {...addCardsBatchProps} />
-          )}
+           <AddCardsBatchDialog  {...addCardsBatchProps} />
+          )} 
+
+          <div className="relative w-[280px] ">
+  <Input
+    ref={searchInputRef}
+    value={searchCardNumber}
+    onChange={handleSearchChange}
+    onFocus={handleSearchFocus}
+    placeholder="Search by Card Number"
+    className="pr-8"
+  />
+
+  {searchCardNumber && (
+    <button
+      onClick={() => {
+        setSearchCardNumber("");
+        setDebouncedSearchCardNumber("");
+        setSearchedCardId(null);
+      }}
+      className="absolute right-2 top-1/2 -translate-y-1/2 text-red-500 hover:text-red-700"
+    >
+      <X className="w-4 h-4" />
+    </button>
+  )}
+</div>
         </div>
-<Input
-  ref={searchInputRef}
-  value={searchCardNumber}
-  onChange={handleSearchChange}
-  onFocus={handleSearchFocus}
-  placeholder="Search by Card Number"
-  className="w-[280px] ml-1"
-/>
-        <div className="flex gap-4 items-center">
+
+        <div className="flex gap-2 items-center">
+          <Button
+  variant="outline"
+  className="flex items-center gap-2 hover:bg-transparent"
+  disabled={lodaingFetchCards || isFetchingCards}
+  onClick={() => refetchAllCards()}
+>
+  <RefreshCcw
+    className={`w-4 h-4 ${
+      isFetchingCards ? "animate-spin" : ""
+    }`}
+  />
+</Button>
           <Button
             variant="outline"
             className="flex items-center gap-2 capitalize"
@@ -529,6 +753,7 @@ const rowsToRender = hasSearch ? searchedRows : currentItems;
             <Coins className="h-4 w-4" />
             currencies
           </Button>
+          
           {/* <VisibleColumnsSelector
             visibleColumns={visibleColumns}
             setVisibleColumns={setVisibleColumns}
@@ -546,7 +771,7 @@ const rowsToRender = hasSearch ? searchedRows : currentItems;
 <AddCardDialog {...addCardProps} />
         </div>
       </div >
-      <CardTable className="p-2">
+      <CardTable className="px-2 pt-2">
     <StatusHandler
   refetch={hasSearch ? refetchSearchCard : refetchAllCards}
   isOnline={isOnline}
@@ -557,112 +782,18 @@ const rowsToRender = hasSearch ? searchedRows : currentItems;
   loadingMessage={hasSearch ? `Searching card...` : `Loading gift Cards`}
   errorMessage={hasSearch ? `Error searching card` : `Error loading gift Cards`}
 >
-          <Table className="rounded-lg border border-default-200 shadow-sm">
-            <TableHeader className="bg-gray-200 dark:bg-gray-900">
-              <TableRow>
-                {visibleColumns.card_number && <TableHead>Card Number</TableHead>}
-                {visibleColumns.coins && <TableHead>Coins</TableHead>}
-                {visibleColumns.card_group && <TableHead>Card Group</TableHead>}
-                {visibleColumns.spent && <TableHead>spent</TableHead>}
-                {visibleColumns.balance && <TableHead>balance</TableHead>}
-                {visibleColumns.currency && <TableHead>current Currency</TableHead>}
-                {visibleColumns.created_at && <TableHead>Created At</TableHead>}
-                {visibleColumns.expired_at && <TableHead>Expired At</TableHead>}
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-
-
-            <TableBody>
-              {rowsToRender?.map((row) => (
-                <TableRow key={row.id} >
-                  {visibleColumns.card_number && (
-                    <TableCell className="text-important">{row.card_number}</TableCell>
-                  )}
-             {visibleColumns.spent && (
-  <TableCell className="text-important">
-    {Number(row.spent).toFixed(3)}
-  </TableCell>
-)}
-                  {visibleColumns.card_group && (
-                    <TableCell className="text-important">{row.card_group}</TableCell>
-                  )}
-                  {visibleColumns.spent && (
-                    <TableCell className="text-important">{row.spent}</TableCell>
-                  )}
-                 {visibleColumns.balance && (
-  <TableCell className="text-important">
-    {Number(row.balance).toFixed(3)}
-  </TableCell>
-)}
-
-                  {visibleColumns.currency && (
-                    <TableCell className="text-important">{row.currency}</TableCell>
-                  )}
-
-                  {visibleColumns.created_at && (
-                    <TableCell className="text-important">{row.created_at}</TableCell>
-                  )}
-                  {visibleColumns.expired_at && (
-                    <TableCell className="text-important">{row.expired_at}</TableCell>
-                  )}
-
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-3">
-
-
-                      <Dialog>
-                        <DialogTrigger asChild>
-                          <button
-                            onClick={() => {
-                              setSelectedCardId(row.id);
-                              refCard();
-                            }}
-                          >
-                            <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
-                          </button>
-                        </DialogTrigger>
-
-                        <DialogContent hiddenCloseIcon={true} size="4xl">
-                          <DialogHeader className='flex items-center justify-between mb-3'>
-                            <DialogTitle className="text-important">Transactions</DialogTitle>
-                            <DialogPrimitive.Close className=" rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                              <X className="h-4 w-4" />
-                              <span className="sr-only">Close</span>
-                            </DialogPrimitive.Close>
-
-                          </DialogHeader>
-
-                          <StatusHandler
-                            refetch={refCard}
-                            isOnline={isOnline}
-                            isLoading={lodaingFetchCard || isFetchingCard}
-                            error={errorFetchCard}
-                            isEmpty={Card?.transactions?.length === 0}
-                            emptyMessage={`No Card transactions found`}
-                            loadingMessage={`Loading Card transactions`}
-                            errorMessage={`Error loading Card transactions`}
-                          >
-                            {Card?.transactions && Card.transactions.length > 0 && (
-                              <TransactionsCard Card={Card} lodaingFetchCard={lodaingFetchCard} />
-                            )}
-                          </StatusHandler>
-                        </DialogContent>
-                      </Dialog>
-
-
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+       <TableCard
+  columns={columns}
+  visibleColumns={visibleColumns}
+  currentItems={rowsToRender}
+  isFetching={!hasSearch && isFetchingCards}
+/>
         {!hasSearch && (
   <PaginationAllItems
     currentItems={currentItems}
     currentPage={currentPage}
     setCurrentPage={setCurrentPage}
-    pageCount={Math.ceil(Cards?.length / itemsPerPage)}
+   pageCount={pageCount}
     isLoading={lodaingFetchCards}
   />
 )}

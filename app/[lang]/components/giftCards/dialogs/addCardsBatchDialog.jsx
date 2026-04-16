@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
     Dialog,
     DialogTrigger,
@@ -35,7 +36,17 @@ function AddCardsBatchDialog({
     muiDarkTheme,
     loadingAddGiftCardsBatch,
 }) {
+    const countInputRef = useRef(null);
+    useEffect(() => {
+        if (openCreateCardsBatch) {
+            const timer = setTimeout(() => {
+                countInputRef.current?.focus();
+                countInputRef.current?.select?.();
+            }, 100);
 
+            return () => clearTimeout(timer);
+        }
+    }, [openCreateCardsBatch]);
     return (
         <Dialog open={openCreateCardsBatch} onOpenChange={setOpenCreateCardsBatch}>
             <DialogContent size="lg" className="overflow-visible">
@@ -48,7 +59,14 @@ function AddCardsBatchDialog({
 
                         <div>
                             <Label className="text-important mb-1">Cards Count</Label>
-                            <Input type="number" {...registerAddGiftBatch("count")} min={1}
+                            <Input
+                                type="number"
+                                {...registerAddGiftBatch("count")}
+                                ref={(el) => {
+                                    registerAddGiftBatch("count").ref(el);
+                                    countInputRef.current = el;
+                                }}
+                                min={1}
                                 onInput={(e) => {
                                     const target = e.target;
                                     let value = Number(target.value);
@@ -56,7 +74,8 @@ function AddCardsBatchDialog({
                                     if (value > MAX_COUNT) {
                                         target.value = MAX_COUNT.toString();
                                     }
-                                }} />
+                                }}
+                            />
                             {errorsAddGiftBatch.count && (
                                 <p className="text-sm text-red-600 mt-1">{errorsAddGiftBatch.count.message}</p>
                             )}
@@ -67,7 +86,7 @@ function AddCardsBatchDialog({
                             <Input
                                 type="text"
                                 placeholder="000.00"
-                                value={watchAddGiftBatch("cardsbalance") || ""}
+                                value={watchAddGiftBatch("cardsbalance") ?? ""}
                                 onChange={(e) => {
                                     let value = e.target.value;
 
@@ -81,7 +100,6 @@ function AddCardsBatchDialog({
                                     setValueAddGiftBatch("cardsbalance", value, { shouldValidate: true });
                                 }}
                                 inputMode="decimal"
-                                maxLength={6}
 
                             />
                             {errorsAddGiftBatch.cardsbalance && (
@@ -209,7 +227,7 @@ function AddCardsBatchDialog({
                             </Button>
                         ) : (
 
-                            <Button type="submit" className='capitalize' >Add cards</Button>
+                            <Button type="submit" className='capitalize'>Generate cards</Button>
                         )}
 
                     </DialogFooter>

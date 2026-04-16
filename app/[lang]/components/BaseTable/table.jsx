@@ -90,7 +90,7 @@ import { Card } from "@/components/ui/card";
   ).length;
 
   return (
-    <Card className="p-2">
+    <Card className="">
       <Table>
         <TableHeader className="bg-gray-200 dark:bg-gray-900">
           <TableRow>

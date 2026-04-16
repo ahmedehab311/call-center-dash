@@ -178,136 +178,186 @@ function GiftCardsRemainingBalance() {
     []
   );
 
-  const groupedByCardGroup = useMemo(() => {
-    const map = new Map();
+  // const groupedByCardGroup = useMemo(() => {
+  //   const map = new Map();
 
-    allItems.forEach((item) => {
-      const key = item?.card_group || "Unknown";
-      const current = map.get(key) || {
-        card_group: key,
-        total_remaining: 0,
-        cards_count: 0,
-      };
+  //   allItems.forEach((item) => {
+  //     const key = item?.card_group || "Unknown";
+  //     const current = map.get(key) || {
+  //       card_group: key,
+  //       total_remaining: 0,
+  //       cards_count: 0,
+  //     };
 
-      current.total_remaining += Number(item?.remaining ?? 0);
-      current.cards_count += 1;
+  //     current.total_remaining += Number(item?.remaining ?? 0);
+  //     current.cards_count += 1;
 
-      map.set(key, current);
-    });
+  //     map.set(key, current);
+  //   });
 
-    return Array.from(map.values());
-  }, [allItems]);
+  //   return Array.from(map.values());
+  // }, [allItems]);
 
-  const topGroupsByRemaining = useMemo(() => {
-    return [...groupedByCardGroup]
-      .sort(
-        (a, b) =>
-          Number(b?.total_remaining ?? 0) - Number(a?.total_remaining ?? 0)
-      )
-      .slice(0, 10);
-  }, [groupedByCardGroup]);
+  // const topGroupsByRemaining = useMemo(() => {
+  //   return [...groupedByCardGroup]
+  //     .sort(
+  //       (a, b) =>
+  //         Number(b?.total_remaining ?? 0) - Number(a?.total_remaining ?? 0)
+  //     )
+  //     .slice(0, 10);
+  // }, [groupedByCardGroup]);
 
-  const expiryDistributionData = useMemo(() => {
-    const expiredCount = allItems.filter((item) => Boolean(item?.is_expired)).length;
-    const activeCount = allItems.length - expiredCount;
+  // const expiryDistributionData = useMemo(() => {
+  //   const expiredCount = allItems.filter((item) => Boolean(item?.is_expired)).length;
+  //   const activeCount = allItems.length - expiredCount;
 
-    return [
-      { status: "Expired", count: expiredCount },
-      { status: "Active", count: activeCount },
-    ];
-  }, [allItems]);
+  //   return [
+  //     { status: "Expired", count: expiredCount },
+  //     { status: "Active", count: activeCount },
+  //   ];
+  // }, [allItems]);
 
-  const tiles = useMemo(() => {
-    const currentPageCards = allItems.length;
-    const matchingCards = Number(data?.total_results ?? 0);
-    const totalRemainingValue = Number(data?.total_remaining_value ?? 0);
+  // const tiles = useMemo(() => {
+  //   const currentPageCards = allItems.length;
+  //   const matchingCards = Number(data?.total_results ?? 0);
+  //   const totalRemainingValue = Number(data?.total_remaining_value ?? 0);
 
-    const totalIssuedCurrentPage = allItems.reduce(
-      (sum, item) => sum + Number(item?.coins ?? 0),
-      0
-    );
+  //   const totalIssuedCurrentPage = allItems.reduce(
+  //     (sum, item) => sum + Number(item?.coins ?? 0),
+  //     0
+  //   );
 
-    const totalSpentCurrentPage = allItems.reduce(
-      (sum, item) => sum + Number(item?.spent ?? 0),
-      0
-    );
+  //   const totalSpentCurrentPage = allItems.reduce(
+  //     (sum, item) => sum + Number(item?.spent ?? 0),
+  //     0
+  //   );
 
-    const expiredCards = allItems.filter((item) => Boolean(item?.is_expired)).length;
-    const activeCards = currentPageCards - expiredCards;
-    const distinctGroups = new Set(
-      allItems.map((item) => item?.card_group || "Unknown")
-    ).size;
+  //   const expiredCards = allItems.filter((item) => Boolean(item?.is_expired)).length;
+  //   const activeCards = currentPageCards - expiredCards;
+  //   const distinctGroups = new Set(
+  //     allItems.map((item) => item?.card_group || "Unknown")
+  //   ).size;
 
-    const utilizationRate =
-      totalIssuedCurrentPage > 0
-        ? (totalSpentCurrentPage / totalIssuedCurrentPage) * 100
-        : 0;
+  //   const utilizationRate =
+  //     totalIssuedCurrentPage > 0
+  //       ? (totalSpentCurrentPage / totalIssuedCurrentPage) * 100
+  //       : 0;
 
-    return [
-      {
-        key: "matching-cards",
-        icon: "🪪",
-        label: "Matching cards",
-        value: formatNumber(matchingCards),
-        sub: `${formatNumber(currentPageCards)} shown on this page`,
-      },
-      {
-        key: "total-remaining-value",
-        icon: "🏦",
-        label: "Total remaining value",
-        value: `${formatNumber(totalRemainingValue)} Coins`,
-      },
-      {
-        key: "issued-value-current-page",
-        icon: "💰",
-        label: "Issued value",
-        value: `${formatNumber(totalIssuedCurrentPage)} Coins`,
-        sub: "Based on current page",
-      },
-      {
-        key: "spent-current-page",
-        icon: "💸",
-        label: "Spent value",
-        value: `${formatNumber(totalSpentCurrentPage)} Coins`,
-        sub: "Based on current page",
-      },
-      {
-        key: "expired-cards",
-        icon: "⛔",
-        label: "Expired cards",
-        value: formatNumber(expiredCards),
-        sub:
-          currentPageCards > 0
-            ? `${((expiredCards / currentPageCards) * 100).toFixed(2)}% of current page`
-            : "0.00% of current page",
-      },
-      {
-        key: "active-cards",
-        icon: "✅",
-        label: "Active cards",
-        value: formatNumber(activeCards),
-        sub:
-          currentPageCards > 0
-            ? `${((activeCards / currentPageCards) * 100).toFixed(2)}% of current page`
-            : "0.00% of current page",
-      },
-      {
-        key: "distinct-groups",
-        icon: "🎟️",
-        label: "Card groups",
-        value: formatNumber(distinctGroups),
-        sub: "Groups on current page",
-      },
-      {
-        key: "utilization-rate",
-        icon: "📊",
-        label: "Utilization rate",
-        value: `${utilizationRate.toFixed(2)}%`,
-        sub: "Spent / issued on current page",
-      },
-    ];
-  }, [allItems, data]);
+  //   return [
+  //     {
+  //       key: "matching-cards",
+  //       icon: "🪪",
+  //       label: "Matching cards",
+  //       value: formatNumber(matchingCards),
+  //       sub: `${formatNumber(currentPageCards)} shown on this page`,
+  //     },
+  //     {
+  //       key: "total-remaining-value",
+  //       icon: "🏦",
+  //       label: "Total remaining value",
+  //       value: `${formatNumber(totalRemainingValue)} Coins`,
+  //     },
+  //     {
+  //       key: "issued-value-current-page",
+  //       icon: "💰",
+  //       label: "Issued value",
+  //       value: `${formatNumber(totalIssuedCurrentPage)} Coins`,
+  //       sub: "Based on current page",
+  //     },
+  //     {
+  //       key: "spent-current-page",
+  //       icon: "💸",
+  //       label: "Spent value",
+  //       value: `${formatNumber(totalSpentCurrentPage)} Coins`,
+  //       sub: "Based on current page",
+  //     },
+  //     {
+  //       key: "expired-cards",
+  //       icon: "⛔",
+  //       label: "Expired cards",
+  //       value: formatNumber(expiredCards),
+  //       sub:
+  //         currentPageCards > 0
+  //           ? `${((expiredCards / currentPageCards) * 100).toFixed(2)}% of current page`
+  //           : "0.00% of current page",
+  //     },
+  //     {
+  //       key: "active-cards",
+  //       icon: "✅",
+  //       label: "Active cards",
+  //       value: formatNumber(activeCards),
+  //       sub:
+  //         currentPageCards > 0
+  //           ? `${((activeCards / currentPageCards) * 100).toFixed(2)}% of current page`
+  //           : "0.00% of current page",
+  //     },
+  //     {
+  //       key: "distinct-groups",
+  //       icon: "🎟️",
+  //       label: "Card groups",
+  //       value: formatNumber(distinctGroups),
+  //       sub: "Groups on current page",
+  //     },
+  //     {
+  //       key: "utilization-rate",
+  //       icon: "📊",
+  //       label: "Utilization rate",
+  //       value: `${utilizationRate.toFixed(2)}%`,
+  //       sub: "Spent / issued on current page",
+  //     },
+  //   ];
+  // }, [allItems, data]);
+const tiles = useMemo(() => {
+  const matchingCards = Number(data?.total_results ?? 0);
+  const totalRemainingValue = Number(data?.total_remaining_value ?? 0);
 
+  return [
+    {
+      key: "matching-cards",
+      icon: "🪪",
+      label: "Matching cards",
+      value: formatNumber(matchingCards),
+    },
+    {
+      key: "total-remaining-value",
+      icon: "🏦",
+      label: "Total remaining value",
+      value: `${formatNumber(totalRemainingValue)} Coins`,
+    },
+  ];
+}, [data]);
+const totalSnapshotChartData = useMemo(() => {
+  return [
+    {
+      label: "Matching Cards",
+      value: Number(data?.total_results ?? 0),
+    },
+    {
+      label: "Remaining Value",
+      value: Number(data?.total_remaining_value ?? 0),
+    },
+  ];
+}, [data]);
+
+const totalSnapshotScaledChartData = useMemo(() => {
+  const rawItems = [
+    {
+      label: "Matching Cards",
+      rawValue: Number(data?.total_results ?? 0),
+    },
+    {
+      label: "Remaining Value",
+      rawValue: Number(data?.total_remaining_value ?? 0),
+    },
+  ];
+
+  const maxValue = Math.max(...rawItems.map((item) => item.rawValue), 1);
+
+  return rawItems.map((item) => ({
+    ...item,
+    value: (item.rawValue / maxValue) * 100,
+  }));
+}, [data]); 
   const exportConfig = useMemo(() => {
     return buildExportFromColumns({
       columns,
@@ -369,23 +419,27 @@ function GiftCardsRemainingBalance() {
         <>
           <ReportKpiRow tiles={tiles} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
-            <ReportHorizontalBarChartCard
-              data={{ items: topGroupsByRemaining }}
-              title="Top Card Groups by Remaining Balance"
-              metric="total_remaining"
-              labelKey="card_group"
-              height={320}
-            />
-
-            <ReportDonutCard
-              data={{ items: expiryDistributionData }}
-              title="Cards by Expiry Status"
-              metric="count"
-              labelKey="status"
-              height={320}
-            />
-          </div>
+     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+  <ReportHorizontalBarChartCard
+    data={{ items: totalSnapshotChartData }}
+    title="Remaining Balance Snapshot"
+    metric="value"
+    labelKey="label"
+    height={320}
+  />
+  {/* 
+    <ReportHorizontalBarChartCard
+      data={{ items: totalSnapshotScaledChartData }}
+      title="Remaining Balance Snapshot (Relative Scale)"
+      metric="value"
+      getLabel={(row) =>
+        `${row.label} (${Number(row.rawValue ?? 0).toLocaleString("en-US")})`
+      }
+      valueLabel="Relative scale"
+      height={320}
+      footer="* Bars are scaled for visual comparison"
+    /> */}
+</div>
         </>
       )}
 

@@ -40,25 +40,86 @@ const systemName = Cookies.get("system_name") || ""
 //     throw error;
 //   }
 // };
+// export const fetchAllSections = async (
+//   token,
+//   apiBaseUrl,
+//   name,
+//   restaurantId,
+//   areaId,
+//   systemName
+// ) => {
+//   try {
+//     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
+
+//     let url = `/api/sections?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`;
+
+//     if (restaurantId) {
+//       url += `&restaurantId=${restaurantId}`;
+//     }
+
+//     if (areaId) {
+//       url += `&areaId=${areaId}`;
+//     }
+
+//     const response = await fetch(url, {
+//       cache: "no-store",
+//       headers: {
+//         "Cache-Control": "no-store, no-cache, must-revalidate",
+//         Pragma: "no-cache",
+//         Expires: "0",
+//       },
+//     });
+
+//     const data = await response.json();
+
+//     const message = data?.message;
+//     if (
+//       typeof message === "string" &&
+//       message.toLowerCase().includes("invalid token")
+//     ) {
+//       throw new Error("Invalid token");
+//     }
+
+//     // const payload = data.response?.data;
+//     // if (payload && typeof payload === "object" && payload.data !== undefined) {
+//     //   return payload.data;
+//     // }
+// const payload = data.response?.data;
+// return payload;
+//   } catch (error) {
+//     console.error("Error fetching section:", error);
+//     throw error;
+//   }
+// };
 export const fetchAllSections = async (
   token,
   apiBaseUrl,
   name,
   restaurantId,
   areaId,
-  systemName
+  systemName,
+  page,
+  pageSize
 ) => {
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
 
-    let url = `/api/sections?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&systemName=${systemName}`;
+    let url = `/api/sections?apiBaseUrl=${encodeURIComponent(cleanApiBaseUrl)}&token=${encodeURIComponent(token)}&name=${encodeURIComponent(name)}&systemName=${encodeURIComponent(systemName)}`;
 
     if (restaurantId) {
-      url += `&restaurantId=${restaurantId}`;
+      url += `&restaurantId=${encodeURIComponent(restaurantId)}`;
     }
 
     if (areaId) {
-      url += `&areaId=${areaId}`;
+      url += `&areaId=${encodeURIComponent(areaId)}`;
+    }
+
+    if (page !== undefined && page !== null) {
+      url += `&page=${page}`;
+    }
+
+    if (pageSize !== undefined && pageSize !== null) {
+      url += `&page_size=${pageSize}`;
     }
 
     const response = await fetch(url, {
@@ -80,31 +141,66 @@ export const fetchAllSections = async (
       throw new Error("Invalid token");
     }
 
-    const payload = data.response?.data;
-    if (payload && typeof payload === "object" && payload.data !== undefined) {
-      return payload.data;
-    }
-
-    return payload;
+    return data.response?.data;
   } catch (error) {
     console.error("Error fetching section:", error);
     throw error;
   }
 };
+// export const useSections = (token, apiBaseUrl, name, restaurantId, areaId) =>
+//   useQuery({
+//     queryKey: ["SectionList", name, apiBaseUrl, token, restaurantId, areaId],
+//     queryFn: () => fetchAllSections(token, apiBaseUrl, name, restaurantId, areaId, systemName),
+//     enabled: !!token && !!name && !!apiBaseUrl,
+//     cacheTime: 0,
+//     staleTime: 0,
+//     refetchOnMount: true,
+//     refetchOnWindowFocus: false,
+//     retry: false,
+//     refetchOnReconnect: true,
+//   });
+export const useSections = (
+  token,
+  apiBaseUrl,
+  name,
+  restaurantId,
+  areaId,
+  options = {}
+) => {
+  const { page, pageSize } = options;
 
-export const useSections = (token, apiBaseUrl, name, restaurantId, areaId) =>
-  useQuery({
-    queryKey: ["SectionList", name, apiBaseUrl, token, restaurantId, areaId],
-    queryFn: () => fetchAllSections(token, apiBaseUrl, name, restaurantId, areaId, systemName),
+  return useQuery({
+    queryKey: [
+      "SectionList",
+      name,
+      apiBaseUrl,
+      token,
+      restaurantId,
+      areaId,
+      page,
+      pageSize,
+    ],
+    queryFn: () =>
+      fetchAllSections(
+        token,
+        apiBaseUrl,
+        name,
+        restaurantId,
+        areaId,
+        systemName,
+        page,
+        pageSize
+      ),
     enabled: !!token && !!name && !!apiBaseUrl,
-    cacheTime: 0,
-    staleTime: 0,
+    staleTime: 30 * 1000,
+    gcTime: 5 * 60 * 1000,
+    placeholderData: (previousData) => previousData,
     refetchOnMount: true,
     refetchOnWindowFocus: false,
     retry: false,
     refetchOnReconnect: true,
   });
-
+};
 
 
 export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
@@ -293,7 +389,7 @@ export const updateResourceWithoutId = async (token, apiBaseUrl, resource, body)
 
     return res;
   } catch (error) {
-    console.error("Error fetching Cards:", error);  
+    console.error("Error fetching Cards:", error);
     throw error;
   }
 };

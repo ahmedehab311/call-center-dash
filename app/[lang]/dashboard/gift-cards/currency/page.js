@@ -32,7 +32,6 @@ function CurrencyForGiftCards() {
     const [currentPage, setCurrentPage] = useState(0);
     const [searchTerm, setSearchTerm] = useState("");
     const [currencies, setCurrencies] = useState([]);
-    const [sortStatus, setSortStatus] = useState(null);
     const [formData, setFormData] = useState({
         currency: "",
         rate: "",
@@ -41,7 +40,6 @@ function CurrencyForGiftCards() {
     const [editingId, setEditingId] = useState(null);
     const [editingRate, setEditingRate] = useState("");
     const [isSettingDefaultLoading, setIsSettingDefaultLoading] = useState(false);
-    const [changingStatusId, setChangingStatusId] = useState(null);
     const itemsPerPage = 25;
 
     const {
@@ -65,16 +63,15 @@ function CurrencyForGiftCards() {
             : [];
 
         setCurrencies(normalizedData);
-        setSortStatus(null);
     }, [giftCardCurrency]);
 
-    const defaultColumns = {
-        currency: true,
+   
+const defaultColumns = useMemo(() => ({
+  currency: true,
         currency_name: true,
         rate: true,
-
         status: true,
-    };
+}), []);
 
     const { visibleColumns, setVisibleColumns } = useVisibleColumns(
         "gift-currency-col",
@@ -99,15 +96,11 @@ function CurrencyForGiftCards() {
                 normalizeText(item.currency_name).includes(keyword)
         );
     }, [currencies, searchTerm]);
-    const sortedCurrencies = useMemo(() => {
-        if (sortStatus === "active-first") {
-            return [...filteredCurrencies].sort((a, b) => {
-                return Number(b.status) - Number(a.status);
-            });
-        }
-
-        return filteredCurrencies;
-    }, [filteredCurrencies, sortStatus]);
+  const sortedCurrencies = useMemo(() => {
+    return [...filteredCurrencies].sort((a, b) => {
+        return Number(b.status) - Number(a.status);
+    });
+}, [filteredCurrencies]);
     const pageCount = Math.ceil(sortedCurrencies.length / itemsPerPage);
 
 
@@ -265,15 +258,7 @@ function CurrencyForGiftCards() {
 
                                 {visibleColumns.status && (
                                     <TableHead className="flex items-center gap-1 justify-end">
-                                        <span>Status</span>    <button
-                                            onClick={() =>
-                                                setSortStatus((prev) =>
-                                                    prev === "active-first" ? null : "active-first"
-                                                )
-                                            }
-                                        >
-                                            <ChevronsUpDown className="w-4 h-4 cursor-pointer" />
-                                        </button>
+                                        <span>Status</span> 
                                     </TableHead>
                                 )}
                             </TableRow>

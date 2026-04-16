@@ -1,6 +1,11 @@
 "use client";
 import React, { useMemo, useState } from "react";
-import { cn, isLocationMatch } from "@/lib/utils";
+import {
+  cn,
+  getDynamicPath,
+  isMenuActiveExact,
+  isMenuActivePrefix,
+} from "@/lib/utils";
 import { useSidebar, useThemeStore } from "@/store";
 import SidebarLogo from "../logo";
 import { menusConfig } from "@/config/menus";
@@ -12,6 +17,7 @@ import SingleMenuItem from "./single-menu-item";
 import SubMenuHandler from "./sub-menu-handler";
 import NestedSubMenu from "../common/nested-menus";
 import { useSelector } from "react-redux";
+
 const MobileSidebar = ({ trans, collapsed, className }) => {
   const { sidebarBg, mobileMenu, setMobileMenu } = useSidebar();
   const [activeSubmenu, setActiveSubmenu] = useState(null);
@@ -37,20 +43,33 @@ const MobileSidebar = ({ trans, collapsed, className }) => {
       setMultiMenu(subIndex);
     }
   };
-  const locationName = usePathname();
+  // const locationName = usePathname();
+
+  const pathname = usePathname();
+  const locationName = getDynamicPath(pathname);
 
   React.useEffect(() => {
     let subMenuIndex = null;
     let multiMenuIndex = null;
-    menus?.map((item, i) => {
-      if (item?.child) {
-        item.child.map((childItem, j) => {
-          if (isLocationMatch(childItem.href, locationName)) {
+
+    menus.forEach((item, i) => {
+      if (Array.isArray(item?.child)) {
+        item.child.forEach((childItem, j) => {
+          if (
+            typeof childItem?.href === "string" &&
+            childItem.href &&
+            isMenuActivePrefix(locationName, childItem.href)
+          ) {
             subMenuIndex = i;
           }
-          if (childItem?.multi_menu) {
-            childItem.multi_menu.map((multiItem, k) => {
-              if (isLocationMatch(multiItem.href, locationName)) {
+
+          if (Array.isArray(childItem?.multi_menu)) {
+            childItem.multi_menu.forEach((multiItem) => {
+              if (
+                typeof multiItem?.href === "string" &&
+                multiItem.href &&
+                isMenuActiveExact(locationName, multiItem.href)
+              ) {
                 subMenuIndex = i;
                 multiMenuIndex = j;
               }
@@ -59,11 +78,9 @@ const MobileSidebar = ({ trans, collapsed, className }) => {
         });
       }
     });
+
     setActiveSubmenu(subMenuIndex);
     setMultiMenu(multiMenuIndex);
-    if (mobileMenu) {
-      setMobileMenu(false);
-    }
   }, [locationName]);
   return (
     <>
@@ -99,14 +116,14 @@ const MobileSidebar = ({ trans, collapsed, className }) => {
                 {/* single menu  */}
 
                 {!item.child && !item.isHeader && (
-                  <SingleMenuItem item={item} collapsed={collapsed} trans={trans}     
+                  <SingleMenuItem item={item} collapsed={collapsed} trans={trans}
                     lang={currentLang} />
                 )}
 
                 {/* menu label */}
                 {item.isHeader && !item.child && !collapsed && (
-                    <MenuLabel item={item} />
-                  )}
+                  <MenuLabel item={item} />
+                )}
 
                 {/* sub menu */}
                 {item.child && (

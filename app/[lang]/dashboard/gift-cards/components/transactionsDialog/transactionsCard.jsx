@@ -31,7 +31,7 @@ function TransactionsCard({ Card, lodaingFetchCard }) {
                         <TableHead>Agent</TableHead>
                         <TableHead>Type</TableHead>
                         <TableHead>Created At</TableHead>
-                        <TableHead>Updated At</TableHead>
+                        {/* <TableHead>Updated At</TableHead> */}
                     </TableRow>
                 </TableHeader>
 
@@ -44,7 +44,7 @@ function TransactionsCard({ Card, lodaingFetchCard }) {
                             <TableCell>{txn.agent}</TableCell>
                             <TableCell>{txn.type}</TableCell>
                             <TableCell>{txn.created_at}</TableCell>
-                            <TableCell>{txn.updated_at}</TableCell>
+                            {/* <TableCell>{txn.updated_at}</TableCell> */}
                         </TableRow>
                     ))}
                 </TableBody>

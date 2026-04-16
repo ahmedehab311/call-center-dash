@@ -278,27 +278,43 @@ const handleApply = (filtersToApply = draftFilters) => {
     setCurrentPage(0);
   };
 
-  const topGroupsByIssued = useMemo(() => {
-    return [...allItems]
-      .sort(
-        (a, b) =>
-          Number(b?.total_coins_issued ?? 0) - Number(a?.total_coins_issued ?? 0)
-      )
-      .slice(0, 10);
-  }, [allItems]);
+const valueOverviewChartData = useMemo(() => {
+  return [
+    {
+      label: "Value Issued",
+      value: Number(data?.total_value_issued ?? 0),
+    },
+    {
+      label: "Total Spent",
+      value: Number(data?.total_spent_all ?? 0),
+    },
+    {
+      label: "Remaining Balance",
+      value: Number(data?.total_remaining_all ?? 0),
+    },
+  ];
+}, [data]);
 
-  const usageDistributionData = useMemo(() => {
-    return [
-      {
-        name: "Used Cards",
-        value: Number(data?.total_used_cards ?? 0),
-      },
-      {
-        name: "Unused Cards",
-        value: Number(data?.total_unused_cards ?? 0),
-      },
-    ];
-  }, [data]);
+const cardsOverviewChartData = useMemo(() => {
+  return [
+    {
+      label: "Cards Issued",
+      value: Number(data?.total_cards_issued ?? 0),
+    },
+    {
+      label: "Used Cards",
+      value: Number(data?.total_used_cards ?? 0),
+    },
+    {
+      label: "Unused Cards",
+      value: Number(data?.total_unused_cards ?? 0),
+    },
+    {
+      label: "Card Groups",
+      value: Number(data?.total_card_groups ?? 0),
+    },
+  ];
+}, [data]);
 const isInitialLoading = isLoading && !data;
   const hasData = hasApplied  && !error && allItems.length > 0;
   const shouldShowIntro = !hasApplied;
@@ -327,21 +343,22 @@ const isInitialLoading = isLoading && !data;
     <ReportKpiRow tiles={tiles} />
 
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
-      <ReportHorizontalBarChartCard
-        data={{ items: topGroupsByIssued }}
-        title="Top Card Groups by Issued Value"
-        metric="total_coins_issued"
-        labelKey="card_group"
-        height={320}
-      />
-<ReportDonutCard
-  data={{ items: allItems }}
-  title="Issued Value Distribution (Top 5 + Others)"
-  metric="total_coins_issued"
-  labelKey="card_group"
-  height={320}
-/>
-    </div>
+  <ReportHorizontalBarChartCard
+    data={{ items: valueOverviewChartData }}
+    title="Value Overview"
+    metric="value"
+    labelKey="label"
+    height={320}
+  />
+
+  <ReportHorizontalBarChartCard
+    data={{ items: cardsOverviewChartData }}
+    title="Cards Overview"
+    metric="value"
+    labelKey="label"
+    height={320}
+  />
+</div>
   </>
 )}
 

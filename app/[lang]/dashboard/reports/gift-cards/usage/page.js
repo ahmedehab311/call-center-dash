@@ -110,7 +110,7 @@ function GiftCardsUsage() {
         exportValue: (row) => Number(row.usage_percentage ?? 0),
       },
     ],
-    [currentPage, appliedPageSize]
+    []
   );
 
   const visibleColumns = useMemo(
@@ -134,14 +134,7 @@ function GiftCardsUsage() {
     const totalCards = Number(data?.total_cards ?? 0);
     const totalGroups = Number(data?.total_results ?? 0);
 
-    const topUsageGroup = [...allItems].sort(
-      (a, b) =>
-        Number(b?.usage_percentage ?? 0) - Number(a?.usage_percentage ?? 0)
-    )[0];
-
-    const topIssuedGroup = [...allItems].sort(
-      (a, b) => Number(b?.total_issued ?? 0) - Number(a?.total_issued ?? 0)
-    )[0];
+ 
 
     return [
       {
@@ -180,22 +173,10 @@ function GiftCardsUsage() {
         label: "Overall usage",
         value: `${overallUsagePercentage.toFixed(2)}%`,
       },
-      {
-        key: "top-usage-group",
-        icon: "🚀",
-        label: "Top usage group",
-        value: topUsageGroup?.card_group || "-",
-        sub: topUsageGroup ? pct(topUsageGroup.usage_percentage) : "-",
-      },
-      {
-        key: "top-issued-group",
-        icon: "🏆",
-        label: "Top issued group",
-        value: topIssuedGroup?.card_group || "-",
-        sub: topIssuedGroup ? money(topIssuedGroup.total_issued) : "-",
-      },
+     
+    
     ];
-  }, [data, allItems]);
+  }, [data]);
 
   const exportConfig = useMemo(() => {
     return buildExportFromColumns({
@@ -231,21 +212,39 @@ function GiftCardsUsage() {
     setCurrentPage(0);
   };
 
-  const topGroupsByIssued = useMemo(() => {
-    return [...allItems]
-      .sort(
-        (a, b) => Number(b?.total_issued ?? 0) - Number(a?.total_issued ?? 0)
-      )
-      .slice(0, 10);
-  }, [allItems]);
+const usageValueOverviewChartData = useMemo(() => {
+  return [
+    {
+      label: "Issued Value",
+      value: Number(data?.grand_total_issued ?? 0),
+    },
+    {
+      label: "Total Spent",
+      value: Number(data?.grand_total_spent ?? 0),
+    },
+    {
+      label: "Remaining Balance",
+      value: Number(data?.grand_total_remaining ?? 0),
+    },
+  ];
+}, [data]);
 
-const usageDistributionData = useMemo(() => {
-  return [...allItems]
-    .sort(
-      (a, b) => Number(b?.total_issued ?? 0) - Number(a?.total_issued ?? 0)
-    )
-    .slice(0, 5);
-}, [allItems]);
+const usageSummaryChartData = useMemo(() => {
+  return [
+    {
+      label: "Card Groups",
+      value: Number(data?.total_results ?? 0),
+    },
+    {
+      label: "Total Cards",
+      value: Number(data?.total_cards ?? 0),
+    },
+    {
+      label: "Overall Usage %",
+      value: Number(data?.overall_usage_percentage ?? 0),
+    },
+  ];
+}, [data]);
 
   const isInitialLoading = isLoading && !data;
   const hasData = hasApplied && !error && allItems.length > 0;
@@ -275,23 +274,22 @@ const usageDistributionData = useMemo(() => {
           <ReportKpiRow tiles={tiles} />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
-            <ReportHorizontalBarChartCard
-              data={{ items: topGroupsByIssued }}
-              title="Top Card Groups by Issued Value"
-              metric="total_issued"
-              labelKey="card_group"
-              height={320}
-            />
+  <ReportHorizontalBarChartCard
+    data={{ items: usageValueOverviewChartData }}
+    title="Usage Value Overview"
+    metric="value"
+    labelKey="label"
+    height={320}
+  />
 
-    <ReportDonutCard
-  data={{ items: usageDistributionData }}
-  title="Issued Value Distribution (Top 5)"
-  metric="total_issued"
-  labelKey="card_group"
-  height={320}
-  valueFormatter={money}
-/>
-          </div>
+  <ReportHorizontalBarChartCard
+    data={{ items: usageSummaryChartData }}
+    title="Usage Summary"
+    metric="value"
+    labelKey="label"
+    height={320}
+  />
+</div>
         </>
       )}
 

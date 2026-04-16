@@ -150,7 +150,7 @@ function PaginationAllItems({
     <>
       {pageCount > 1 && isOnline && (
         <Pagination>
-          <PaginationContent className="my-3">
+          <PaginationContent className="mb-2">
             <PaginationItem>
               <PaginationPrevious
                 href="#"

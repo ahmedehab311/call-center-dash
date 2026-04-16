@@ -190,115 +190,56 @@ function GiftCardsExpiring() {
     []
   );
 
-  const groupedByCardGroup = useMemo(() => {
-    const map = new Map();
-
-    allItems.forEach((item) => {
-      const key = item?.card_group || "Unknown";
-      const current = map.get(key) || {
-        card_group: key,
-        cards_count: 0,
-        total_remaining: 0,
-      };
-
-      current.cards_count += 1;
-      current.total_remaining += Number(item?.remaining ?? 0);
-
-      map.set(key, current);
-    });
-
-    return Array.from(map.values());
-  }, [allItems]);
 
 
-  const tiles = useMemo(() => {
-    const totalExpired = Number(data?.total_expired ?? 0);
-    const totalExpiringSoon = Number(data?.total_expiring_soon ?? 0);
-    const totalActive = Number(data?.total_active ?? 0);
-    const totalRemainingValue = Number(data?.total_remaining_value ?? 0);
-    const totalMatchingCards = Number(data?.total_results ?? 0);
-    const daysThreshold = Number(data?.days_threshold ?? 0);
+const tiles = useMemo(() => {
+  const totalExpired = Number(data?.total_expired ?? 0);
+  const totalExpiringSoon = Number(data?.total_expiring_soon ?? 0);
+  const totalActive = Number(data?.total_active ?? 0);
+  const totalRemainingValue = Number(data?.total_remaining_value ?? 0);
+  const totalMatchingCards = Number(data?.total_results ?? 0);
+  const daysThreshold = Number(data?.days_threshold ?? 0);
 
-    const currentPageCards = allItems.length;
-
-    const expiredOnPage = allItems.filter(
-      (item) => normalizeStatus(item?.status) === "expired"
-    ).length;
-
-    const expiringSoonOnPage = allItems.filter(
-      (item) => normalizeStatus(item?.status) === "expiring_soon"
-    ).length;
-
-    const activeOnPage = allItems.filter(
-      (item) => normalizeStatus(item?.status) === "active"
-    ).length;
-
-    const nearestExpiry = [...allItems]
-      .filter((item) => item?.expired_at)
-      .sort(
-        (a, b) =>
-          new Date(a.expired_at).getTime() - new Date(b.expired_at).getTime()
-      )[0];
-
-    return [
-      {
-        key: "matching-cards",
-        icon: "🪪",
-        label: "Matching cards",
-        value: formatNumber(totalMatchingCards),
-        // sub: `${formatNumber(currentPageCards)} shown on this page`,
-      },
-      {
-        key: "expired-cards",
-        icon: "⛔",
-        label: "Expired cards",
-        value: formatNumber(totalExpired),
-        // sub: `${formatNumber(expiredOnPage)} on current page`,
-      },
-      {
-        key: "expiring-soon-cards",
-        icon: "⏳",
-        label: "Expiring soon",
-        value: formatNumber(totalExpiringSoon),
-        sub: `Within ${daysThreshold} days`,
-      },
-      {
-        key: "active-cards",
-        icon: "✅",
-        label: "Active cards",
-        value: formatNumber(totalActive),
-        sub: `${formatNumber(activeOnPage)} on current page`,
-      },
-      {
-        key: "remaining-balance",
-        icon: "🏦",
-        label: "Remaining balance",
-        value: `${formatNumber(totalRemainingValue)} Coins`,
-      },
-      {
-        key: "page-expiring-soon",
-        icon: "📌",
-        label: "Page expiring soon",
-        value: formatNumber(expiringSoonOnPage),
-        sub: "Current page only",
-      },
-      {
-        key: "nearest-expiry",
-        icon: "📅",
-        label: "Nearest expiry",
-        value: nearestExpiry?.card_number || "-",
-        sub: nearestExpiry?.expired_at
-          ? formatDateTime(nearestExpiry.expired_at)
-          : "-",
-      },
-      {
-        key: "threshold",
-        icon: "⚠️",
-        label: "Threshold",
-        value: `${formatNumber(daysThreshold)} days`,
-      },
-    ];
-  }, [allItems, data]);
+  return [
+    {
+      key: "matching-cards",
+      icon: "🪪",
+      label: "Matching cards",
+      value: formatNumber(totalMatchingCards),
+    },
+    {
+      key: "expired-cards",
+      icon: "⛔",
+      label: "Expired cards",
+      value: formatNumber(totalExpired),
+    },
+    {
+      key: "expiring-soon-cards",
+      icon: "⏳",
+      label: "Expiring soon",
+      value: formatNumber(totalExpiringSoon),
+      sub: `Within ${daysThreshold} days`,
+    },
+    {
+      key: "active-cards",
+      icon: "✅",
+      label: "Active cards",
+      value: formatNumber(totalActive),
+    },
+    {
+      key: "remaining-balance",
+      icon: "🏦",
+      label: "Remaining balance",
+      value: `${formatNumber(totalRemainingValue)} Coins`,
+    },
+    {
+      key: "threshold",
+      icon: "⚠️",
+      label: "Threshold",
+      value: `${formatNumber(daysThreshold)} days`,
+    },
+  ];
+}, [data]);
 
 
 const expiryStatusPercentData = useMemo(() => {

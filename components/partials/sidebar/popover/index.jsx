@@ -1,7 +1,13 @@
 "use client";
 import React, { useMemo, useState, useCallback } from "react";
 
-import { cn, isLocationMatch, getDynamicPath } from "@/lib/utils";
+// import { cn, isLocationMatch, getDynamicPath } from "@/lib/utils";
+import {
+  cn,
+  getDynamicPath,
+  isMenuActiveExact,
+  isMenuActivePrefix,
+} from "@/lib/utils";
 import SidebarLogo from "../logo";
 import { menusConfig } from "@/config/menus";
 import MenuLabel from "../common/menu-label";
@@ -58,7 +64,7 @@ React.useEffect(() => {
         if (
           typeof childItem?.href === "string" &&
           childItem.href &&
-          isLocationMatch(childItem.href, locationName)
+          isMenuActivePrefix(locationName, childItem.href)
         ) {
           subMenuIndex = i;
         }
@@ -68,7 +74,7 @@ React.useEffect(() => {
             if (
               typeof multiItem?.href === "string" &&
               multiItem.href &&
-              isLocationMatch(multiItem.href, locationName)
+              isMenuActiveExact(locationName, multiItem.href)
             ) {
               subMenuIndex = i;
               multiMenuIndex = j;

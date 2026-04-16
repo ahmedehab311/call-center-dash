@@ -1,33 +1,34 @@
 import { z } from "zod";
 
 export const cardCode = (existingCardNumbers) => ({
-    cardCode: z
-        .string()
-        .regex(/^\d{6}$/, "Card Code must be exactly 6 digits")
-        .refine(
-            (val) => !existingCardNumbers.includes(val),
-            "This Card Number already exists"
-        ),
+     cardCode: z
+    .string()
+    .min(1, "Card Code is required")
+    .regex(/^\d+$/, "Card Code must contain digits only")
+    .refine(
+      (val) => !existingCardNumbers.includes(val),
+      "This Card Number already exists"
+    ),
 });
 
 export const cardsbalance = {
-    cardsbalance: z.preprocess(
-        (val) => {
-            if (val === "" || val === null || val === undefined) {
-                return undefined;
-            }
-            const num = Number(val);
-            return isNaN(num) ? undefined : num;
-        },
-        z
-            .number({ required_error: "Card Balance is required" })
-            .min(0.01, "Card Balance must be greater than 0")
-            .refine(
-                (val) => /^\d{1,3}(\.\d{1,2})?$/.test(val.toFixed(2)),
-                { message: "Must be a valid decimal like 123.45" }
-            )
-    ),
+  cardsbalance: z.preprocess(
+    (val) => {
+      if (val === "" || val === null || val === undefined) {
+        return 0;
+      }
 
+      const num = Number(val);
+      return isNaN(num) ? undefined : num;
+    },
+    z
+      .number({ required_error: "Card Balance is required" })
+      .min(0, "Card Balance must be 0 or greater")
+      .refine(
+        (val) => /^\d+(\.\d{1,2})?$/.test(val.toFixed(2)),
+        { message: "Must be a valid decimal like 123.45" }
+      )
+  ),
 };
 
 export const count = {
