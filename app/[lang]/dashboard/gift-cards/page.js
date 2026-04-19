@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useRef, useState ,useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { RefreshCcw , Eye, Upload, X ,Coins } from "lucide-react";
+import { RefreshCcw, Eye, Upload, X, Coins } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Card as CardTable } from "@/components/ui/card";
@@ -17,7 +17,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Edit2, Trash2} from "lucide-react";
+import { Edit2, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import toast from "react-hot-toast";
 import { useSections, useOneSectionById } from "../sections/apisSection";
@@ -44,30 +44,30 @@ function GiftCards() {
   const router = useRouter();
 
   const getTodayCardGroup = () => {
-  const today = new Date();
-  return `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
-};
+    const today = new Date();
+    return `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
+  };
 
-const getTomorrowStart = () => {
-  return dayjs().add(1, "day").startOf("day").format("YYYY-MM-DD HH:mm:ss");
-};
+  const getTomorrowStart = () => {
+    return dayjs().add(1, "day").startOf("day").format("YYYY-MM-DD HH:mm:ss");
+  };
   const {
-  register,
-  handleSubmit: handleSubmitAddGift,
-  control: controlAddGift,
-  formState: { errors },
-  setValue: setValueAddGift,
-  watch: watchAddGift,
-  reset,
-} = useForm({
-  resolver: zodResolver(addCardSchema),
-  defaultValues: {
-    cardCode: "",
-    cardsbalance: "",
-    cardsGroup: getTodayCardGroup(),
-    expiredAt: getTomorrowStart(),
-  },
-});
+    register,
+    handleSubmit: handleSubmitAddGift,
+    control: controlAddGift,
+    formState: { errors },
+    setValue: setValueAddGift,
+    watch: watchAddGift,
+    reset,
+  } = useForm({
+    resolver: zodResolver(addCardSchema),
+    defaultValues: {
+      cardCode: "",
+      cardsbalance: "",
+      cardsGroup: getTodayCardGroup(),
+      expiredAt: getTomorrowStart(),
+    },
+  });
   const {
     register: registerAddGiftBatch,
     handleSubmit: handleSubmitAddGiftBatch,
@@ -78,12 +78,12 @@ const getTomorrowStart = () => {
     watch: watchAddGiftBatch
   } = useForm({
     resolver: zodResolver(addGiftCardsBatchSchema),
-     defaultValues: {
-    count: "",
-    cardsbalance: "",
-    cardsGroup: getTodayCardGroup(),
-    expiredAt: getTomorrowStart(),
-  },
+    defaultValues: {
+      count: "",
+      cardsbalance: "",
+      cardsGroup: getTodayCardGroup(),
+      expiredAt: getTomorrowStart(),
+    },
   });
 
   const { token } = useAuth();
@@ -91,37 +91,37 @@ const getTomorrowStart = () => {
   const isOnline = useOnlineStatus();
   const { handleInvalidToken } = useSession();
   const [wasOffline, setWasOffline] = useState(false);
-const searchInputRef = useRef(null);
-const searchTimerRef = useRef(null);
-const [searchCardNumber, setSearchCardNumber] = useState("");
-const [searchedCardId, setSearchedCardId] = useState(null);
-const [debouncedSearchCardNumber, setDebouncedSearchCardNumber] = useState("");
-const [currentPage, setCurrentPage] = useState(0);
-const [itemsPerPage, setItemsPerPage] = useState(10);
-const handleItemsPerPageChange = (value) => {
-  setCurrentPage(0);
-  setItemsPerPage(value);
-};
+  const searchInputRef = useRef(null);
+  const searchTimerRef = useRef(null);
+  const [searchCardNumber, setSearchCardNumber] = useState("");
+  const [searchedCardId, setSearchedCardId] = useState(null);
+  const [debouncedSearchCardNumber, setDebouncedSearchCardNumber] = useState("");
+  const [currentPage, setCurrentPage] = useState(0);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const handleItemsPerPageChange = (value) => {
+    setCurrentPage(0);
+    setItemsPerPage(value);
+  };
   const {
-  data: Cards,
-  isLoading: lodaingFetchCards,
-  error: errorFetchCards,
-  refetch: refetchAllCards,
-   isFetching: isFetchingCards,
-} = useSections(
-  token,
-  apiBaseUrl,
-  "gift-cards",
-  undefined,
-  undefined,
-  {
-    page: currentPage + 1,
-    pageSize: itemsPerPage,
-  }
-);
+    data: Cards,
+    isLoading: lodaingFetchCards,
+    error: errorFetchCards,
+    refetch: refetchAllCards,
+    isFetching: isFetchingCards,
+  } = useSections(
+    token,
+    apiBaseUrl,
+    "gift-cards",
+    undefined,
+    undefined,
+    {
+      page: currentPage + 1,
+      pageSize: itemsPerPage,
+    }
+  );
 
-const currentItems = Cards?.data || [];
-const pageCount = Number(Cards?.last_page || 1);
+  const currentItems = Cards?.data || [];
+  const pageCount = Number(Cards?.last_page || 1);
   const [selectedCardId, setSelectedCardId] = useState(null);
 
   const {
@@ -131,189 +131,188 @@ const pageCount = Number(Cards?.last_page || 1);
     error: errorFetchCard,
     refetch: refCard,
   } = useOneSectionById(token, apiBaseUrl, "gift-cards", selectedCardId);
-const {
-  data: searchedCard,
-  isLoading: loadingSearchCard,
-  isFetching: isFetchingSearchCard,
-  error: errorSearchCard,
-  refetch: refetchSearchCard,
-  
-} = useOneSectionById(
-  token,
-  apiBaseUrl,
-  "gift-cards/search",
-  debouncedSearchCardNumber
-);
+  const {
+    data: searchedCard,
+    isLoading: loadingSearchCard,
+    isFetching: isFetchingSearchCard,
+    error: errorSearchCard,
+    refetch: refetchSearchCard,
+
+  } = useOneSectionById(
+    token,
+    apiBaseUrl,
+    "gift-cards/search",
+    debouncedSearchCardNumber
+  );
 
 
   const inputRef = useRef(null);
-  const cardCodeInputRef =useRef(null);
+  const cardCodeInputRef = useRef(null);
   const [file, setFile] = useState(null)
   const [error, setError] = useState('')
   const [cardCodeValue, setCardCodeValue] = useState("");
   const [openCreateCard, setOpenCreateCard] = useState(false);
   const [openCreateCardsBatch, setOpenCreateCardsBatch] = useState(false);
   const [loadingAddGiftCard, setLoadingAddGiftCard] = useState(false);
-  const [loadingAddGiftCardsBatch, setLoadingAddGiftCardsBatch] = useState(false); 
+  const [loadingAddGiftCardsBatch, setLoadingAddGiftCardsBatch] = useState(false);
   const { theme } = useTheme();
   const validTypes = [
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.ms-excel",
   ];
 
-const muiDarkTheme = useMemo(() => {
-  return createTheme({
-    palette: {
-      mode: theme === "dark" ? "dark" : "light",
-    },
-  });
-}, [theme]);
+  const muiDarkTheme = useMemo(() => {
+    return createTheme({
+      palette: {
+        mode: theme === "dark" ? "dark" : "light",
+      },
+    });
+  }, [theme]);
 
-const defaultColumns = useMemo(() => ({
-  card_number: true,
-  coins: true,
-  card_group: true,
-  used: true,
-  spent: true,
-  balance: true,
-  currency: true,
-  created_at: true,
-  updated_at: true,
-  expired_at: true,
-  status: true,
-  actions: true,
-}), []);
+  const defaultColumns = useMemo(() => ({
+    card_number: true,
+    coins: true,
+    card_group: true,
+    used: true,
+    spent: true,
+    balance: true,
+    currency: true,
+    created_at: true,
+    updated_at: true,
+    expired_at: true,
+    status: true,
+    actions: true,
+  }), []);
 
 
   const { visibleColumns, setVisibleColumns } = useVisibleColumns('cards-col', defaultColumns)
-const columns = useMemo(
-  () => [
-    {
-      key: "card_number",
-      label: "Card Number",
-      render: (row) => row.card_number,
-    },
-    {
-      key: "card_group",
-      label: "Card Group",
-      render: (row) => row.card_group,
-    },
-    {
-      key: "coins",
-      label: "Coins",
-      render: (row) => Number(row.coins).toFixed(3),
-    },
-    {
-      key: "spent",
-      label: "Spent",
-      render: (row) => row.spent,
-    },
-    {
-      key: "balance",
-      label: "Balance",
-      render: (row) => Number(row.balance).toFixed(3),
-    },
-    {
-      key: "created_at",
-      label: "Created At",
-      render: (row) => row.created_at,
-    },
-    {
-      key: "expired_at",
-      label: "Expired At",
-      render: (row) => row.expired_at,
-    },
-    {
-  key: "status",
-  label: "Status",
-  center: true,
-  // render: (row) => (row.active ? "Active" : "Inactive"),
-render: (row) => (
-  <span
-    className={`px-3 py-1 rounded-full text-xs font-medium
-      ${
-        row.active
-          ? "bg-green-100 text-green-700"
-          : "bg-orange-100 text-orange-700"
-      }
+  const columns = useMemo(
+    () => [
+      {
+        key: "card_number",
+        label: "Card Number",
+        render: (row) => row.card_number,
+      },
+      {
+        key: "card_group",
+        label: "Card Group",
+        render: (row) => row.card_group,
+      },
+      {
+        key: "coins",
+        label: "Coins",
+        render: (row) => Number(row.coins).toFixed(3),
+      },
+      {
+        key: "spent",
+        label: "Spent",
+        render: (row) => row.spent,
+      },
+      {
+        key: "balance",
+        label: "Balance",
+        render: (row) => Number(row.balance).toFixed(3),
+      },
+      {
+        key: "created_at",
+        label: "Created At",
+        render: (row) => row.created_at,
+      },
+      {
+        key: "expired_at",
+        label: "Expired At",
+        render: (row) => row.expired_at,
+      },
+      {
+        key: "status",
+        label: "Status",
+        center: true,
+        // render: (row) => (row.active ? "Active" : "Inactive"),
+        render: (row) => (
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-medium
+      ${row.active
+                ? "bg-green-100 text-green-700"
+                : "bg-orange-100 text-orange-700"
+              }
     `}
-  >
-    {row.active ? "Active" : "Inactive"}
-  </span>
-),
-},
-    {
-      key: "actions",
-      label: "Transactions",
-      center: true,
-      render: (row) => (
-        <div className="flex justify-end gap-3">
-          <Dialog>
-            <DialogTrigger asChild>
-              <button
-                onClick={() => {
-                  setSelectedCardId(row.id);
-                  refCard();
-                }}
-              >
-                <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
-              </button>
-            </DialogTrigger>
+          >
+            {row.active ? "Active" : "Inactive"}
+          </span>
+        ),
+      },
+      {
+        key: "actions",
+        label: "Transactions",
+        center: true,
+        render: (row) => (
+          <div className="flex justify-end gap-3">
+            <Dialog>
+              <DialogTrigger asChild>
+                <button
+                  onClick={() => {
+                    setSelectedCardId(row.id);
+                    refCard();
+                  }}
+                >
+                  <Eye className="h-5 w-5 cursor-pointer hover:text-primary" />
+                </button>
+              </DialogTrigger>
 
-            <DialogContent hiddenCloseIcon={true} size="4xl">
-              <DialogHeader className="flex items-center justify-between mb-3">
-                <DialogTitle className="text-important">
-                  Transactions
-                </DialogTitle>
-                <DialogPrimitive.Close className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-                  <X className="h-4 w-4" />
-                  <span className="sr-only">Close</span>
-                </DialogPrimitive.Close>
-              </DialogHeader>
+              <DialogContent hiddenCloseIcon={true} size="4xl">
+                <DialogHeader className="flex items-center justify-between mb-3">
+                  <DialogTitle className="text-important">
+                    Transactions
+                  </DialogTitle>
+                  <DialogPrimitive.Close className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+                    <X className="h-4 w-4" />
+                    <span className="sr-only">Close</span>
+                  </DialogPrimitive.Close>
+                </DialogHeader>
 
-              <StatusHandler
-                refetch={refCard}
-                isOnline={isOnline}
-                isLoading={lodaingFetchCard || isFetchingCard}
-                error={errorFetchCard}
-                isEmpty={Card?.transactions?.length === 0}
-                emptyMessage={`No Card transactions found`}
-                loadingMessage={`Loading Card transactions`}
-                errorMessage={`Error loading Card transactions`}
-              >
-                {Card?.transactions && Card.transactions.length > 0 && (
-                  <TransactionsCard
-                    Card={Card}
-                    lodaingFetchCard={lodaingFetchCard}
-                  />
-                )}
-              </StatusHandler>
-            </DialogContent>
-          </Dialog>
-        </div>
-      ),
-    },
-  ],
-  [Card, errorFetchCard, isFetchingCard, isOnline, lodaingFetchCard, refCard]
-);
+                <StatusHandler
+                  refetch={refCard}
+                  isOnline={isOnline}
+                  isLoading={lodaingFetchCard || isFetchingCard}
+                  error={errorFetchCard}
+                  isEmpty={Card?.transactions?.length === 0}
+                  emptyMessage={`No Card transactions found`}
+                  loadingMessage={`Loading Card transactions`}
+                  errorMessage={`Error loading Card transactions`}
+                >
+                  {Card?.transactions && Card.transactions.length > 0 && (
+                    <TransactionsCard
+                      Card={Card}
+                      lodaingFetchCard={lodaingFetchCard}
+                    />
+                  )}
+                </StatusHandler>
+              </DialogContent>
+            </Dialog>
+          </div>
+        ),
+      },
+    ],
+    [Card, errorFetchCard, isFetchingCard, isOnline, lodaingFetchCard, refCard]
+  );
 
- useEffect(() => {
-  if (currentItems.length) {
-    setExistingCardNumbers(
-      currentItems.map((c) => c.card_number?.toString())
-    );
-  }
-}, [currentItems]);
+  useEffect(() => {
+    if (currentItems.length) {
+      setExistingCardNumbers(
+        currentItems.map((c) => c.card_number?.toString())
+      );
+    }
+  }, [currentItems]);
 
-useEffect(() => {
-  if (!isOnline) {
-    setWasOffline(true);
-  } else if (isOnline && wasOffline) {
-    toast.success("Online now!");
-    refetchAllCards();
-    setWasOffline(false);
-  }
-}, [isOnline, wasOffline, refetchAllCards]);
+  useEffect(() => {
+    if (!isOnline) {
+      setWasOffline(true);
+    } else if (isOnline && wasOffline) {
+      toast.success("Online now!");
+      refetchAllCards();
+      setWasOffline(false);
+    }
+  }, [isOnline, wasOffline, refetchAllCards]);
 
   useEffect(() => {
     if (errorFetchCards?.message === "Invalid token") {
@@ -322,71 +321,71 @@ useEffect(() => {
   }, [errorFetchCards, handleInvalidToken]);
 
 
-useEffect(() => {
-  setValueAddGift("cardCode", cardCodeValue, { shouldValidate: true });
-}, [cardCodeValue, setValueAddGift]);
+  useEffect(() => {
+    setValueAddGift("cardCode", cardCodeValue, { shouldValidate: true });
+  }, [cardCodeValue, setValueAddGift]);
 
 
   useEffect(() => {
-  if (searchTimerRef.current) {
-    clearTimeout(searchTimerRef.current);
-  }
-
-  if (!searchCardNumber.trim()) {
-    setDebouncedSearchCardNumber("");
-    return;
-  }
-
-  searchTimerRef.current = setTimeout(() => {
-    setDebouncedSearchCardNumber(searchCardNumber.trim());
-
-    requestAnimationFrame(() => {
-      searchInputRef.current?.focus();
-      searchInputRef.current?.select();
-    });
-  }, 400);
-
-  return () => {
     if (searchTimerRef.current) {
       clearTimeout(searchTimerRef.current);
     }
-  };
-}, [searchCardNumber]);
 
-useEffect(() => {
-  if (openCreateCard) {
-    const defaultGroup = getTodayCardGroup();
-    const defaultExpiredAt = getTomorrowStart();
+    if (!searchCardNumber.trim()) {
+      setDebouncedSearchCardNumber("");
+      return;
+    }
 
-    setCardCodeValue("");
-    reset({
-      cardCode: "",
-      cardsbalance: "",
-      cardsGroup: defaultGroup,
-      expiredAt: defaultExpiredAt,
-    });
-  }
-}, [openCreateCard, reset]);
-useEffect(() => {
-  if (openCreateCard) {
-    const timer = setTimeout(() => {
-      cardCodeInputRef.current?.focus();
-      cardCodeInputRef.current?.select?.();
-    }, 100);
+    searchTimerRef.current = setTimeout(() => {
+      setDebouncedSearchCardNumber(searchCardNumber.trim());
 
-    return () => clearTimeout(timer);
-  }
-}, [openCreateCard]);
-useEffect(() => {
-  if (openCreateCardsBatch) {
-    resetAddGiftBatch({
-      count: "",
-      cardsbalance: "",
-      cardsGroup: getTodayCardGroup(),
-      expiredAt: getTomorrowStart(),
-    });
-  }
-}, [openCreateCardsBatch, resetAddGiftBatch]);
+      requestAnimationFrame(() => {
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      });
+    }, 400);
+
+    return () => {
+      if (searchTimerRef.current) {
+        clearTimeout(searchTimerRef.current);
+      }
+    };
+  }, [searchCardNumber]);
+
+  useEffect(() => {
+    if (openCreateCard) {
+      const defaultGroup = getTodayCardGroup();
+      const defaultExpiredAt = getTomorrowStart();
+
+      setCardCodeValue("");
+      reset({
+        cardCode: "",
+        cardsbalance: "",
+        cardsGroup: defaultGroup,
+        expiredAt: defaultExpiredAt,
+      });
+    }
+  }, [openCreateCard, reset]);
+  useEffect(() => {
+    if (openCreateCard) {
+      const timer = setTimeout(() => {
+        cardCodeInputRef.current?.focus();
+        cardCodeInputRef.current?.select?.();
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [openCreateCard]);
+  useEffect(() => {
+    if (openCreateCardsBatch) {
+      resetAddGiftBatch({
+        count: "",
+        cardsbalance: "",
+        cardsGroup: getTodayCardGroup(),
+        expiredAt: getTomorrowStart(),
+      });
+    }
+  }, [openCreateCardsBatch, resetAddGiftBatch]);
   const validateFile = (file) => {
     if (!file) return;
     if (validTypes.includes(file.type)) {
@@ -450,11 +449,11 @@ useEffect(() => {
       //   ? parseFloat(data.cardsbalance)
       //   : null;
       const amount =
-  data.cardsbalance !== "" &&
-  data.cardsbalance !== null &&
-  data.cardsbalance !== undefined
-    ? parseFloat(data.cardsbalance)
-    : null;
+        data.cardsbalance !== "" &&
+          data.cardsbalance !== null &&
+          data.cardsbalance !== undefined
+          ? parseFloat(data.cardsbalance)
+          : null;
 
       const cleaned = {
         card_number: data.cardCode,
@@ -469,11 +468,11 @@ useEffect(() => {
       setOpenCreateCard(false);
       // reset();
       reset({
-  cardCode: "",
-  cardsbalance: "",
-  cardsGroup: getTodayCardGroup(),
-  expiredAt: getTomorrowStart(),
-});
+        cardCode: "",
+        cardsbalance: "",
+        cardsGroup: getTodayCardGroup(),
+        expiredAt: getTomorrowStart(),
+      });
     }
     catch (error) {
       console.error("❌ Add Gift Card Error:", error);
@@ -537,28 +536,28 @@ useEffect(() => {
       setLoadingAddGiftCardsBatch(false)
     }
   };
-const handleSearchChange = (e) => {
-  const value = e.target.value;
-  setSearchCardNumber(value);
-};
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearchCardNumber(value);
+  };
 
-const handleSearchFocus = () => {
-  searchInputRef.current?.select();
-};
-const hasSearch = !!debouncedSearchCardNumber;
+  const handleSearchFocus = () => {
+    searchInputRef.current?.select();
+  };
+  const hasSearch = !!debouncedSearchCardNumber;
 
-const searchedRows = searchedCard
-  ? Array.isArray(searchedCard)
-    ? searchedCard
-    : [searchedCard]
-  : [];
+  const searchedRows = searchedCard
+    ? Array.isArray(searchedCard)
+      ? searchedCard
+      : [searchedCard]
+    : [];
 
-const rowsToRender = hasSearch ? searchedRows : currentItems;
+  const rowsToRender = hasSearch ? searchedRows : currentItems;
 
-const isInitialLoading =
-  hasSearch
-    ? (loadingSearchCard && rowsToRender.length === 0)
-    : (lodaingFetchCards && rowsToRender.length === 0);
+  const isInitialLoading =
+    hasSearch
+      ? (loadingSearchCard && rowsToRender.length === 0)
+      : (lodaingFetchCards && rowsToRender.length === 0);
 
 
   const addCardProps = {
@@ -693,52 +692,51 @@ const isInitialLoading =
           </Button>
 
           {openCreateCardsBatch && (
-           <AddCardsBatchDialog  {...addCardsBatchProps} />
-          )} 
+            <AddCardsBatchDialog  {...addCardsBatchProps} />
+          )}
 
           <div className="relative w-[280px] ">
-  <Input
-    ref={searchInputRef}
-    value={searchCardNumber}
-    onChange={handleSearchChange}
-    onFocus={handleSearchFocus}
-    placeholder="Search by Card Number"
-    className="pr-8"
-  />
+            <Input
+              ref={searchInputRef}
+              value={searchCardNumber}
+              onChange={handleSearchChange}
+              onFocus={handleSearchFocus}
+              placeholder="Search by Card Number"
+              className="pr-8"
+            />
 
-  {searchCardNumber && (
-    <button
-      onClick={() => {
-        setSearchCardNumber("");
-        setDebouncedSearchCardNumber("");
-        setSearchedCardId(null);
-      }}
-      className="absolute right-2 top-1/2 -translate-y-1/2 text-red-500 hover:text-red-700"
-    >
-      <X className="w-4 h-4" />
-    </button>
-  )}
-</div>
+            {searchCardNumber && (
+              <button
+                onClick={() => {
+                  setSearchCardNumber("");
+                  setDebouncedSearchCardNumber("");
+                  setSearchedCardId(null);
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-red-500 hover:text-red-700"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="flex gap-2 items-center">
-           <PageSizeSelect
-    value={itemsPerPage}
-    onChange={handleItemsPerPageChange}
-    isDisabled={lodaingFetchCards || isFetchingCards}
-  />
+          <PageSizeSelect
+            value={itemsPerPage}
+            onChange={handleItemsPerPageChange}
+            isDisabled={lodaingFetchCards || isFetchingCards}
+          />
           <Button
-  variant="outline"
-  className="flex items-center gap-2 hover:bg-transparent"
-  disabled={lodaingFetchCards || isFetchingCards}
-  onClick={() => refetchAllCards()}
->
-  <RefreshCcw
-    className={`w-4 h-4 ${
-      isFetchingCards ? "animate-spin" : ""
-    }`}
-  />
-</Button>
+            variant="outline"
+            className="flex items-center gap-2 hover:bg-transparent"
+            disabled={lodaingFetchCards || isFetchingCards}
+            onClick={() => refetchAllCards()}
+          >
+            <RefreshCcw
+              className={`w-4 h-4 ${isFetchingCards ? "animate-spin" : ""
+                }`}
+            />
+          </Button>
           <Button
             variant="outline"
             className="flex items-center gap-2 capitalize"
@@ -748,7 +746,7 @@ const isInitialLoading =
             <Coins className="h-4 w-4" />
             currencies
           </Button>
-          
+
           {/* <VisibleColumnsSelector
             visibleColumns={visibleColumns}
             setVisibleColumns={setVisibleColumns}
@@ -757,41 +755,41 @@ const isInitialLoading =
           /> */}
           {/* add card */}
 
-        <AddNavigationButton
-  setOpen={setOpenCreateCard}
-  isLoading={lodaingFetchCards}
-  label="card"
-/>
+          <AddNavigationButton
+            setOpen={setOpenCreateCard}
+            isLoading={lodaingFetchCards}
+            label="card"
+          />
 
-<AddCardDialog {...addCardProps} />
+          <AddCardDialog {...addCardProps} />
         </div>
       </div >
       <CardTable className="px-2 pt-2">
-    <StatusHandler
-  refetch={hasSearch ? refetchSearchCard : refetchAllCards}
-  isOnline={isOnline}
-  isLoading={hasSearch ? (loadingSearchCard || isFetchingSearchCard) : lodaingFetchCards}
-  error={hasSearch ? errorSearchCard : errorFetchCards}
-  isEmpty={rowsToRender?.length === 0}
-  emptyMessage={hasSearch ? `No card found` : `No gift Cards found`}
-  loadingMessage={hasSearch ? `Searching card...` : `Loading gift Cards`}
-  errorMessage={hasSearch ? `Error searching card` : `Error loading gift Cards`}
->
-       <TableCard
-  columns={columns}
-  visibleColumns={visibleColumns}
-  currentItems={rowsToRender}
-  isFetching={!hasSearch && isFetchingCards}
-/>
-        {!hasSearch && (
-  <PaginationAllItems
-    currentItems={currentItems}
-    currentPage={currentPage}
-    setCurrentPage={setCurrentPage}
-   pageCount={pageCount}
-    isLoading={lodaingFetchCards}
-  />
-)}
+        <StatusHandler
+          refetch={hasSearch ? refetchSearchCard : refetchAllCards}
+          isOnline={isOnline}
+          isLoading={hasSearch ? (loadingSearchCard || isFetchingSearchCard) : lodaingFetchCards}
+          error={hasSearch ? errorSearchCard : errorFetchCards}
+          isEmpty={rowsToRender?.length === 0}
+          emptyMessage={hasSearch ? `No card found` : `No gift Cards found`}
+          loadingMessage={hasSearch ? `Searching card...` : `Loading gift Cards`}
+          errorMessage={hasSearch ? `Error searching card` : `Error loading gift Cards`}
+        >
+          <TableCard
+            columns={columns}
+            visibleColumns={visibleColumns}
+            currentItems={rowsToRender}
+            isFetching={!hasSearch && isFetchingCards}
+          />
+          {!hasSearch && (
+            <PaginationAllItems
+              currentItems={currentItems}
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              pageCount={pageCount}
+              isLoading={lodaingFetchCards}
+            />
+          )}
         </StatusHandler>
       </CardTable>
     </ >
