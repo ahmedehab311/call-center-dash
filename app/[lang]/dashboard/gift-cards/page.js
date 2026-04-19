@@ -554,12 +554,6 @@ function GiftCards() {
 
   const rowsToRender = hasSearch ? searchedRows : currentItems;
 
-  const isInitialLoading =
-    hasSearch
-      ? (loadingSearchCard && rowsToRender.length === 0)
-      : (lodaingFetchCards && rowsToRender.length === 0);
-
-
   const addCardProps = {
     openCreateCard,
     setOpenCreateCard,
