@@ -369,7 +369,6 @@ const isInitialLoading = isLoading && !data;
           <ApplyMessage message="Apply filters to load the gift cards summary report." />
         ) : (
           <div className="w-full">
-        <Card>
         <StatusHandler
   refetch={refetch}
   isLoading={isInitialLoading}
@@ -378,15 +377,15 @@ const isInitialLoading = isLoading && !data;
   loadingMessage="Loading gift cards summary report"
   errorMessage="Failed to load gift cards summary report"
 >
+        <Card>
               <TableCard
                 columns={columns}
                 visibleColumns={visibleColumns}
                 currentItems={displayedItems}
                 isFetching={isFetching}
               />
-            </StatusHandler>
             {hasData && (
-            <PaginationAllItems
+              <PaginationAllItems
   currentItems={displayedItems}
   currentPage={currentPage}
   setCurrentPage={setCurrentPage}
@@ -395,6 +394,7 @@ const isInitialLoading = isLoading && !data;
 />
             )}
         </Card>
+            </StatusHandler>  
           </div>
         )}
       </div>

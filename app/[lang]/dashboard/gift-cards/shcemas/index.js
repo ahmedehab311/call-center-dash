@@ -43,7 +43,7 @@ export const count = {
         z
             .number({ required_error: "Count is required" })
             .min(1, "Count must be at least 1")
-            .max(200, "Count cannot exceed 500")
+            .max(200, "Count cannot exceed 200")
     ),
 };
 

@@ -10,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
 import { Controller } from "react-hook-form";
 import { ThemeProvider } from "@mui/material/styles";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -18,7 +17,6 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 import dayjs from "dayjs";
 import { renderTimeViewClock } from "@mui/x-date-pickers/timeViewRenderers";
-
 import { cn } from "@/lib/utils";
 import { inputVariants } from "@/components/ui/input";
 import { FaSpinner } from "react-icons/fa";
@@ -70,7 +68,7 @@ function AddCardsBatchDialog({
                                 onInput={(e) => {
                                     const target = e.target;
                                     let value = Number(target.value);
-                                    const MAX_COUNT = 500;
+                                    const MAX_COUNT = 200;
                                     if (value > MAX_COUNT) {
                                         target.value = MAX_COUNT.toString();
                                     }

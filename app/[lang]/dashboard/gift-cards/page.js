@@ -4,7 +4,7 @@ import { useSubdomin } from "@/provider/SubdomainContext";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronDown, Columns3, RefreshCcw , Eye, Upload, X ,Coins } from "lucide-react";
+import { RefreshCcw , Eye, Upload, X ,Coins } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Card as CardTable } from "@/components/ui/card";
@@ -28,7 +28,7 @@ import PaginationAllItems from "../../components/Pagination";
 import { useAuth } from "@/provider/TokenContext";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
 import { addCard, addCardsBatch } from "./apis";
-import {  createTheme } from '@mui/material/styles';
+import { createTheme } from '@mui/material/styles';
 import { useTheme } from "next-themes";
 import TransactionsCard from "./components/transactionsDialog/transactionsCard";
 import { AddGiftCardSchema, addGiftCardsBatchSchema } from "./shcemas/giftCardSchemas";
@@ -37,6 +37,7 @@ import AddCardDialog from "../../components/giftCards/dialogs/AddCardDialog";
 import AddNavigationButton from "../../components/BaseTable/addNavigationButton";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import dayjs from "dayjs";
+import PageSizeSelect from "./components/pageSizeSelect";
 function GiftCards() {
   const [existingCardNumbers, setExistingCardNumbers] = useState([]);
   const addCardSchema = AddGiftCardSchema(existingCardNumbers);
@@ -95,9 +96,12 @@ const searchTimerRef = useRef(null);
 const [searchCardNumber, setSearchCardNumber] = useState("");
 const [searchedCardId, setSearchedCardId] = useState(null);
 const [debouncedSearchCardNumber, setDebouncedSearchCardNumber] = useState("");
-  const [currentPage, setCurrentPage] = useState(0);
-  const itemsPerPage = 10;
-
+const [currentPage, setCurrentPage] = useState(0);
+const [itemsPerPage, setItemsPerPage] = useState(10);
+const handleItemsPerPageChange = (value) => {
+  setCurrentPage(0);
+  setItemsPerPage(value);
+};
   const {
   data: Cards,
   isLoading: lodaingFetchCards,
@@ -147,7 +151,6 @@ const {
   const [file, setFile] = useState(null)
   const [error, setError] = useState('')
   const [cardCodeValue, setCardCodeValue] = useState("");
-
   const [openCreateCard, setOpenCreateCard] = useState(false);
   const [openCreateCardsBatch, setOpenCreateCardsBatch] = useState(false);
   const [loadingAddGiftCard, setLoadingAddGiftCard] = useState(false);
@@ -293,11 +296,6 @@ render: (row) => (
   ],
   [Card, errorFetchCard, isFetchingCard, isOnline, lodaingFetchCard, refCard]
 );
-  // useEffect(() => {
-  //   if (selectedCardId) {
-  // refCard();
-  //   }
-  // }, [selectedCardId]);
 
  useEffect(() => {
   if (currentItems.length) {
@@ -724,6 +722,11 @@ const isInitialLoading =
         </div>
 
         <div className="flex gap-2 items-center">
+           <PageSizeSelect
+    value={itemsPerPage}
+    onChange={handleItemsPerPageChange}
+    isDisabled={lodaingFetchCards || isFetchingCards}
+  />
           <Button
   variant="outline"
   className="flex items-center gap-2 hover:bg-transparent"
@@ -796,65 +799,3 @@ const isInitialLoading =
 }
 
 export default GiftCards
-
-
-
-{/* <Dialog>
-                        <DialogTrigger asChild>
-                          <Edit2 className="h-5 w-5 cursor-pointer hover:text-primary" onClick={() => setSelectedCardId(row.id)} />
-                        </DialogTrigger>
-                        <DialogContent size="lg">
-                          <DialogHeader>
-                            <DialogTitle className="text-important">Edit New Card</DialogTitle>
-                          </DialogHeader>
-
-                          <StatusHandler
-                            refetch
-                            isOnline={isOnline}
-                            isLoading={lodaingFetchCard}
-                            error={errorFetchCard}
-                            isEmpty={Cards?.length === 0}
-                            emptyMessage={`No ${labelLoadingOneCard} found`}
-                            loadingMessage={`Loading ${labelLoadingOneCard}...`}
-                            errorMessage={`Error loading ${labelLoadingOneCard}`}>
-                            <form onSubmit={handleSubmitAddGiftBatch(handleEditGiftCard)} className="space-y-4 mt-4">
-                              <div>
-                                <Label>Cards Value</Label>
-                                <Input type="number" {...registerAddGiftBatch("cardsbalance", { valueAsNumber: true })} />
-                                {errorsAddGiftBatch.cardsbalance && (
-                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsbalance.message}</p>
-                                )}
-                              </div>
-
-                              <div>
-                                <Label>Cards Spent</Label>
-                                <Input type="number" {...registerAddGiftBatch("cardsspent", { valueAsNumber: true })} />
-                                {errorsAddGiftBatch.cardsspent && (
-                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsbalance.message}</p>
-                                )}
-                              </div>
-
-                              <div>
-                                <Label>Cards Group</Label>
-                                <Input type="text" {...registerAddGiftBatch("cardsGroup")} />
-                                {errorsAddGiftBatch.cardsGroup && (
-                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.cardsGroup.message}</p>
-                                )}
-                              </div>
-
-                              <div>
-                                <Label>Expired At</Label>
-                                <Input type="date" {...registerAddGiftBatch("expiredAt")} />
-                                {errorsAddGiftBatch.expiredAt && (
-                                  <p className="text-sm text-red-600">{errorsAddGiftBatch.expiredAt.message}</p>
-                                )}
-                              </div>
-
-                              <DialogFooter>
-                                <Button type="submit" className="capitalize">edit card</Button>
-                              </DialogFooter>
-                            </form>
-
-                          </StatusHandler>
-                        </DialogContent>
-                      </Dialog> */}

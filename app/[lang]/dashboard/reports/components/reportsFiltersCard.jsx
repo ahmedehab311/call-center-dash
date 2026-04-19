@@ -27,14 +27,13 @@ function FilterRepots({
   const { token } = useAuth();
   const { lang } = useParams();
 
-  const systemName = Cookies.get("system_name") || ""
   const showDate = enabledFilters.includes("date");
   const showRestaurant = enabledFilters.includes("restaurant");
   const showArea = enabledFilters.includes("area");
   const showBranch = enabledFilters.includes("branch");
   const showLimit = enabledFilters.includes("limit");
 
-  const allLimitOptions = [
+ const allLimitOptions = [
     { value: 10, label: "10" },
     { value: 25, label: "25" },
     { value: 50, label: "50" },

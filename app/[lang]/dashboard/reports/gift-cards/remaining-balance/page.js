@@ -420,7 +420,7 @@ const totalSnapshotScaledChartData = useMemo(() => {
         <>
           <ReportKpiRow tiles={tiles} />
 
-     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+     {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
   <ReportHorizontalBarChartCard
     data={{ items: totalSnapshotChartData }}
     title="Remaining Balance Snapshot"
@@ -428,7 +428,7 @@ const totalSnapshotScaledChartData = useMemo(() => {
     labelKey="label"
     height={320}
   />
-  {/* 
+  
     <ReportHorizontalBarChartCard
       data={{ items: totalSnapshotScaledChartData }}
       title="Remaining Balance Snapshot (Relative Scale)"
@@ -439,8 +439,8 @@ const totalSnapshotScaledChartData = useMemo(() => {
       valueLabel="Relative scale"
       height={320}
       footer="* Bars are scaled for visual comparison"
-    /> */}
-</div>
+    />
+</div> */}
         </>
       )}
 
@@ -449,8 +449,7 @@ const totalSnapshotScaledChartData = useMemo(() => {
           <ApplyMessage message="Apply filters to load the gift cards remaining balance report." />
         ) : (
           <div className="w-full">
-            <Card>
-              <StatusHandler
+                <StatusHandler
                 refetch={refetch}
                 isLoading={isInitialLoading}
                 error={error}
@@ -458,13 +457,15 @@ const totalSnapshotScaledChartData = useMemo(() => {
                 loadingMessage="Loading remaining balance report"
                 errorMessage="Failed to load remaining balance report"
               >
+            <Card>
+          
                 <TableCard
                   columns={columns}
                   visibleColumns={visibleColumns}
                   currentItems={displayedItems}
                   isFetching={isFetching}
                 />
-              </StatusHandler>
+             
               {hasData && (
                 <PaginationAllItems
                   currentItems={displayedItems}
@@ -474,7 +475,9 @@ const totalSnapshotScaledChartData = useMemo(() => {
                   isLoading={isFetching}
                 />
               )}
-            </Card>
+            </Card> 
+            </StatusHandler>
+
           </div>
         )}
       </div>

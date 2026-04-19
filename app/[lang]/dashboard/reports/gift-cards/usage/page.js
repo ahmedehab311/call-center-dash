@@ -299,7 +299,6 @@ const usageSummaryChartData = useMemo(() => {
           <ApplyMessage message="Apply filters to load the gift cards usage report." />
         ) : (
           <div className="w-full">
-            <Card>
               <StatusHandler
                 refetch={refetch}
                 isLoading={isInitialLoading}
@@ -308,13 +307,13 @@ const usageSummaryChartData = useMemo(() => {
                 loadingMessage="Loading gift cards usage report"
                 errorMessage="Failed to load gift cards usage report"
               >
+            <Card>
                 <TableCard
                   columns={columns}
                   visibleColumns={visibleColumns}
                   currentItems={displayedItems}
                   isFetching={isFetching}
                 />
-              </StatusHandler>
               {hasData && (
                 <PaginationAllItems
                   currentItems={displayedItems}
@@ -322,9 +321,10 @@ const usageSummaryChartData = useMemo(() => {
                   setCurrentPage={setCurrentPage}
                   pageCount={pageCount}
                   isLoading={isFetching}
-                />
-              )}
+                  />
+                )}
             </Card>
+                </StatusHandler>
           </div>
         )}
       </div>
