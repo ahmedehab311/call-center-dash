@@ -120,7 +120,8 @@ function GiftCards() {
     }
   );
 
-  const currentItems = Cards?.data || [];
+  const currentItems = Cards?.data
+   || [];
   const pageCount = Number(Cards?.last_page || 1);
   const [selectedCardId, setSelectedCardId] = useState(null);
 

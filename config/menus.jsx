@@ -531,16 +531,38 @@ const getLocalizedLinks = (language, userRoles = []) => {
   };
 
 
-  const filteredLinks = config.sidebarNav.classic.filter((link) => {
-    if (link.isHeader) return true;
-    if (link.isHide) return false;
 
-    if (Array.isArray(link.child) && link.child.length) return true;
+const hasAccess = (link) => {
+  if (link.isHide) return false;
+  return !!link.label && userRoles.includes(link.label);
+};
 
-    return !!link.label && userRoles.includes(link.label);
-  });
+const filteredLinks = [];
+let currentHeader = null;
+let sectionItems = [];
 
+for (const link of config.sidebarNav.classic) {
+  if (link.isHeader) {
+    // قبل ما نبدأ section جديد، ننزل القديم لو فيه items ظاهرة
+    if (currentHeader && sectionItems.length > 0) {
+      filteredLinks.push(currentHeader, ...sectionItems);
+    }
 
+    currentHeader = link;
+    sectionItems = [];
+    continue;
+  }
+
+  // العناصر العادية
+  if (hasAccess(link)) {
+    sectionItems.push(link);
+  }
+}
+
+// آخر section
+if (currentHeader && sectionItems.length > 0) {
+  filteredLinks.push(currentHeader, ...sectionItems);
+}
   // const sidebarPaths = filteredLinks
   //   .filter((link) => !link.isHeader)
   //   .map((link) => link.href);
