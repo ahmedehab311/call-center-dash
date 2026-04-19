@@ -11,6 +11,7 @@ import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 export default function AreaDistributionReport() {
     const DEFAULT_FETCH_LIMIT = 50;
 
@@ -353,38 +354,39 @@ export default function AreaDistributionReport() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the areas sales distribution report." />
                 ) : (
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading areas sales distribution report"
-                            errorMessage="Failed to load areas sales distribution report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems}
-                            />
-                        </StatusHandler>
+                        <Card>
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && allItems.length === 0}
+                                loadingMessage="Loading areas sales distribution report"
+                                errorMessage="Failed to load areas sales distribution report"
+                            >
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems}
+                                />
+                            </StatusHandler>
+                            {hasData && (
+                                <PaginationAllItems
+                                    currentItems={pagedItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={pageCount}
+                                    isLoading={isLoading}
+                                />
+                            )}
+                        </Card>
                     </div>
                 )}
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

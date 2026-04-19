@@ -9,6 +9,7 @@ import { formatNumber } from "../../components/reportStatsCard";
 import SummaryRadialCard from "../../components/summaryRadialCard";
 import SummaryDataCard from "../../components/summaryDataCard";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 
 function OrderSalesSummary() {
     const [draftFilters, setDraftFilters] = useState({
@@ -136,21 +137,23 @@ function OrderSalesSummary() {
                 </div>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {showIntro ? (
                    <ApplyMessage message="Apply filters to load the orders summary report." />
                 ) : (
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={false}
-                            loadingMessage="Loading orders summary report"
-                            errorMessage="Failed to load orders summary report"
-                        >
-                            <div />
-                        </StatusHandler>
+                        <Card>
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={false}
+                                loadingMessage="Loading orders summary report"
+                                errorMessage="Failed to load orders summary report"
+                            >
+                                <div />
+                            </StatusHandler>
+                        </Card>
                     </div>
                 )}
             </div>

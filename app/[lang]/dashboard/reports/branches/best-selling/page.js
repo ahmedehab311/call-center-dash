@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -13,6 +14,7 @@ import { normalizeFilters } from "../../components/filterUtils";
 import { areFiltersEqual } from "../../components/filterUtils";
 import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 function BestSellingBranches() {
     const DEFAULT_FETCH_LIMIT = 50;
 
@@ -107,7 +109,7 @@ function BestSellingBranches() {
         () => [
             {
                 key: "rank",
-                label: "Rank",
+                label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
                 center: true,
                 render: (row) => {
                     const r = row.rank ?? "-";
@@ -455,62 +457,63 @@ function BestSellingBranches() {
                 </>
             )}
 
-            <div className={showCenteredState ? "min-h-[60vh] flex items-center justify-center" : "flex items-center justify-center"}>
+            <div className={`flex items-center justify-center ${showCenteredState ? 'min-h-[260px]' : ''}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the branches best-selling report." />
                 ) : (
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && branchesWithMetrics.length === 0}
-                            loadingMessage="Loading branches best-selling report"
-                            errorMessage="Failed to load branches best-selling report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems.map((row) => {
-                                    const totalSales = Number(row?.total_sales ?? 0);
-                                    const totalOrders = Number(row?.total_orders ?? 0);
+                        <Card>
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && branchesWithMetrics.length === 0}
+                                loadingMessage="Loading branches best-selling report"
+                                errorMessage="Failed to load branches best-selling report"
+                            >
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems.map((row) => {
+                                        const totalSales = Number(row?.total_sales ?? 0);
+                                        const totalOrders = Number(row?.total_orders ?? 0);
 
-                                    return {
-                                        ...row,
-                                        average_check:
-                                            totalOrders > 0 ? totalSales / totalOrders : 0,
-                                        orders_share:
-                                            grandTotalOrders > 0
-                                                ? (totalOrders / grandTotalOrders) * 100
-                                                : 0,
-                                        sales_share:
-                                            grandTotalSales > 0
-                                                ? (totalSales / grandTotalSales) * 100
-                                                : 0,
-                                        share_delta:
-                                            (grandTotalSales > 0
-                                                ? (totalSales / grandTotalSales) * 100
-                                                : 0) -
-                                            (grandTotalOrders > 0
-                                                ? (totalOrders / grandTotalOrders) * 100
-                                                : 0),
-                                    };
-                                })}
-                            />
-                        </StatusHandler>
+                                        return {
+                                            ...row,
+                                            average_check:
+                                                totalOrders > 0 ? totalSales / totalOrders : 0,
+                                            orders_share:
+                                                grandTotalOrders > 0
+                                                    ? (totalOrders / grandTotalOrders) * 100
+                                                    : 0,
+                                            sales_share:
+                                                grandTotalSales > 0
+                                                    ? (totalSales / grandTotalSales) * 100
+                                                    : 0,
+                                            share_delta:
+                                                (grandTotalSales > 0
+                                                    ? (totalSales / grandTotalSales) * 100
+                                                    : 0) -
+                                                (grandTotalOrders > 0
+                                                    ? (totalOrders / grandTotalOrders) * 100
+                                                    : 0),
+                                        };
+                                    })}
+                                />
+                            </StatusHandler>
+                            {hasData && (
+                                <PaginationAllItems
+                                    currentItems={pagedItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={pageCount}
+                                    isLoading={isLoading}
+                                />
+                            )}
+                        </Card>
                     </div>
                 )}
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

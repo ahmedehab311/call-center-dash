@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -13,6 +14,7 @@ import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
 import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 
 function TopCustomersReport() {
     const DEFAULT_FETCH_LIMIT = 100;
@@ -178,7 +180,7 @@ function TopCustomersReport() {
     const columns = useMemo(() => [
         {
             key: "rank",
-            label: "Rank",
+            label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
             center: true,
             render: (row) => (
                 <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
@@ -314,38 +316,39 @@ function TopCustomersReport() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the top customers report." />
                 ) : (
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && customers.length === 0}
-                            loadingMessage="Loading top customers report"
-                            errorMessage="Failed to load top customers report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems}
-                            />
-                        </StatusHandler>
+                        <Card>
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && customers.length === 0}
+                                loadingMessage="Loading top customers report"
+                                errorMessage="Failed to load top customers report"
+                            >
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems}
+                                />
+                            </StatusHandler>
+                            {hasData && (
+                                <PaginationAllItems
+                                    currentItems={pagedItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={pageCount}
+                                    isLoading={isLoading}
+                                />
+                            )}
+                        </Card>
                     </div>
                 )}
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

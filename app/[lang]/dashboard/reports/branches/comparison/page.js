@@ -13,6 +13,7 @@ import { normalizeFilters } from "../../components/filterUtils";
 import { areFiltersEqual } from "../../components/filterUtils";
 import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 import ReportDonutCard from "../../components/donutChart";
 function BranchComparisonReport() {
     const DEFAULT_FETCH_LIMIT = 100;
@@ -382,38 +383,39 @@ function BranchComparisonReport() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the branches comparison report." />
                 ) : (
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading branches comparison report"
-                            errorMessage="Failed to load branches comparison report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems}
-                            />
-                        </StatusHandler>
+                        <Card>
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && allItems.length === 0}
+                                loadingMessage="Loading branches comparison report"
+                                errorMessage="Failed to load branches comparison report"
+                            >
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems}
+                                />
+                            </StatusHandler>
+                            {hasData && (
+                                <PaginationAllItems
+                                    currentItems={pagedItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={pageCount}
+                                    isLoading={isLoading}
+                                />
+                            )}
+                        </Card>
                     </div>
                 )}
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

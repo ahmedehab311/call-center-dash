@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
+import { ArrowUp } from "lucide-react";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
@@ -11,6 +12,7 @@ import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 export default function BestSellingAreasReport() {
     const DEFAULT_FETCH_LIMIT = 50;
 
@@ -73,7 +75,7 @@ export default function BestSellingAreasReport() {
         () => [
             {
                 key: "rank",
-                label: "Rank",
+                label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
                 center: true,
                 render: (row) => {
                     const r = row.rank ?? "-";
@@ -347,38 +349,39 @@ export default function BestSellingAreasReport() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the areas best-selling report." />
                 ) : (
-                    <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading areas best-selling report"
-                            errorMessage="Failed to load areas best-selling report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems}
-                            />
-                        </StatusHandler>
-                    </div>
+                    <StatusHandler
+                        refetch={refetch}
+                        isLoading={isLoading}
+                        error={error}
+                        isEmpty={!isLoading && !error && allItems.length === 0}
+                        loadingMessage="Loading areas best-selling report"
+                        errorMessage="Failed to load areas best-selling report"
+                    >
+                        <div className="w-full">
+                            <Card>
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems}
+                                />
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={pagedItems}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isLoading}
+                                    />
+                                )}
+                            </Card>
+                        </div>
+                    </StatusHandler>
                 )}
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

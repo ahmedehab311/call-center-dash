@@ -12,6 +12,7 @@ import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 
 function CustomerRecencyReport() {
 
@@ -289,42 +290,43 @@ function CustomerRecencyReport() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
 
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the customer recency report." />
                 ) : (
                     <div className="w-full">
 
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && customers.length === 0}
-                            loadingMessage="Loading customer recency report"
-                            errorMessage="Failed to load customer recency report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems}
-                            />
-                        </StatusHandler>
+                        <Card>
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && customers.length === 0}
+                                loadingMessage="Loading customer recency report"
+                                errorMessage="Failed to load customer recency report"
+                            >
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems}
+                                />
+                            </StatusHandler>
+                            {hasData && (
+                                <PaginationAllItems
+                                    currentItems={pagedItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={pageCount}
+                                    isLoading={isLoading}
+                                />
+                            )}
+                        </Card>
 
                     </div>
                 )}
 
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

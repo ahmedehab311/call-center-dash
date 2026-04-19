@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
+import { ArrowUp } from "lucide-react";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
@@ -11,6 +12,7 @@ import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 
 function GiftCardsSummary() {
   const DEFAULT_FETCH_LIMIT = 10;
@@ -72,7 +74,7 @@ useEffect(() => {
     () => [
       {
         key: "rank",
-        label: "Rank",
+        label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
         center: true,
         render: (row) => {
           const r = row.rank ?? "-";
@@ -362,11 +364,12 @@ const isInitialLoading = isLoading && !data;
   </>
 )}
 
-      <div className="min-h-[260px] flex items-center justify-center">
+      <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
         {shouldShowIntro ? (
           <ApplyMessage message="Apply filters to load the gift cards summary report." />
         ) : (
           <div className="w-full">
+        <Card>
         <StatusHandler
   refetch={refetch}
   isLoading={isInitialLoading}
@@ -382,19 +385,19 @@ const isInitialLoading = isLoading && !data;
                 isFetching={isFetching}
               />
             </StatusHandler>
-          </div>
-        )}
-      </div>
-
-      {hasData && (
-      <PaginationAllItems
+            {hasData && (
+            <PaginationAllItems
   currentItems={displayedItems}
   currentPage={currentPage}
   setCurrentPage={setCurrentPage}
   pageCount={pageCount}
   isLoading={isFetching}
 />
-      )}
+            )}
+        </Card>
+          </div>
+        )}
+      </div>
     </>
   );
 }

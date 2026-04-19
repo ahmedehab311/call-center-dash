@@ -1,14 +1,6 @@
 "use client";
 import { useEffect, useRef, useState ,useMemo } from "react";
 import { useSubdomin } from "@/provider/SubdomainContext";
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";

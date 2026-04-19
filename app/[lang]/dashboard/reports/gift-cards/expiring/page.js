@@ -12,7 +12,7 @@ import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
-
+import { Card } from "@/components/ui/card";
 function GiftCardsExpiring() {
   const DEFAULT_FETCH_LIMIT = 10;
 
@@ -232,12 +232,6 @@ const tiles = useMemo(() => {
       label: "Remaining balance",
       value: `${formatNumber(totalRemainingValue)} Coins`,
     },
-    {
-      key: "threshold",
-      icon: "⚠️",
-      label: "Threshold",
-      value: `${formatNumber(daysThreshold)} days`,
-    },
   ];
 }, [data]);
 
@@ -388,39 +382,40 @@ const kpiSnapshotChartData = useMemo(() => {
         </>
       )}
 
-      <div className="min-h-[260px] flex items-center justify-center">
+      <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
         {shouldShowIntro ? (
           <ApplyMessage message="Apply filters to load the gift cards expiring report." />
         ) : (
+              <StatusHandler
+                refetch={refetch}
+                isLoading={isInitialLoading}
+                error={error}
+                isEmpty={!isInitialLoading && !error && allItems.length === 0}
+                loadingMessage="Loading gift cards expiring report"
+                errorMessage="Failed to load gift cards expiring report"
+              >
           <div className="w-full">
-            <StatusHandler
-              refetch={refetch}
-              isLoading={isInitialLoading}
-              error={error}
-              isEmpty={!isInitialLoading && !error && allItems.length === 0}
-              loadingMessage="Loading gift cards expiring report"
-              errorMessage="Failed to load gift cards expiring report"
-            >
-              <TableCard
-                columns={columns}
-                visibleColumns={visibleColumns}
-                currentItems={displayedItems}
-                isFetching={isFetching}
-              />
-            </StatusHandler>
+            <Card>
+                <TableCard
+                  columns={columns}
+                  visibleColumns={visibleColumns}
+                  currentItems={displayedItems}
+                  isFetching={isFetching}
+                />
+              {hasData && (
+                <PaginationAllItems
+                  currentItems={displayedItems}
+                  currentPage={currentPage}
+                  setCurrentPage={setCurrentPage}
+                  pageCount={pageCount}
+                  isLoading={isFetching}
+                  />
+                )}
+            </Card>
           </div>
+                </StatusHandler>
         )}
       </div>
-
-      {hasData && (
-        <PaginationAllItems
-          currentItems={displayedItems}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          pageCount={pageCount}
-          isLoading={isFetching}
-        />
-      )}
     </>
   );
 }

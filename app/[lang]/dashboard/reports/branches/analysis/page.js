@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -11,6 +12,7 @@ import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
 import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 import BranchInsightsCard from "../../components/branchInsightsCard";
 function BranchAnalysisReport() {
     const DEFAULT_FETCH_LIMIT = 50;
@@ -110,8 +112,8 @@ function BranchAnalysisReport() {
     const columns = useMemo(() => {
         return [
             {
-                key: "rank",
-                label: "Rank",
+                key: "rank",    
+                label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
                 center: true,
                 render: (row) => {
                     const rank = Number(row?.rank ?? 0);
@@ -358,38 +360,39 @@ function BranchAnalysisReport() {
                 </>
             )}
 
-            <div className={showCenteredState ? "min-h-[60vh] flex items-center justify-center" : "flex items-center justify-center"}>
+            <div className={`flex items-center justify-center ${showCenteredState ? 'min-h-[260px]' : ''}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the branches analysis report." />
                 ) : (
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading branch analysis report"
-                            errorMessage="Failed to load branch analysis report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems}
-                            />
-                        </StatusHandler>
+                        <Card>
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && allItems.length === 0}
+                                loadingMessage="Loading branch analysis report"
+                                errorMessage="Failed to load branch analysis report"
+                            >
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems}
+                                />
+                            </StatusHandler>
+                            {hasData && (
+                                <PaginationAllItems
+                                    currentItems={pagedItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={pageCount}
+                                    isLoading={isLoading}
+                                />
+                            )}
+                        </Card>
                     </div>
                 )}
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

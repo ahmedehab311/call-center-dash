@@ -8,6 +8,7 @@ import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 export default function AreasOverviewReport() {
     const DEFAULT_FETCH_LIMIT = 50;
@@ -309,22 +310,24 @@ export default function AreasOverviewReport() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the areas overview report." />
                 ) : (
-                    <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && !hasAnyAreaData}
-                            loadingMessage="Loading areas overview report"
-                            errorMessage="Failed to load areas overview report"
-                        >
-                            <div />
-                        </StatusHandler>
-                    </div>
+                    <StatusHandler
+                        refetch={refetch}
+                        isLoading={isLoading}
+                        error={error}
+                        isEmpty={!isLoading && !error && !hasAnyAreaData}
+                        loadingMessage="Loading areas overview report"
+                        errorMessage="Failed to load areas overview report"
+                    >
+                        <div className="w-full">
+                            <Card>
+                                <div />
+                            </Card>
+                        </div>
+                    </StatusHandler>
                 )}
             </div>
         </>

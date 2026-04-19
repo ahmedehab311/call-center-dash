@@ -671,7 +671,7 @@ export default function OverViewOrders() {
                 enabledFilters={["date", "restaurant", "area", "branch"]}
             />
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {!hasApplied ? (
                     <ApplyMessage message="Apply filters to load the orders overview report." />
                 ) : (

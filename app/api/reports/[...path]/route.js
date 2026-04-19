@@ -6,16 +6,18 @@ import {
   clearServerToken,
   getServerAuthorizationHeader,
 } from "../_lib/tokenManager.js";
-async function forwardGet(targetUrl, token) {
+async function forwardGet(targetUrl, authHeader, systemName) {
   return fetch(targetUrl, {
     method: "GET",
     cache: "no-store",
     headers: {
       Accept: "application/json",
-      Authorization: getServerAuthorizationHeader(token),
+      ...(authHeader ? { Authorization: authHeader } : {}),
+      ...(systemName ? { "system-name": systemName } : {}),
     },
   });
 }
+
 
 export async function GET(req, { params }) {
   try {
@@ -25,15 +27,14 @@ export async function GET(req, { params }) {
 
     const targetUrl = `${API_BASE}/${path}${qs ? `?${qs}` : ""}`;
 
+    const incomingAuthHeader = req.headers.get("authorization");
+    const incomingSystemName = req.headers.get("system-name");
 
-    let token = await getValidServerToken();
-    let res = await forwardGet(targetUrl, token);
-
-    if (res.status === 401) {
-      clearServerToken();
-      token = await getValidServerToken();
-      res = await forwardGet(targetUrl, token);
-    }
+    const res = await forwardGet(
+      targetUrl,
+      incomingAuthHeader,
+      incomingSystemName
+    );
 
     const contentType = res.headers.get("content-type") || "";
     const bodyText = await res.text();

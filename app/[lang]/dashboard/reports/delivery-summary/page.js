@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import FilterRepots from "../components/reportsFiltersCard";
 import ApplyMessage from "../components/applyMessage";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
@@ -12,6 +13,7 @@ import { formatNumber } from "../components/reportStatsCard";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import StatusHandler from "@/lib/StatusHandler";
 import ReportKpiRow from "../components/reportStatsCard";
+import { Card } from "@/components/ui/card";
 function DeliveryPerformanceReport() {
     const DEFAULT_FETCH_LIMIT = 100;
 
@@ -125,7 +127,7 @@ function DeliveryPerformanceReport() {
         return [
             {
                 key: "delivery_rank",
-                label: "Rank",
+                label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
                 center: true,
                 render: (row, index) => {
                     const page = Number(currentPage) || 0;
@@ -312,38 +314,39 @@ function DeliveryPerformanceReport() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the delivery summary report." />
                 ) : (
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && allItems.length === 0}
+                                loadingMessage="Loading delivery summary report"
+                                errorMessage="Failed to load delivery summary report"
+                            >
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading delivery summary report"
-                            errorMessage="Failed to load delivery summary report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems}
-                            />
-                        </StatusHandler>
+                        <Card>
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems}
+                                />
+                            {hasData && (
+                                <PaginationAllItems
+                                    currentItems={pagedItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={pageCount}
+                                    isLoading={isLoading}
+                                />
+                            )}
+                        </Card>
                     </div>
+                            </StatusHandler>
                 )}
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

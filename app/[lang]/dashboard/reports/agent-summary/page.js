@@ -14,6 +14,7 @@ import ApplyMessage from "../components/applyMessage";
 import { buildExportFromColumns } from "../components/tableExportUtils";
 import ReportGroupedBarChartCard from "../components/reportGroupedBarChartCard";
 import ReportVerticalBarChartCard from "../components/reportVerticalBarChartCard";
+import { Card } from "@/components/ui/card";
 
 function AgentsSummaryReport() {
     const DEFAULT_FETCH_LIMIT = 100;
@@ -339,38 +340,39 @@ function AgentsSummaryReport() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {showIntro ? (
                     <ApplyMessage message="Apply filters to load the agent summary report." />
                 ) : (
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && allItems.length === 0}
+                                loadingMessage="Loading agent summary report"
+                                errorMessage="Failed to load agent summary report"
+                            >
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading agent summary report"
-                            errorMessage="Failed to load agent summary report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems}
-                            />
-                        </StatusHandler>
+                        <Card>
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems}
+                                />
+                            {hasData && (
+                                <PaginationAllItems
+                                    currentItems={pagedItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={pageCount}
+                                    isLoading={isLoading}
+                                />
+                            )}
+                        </Card>
                     </div>
+                            </StatusHandler>
                 )}
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

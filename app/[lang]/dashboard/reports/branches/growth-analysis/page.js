@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -17,6 +18,7 @@ import ReportDonutCard from "../../components/donutChart";
 import ReportDivergingBarChartCard from "../../components/reportDivergingBarChartCard";
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 import ReportGroupedBarChartCard from "../../components/reportGroupedBarChartCard";
+import { Card } from "@/components/ui/card";
 function BranchGrowthReport() {
     const DEFAULT_FETCH_LIMIT = 100;
 
@@ -154,7 +156,7 @@ function BranchGrowthReport() {
         return [
             {
                 key: "growth_rank",
-                label: "Rank",
+                label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
                 center: true,
                 render: (row) => (
                     <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
@@ -410,7 +412,7 @@ function BranchGrowthReport() {
                 <>
                     <ReportKpiRow tiles={tiles} />
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-2">
                         <ReportDivergingBarChartCard
                             data={{ items: salesGrowthChartItems }}
                             title="Sales growth by branch"
@@ -432,7 +434,7 @@ function BranchGrowthReport() {
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-2">
                         <ReportGroupedBarChartCard
                             data={{ items: allItems }}
                             title="Current vs previous sales"
@@ -468,38 +470,39 @@ function BranchGrowthReport() {
                 </>
             )}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the branches growth analysis report." />
                 ) : (
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && allItems.length === 0}
-                            loadingMessage="Loading branches growth analysis report"
-                            errorMessage="Failed to load branches growth analysis report"
-                        >
-                            <TableCard
-                                columns={columns}
-                                visibleColumns={visibleColumns}
-                                currentItems={pagedItems}
-                            />
-                        </StatusHandler>
+                        <Card>
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && allItems.length === 0}
+                                loadingMessage="Loading branches growth analysis report"
+                                errorMessage="Failed to load branches growth analysis report"
+                            >
+                                <TableCard
+                                    columns={columns}
+                                    visibleColumns={visibleColumns}
+                                    currentItems={pagedItems}
+                                />
+                            </StatusHandler>
+                            {hasData && (
+                                <PaginationAllItems
+                                    currentItems={pagedItems}
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={pageCount}
+                                    isLoading={isLoading}
+                                />
+                            )}
+                        </Card>
                     </div>
                 )}
             </div>
-
-            {hasData && (
-                <PaginationAllItems
-                    currentItems={pagedItems}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    pageCount={pageCount}
-                    isLoading={isLoading}
-                />
-            )}
         </>
     );
 }

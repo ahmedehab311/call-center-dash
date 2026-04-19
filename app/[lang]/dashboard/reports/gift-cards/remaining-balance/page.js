@@ -11,6 +11,7 @@ import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
+import { Card } from "@/components/ui/card";
 
 function GiftCardsRemainingBalance() {
   const DEFAULT_FETCH_LIMIT = 10;
@@ -443,39 +444,40 @@ const totalSnapshotScaledChartData = useMemo(() => {
         </>
       )}
 
-      <div className="min-h-[260px] flex items-center justify-center">
+      <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
         {shouldShowIntro ? (
           <ApplyMessage message="Apply filters to load the gift cards remaining balance report." />
         ) : (
           <div className="w-full">
-            <StatusHandler
-              refetch={refetch}
-              isLoading={isInitialLoading}
-              error={error}
-              isEmpty={!isInitialLoading && !error && allItems.length === 0}
-              loadingMessage="Loading remaining balance report"
-              errorMessage="Failed to load remaining balance report"
-            >
-              <TableCard
-                columns={columns}
-                visibleColumns={visibleColumns}
-                currentItems={displayedItems}
-                isFetching={isFetching}
-              />
-            </StatusHandler>
+            <Card>
+              <StatusHandler
+                refetch={refetch}
+                isLoading={isInitialLoading}
+                error={error}
+                isEmpty={!isInitialLoading && !error && allItems.length === 0}
+                loadingMessage="Loading remaining balance report"
+                errorMessage="Failed to load remaining balance report"
+              >
+                <TableCard
+                  columns={columns}
+                  visibleColumns={visibleColumns}
+                  currentItems={displayedItems}
+                  isFetching={isFetching}
+                />
+              </StatusHandler>
+              {hasData && (
+                <PaginationAllItems
+                  currentItems={displayedItems}
+                  currentPage={currentPage}
+                  setCurrentPage={setCurrentPage}
+                  pageCount={pageCount}
+                  isLoading={isFetching}
+                />
+              )}
+            </Card>
           </div>
         )}
       </div>
-
-      {hasData && (
-        <PaginationAllItems
-          currentItems={displayedItems}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          pageCount={pageCount}
-          isLoading={isFetching}
-        />
-      )}
     </>
   );
 }

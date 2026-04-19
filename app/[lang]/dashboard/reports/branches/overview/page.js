@@ -16,6 +16,7 @@ import ReportDivergingBarChartCard from "../../components/reportDivergingBarChar
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 import ReportGroupedBarChartCard from "../../components/reportGroupedBarChartCard";
 import BranchOverviewInsightsCard from "../../components/branchOverviewInsightsCard";
+import { Card } from "@/components/ui/card";
 
 function BranchOverviewReport() {
     const [draftFilters, setDraftFilters] = useState({
@@ -294,77 +295,78 @@ function BranchOverviewReport() {
 
             {hasData && <ReportKpiRow tiles={tiles} />}
 
-            <div className="min-h-[260px] flex items-center justify-center">
+            <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {showIntro ? (
                     <ApplyMessage message="Apply filters to load the branches overview report." />
                 ) : (
                     <div className="w-full">
-                        <StatusHandler
-                            refetch={refetch}
-                            isLoading={isLoading}
-                            error={error}
-                            isEmpty={!isLoading && !error && !hasData}
-                            loadingMessage="Loading branches overview report"
-                            errorMessage="Failed to load branches overview report"
-                        >
-                            <div className="space-y-4">
-                                {hasData && (
-                                    <>
-                                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                                            <ReportHorizontalBarChartCard
-                                                data={{ items: sortedBySales }}
-                                                title="Branch sales comparison"
-                                                metric="total_sales"
-                                                getLabel={getBranchName}
-                                                valueLabel="Total Sales"
-                                                footer="* Sorted by total sales"
-                                                height={340}
-                                                valueFormatter={(v) =>
-                                                    Number(v ?? 0).toLocaleString("de-DE", {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2,
-                                                    })
-                                                }
-                                            />
-                                            <ReportVerticalBarChartCard
-                                                data={{ items: sortedByOrders }}
-                                                title="Orders by branch"
-                                                metric="total_orders"
-                                                getLabel={getBranchName}
-                                                valueLabel="Orders Count"
-                                                footer="* Sorted by total orders"
-                                                height={340}
-                                            />
-                                        </div>
+                        <Card>
+                            <StatusHandler
+                                refetch={refetch}
+                                isLoading={isLoading}
+                                error={error}
+                                isEmpty={!isLoading && !error && !hasData}
+                                loadingMessage="Loading branches overview report"
+                                errorMessage="Failed to load branches overview report"
+                            >
+                                <div className="space-y-4">
+                                    {hasData && (
+                                        <>
+                                            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                                                <ReportHorizontalBarChartCard
+                                                    data={{ items: sortedBySales }}
+                                                    title="Branch sales comparison"
+                                                    metric="total_sales"
+                                                    getLabel={getBranchName}
+                                                    valueLabel="Total Sales"
+                                                    footer="* Sorted by total sales"
+                                                    height={340}
+                                                    valueFormatter={(v) =>
+                                                        Number(v ?? 0).toLocaleString("de-DE", {
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2,
+                                                        })
+                                                    }
+                                                />
+                                                <ReportVerticalBarChartCard
+                                                    data={{ items: sortedByOrders }}
+                                                    title="Orders by branch"
+                                                    metric="total_orders"
+                                                    getLabel={getBranchName}
+                                                    valueLabel="Orders Count"
+                                                    footer="* Sorted by total orders"
+                                                    height={340}
+                                                />
+                                            </div>
 
-                                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                                            <ReportDonutCard
-                                                data={{ items: sortedBySales }}
-                                                title="Sales distribution by branch"
-                                                metric="total_sales"
-                                                getLabel={getBranchName}
-                                                footer="* Top 5 branches + Others"
-                                                valueFormatter={(v) =>
-                                                    Number(v ?? 0).toLocaleString("de-DE", {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2,
-                                                    })
-                                                }
-                                            />
+                                            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                                                <ReportDonutCard
+                                                    data={{ items: sortedBySales }}
+                                                    title="Sales distribution by branch"
+                                                    metric="total_sales"
+                                                    getLabel={getBranchName}
+                                                    footer="* Top 5 branches + Others"
+                                                    valueFormatter={(v) =>
+                                                        Number(v ?? 0).toLocaleString("de-DE", {
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2,
+                                                        })
+                                                    }
+                                                />
 
-                                            {/* <ReportScatterBubbleChartCard
-                                                data={{ items: mergedBranches }}
-                                                title="Performance matrix"
-                                                xMetric="total_orders"
-                                                yMetric="average_check"
-                                                zMetric="total_sales"
-                                                getLabel={getBranchName}
-                                                xLabel="Orders"
-                                                yLabel="Average Check"
-                                                zLabel="Total Sales"
-                                                height={340}
-                                            /> */}
-                                            <ReportScatterBubbleChartCard
+                                                {/* <ReportScatterBubbleChartCard
+                                                    data={{ items: mergedBranches }}
+                                                    title="Performance matrix"
+                                                    xMetric="total_orders"
+                                                    yMetric="average_check"
+                                                    zMetric="total_sales"
+                                                    getLabel={getBranchName}
+                                                    xLabel="Orders"
+                                                    yLabel="Average Check"
+                                                    zLabel="Total Sales"
+                                                    height={340}
+                                                /> */}
+                                                <ReportScatterBubbleChartCard
   data={{
     items: comparison.branches.map((branch) => ({
       ...branch,
@@ -385,52 +387,53 @@ function BranchOverviewReport() {
   zType="currency"
   getLabel={(item) => item.branch_name_ar || item.branch_name_en}
 />
-                                        </div>
+                                            </div>
 
-                                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                                            <ReportGroupedBarChartCard
-                                                data={{ items: growthBranches }}
-                                                title="Orders: current vs previous period"
-                                                getLabel={getBranchName}
-                                                metricA="current_period_orders"
-                                                metricB="previous_period_orders"
-                                                metricALabel="Current Orders"
-                                                metricBLabel="Previous Orders"
-                                                footer="* Comparing branch orders across two periods"
-                                                height={360}
-                                            />
-                                            <ReportDivergingBarChartCard
-                                                data={{ items: growthBranches }}
-                                                title="Sales growth by branch"
-                                                metric="sales_growth_percentage"
-                                                getLabel={getBranchName}
-                                                positiveLabel="Growth"
-                                                negativeLabel="Decline"
-                                                footer="* Positive vs negative sales growth"
-                                                height={360}
-                                            />
+                                            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                                                <ReportGroupedBarChartCard
+                                                    data={{ items: growthBranches }}
+                                                    title="Orders: current vs previous period"
+                                                    getLabel={getBranchName}
+                                                    metricA="current_period_orders"
+                                                    metricB="previous_period_orders"
+                                                    metricALabel="Current Orders"
+                                                    metricBLabel="Previous Orders"
+                                                    footer="* Comparing branch orders across two periods"
+                                                    height={360}
+                                                />
+                                                <ReportDivergingBarChartCard
+                                                    data={{ items: growthBranches }}
+                                                    title="Sales growth by branch"
+                                                    metric="sales_growth_percentage"
+                                                    getLabel={getBranchName}
+                                                    positiveLabel="Growth"
+                                                    negativeLabel="Decline"
+                                                    footer="* Positive vs negative sales growth"
+                                                    height={360}
+                                                />
 
-                                        </div>
+                                            </div>
 
-                                        <div className=" gap-4">
+                                            <div className=" gap-4">
 
-                                            <BranchOverviewInsightsCard
-                                                comparisonBranches={comparisonBranches}
-                                                growthBranches={growthBranches}
-                                                getBranchName={getBranchName}
-                                                money={money}
-                                                pct={pct}
-                                                topSalesBranch={topSalesBranch}
-                                                topOrdersBranch={topOrdersBranch}
-                                                topAverageCheckBranch={topAverageCheckBranch}
-                                                bestGrowthBranch={bestGrowthBranch}
-                                                worstGrowthBranch={worstGrowthBranch}
-                                            />
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-                        </StatusHandler>
+                                                <BranchOverviewInsightsCard
+                                                    comparisonBranches={comparisonBranches}
+                                                    growthBranches={growthBranches}
+                                                    getBranchName={getBranchName}
+                                                    money={money}
+                                                    pct={pct}
+                                                    topSalesBranch={topSalesBranch}
+                                                    topOrdersBranch={topOrdersBranch}
+                                                    topAverageCheckBranch={topAverageCheckBranch}
+                                                    bestGrowthBranch={bestGrowthBranch}
+                                                    worstGrowthBranch={worstGrowthBranch}
+                                                />
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            </StatusHandler>
+                        </Card>
                     </div>
                 )}
             </div>
