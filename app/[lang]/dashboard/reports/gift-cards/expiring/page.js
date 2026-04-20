@@ -31,7 +31,7 @@ function GiftCardsExpiring() {
   const hasApplied = appliedFilters !== null;
   const endpoint = "/gift-cards/expiring";
   const appliedPageSize = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
-
+const [refetchKey, setRefetchKey] = useState(0);
   const { data, isLoading, isFetching, error, refetch } = useReportQuery({
     endpoint,
     filters: appliedFilters ?? {},
@@ -41,8 +41,10 @@ function GiftCardsExpiring() {
       page: currentPage + 1,
       page_size: appliedPageSize,
     },
+    refetchKey
   });
 
+  // const allItems = [];
   const allItems = data?.cards ?? [];
   const pageCount = Number(data?.total_pages ?? 1);
   const displayedItems = allItems;
@@ -297,17 +299,26 @@ const kpiSnapshotChartData = useMemo(() => {
     });
   }, [columns, visibleColumns, allItems, data]);
 
-  const isDirty = useMemo(() => {
-    if (appliedFilters === null) return true;
-    return !areFiltersEqual(draftFilters, appliedFilters);
-  }, [draftFilters, appliedFilters]);
-
-  const handleApply = (filtersToApply = draftFilters) => {
-    const next = normalizeFilters(filtersToApply);
-    setAppliedFilters(next);
-    setCurrentPage(0);
-  };
-
+  // const isDirty = useMemo(() => {
+  //   if (appliedFilters === null) return true;
+  //   return !areFiltersEqual(draftFilters, appliedFilters);
+  // }, [draftFilters, appliedFilters]);
+const isDirty = useMemo(() => {
+  if (appliedFilters === null) return true;
+  if (hasApplied && allItems.length === 0 && !error) return true;
+  return !areFiltersEqual(draftFilters, appliedFilters);
+}, [draftFilters, appliedFilters, hasApplied, allItems, error]);
+//   const handleApply = (filtersToApply = draftFilters) => {
+//     const next = normalizeFilters(filtersToApply);
+//     setAppliedFilters(next);
+//     setCurrentPage(0);
+//   };
+const handleApply = (filtersToApply = draftFilters) => {
+  const next = normalizeFilters(filtersToApply);
+  setAppliedFilters(next);
+  setCurrentPage(0);
+  setRefetchKey((k) => k + 1); 
+};
   const handleReset = () => {
     const empty = {
       dateFrom: "",
