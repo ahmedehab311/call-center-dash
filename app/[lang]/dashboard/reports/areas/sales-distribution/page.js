@@ -359,7 +359,6 @@ export default function AreaDistributionReport() {
                     <ApplyMessage message="Apply filters to load the areas sales distribution report." />
                 ) : (
                     <div className="w-full">
-                        <Card>
                             <StatusHandler
                                 refetch={refetch}
                                 isLoading={isLoading}
@@ -368,12 +367,12 @@ export default function AreaDistributionReport() {
                                 loadingMessage="Loading areas sales distribution report"
                                 errorMessage="Failed to load areas sales distribution report"
                             >
+                        <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={pagedItems}
                                 />
-                            </StatusHandler>
                             {hasData && (
                                 <PaginationAllItems
                                     currentItems={pagedItems}
@@ -384,6 +383,8 @@ export default function AreaDistributionReport() {
                                 />
                             )}
                         </Card>
+                            </StatusHandler>
+
                     </div>
                 )}
             </div>

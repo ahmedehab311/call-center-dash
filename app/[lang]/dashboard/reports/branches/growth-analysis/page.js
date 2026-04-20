@@ -475,8 +475,7 @@ function BranchGrowthReport() {
                     <ApplyMessage message="Apply filters to load the branches growth analysis report." />
                 ) : (
                     <div className="w-full">
-                        <Card>
-                            <StatusHandler
+                             <StatusHandler
                                 refetch={refetch}
                                 isLoading={isLoading}
                                 error={error}
@@ -484,12 +483,13 @@ function BranchGrowthReport() {
                                 loadingMessage="Loading branches growth analysis report"
                                 errorMessage="Failed to load branches growth analysis report"
                             >
+                        <Card>
+                       
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={pagedItems}
                                 />
-                            </StatusHandler>
                             {hasData && (
                                 <PaginationAllItems
                                     currentItems={pagedItems}
@@ -500,6 +500,8 @@ function BranchGrowthReport() {
                                 />
                             )}
                         </Card>
+                            </StatusHandler>
+
                     </div>
                 )}
             </div>

@@ -20,7 +20,7 @@ function FilterRepots({
   onReset = null,
   applyDisabled = false,
   resetDisabled = false,
-  exportConfig, maxLimit = 100,
+  exportConfig, maxLimit = 10,
 }) {
   const { theme, color } = useThemeColor();
   const { apiBaseUrl } = useSubdomin();

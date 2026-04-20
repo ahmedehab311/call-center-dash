@@ -388,7 +388,6 @@ function BranchComparisonReport() {
                     <ApplyMessage message="Apply filters to load the branches comparison report." />
                 ) : (
                     <div className="w-full">
-                        <Card>
                             <StatusHandler
                                 refetch={refetch}
                                 isLoading={isLoading}
@@ -397,12 +396,12 @@ function BranchComparisonReport() {
                                 loadingMessage="Loading branches comparison report"
                                 errorMessage="Failed to load branches comparison report"
                             >
+                        <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={pagedItems}
                                 />
-                            </StatusHandler>
                             {hasData && (
                                 <PaginationAllItems
                                     currentItems={pagedItems}
@@ -413,6 +412,8 @@ function BranchComparisonReport() {
                                 />
                             )}
                         </Card>
+                            </StatusHandler>
+
                     </div>
                 )}
             </div>

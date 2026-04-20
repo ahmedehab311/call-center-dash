@@ -294,7 +294,6 @@ function NewCustomersReport() {
                 ) : (
                     <div className="w-full">
 
-                        <Card>
                             <StatusHandler
                                 refetch={refetch}
                                 isLoading={isLoading}
@@ -303,12 +302,12 @@ function NewCustomersReport() {
                                 loadingMessage="Loading new customers report"
                                 errorMessage="Failed to load new customers report"
                             >
+                        <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={pagedItems}
                                 />
-                            </StatusHandler>
                             {hasData && (
                                 <PaginationAllItems
                                     currentItems={pagedItems}
@@ -319,6 +318,7 @@ function NewCustomersReport() {
                                 />
                             )}
                         </Card>
+                            </StatusHandler>
 
                     </div>
                 )}

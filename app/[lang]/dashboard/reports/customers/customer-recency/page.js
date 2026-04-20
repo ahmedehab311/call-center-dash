@@ -297,7 +297,6 @@ function CustomerRecencyReport() {
                 ) : (
                     <div className="w-full">
 
-                        <Card>
                             <StatusHandler
                                 refetch={refetch}
                                 isLoading={isLoading}
@@ -306,12 +305,12 @@ function CustomerRecencyReport() {
                                 loadingMessage="Loading customer recency report"
                                 errorMessage="Failed to load customer recency report"
                             >
+                        <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={pagedItems}
                                 />
-                            </StatusHandler>
                             {hasData && (
                                 <PaginationAllItems
                                     currentItems={pagedItems}
@@ -322,6 +321,7 @@ function CustomerRecencyReport() {
                                 />
                             )}
                         </Card>
+                            </StatusHandler>
 
                     </div>
                 )}

@@ -19,7 +19,7 @@ export default function ReportDonutCard({
   topN = 5,
   othersLabel = "Others",
   footer = null,
-  valueFormatter = (v) => v,
+  valueFormatter = (v) => Number(v ?? 0).toFixed(2),
 }) {
   const { theme: config, isRtl } = useThemeStore();
   const { theme: mode } = useTheme();

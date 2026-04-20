@@ -17,7 +17,7 @@ import ReportVerticalBarChartCard from "../components/reportVerticalBarChartCard
 import { Card } from "@/components/ui/card";
 
 function AgentsSummaryReport() {
-    const DEFAULT_FETCH_LIMIT = 100;
+    const DEFAULT_FETCH_LIMIT = 10;
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",

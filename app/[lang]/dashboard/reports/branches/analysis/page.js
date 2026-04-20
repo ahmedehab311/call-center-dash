@@ -15,7 +15,7 @@ import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import BranchInsightsCard from "../../components/branchInsightsCard";
 function BranchAnalysisReport() {
-    const DEFAULT_FETCH_LIMIT = 50;
+    const DEFAULT_FETCH_LIMIT = 10;
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -365,7 +365,6 @@ function BranchAnalysisReport() {
                     <ApplyMessage message="Apply filters to load the branches analysis report." />
                 ) : (
                     <div className="w-full">
-                        <Card>
                             <StatusHandler
                                 refetch={refetch}
                                 isLoading={isLoading}
@@ -374,12 +373,12 @@ function BranchAnalysisReport() {
                                 loadingMessage="Loading branch analysis report"
                                 errorMessage="Failed to load branch analysis report"
                             >
+                        <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={pagedItems}
                                 />
-                            </StatusHandler>
                             {hasData && (
                                 <PaginationAllItems
                                     currentItems={pagedItems}
@@ -390,6 +389,8 @@ function BranchAnalysisReport() {
                                 />
                             )}
                         </Card>
+                            </StatusHandler>
+
                     </div>
                 )}
             </div>

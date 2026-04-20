@@ -321,7 +321,6 @@ function TopCustomersReport() {
                     <ApplyMessage message="Apply filters to load the top customers report." />
                 ) : (
                     <div className="w-full">
-                        <Card>
                             <StatusHandler
                                 refetch={refetch}
                                 isLoading={isLoading}
@@ -330,12 +329,12 @@ function TopCustomersReport() {
                                 loadingMessage="Loading top customers report"
                                 errorMessage="Failed to load top customers report"
                             >
+                        <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={pagedItems}
                                 />
-                            </StatusHandler>
                             {hasData && (
                                 <PaginationAllItems
                                     currentItems={pagedItems}
@@ -346,6 +345,8 @@ function TopCustomersReport() {
                                 />
                             )}
                         </Card>
+                            </StatusHandler>
+
                     </div>
                 )}
             </div>

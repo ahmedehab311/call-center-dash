@@ -462,8 +462,7 @@ function BestSellingBranches() {
                     <ApplyMessage message="Apply filters to load the branches best-selling report." />
                 ) : (
                     <div className="w-full">
-                        <Card>
-                            <StatusHandler
+                          <StatusHandler
                                 refetch={refetch}
                                 isLoading={isLoading}
                                 error={error}
@@ -471,6 +470,8 @@ function BestSellingBranches() {
                                 loadingMessage="Loading branches best-selling report"
                                 errorMessage="Failed to load branches best-selling report"
                             >
+                        <Card>
+                          
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
@@ -500,7 +501,6 @@ function BestSellingBranches() {
                                         };
                                     })}
                                 />
-                            </StatusHandler>
                             {hasData && (
                                 <PaginationAllItems
                                     currentItems={pagedItems}
@@ -511,6 +511,8 @@ function BestSellingBranches() {
                                 />
                             )}
                         </Card>
+                            </StatusHandler>
+
                     </div>
                 )}
             </div>

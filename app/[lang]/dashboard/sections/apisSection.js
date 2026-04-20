@@ -147,18 +147,6 @@ export const fetchAllSections = async (
     throw error;
   }
 };
-// export const useSections = (token, apiBaseUrl, name, restaurantId, areaId) =>
-//   useQuery({
-//     queryKey: ["SectionList", name, apiBaseUrl, token, restaurantId, areaId],
-//     queryFn: () => fetchAllSections(token, apiBaseUrl, name, restaurantId, areaId, systemName),
-//     enabled: !!token && !!name && !!apiBaseUrl,
-//     cacheTime: 0,
-//     staleTime: 0,
-//     refetchOnMount: true,
-//     refetchOnWindowFocus: false,
-//     retry: false,
-//     refetchOnReconnect: true,
-//   });
 export const useSections = (
   token,
   apiBaseUrl,

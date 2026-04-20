@@ -14,7 +14,7 @@ import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 
 function OrderTypesReport() {
-    const DEFAULT_FETCH_LIMIT = 100;
+    const DEFAULT_FETCH_LIMIT = 10;
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -277,7 +277,6 @@ function OrderTypesReport() {
                     <ApplyMessage message="Apply filters to load the order type analysis report." />
                 ) : (
                     <div className="w-full">
-                        <Card>
                             <StatusHandler
                                 refetch={refetch}
                                 isLoading={isLoading}
@@ -286,12 +285,12 @@ function OrderTypesReport() {
                                 loadingMessage="Loading order type analysis report"
                                 errorMessage="Failed to load order type analysis report"
                             >
+                        <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={pagedItems}
                                 />
-                            </StatusHandler>
                             {hasData && (
                                 <PaginationAllItems
                                     currentItems={pagedItems}
@@ -302,6 +301,8 @@ function OrderTypesReport() {
                                 />
                             )}
                         </Card>
+                            </StatusHandler>
+
                     </div>
                 )}
             </div>

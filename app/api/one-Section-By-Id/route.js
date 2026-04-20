@@ -25,8 +25,6 @@
 
       const data = await response.json();
 
-      // console.log("data", data);
-      // console.log("transactions", data?.transactions);
       return new Response(JSON.stringify(data), {
         status: response.status,
         headers: {
