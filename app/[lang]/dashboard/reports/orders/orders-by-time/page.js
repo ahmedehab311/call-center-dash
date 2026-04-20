@@ -23,6 +23,7 @@ function OrdersByTime() {
   });
 
   const [appliedFilters, setAppliedFilters] = useState(null);
+  const [refetchKey, setRefetchKey] = useState(0);
 
   const hasApplied = appliedFilters !== null;
   const endpoint = "/order-sales/hourly";
@@ -32,6 +33,7 @@ function OrdersByTime() {
     filters: appliedFilters ?? {},
     enabled: hasApplied,
     limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+    refetchKey,
   });
 
   const allItems = data?.hourly_data ?? [];
@@ -105,12 +107,14 @@ function OrdersByTime() {
 
   const isDirty = useMemo(() => {
     if (appliedFilters === null) return true;
+    if (hasApplied && allItems.length === 0 && !error) return true;
     return !areFiltersEqual(draftFilters, appliedFilters);
-  }, [draftFilters, appliedFilters]);
+  }, [draftFilters, appliedFilters, hasApplied, allItems.length, error]);
 
   const handleApply = () => {
     const next = normalizeFilters(draftFilters);
     setAppliedFilters(next);
+    setRefetchKey((k) => k + 1);
   };
 
   const handleReset = () => {

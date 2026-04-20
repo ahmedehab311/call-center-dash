@@ -398,6 +398,7 @@ export default function OverViewOrders() {
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
+    const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
     const endpoint = "/order-sales/overview";
@@ -407,6 +408,7 @@ export default function OverViewOrders() {
         filters: appliedFilters ?? {},
         enabled: hasApplied,
         limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+        refetchKey,
     });
 
     const summary = data?.summary ?? {};
@@ -634,6 +636,7 @@ export default function OverViewOrders() {
     const handleApply = () => {
         const next = normalizeFilters(draftFilters);
         setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
     };
 
     const handleReset = () => {

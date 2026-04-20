@@ -23,6 +23,7 @@ function GiftCardsOverview() {
   });
 
   const [appliedFilters, setAppliedFilters] = useState(null);
+  const [refetchKey, setRefetchKey] = useState(0);
 
   const hasApplied = appliedFilters !== null;
   const endpoint = "/gift-cards/overview";
@@ -32,6 +33,7 @@ function GiftCardsOverview() {
     filters: appliedFilters ?? {},
     enabled: hasApplied,
     useLegacyPagination: false,
+    refetchKey,
   });
 
   const summary = data?.summary ?? {};
@@ -262,6 +264,7 @@ function GiftCardsOverview() {
   const handleApply = () => {
     const next = normalizeFilters(draftFilters);
     setAppliedFilters(next);
+    setRefetchKey((k) => k + 1);
   };
 
   const handleReset = () => {

@@ -9,7 +9,6 @@ import { formatNumber } from "../../components/reportStatsCard";
 import SummaryRadialCard from "../../components/summaryRadialCard";
 import SummaryDataCard from "../../components/summaryDataCard";
 import ApplyMessage from "../../components/applyMessage";
-import { Card } from "@/components/ui/card";
 
 function OrderSalesSummary() {
     const [draftFilters, setDraftFilters] = useState({
@@ -22,6 +21,7 @@ function OrderSalesSummary() {
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
+    const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
     const endpoint = "/order-sales/summary";
@@ -30,6 +30,7 @@ function OrderSalesSummary() {
         endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
+        refetchKey,
     });
 
     const money = (n) => {
@@ -48,6 +49,7 @@ function OrderSalesSummary() {
     const handleApply = () => {
         const next = normalizeFilters(draftFilters);
         setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
     };
 
     const handleReset = () => {
@@ -139,21 +141,21 @@ function OrderSalesSummary() {
 
             <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {showIntro ? (
-                   <ApplyMessage message="Apply filters to load the orders summary report." />
+                    <ApplyMessage message="Apply filters to load the orders summary report." />
                 ) : (
                     <div className="w-full">
-                        <Card>
-                            <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={false}
-                                loadingMessage="Loading orders summary report"
-                                errorMessage="Failed to load orders summary report"
-                            >
-                                <div />
-                            </StatusHandler>
-                        </Card>
+
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={false}
+                            loadingMessage="Loading orders summary report"
+                            errorMessage="Failed to load orders summary report"
+                        >
+                            <div />
+                        </StatusHandler>
+
                     </div>
                 )}
             </div>

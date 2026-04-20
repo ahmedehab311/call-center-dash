@@ -28,6 +28,7 @@ function BranchOverviewReport() {
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
+    const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
     const endpoint = "/branch-reports/overview";
@@ -36,6 +37,7 @@ function BranchOverviewReport() {
         endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
+        refetchKey,
     });
 
     const bestSelling = data?.best_selling ?? {};
@@ -256,6 +258,7 @@ function BranchOverviewReport() {
     const handleApply = () => {
         const next = normalizeFilters(draftFilters);
         setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
     };
 
     const handleReset = () => {

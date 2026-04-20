@@ -25,6 +25,7 @@ function CustomerOverviewReport() {
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
+    const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
     const endpoint = "/customer-reports/overview";
@@ -34,6 +35,7 @@ function CustomerOverviewReport() {
         filters: appliedFilters ?? {},
         enabled: hasApplied,
         limit: DEFAULT_FETCH_LIMIT,
+        refetchKey,
     });
 
     const topCustomers = data?.top_customers?.customers ?? [];
@@ -294,6 +296,7 @@ function CustomerOverviewReport() {
     const handleApply = () => {
         const next = normalizeFilters(draftFilters);
         setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
     };
 
     const handleReset = () => {

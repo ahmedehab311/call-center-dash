@@ -27,6 +27,7 @@ function GiftCardsRemainingBalance() {
 
   const [appliedFilters, setAppliedFilters] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const [refetchKey, setRefetchKey] = useState(0);
 
   const hasApplied = appliedFilters !== null;
   const endpoint = "/gift-cards/remaining-balance";
@@ -41,6 +42,7 @@ function GiftCardsRemainingBalance() {
       page: currentPage + 1,
       page_size: appliedPageSize,
     },
+    refetchKey,
   });
 
   const allItems = data?.cards ?? [];
@@ -370,12 +372,14 @@ const totalSnapshotScaledChartData = useMemo(() => {
 
   const isDirty = useMemo(() => {
     if (appliedFilters === null) return true;
+    if (hasApplied && allItems.length === 0 && !error) return true;
     return !areFiltersEqual(draftFilters, appliedFilters);
-  }, [draftFilters, appliedFilters]);
+  }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
   const handleApply = (filtersToApply = draftFilters) => {
     const next = normalizeFilters(filtersToApply);
     setAppliedFilters(next);
+    setRefetchKey((k) => k + 1);
     setCurrentPage(0);
   };
 

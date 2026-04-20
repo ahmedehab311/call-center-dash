@@ -23,6 +23,7 @@ export default function AreasOverviewReport() {
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
+    const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
     const endpoint = "/area-reports/overview";
@@ -32,6 +33,7 @@ export default function AreasOverviewReport() {
         filters: appliedFilters ?? {},
         enabled: hasApplied,
         limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+        refetchKey,
     });
 
     const bestSellingAreas = data?.best_selling?.areas ?? [];
@@ -59,6 +61,7 @@ export default function AreasOverviewReport() {
     const handleApply = () => {
         const next = normalizeFilters(draftFilters);
         setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
     };
 
     const handleReset = () => {

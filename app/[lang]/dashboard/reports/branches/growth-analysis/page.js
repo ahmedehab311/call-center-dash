@@ -33,6 +33,7 @@ function BranchGrowthReport() {
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [currentPage, setCurrentPage] = useState(0);
+    const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
     const pageSize = 10;
@@ -45,6 +46,7 @@ function BranchGrowthReport() {
         filters: appliedFilters ?? {},
         enabled: hasApplied,
         limit: appliedLimit,
+        refetchKey,
     });
 
     const allItems = data?.branches ?? [];
@@ -364,12 +366,14 @@ function BranchGrowthReport() {
 
     const isDirty = useMemo(() => {
         if (appliedFilters === null) return true;
+        if (hasApplied && allItems.length === 0 && !error) return true;
         return !areFiltersEqual(draftFilters, appliedFilters);
-    }, [draftFilters, appliedFilters]);
+    }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
     const handleApply = () => {
         const next = normalizeFilters(draftFilters);
         setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
         setCurrentPage(0);
     };
 

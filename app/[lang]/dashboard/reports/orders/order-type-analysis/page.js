@@ -27,6 +27,7 @@ function OrderTypesReport() {
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [currentPage, setCurrentPage] = useState(0);
+    const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
     const pageSize = 10;
@@ -37,6 +38,7 @@ function OrderTypesReport() {
         filters: appliedFilters ?? {},
         enabled: hasApplied,
         limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+        refetchKey,
     });
 
     const allItems = data?.order_types ?? [];
@@ -143,12 +145,14 @@ function OrderTypesReport() {
 
     const isDirty = useMemo(() => {
         if (appliedFilters === null) return true;
+        if (hasApplied && allItems.length === 0 && !error) return true;
         return !areFiltersEqual(draftFilters, appliedFilters);
-    }, [draftFilters, appliedFilters]);
+    }, [draftFilters, appliedFilters, hasApplied, allItems.length, error]);
 
     const handleApply = () => {
         const next = normalizeFilters(draftFilters);
         setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
         setCurrentPage(0);
     };
 
