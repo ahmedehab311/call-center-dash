@@ -17,10 +17,9 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Edit2, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import toast from "react-hot-toast";
-import { useSections, useOneSectionById } from "../sections/apisSection";
+import { useSections, useOneSectionById, useSectionsById } from "../sections/apisSection";
 import { useSession } from "@/provider/SessionContext";
 import StatusHandler from "@/lib/StatusHandler";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
@@ -38,6 +37,8 @@ import AddNavigationButton from "../../components/BaseTable/addNavigationButton"
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import dayjs from "dayjs";
 import PageSizeSelect from "./components/pageSizeSelect";
+import Select from "react-select";
+import GroupFilterSelect from "./components/groupFilterSelect";
 function GiftCards() {
   const [existingCardNumbers, setExistingCardNumbers] = useState([]);
   const addCardSchema = AddGiftCardSchema(existingCardNumbers);
@@ -98,6 +99,7 @@ function GiftCards() {
   const [debouncedSearchCardNumber, setDebouncedSearchCardNumber] = useState("");
   const [currentPage, setCurrentPage] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [selectedGroup, setSelectedGroup] = useState("");
   const handleItemsPerPageChange = (value) => {
     setCurrentPage(0);
     setItemsPerPage(value);
@@ -119,10 +121,44 @@ function GiftCards() {
       pageSize: itemsPerPage,
     }
   );
+  const {
+    data: Groups,
+    isLoading: lodaingFetchGroups,
+    error: errorFetchGroups,
+    refetch: refetchAllGroups,
+    isFetching: isFetchingGroups,
+  } = useSections(
+    token,
+    apiBaseUrl,
+    "gift-cards/groups",
+    undefined,
+    undefined,
 
+  );
+  const {
+    data: filteredCards,
+    isLoading: loadingFilteredCards,
+    isFetching: isFetchingFilteredCards,
+    error: errorFilteredCards,
+    refetch: refetchFilteredCards,
+  } = useSectionsById(
+    token,
+    apiBaseUrl,
+    "gift-cards",
+    "group_name",
+    selectedGroup,
+    {
+      page: currentPage + 1,
+      pageSize: itemsPerPage,
+    }
+  );
   const currentItems = Cards?.data
-   || [];
-  const pageCount = Number(Cards?.last_page || 1);
+    || [];
+  const hasGroupFilter = !!selectedGroup;
+  const filteredItems = filteredCards?.data || [];
+  const pageCount = hasGroupFilter
+    ? Number(filteredCards?.last_page || 1)
+    : Number(Cards?.last_page || 1);
   const [selectedCardId, setSelectedCardId] = useState(null);
 
   const {
@@ -547,13 +583,13 @@ function GiftCards() {
   };
   const hasSearch = !!debouncedSearchCardNumber;
 
+
   const searchedRows = searchedCard
     ? Array.isArray(searchedCard)
       ? searchedCard
       : [searchedCard]
     : [];
-
-  const rowsToRender = hasSearch ? searchedRows : currentItems;
+  const rowsToRender = hasSearch ? searchedRows : hasGroupFilter ? filteredItems : currentItems;
 
   const addCardProps = {
     openCreateCard,
@@ -712,6 +748,7 @@ function GiftCards() {
                 <X className="w-4 h-4" />
               </button>
             )}
+
           </div>
         </div>
 
@@ -720,6 +757,19 @@ function GiftCards() {
             value={itemsPerPage}
             onChange={handleItemsPerPageChange}
             isDisabled={lodaingFetchCards || isFetchingCards}
+          />
+          <GroupFilterSelect
+            groups={Groups}
+            selectedGroup={selectedGroup}
+            setSelectedGroup={(value) => {
+              setSelectedGroup(value);
+              setCurrentPage(0);
+            }}
+            isLoading={lodaingFetchGroups || lodaingFetchCards}
+            onClear={() => {
+              setSelectedGroup("");
+              setCurrentPage(0);
+            }}
           />
           <Button
             variant="outline"
@@ -761,14 +811,14 @@ function GiftCards() {
       </div >
       <CardTable className="px-2 pt-2">
         <StatusHandler
-          refetch={hasSearch ? refetchSearchCard : refetchAllCards}
+          refetch={hasSearch ? refetchSearchCard : hasGroupFilter ? refetchFilteredCards : refetchAllCards}
           isOnline={isOnline}
-          isLoading={hasSearch ? (loadingSearchCard || isFetchingSearchCard) : lodaingFetchCards}
-          error={hasSearch ? errorSearchCard : errorFetchCards}
-          isEmpty={rowsToRender?.length === 0}
-          emptyMessage={hasSearch ? `No card found` : `No gift Cards found`}
-          loadingMessage={hasSearch ? `Searching card...` : `Loading gift Cards`}
-          errorMessage={hasSearch ? `Error searching card` : `Error loading gift Cards`}
+          isLoading={hasSearch ? (loadingSearchCard || isFetchingSearchCard) : hasGroupFilter ? (loadingFilteredCards || isFetchingFilteredCards) : (lodaingFetchCards || isFetchingCards)}
+          error={hasSearch ? errorSearchCard : hasGroupFilter ? errorFilteredCards : errorFetchCards}
+          isEmpty={!(hasSearch ? (loadingSearchCard || isFetchingSearchCard) : hasGroupFilter ? (loadingFilteredCards || isFetchingFilteredCards) : (lodaingFetchCards || isFetchingCards)) && rowsToRender?.length === 0}
+          emptyMessage={hasSearch ? `No card found` : hasGroupFilter ? `No cards found for this group` : `No gift Cards found`}
+          loadingMessage={hasSearch ? `Searching card...` : hasGroupFilter ? `Loading filtered cards...` : `Loading gift Cards...`}
+          errorMessage={hasSearch ? `Error searching card` : hasGroupFilter ? `Error loading filtered cards` : `Error loading gift Cards`}
         >
           <TableCard
             columns={columns}

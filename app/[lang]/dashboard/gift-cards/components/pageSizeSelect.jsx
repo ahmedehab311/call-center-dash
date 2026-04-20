@@ -12,7 +12,6 @@ const pageSizeOptions = [
 export default function PageSizeSelect({
   value = 10,
   onChange,
-  styles,
   placeholder = "Items per page",
   isDisabled = false,
 }) {

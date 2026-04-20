@@ -191,12 +191,12 @@ export const useSections = (
 };
 
 
-export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => {
+export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id, page, pageSize) => {
   const systemName = Cookies.get("system_name");
   try {
     const cleanApiBaseUrl = apiBaseUrl.replace(/\/[^/]+(?=\/api)/, "");
     const res = await fetch(
-      `/api/sections-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&idName=${idName}&id=${id}&systemName=${systemName}`, {
+      `/api/sections-By-Id?apiBaseUrl=${cleanApiBaseUrl}&token=${token}&name=${name}&idName=${idName}&id=${id}&systemName=${systemName}&page=${page}&page_size=${pageSize}`, {
       cache: "no-store",
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate",
@@ -219,20 +219,59 @@ export const fetchSectionsById = async (token, apiBaseUrl, name, idName, id) => 
   }
 };
 
-export const useSectionsById = (token, apiBaseUrl, name, idName, id) =>
-  useQuery({
-    queryKey: ["SectionListById", name, id, idName, id],
-    queryFn: () => fetchSectionsById(token, apiBaseUrl, name, idName, id),
-    enabled: !!token && !!name,
-    cacheTime: 0,
+// export const useSectionsById = (token, apiBaseUrl, name, idName, id) =>
+//   useQuery({
+//     queryKey: ["SectionListById", name, idName, id],
+//     queryFn: () => fetchSectionsById(token, apiBaseUrl, name, idName, id),
+//     enabled: !!token && !!name && !!id,
+//     cacheTime: 0,
+//     staleTime: 0,
+//     refetchOnMount: true,
+//     refetchOnWindowFocus: false,
+//     retry: false,
+//     refetchOnReconnect: true,
+//   });
+
+export const useSectionsById = (
+  token,
+  apiBaseUrl,
+  name,
+  idName,
+  id,
+  options = {}
+) => {
+  const { page, pageSize } = options;
+
+  return useQuery({
+    queryKey: [
+      "SectionListById",
+      token,
+      apiBaseUrl,
+      name,
+      idName,
+      id,
+      page,
+      pageSize,
+    ],
+    queryFn: () =>
+      fetchSectionsById(
+        token,
+        apiBaseUrl,
+        name,
+        idName,
+        id,
+        page,
+        pageSize
+      ),
+    enabled: !!token && !!apiBaseUrl && !!name && !!id,
+    gcTime: 0,
     staleTime: 0,
     refetchOnMount: true,
     refetchOnWindowFocus: false,
     retry: false,
     refetchOnReconnect: true,
   });
-
-
+};
 
 // export const fetchOneSectionById = async (token, apiBaseUrl, name, id) => {
 //   try {
