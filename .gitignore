@@ -15,7 +15,7 @@
 
 # production
 /build
-
+dev-notes.md
 # misc
 .DS_Store
 *.pem
