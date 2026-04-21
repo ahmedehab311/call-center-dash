@@ -71,7 +71,7 @@ function GiftCardsUsage() {
 
   const columns = useMemo(
     () => [
-     
+
       {
         key: "card_group",
         label: "Card Group",
@@ -118,7 +118,7 @@ function GiftCardsUsage() {
 
   const visibleColumns = useMemo(
     () => ({
-     
+
       card_group: true,
       card_count: true,
       total_issued: true,
@@ -137,7 +137,7 @@ function GiftCardsUsage() {
     const totalCards = Number(data?.total_cards ?? 0);
     const totalGroups = Number(data?.total_results ?? 0);
 
- 
+
 
     return [
       {
@@ -176,8 +176,8 @@ function GiftCardsUsage() {
         label: "Overall usage",
         value: `${overallUsagePercentage.toFixed(2)}%`,
       },
-     
-    
+
+
     ];
   }, [data]);
 
@@ -217,39 +217,39 @@ function GiftCardsUsage() {
     setCurrentPage(0);
   };
 
-const usageValueOverviewChartData = useMemo(() => {
-  return [
-    {
-      label: "Issued Value",
-      value: Number(data?.grand_total_issued ?? 0),
-    },
-    {
-      label: "Total Spent",
-      value: Number(data?.grand_total_spent ?? 0),
-    },
-    {
-      label: "Remaining Balance",
-      value: Number(data?.grand_total_remaining ?? 0),
-    },
-  ];
-}, [data]);
+  const usageValueOverviewChartData = useMemo(() => {
+    return [
+      {
+        label: "Issued Value",
+        value: Number(data?.grand_total_issued ?? 0),
+      },
+      {
+        label: "Total Spent",
+        value: Number(data?.grand_total_spent ?? 0),
+      },
+      {
+        label: "Remaining Balance",
+        value: Number(data?.grand_total_remaining ?? 0),
+      },
+    ];
+  }, [data]);
 
-const usageSummaryChartData = useMemo(() => {
-  return [
-    {
-      label: "Card Groups",
-      value: Number(data?.total_results ?? 0),
-    },
-    {
-      label: "Total Cards",
-      value: Number(data?.total_cards ?? 0),
-    },
-    {
-      label: "Overall Usage %",
-      value: Number(data?.overall_usage_percentage ?? 0),
-    },
-  ];
-}, [data]);
+  const usageSummaryChartData = useMemo(() => {
+    return [
+      {
+        label: "Card Groups",
+        value: Number(data?.total_results ?? 0),
+      },
+      {
+        label: "Total Cards",
+        value: Number(data?.total_cards ?? 0),
+      },
+      {
+        label: "Overall Usage %",
+        value: Number(data?.overall_usage_percentage ?? 0),
+      },
+    ];
+  }, [data]);
 
   const isInitialLoading = isLoading && !data;
   const hasData = hasApplied && !error && allItems.length > 0;
@@ -278,7 +278,7 @@ const usageSummaryChartData = useMemo(() => {
         <>
           <ReportKpiRow tiles={tiles} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+          {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
   <ReportHorizontalBarChartCard
     data={{ items: usageValueOverviewChartData }}
     title="Usage Value Overview"
@@ -294,7 +294,7 @@ const usageSummaryChartData = useMemo(() => {
     labelKey="label"
     height={320}
   />
-</div>
+</div> */}
         </>
       )}
 
@@ -303,32 +303,32 @@ const usageSummaryChartData = useMemo(() => {
           <ApplyMessage message="Apply filters to load the gift cards usage report." />
         ) : (
           <div className="w-full">
-              <StatusHandler
-                refetch={refetch}
-                isLoading={isInitialLoading}
-                error={error}
-                isEmpty={!isInitialLoading && !error && allItems.length === 0}
-                loadingMessage="Loading gift cards usage report"
-                errorMessage="Failed to load gift cards usage report"
-              >
-            <Card>
+            <StatusHandler
+              refetch={refetch}
+              isLoading={isInitialLoading}
+              error={error}
+              isEmpty={!isInitialLoading && !error && allItems.length === 0}
+              loadingMessage="Loading gift cards usage report"
+              errorMessage="Failed to load gift cards usage report"
+            >
+              <Card>
                 <TableCard
                   columns={columns}
                   visibleColumns={visibleColumns}
                   currentItems={displayedItems}
                   isFetching={isFetching}
                 />
-              {hasData && (
-                <PaginationAllItems
-                  currentItems={displayedItems}
-                  currentPage={currentPage}
-                  setCurrentPage={setCurrentPage}
-                  pageCount={pageCount}
-                  isLoading={isFetching}
+                {hasData && (
+                  <PaginationAllItems
+                    currentItems={displayedItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isFetching}
                   />
                 )}
-            </Card>
-                </StatusHandler>
+              </Card>
+            </StatusHandler>
           </div>
         )}
       </div>

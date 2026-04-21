@@ -348,7 +348,7 @@ const isInitialLoading = isLoading && !data;
   <>
     <ReportKpiRow tiles={tiles} />
 
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+    {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
   <ReportHorizontalBarChartCard
     data={{ items: valueOverviewChartData }}
     title="Value Overview"
@@ -364,7 +364,7 @@ const isInitialLoading = isLoading && !data;
     labelKey="label"
     height={320}
   />
-</div>
+</div> */}
   </>
 )}
 

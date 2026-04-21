@@ -302,7 +302,7 @@ function GiftCardsOverview() {
         onApply={handleApply}
         onReset={handleReset}
         applyDisabled={!isDirty}
-        enabledFilters={["date", "restaurant", "area", "branch", "limit"]}
+        enabledFilters={["date", "restaurant", "area", "branch"]}
       />
 
       {hasData && <ReportKpiRow tiles={topTiles} />}

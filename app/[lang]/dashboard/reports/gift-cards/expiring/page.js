@@ -359,7 +359,7 @@ const handleApply = (filtersToApply = draftFilters) => {
       {hasData && (
         <>
           <ReportKpiRow tiles={tiles} />
-
+{/* 
 <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
   <ReportHorizontalBarChartCard
     data={{ items: expiryStatusPercentData }}
@@ -379,17 +379,8 @@ const handleApply = (filtersToApply = draftFilters) => {
   height={320}
   footer="* Bars are scaled for visual comparison"
 />
-  {/* <ReportDonutCard
-    data={{ items: expiryStatusChartData }}
-    title="Cards by Expiry Status"
-    metric="count"
-    labelKey="status"
-    height={320}
-    valueFormatter={(value) =>
-      Number(value ?? 0).toLocaleString("en-US")
-    }
-  /> */}
-</div>
+
+</div> */}
         </>
       )}
 

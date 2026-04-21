@@ -14,8 +14,9 @@ import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
+import { useServerPagination } from "../../hooks/useServerPagination";
 function BestSellingItems() {
-    const DEFAULT_FETCH_LIMIT = 100;
+    const DEFAULT_FETCH_LIMIT = 10;
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -27,7 +28,7 @@ function BestSellingItems() {
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
+    // const [currentPage, setCurrentPage] = useState(0);
     const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
@@ -39,26 +40,19 @@ function BestSellingItems() {
 
     const appliedLimit = Number(appliedFilters?.limit) || fetchLimit;
 
-    const { data, isLoading, error, refetch } = useReportQuery({
-        endpoint,
-        filters: appliedFilters ?? {},
-        enabled: hasApplied,
-        limit: appliedLimit,
+
+    const { data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
+        endpoint: endpoint,
+        appliedFilters,
+        hasApplied,
         refetchKey,
+        pageSize: 10,
+        itemsKey: "items",
     });
+    const allItems = items;
 
-    const allItems = data?.items ?? [];
     const totalCount = Number(data?.total_count ?? allItems.length);
-    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return allItems.slice(start, start + pageSize);
-    }, [allItems, currentPage, pageSize]);
-
-    useEffect(() => {
-        if (currentPage > pageCount - 1) setCurrentPage(0);
-    }, [pageCount, currentPage]);
+ 
     const money = (n) => {
         const x = Number(n ?? 0);
         return `${x.toLocaleString("en-US")} EGP`;
@@ -127,6 +121,7 @@ function BestSellingItems() {
         ],
         [data]
     );
+
     const visibleColumns = useMemo(
         () => ({
             item_rank: true,
@@ -235,6 +230,7 @@ function BestSellingItems() {
             ctx: { data },
         });
     }, [columns, visibleColumns, allItems, data]);
+
     const isDirty = useMemo(() => {
         if (appliedFilters === null) return true;
         if (hasApplied && allItems.length === 0 && !error) return true;
@@ -285,15 +281,13 @@ function BestSellingItems() {
                 applyDisabled={!isDirty}
                 resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
-                enabledFilters={["date", "restaurant", "area", "branch"]}
+                enabledFilters={["date", "restaurant", "area", "branch", "limit"]}
                 maxLimit={DEFAULT_FETCH_LIMIT}
             />
-
 
             {hasData && (
                 <>
                     <ReportKpiRow tiles={tiles} />
-
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
                         <ReportHorizontalBarChartCard
                             data={{ items: top10BySold }}
@@ -316,31 +310,32 @@ function BestSellingItems() {
                     <ApplyMessage message="Apply filters to load the best-selling items report." />
                 ) : (
                     <div className="w-full">
-                        <Card>
-                            <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && allItems.length === 0}
-                                loadingMessage="Loading best-selling items report"
-                                errorMessage="Failed to load best-selling items report"
-                            >
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading best-selling items report"
+                            errorMessage="Failed to load best-selling items report"
+                        >
+                            <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems}
+                                    currentItems={allItems}
+                                        isFetching={isFetching}
                                 />
-                            </StatusHandler>
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={pagedItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isLoading}
-                                />
-                            )}
-                        </Card>
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={allItems}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </StatusHandler>
                     </div>
                 )}
             </div>
