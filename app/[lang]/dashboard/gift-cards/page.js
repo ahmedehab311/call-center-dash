@@ -595,6 +595,7 @@ function GiftCards() {
     loadingAddGiftCardsBatch,
     lodaingFetchCards,
   };
+console.log("Cards",Cards);
 
   return (
     <>
@@ -734,24 +735,6 @@ function GiftCards() {
 
 
         </div>
-        {/* <PageSizeSelect
-            value={itemsPerPage}
-            onChange={handleItemsPerPageChange}
-            isDisabled={lodaingFetchCards || isFetchingCards}
-          />
-          <GroupFilterSelect
-            groups={Groups}
-            selectedGroup={selectedGroup}
-            setSelectedGroup={(value) => {
-              setSelectedGroup(value);
-              setCurrentPage(0);
-            }}
-            isLoading={lodaingFetchGroups || lodaingFetchCards}
-            onClear={() => {
-              setSelectedGroup("");
-              setCurrentPage(0);
-            }}
-          /> */}
         <CardsFilterBar
           itemsPerPage={itemsPerPage}
           handleItemsPerPageChange={handleItemsPerPageChange}
@@ -795,12 +778,18 @@ function GiftCards() {
           loadingMessage={hasSearch ? `Searching card` : hasGroupFilter ? `Loading filtered cards` : `Loading gift Cards`}
           errorMessage={hasSearch ? `Error searching card` : hasGroupFilter ? `Error loading filtered cards` : `Error loading gift Cards`}
         >
+      
           <TableCard
             columns={columns}
             visibleColumns={visibleColumns}
             currentItems={rowsToRender}
             isFetching={!hasSearch && isFetchingCards}
           />
+              {!hasSearch && Cards?.total > 0 && (
+            <p className="text-sm text-left px-2 py-1">
+              Showing {Cards?.from} to {Cards?.to} of {Cards?.total} results
+            </p>
+          )}
           {!hasSearch && (
             <PaginationAllItems
               currentItems={currentItems}
