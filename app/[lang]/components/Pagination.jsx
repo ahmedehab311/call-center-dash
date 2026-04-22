@@ -6,6 +6,8 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
+   PaginationFirst,
+  PaginationLast,
 } from "@/components/ui/pagination";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 
@@ -107,6 +109,7 @@ function PaginationAllItems({
   currentItems,
   currentPage,
   setCurrentPage,
+   showFirstLast = false,
 }) {
   const isOnline = useOnlineStatus();
 
@@ -151,6 +154,19 @@ function PaginationAllItems({
       {pageCount > 1 && isOnline && (
         <Pagination>
           <PaginationContent className="my-2">
+             {showFirstLast && (
+              <PaginationItem>
+                <PaginationFirst
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isLoading) return;
+                    setCurrentPage(0);
+                  }}
+                  className={currentPage === 0 ? "pointer-events-none opacity-50" : ""}
+                />
+              </PaginationItem>
+            )}
             <PaginationItem>
               <PaginationPrevious
                 href="#"
@@ -159,6 +175,7 @@ function PaginationAllItems({
                   if (isLoading) return;
                   setCurrentPage((prev) => Math.max(prev - 1, 0));
                 }}
+                className={currentPage === 0 ? "pointer-events-none opacity-50" : ""}
               />
             </PaginationItem>
 
@@ -190,8 +207,22 @@ function PaginationAllItems({
                   if (isLoading) return;
                   setCurrentPage((prev) => Math.min(prev + 1, pageCount - 1));
                 }}
+                 className={currentPage === pageCount - 1 ? "pointer-events-none opacity-50" : ""}
               />
             </PaginationItem>
+             {showFirstLast && (
+              <PaginationItem>
+                <PaginationLast
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isLoading) return;
+                    setCurrentPage(pageCount - 1);
+                  }}
+                  className={currentPage === pageCount - 1 ? "pointer-events-none opacity-50" : ""}
+                />
+              </PaginationItem>
+            )}
           </PaginationContent>
         </Pagination>
       )}

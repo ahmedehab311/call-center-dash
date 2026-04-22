@@ -20,97 +20,97 @@ function TableCard({
   ).length;
 
   return (
-    // <Card >
-    //   <Table>
-    //     <TableHeader className="bg-gray-200 dark:bg-gray-900">
-    //       <TableRow>
-    //         {columns.map(
-    //           (col) =>
-    //             visibleColumns[col.key] && (
-    //               <TableHead
-    //                 key={col.key}
-    //                 className={col.center ? "text-center" : ""}
-    //               >
-    //                 {col.label}
-    //               </TableHead>
-    //             )
-    //         )}
-    //       </TableRow>
-    //     </TableHeader>
+    <Card >
+      <Table>
+        <TableHeader className="bg-gray-200 dark:bg-gray-900">
+          <TableRow>
+            {columns.map(
+              (col) =>
+                visibleColumns[col.key] && (
+                  <TableHead
+                    key={col.key}
+                    className={col.center ? "text-center" : ""}
+                  >
+                    {col.label}
+                  </TableHead>
+                )
+            )}
+          </TableRow>
+        </TableHeader>
 
-    //     <TableBody>
-    //       {isFetching ? (
-    //         <TableRow>
-    //           <TableCell colSpan={visibleColsCount} className="p-0">
-    //             <div className="w-full py-10 flex items-center justify-center text-center">
-    //               Loading table data...
-    //             </div>
-    //           </TableCell>
-    //         </TableRow>
-    //       ) : (
-    //         currentItems.map((row, rowIndex) => (
-    //           <TableRow key={row.id || row.item_id || row.rank || rowIndex}>
-    //             {columns.map(
-    //               (col) =>
-    //                 visibleColumns[col.key] && (
-    //                   <TableCell
-    //                     key={col.key}
-    //                     className={col.center ? "" : ""}
-    //                   >
-    //                     {col.render(row)}
-    //                   </TableCell>
-    //                 )
-    //             )}
-    //           </TableRow>
-    //         ))
-    //       )}
-    //     </TableBody>
-    //   </Table>
-    // </Card>
-    <Card>
-      <div className="relative">
-        {isFetching && (
-          <div className="absolute inset-0 bg-white/60 dark:bg-black/40 z-10 flex items-center justify-center rounded">
-            <span className="text-sm text-muted-foreground animate-pulse">
-              Loading...
-            </span>
-          </div>
-        )}
-
-        <Table>
-          <TableHeader className="bg-gray-200 dark:bg-gray-900">
+        <TableBody>
+          {isFetching ? (
             <TableRow>
-              {columns.map(
-                (col) =>
-                  visibleColumns[col.key] && (
-                    <TableHead
-                      key={col.key}
-                      className={col.center ? "text-center" : ""}
-                    >
-                      {col.label}
-                    </TableHead>
-                  )
-              )}
+              <TableCell colSpan={visibleColsCount} className="p-0">
+                <div className="w-full py-10 flex items-center justify-center text-center">
+                  Loading table data...
+                </div>
+              </TableCell>
             </TableRow>
-          </TableHeader>
-
-          <TableBody>
-            {currentItems.map((row, rowIndex) => (
+          ) : (
+            currentItems.map((row, rowIndex) => (
               <TableRow key={row.id || row.item_id || row.rank || rowIndex}>
                 {columns.map(
                   (col) =>
                     visibleColumns[col.key] && (
-                      <TableCell key={col.key} className={col.center ? "" : ""}>
+                      <TableCell
+                        key={col.key}
+                        className={col.center ? "" : ""}
+                      >
                         {col.render(row)}
                       </TableCell>
                     )
                 )}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+            ))
+          )}
+        </TableBody>
+      </Table>
     </Card>
+    // <Card>
+    //   <div className="relative">
+    //     {isFetching && (
+    //       <div className="absolute inset-0 bg-white/60 dark:bg-black/40 z-10 flex items-center justify-center rounded">
+    //         <span className="text-sm text-muted-foreground animate-pulse">
+    //           Loading...
+    //         </span>
+    //       </div>
+    //     )}
+
+    //     <Table>
+    //       <TableHeader className="bg-gray-200 dark:bg-gray-900">
+    //         <TableRow>
+    //           {columns.map(
+    //             (col) =>
+    //               visibleColumns[col.key] && (
+    //                 <TableHead
+    //                   key={col.key}
+    //                   className={col.center ? "text-center" : ""}
+    //                 >
+    //                   {col.label}
+    //                 </TableHead>
+    //               )
+    //           )}
+    //         </TableRow>
+    //       </TableHeader>
+
+    //       <TableBody>
+    //         {currentItems.map((row, rowIndex) => (
+    //           <TableRow key={row.id || row.item_id || row.rank || rowIndex}>
+    //             {columns.map(
+    //               (col) =>
+    //                 visibleColumns[col.key] && (
+    //                   <TableCell key={col.key} className={col.center ? "" : ""}>
+    //                     {col.render(row)}
+    //                   </TableCell>
+    //                 )
+    //             )}
+    //           </TableRow>
+    //         ))}
+    //       </TableBody>
+    //     </Table>
+    //   </div>
+    // </Card>
   );
 }
 export default TableCard

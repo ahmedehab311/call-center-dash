@@ -36,17 +36,29 @@ import AddCardDialog from "../../components/giftCards/dialogs/AddCardDialog";
 import AddNavigationButton from "../../components/BaseTable/addNavigationButton";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import dayjs from "dayjs";
-import PageSizeSelect from "./components/pageSizeSelect";
-import Select from "react-select";
-import GroupFilterSelect from "./components/groupFilterSelect";
+import { CardsFilterBar } from "./components/cardsFilterBar";
 function GiftCards() {
+  const router = useRouter();
   const [existingCardNumbers, setExistingCardNumbers] = useState([]);
   const addCardSchema = AddGiftCardSchema(existingCardNumbers);
-  const router = useRouter();
+  const { token } = useAuth();
+  const { apiBaseUrl } = useSubdomin();
+  const isOnline = useOnlineStatus();
+  const {
+    data: Groups,
+    isLoading: lodaingFetchGroups,
+    refetch: refetchGroups,
+  } = useSections(
+    token,
+    apiBaseUrl,
+    "gift-cards/groups",
+    undefined,
+    undefined,
 
+  );
   const getTodayCardGroup = () => {
-    const today = new Date();
-    return `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
+    const nextNumber = (Groups?.length ?? 0) + 1;
+    return `dashboard-${nextNumber}`;
   };
 
   const getTomorrowStart = () => {
@@ -87,19 +99,16 @@ function GiftCards() {
     },
   });
 
-  const { token } = useAuth();
-  const { apiBaseUrl } = useSubdomin();
-  const isOnline = useOnlineStatus();
+
   const { handleInvalidToken } = useSession();
   const [wasOffline, setWasOffline] = useState(false);
-  const searchInputRef = useRef(null);
-  const searchTimerRef = useRef(null);
   const [searchCardNumber, setSearchCardNumber] = useState("");
-  const [searchedCardId, setSearchedCardId] = useState(null);
   const [debouncedSearchCardNumber, setDebouncedSearchCardNumber] = useState("");
   const [currentPage, setCurrentPage] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [selectedGroup, setSelectedGroup] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState("all");
+  const [selectedSpent, setSelectedSpent] = useState("all");
   const handleItemsPerPageChange = (value) => {
     setCurrentPage(0);
     setItemsPerPage(value);
@@ -121,20 +130,7 @@ function GiftCards() {
       pageSize: itemsPerPage,
     }
   );
-  const {
-    data: Groups,
-    isLoading: lodaingFetchGroups,
-    error: errorFetchGroups,
-    refetch: refetchAllGroups,
-    isFetching: isFetchingGroups,
-  } = useSections(
-    token,
-    apiBaseUrl,
-    "gift-cards/groups",
-    undefined,
-    undefined,
 
-  );
   const {
     data: filteredCards,
     isLoading: loadingFilteredCards,
@@ -296,7 +292,7 @@ function GiftCards() {
                 </button>
               </DialogTrigger>
 
-              <DialogContent hiddenCloseIcon={true} size="4xl">
+              <DialogContent hiddenCloseIcon={true} size="5xl">
                 <DialogHeader className="flex items-center justify-between mb-3">
                   <DialogTitle className="text-important">
                     Transactions
@@ -363,31 +359,6 @@ function GiftCards() {
   }, [cardCodeValue, setValueAddGift]);
 
 
-  useEffect(() => {
-    if (searchTimerRef.current) {
-      clearTimeout(searchTimerRef.current);
-    }
-
-    if (!searchCardNumber.trim()) {
-      setDebouncedSearchCardNumber("");
-      return;
-    }
-
-    searchTimerRef.current = setTimeout(() => {
-      setDebouncedSearchCardNumber(searchCardNumber.trim());
-
-      requestAnimationFrame(() => {
-        searchInputRef.current?.focus();
-        searchInputRef.current?.select();
-      });
-    }, 400);
-
-    return () => {
-      if (searchTimerRef.current) {
-        clearTimeout(searchTimerRef.current);
-      }
-    };
-  }, [searchCardNumber]);
 
   useEffect(() => {
     if (openCreateCard) {
@@ -452,7 +423,7 @@ function GiftCards() {
   };
 
   const generateDigitsNumber = () => {
-    const number = Math.floor(100000 + Math.random() * 900000);
+    const number = Math.floor(1000000000 + Math.random() * 9000000000);
     const code = number.toString();
 
     if (existingCardNumbers.includes(code)) {
@@ -467,7 +438,6 @@ function GiftCards() {
   const handleAddGiftCard = async (data) => {
     setLoadingAddGiftCard(true)
     try {
-      console.log("Form data:", data);
       const formatDate = (value) => {
         if (!value) return "";
 
@@ -494,16 +464,18 @@ function GiftCards() {
 
       const cleaned = {
         card_number: data.cardCode,
-        amount: amount,
+        coins: amount,
         card_group: data.cardsGroup,
         expired_at: formatDate(data.expiredAt),
       };
+
       const res = await addCard(token, apiBaseUrl, cleaned);
       refetchAllCards()
       toast.success(`${res?.data?.messages[0]}` || "Added Successfully!");
       setCardCodeValue('')
       setOpenCreateCard(false);
       // reset();
+      refetchGroups()
       reset({
         cardCode: "",
         cardsbalance: "",
@@ -549,7 +521,7 @@ function GiftCards() {
 
       const cleaned = {
         count: data.count,
-        amount: amount,
+        coins: amount,
         card_group: data.cardsGroup,
         expired_at: formatDate(data.expiredAt),
       };
@@ -558,6 +530,7 @@ function GiftCards() {
       toast.success(`${res?.data?.messages[0]}` || "Edit Successfully!");
       setOpenCreateCardsBatch(false);
       resetAddGiftBatch();
+      refetchGroups()
       // expiredAt "2025-12-18 13:30:00"
     }
     catch (error) {
@@ -578,9 +551,7 @@ function GiftCards() {
     setSearchCardNumber(value);
   };
 
-  const handleSearchFocus = () => {
-    searchInputRef.current?.select();
-  };
+
   const hasSearch = !!debouncedSearchCardNumber;
 
 
@@ -590,6 +561,7 @@ function GiftCards() {
       : [searchedCard]
     : [];
   const rowsToRender = hasSearch ? searchedRows : hasGroupFilter ? filteredItems : currentItems;
+
 
   const addCardProps = {
     openCreateCard,
@@ -626,134 +598,143 @@ function GiftCards() {
 
   return (
     <>
-      <div className="flex justify-between mb-2 items-center">
-        <div className="flex gap-2 items-center">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button className="flex gap-1 items-center capitalize border border-primary hover:text-black dark:hover:text-white" variant="outline" color="orange" disabled={lodaingFetchCards}  >
-                <img
-                  src="https://img.icons8.com/color/48/microsoft-excel-2019--v1.png"
-                  alt="Excel"
-                  className="w-6 h-6"
+      <div className="flex flex-col gap-2 mb-2">
+        <div className="flex justify-between mb-2 items-center">
+          <div className="flex gap-2 items-center">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="flex gap-1 items-center capitalize border border-primary hover:text-black dark:hover:text-white" variant="outline" color="orange" disabled={lodaingFetchCards}  >
+                  <img
+                    src="https://img.icons8.com/color/48/microsoft-excel-2019--v1.png"
+                    alt="Excel"
+                    className="w-6 h-6"
 
-                />  import</Button>
+                  />  import</Button>
 
-            </DialogTrigger>
-            <DialogContent size="lg">
-              <DialogHeader>
-                <DialogTitle>Import Excel File</DialogTitle>
-                <DialogDescription >
-                  Drag & drop your Excel file here, or click to browse.
-                </DialogDescription>
-              </DialogHeader>
-              <div
-                className="border-2 border-dashed border-default-300 rounded-lg p-10 text-center cursor-pointer hover:border-blue-500 transition"
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={handleDrop}
-                onClick={() => document.getElementById("excelInput").click()}
-              >
-                <Upload className="mx-auto mb-3 h-8 w-8 text-default-500" />
-                <p className="text-sm text-default-600 text-important">
-                  Drop your file here or <span className="text-blue-600 underline ">browse</span>
-                </p>
-                <Input
-                  id="excelInput"
-                  type="file"
-                  accept=".xlsx,.xls"
-                  className="hidden"
-                  onChange={handleFileChange}
-                  ref={inputRef}
-                />
-              </div>
-              {file && (
+              </DialogTrigger>
+              <DialogContent size="lg">
+                <DialogHeader>
+                  <DialogTitle>Import Excel File</DialogTitle>
+                  <DialogDescription >
+                    Drag & drop your Excel file here, or click to browse.
+                  </DialogDescription>
+                </DialogHeader>
                 <div
-                  key={file.name}
-                  className="flex justify-between items-center border px-3.5 py-3 my-6 rounded-md shadow-sm"
+                  className="border-2 border-dashed border-default-300 rounded-lg p-10 text-center cursor-pointer hover:border-blue-500 transition"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={handleDrop}
+                  onClick={() => document.getElementById("excelInput").click()}
                 >
-                  <div className="flex gap-3 items-center">
-
-                    <div className="file-preview">
-                      <Upload className="h-6 w-6 text-blue-500" />
-                    </div>
-
-                    <div>
-                      <div className="text-sm font-medium text-card-foreground">
-                        {file.name}
-                      </div>
-                      <div className="text-xs font-light text-muted-foreground">
-                        {(file.size / 1024).toFixed(1)} KB
-                      </div>
-                    </div>
-                  </div>
-
-
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="rounded-full hover:bg-red-100"
-                    onClick={handleRemoveFile}
-                  >
-                    <X className="h-5 w-5 text-red-500" />
-                  </Button>
+                  <Upload className="mx-auto mb-3 h-8 w-8 text-default-500" />
+                  <p className="text-sm text-default-600 text-important">
+                    Drop your file here or <span className="text-blue-600 underline ">browse</span>
+                  </p>
+                  <Input
+                    id="excelInput"
+                    type="file"
+                    accept=".xlsx,.xls"
+                    className="hidden"
+                    onChange={handleFileChange}
+                    ref={inputRef}
+                  />
                 </div>
-              )}
+                {file && (
+                  <div
+                    key={file.name}
+                    className="flex justify-between items-center border px-3.5 py-3 my-6 rounded-md shadow-sm"
+                  >
+                    <div className="flex gap-3 items-center">
 
-              {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
-              <DialogFooter>
-                <Button
+                      <div className="file-preview">
+                        <Upload className="h-6 w-6 text-blue-500" />
+                      </div>
 
-                  className=" border-primary"
-                  disabled={!file}
-                  onClick={() => {
-                    alert("Upload: " + file.name);
-                  }}
-                >
-                  import
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                      <div>
+                        <div className="text-sm font-medium text-card-foreground">
+                          {file.name}
+                        </div>
+                        <div className="text-xs font-light text-muted-foreground">
+                          {(file.size / 1024).toFixed(1)} KB
+                        </div>
+                      </div>
+                    </div>
 
-          <Button
-            className="capitalize"
-            disabled={lodaingFetchCards}
-            onClick={() => setOpenCreateCardsBatch(true)}
-          >
-            Generate cards
-          </Button>
 
-          {openCreateCardsBatch && (
-            <AddCardsBatchDialog  {...addCardsBatchProps} />
-          )}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="rounded-full hover:bg-red-100"
+                      onClick={handleRemoveFile}
+                    >
+                      <X className="h-5 w-5 text-red-500" />
+                    </Button>
+                  </div>
+                )}
 
-          <div className="relative w-[280px] ">
-            <Input
-              ref={searchInputRef}
-              value={searchCardNumber}
-              onChange={handleSearchChange}
-              onFocus={handleSearchFocus}
-              placeholder="Search by Card Number"
-              className="pr-8"
-            />
+                {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+                <DialogFooter>
+                  <Button
 
-            {searchCardNumber && (
-              <button
-                onClick={() => {
-                  setSearchCardNumber("");
-                  setDebouncedSearchCardNumber("");
-                  setSearchedCardId(null);
-                }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-red-500 hover:text-red-700"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                    className=" border-primary"
+                    disabled={!file}
+                    onClick={() => {
+                      alert("Upload: " + file.name);
+                    }}
+                  >
+                    import
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
+            <Button
+              className="capitalize"
+              disabled={lodaingFetchCards}
+              onClick={() => setOpenCreateCardsBatch(true)}
+            >
+              Generate cards
+            </Button>
+
+            {openCreateCardsBatch && (
+              <AddCardsBatchDialog  {...addCardsBatchProps} />
             )}
 
-          </div>
-        </div>
 
-        <div className="flex gap-2 items-center">
-          <PageSizeSelect
+          </div>
+
+          <div className="flex gap-2 items-center">
+
+
+            <Button
+              variant="outline"
+              className="flex items-center gap-2 capitalize"
+              disabled={lodaingFetchCards}
+              onClick={() => router.push("/en/dashboard/gift-cards/currency")}
+            >
+              <Coins className="h-4 w-4" />
+              currencies
+            </Button>
+
+            {/* <VisibleColumnsSelector
+            visibleColumns={visibleColumns}
+            setVisibleColumns={setVisibleColumns}
+            excluded={["card_number"]}
+            isLoading={lodaingFetchCards}
+          /> */}
+            {/* add card */}
+
+            <AddNavigationButton
+              setOpen={setOpenCreateCard}
+              isLoading={lodaingFetchCards}
+              label="card"
+            />
+
+            <AddCardDialog {...addCardProps} />
+          </div>
+
+
+        </div>
+        {/* <PageSizeSelect
             value={itemsPerPage}
             onChange={handleItemsPerPageChange}
             isDisabled={lodaingFetchCards || isFetchingCards}
@@ -770,45 +751,39 @@ function GiftCards() {
               setSelectedGroup("");
               setCurrentPage(0);
             }}
-          />
-          <Button
-            variant="outline"
-            className="flex items-center gap-2 hover:bg-transparent"
-            disabled={lodaingFetchCards || isFetchingCards}
-            onClick={() => refetchAllCards()}
-          >
-            <RefreshCcw
-              className={`w-4 h-4 ${isFetchingCards ? "animate-spin" : ""
-                }`}
-            />
-          </Button>
-          <Button
-            variant="outline"
-            className="flex items-center gap-2 capitalize"
-            disabled={lodaingFetchCards}
-            onClick={() => router.push("/en/dashboard/gift-cards/currency")}
-          >
-            <Coins className="h-4 w-4" />
-            currencies
-          </Button>
-
-          {/* <VisibleColumnsSelector
-            visibleColumns={visibleColumns}
-            setVisibleColumns={setVisibleColumns}
-            excluded={["card_number"]}
-            isLoading={lodaingFetchCards}
           /> */}
-          {/* add card */}
+        <CardsFilterBar
+          itemsPerPage={itemsPerPage}
+          handleItemsPerPageChange={handleItemsPerPageChange}
+          groups={Groups}
+          selectedGroup={selectedGroup}
+          setSelectedGroup={(value) => {
+            setSelectedGroup(value);
+            setCurrentPage(0);
+          }}
+          onClearGroup={() => {
+            setSelectedGroup("");
+            setCurrentPage(0);
+          }}
+          isLoading={lodaingFetchCards || lodaingFetchGroups}
+          isFetching={isFetchingCards}
+          selectedStatus={selectedStatus}
+          setSelectedStatus={(value) => {
+            setSelectedStatus(value);
+            setCurrentPage(0);
+          }}
+          selectedSpent={selectedSpent}
+          setSelectedSpent={(value) => {
+            setSelectedSpent(value);
+            setCurrentPage(0);
+          }}
+          setDebouncedSearchCardNumber={setDebouncedSearchCardNumber}
+          refetchAllCards={refetchAllCards}
+          refetchGroups={refetchGroups}
+          lodaingFetchCards={lodaingFetchCards}
+        />
 
-          <AddNavigationButton
-            setOpen={setOpenCreateCard}
-            isLoading={lodaingFetchCards}
-            label="card"
-          />
-
-          <AddCardDialog {...addCardProps} />
-        </div>
-      </div >
+      </div>
       <CardTable className="px-2 pt-2">
         <StatusHandler
           refetch={hasSearch ? refetchSearchCard : hasGroupFilter ? refetchFilteredCards : refetchAllCards}
@@ -817,7 +792,7 @@ function GiftCards() {
           error={hasSearch ? errorSearchCard : hasGroupFilter ? errorFilteredCards : errorFetchCards}
           isEmpty={!(hasSearch ? (loadingSearchCard || isFetchingSearchCard) : hasGroupFilter ? (loadingFilteredCards || isFetchingFilteredCards) : (lodaingFetchCards || isFetchingCards)) && rowsToRender?.length === 0}
           emptyMessage={hasSearch ? `No card found` : hasGroupFilter ? `No cards found for this group` : `No gift Cards found`}
-          loadingMessage={hasSearch ? `Searching card...` : hasGroupFilter ? `Loading filtered cards...` : `Loading gift Cards...`}
+          loadingMessage={hasSearch ? `Searching card` : hasGroupFilter ? `Loading filtered cards` : `Loading gift Cards`}
           errorMessage={hasSearch ? `Error searching card` : hasGroupFilter ? `Error loading filtered cards` : `Error loading gift Cards`}
         >
           <TableCard
@@ -833,6 +808,7 @@ function GiftCards() {
               setCurrentPage={setCurrentPage}
               pageCount={pageCount}
               isLoading={lodaingFetchCards}
+              showFirstLast={true}
             />
           )}
         </StatusHandler>

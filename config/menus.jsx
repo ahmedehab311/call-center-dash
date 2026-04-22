@@ -450,7 +450,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
           title: "System Settings",
         },
         {
-          title: "System",
+          title: "Settings",
           icon: SettingsIcon,
           label: "callcenter",
           child: [

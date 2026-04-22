@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, MoreHorizontal } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
@@ -203,7 +203,31 @@ const PaginationEllipsis = ({ className, ...props }) => (
     <span className="sr-only">More pages</span>
   </span>
 );
+const PaginationFirst = ({ className, ...props }) => (
+  <PaginationLink
+    aria-label="Go to first page"
+    size="default"
+    className={cn("gap-1 ltr:pl-2.5 rtl:pr-2.5", className)}
+    {...props}
+  >
+    <ChevronsLeft className="h-4 w-4 rtl:rotate-180" />
+    <span>First</span>
+  </PaginationLink>
+);
+PaginationFirst.displayName = "PaginationFirst";
 
+const PaginationLast = ({ className, ...props }) => (
+  <PaginationLink
+    aria-label="Go to last page"
+    size="default"
+    className={cn("gap-1 ltr:pr-2.5 rtl:pl-2.5", className)}
+    {...props}
+  >
+    <span>Last</span>
+    <ChevronsRight className="h-4 w-4 rtl:rotate-180" />
+  </PaginationLink>
+);
+PaginationLast.displayName = "PaginationLast";
 export {
   Pagination,
   PaginationContent,
@@ -212,4 +236,6 @@ export {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
+   PaginationFirst, 
+  PaginationLast, 
 };

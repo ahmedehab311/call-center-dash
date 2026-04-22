@@ -11,7 +11,7 @@ import {
 import { useState } from "react";
 
 function TransactionsCard({ Card, lodaingFetchCard }) {
-   
+
     const itemsPerPage = 10;
     const [currentPage, setCurrentPage] = useState(0);
 
@@ -27,9 +27,11 @@ function TransactionsCard({ Card, lodaingFetchCard }) {
                     <TableRow>
                         <TableHead>Ref</TableHead>
                         <TableHead>Amount</TableHead>
-                        <TableHead>Check</TableHead>
+                        <TableHead>Currency</TableHead>
+                        <TableHead>coins</TableHead>
                         <TableHead>Agent</TableHead>
                         <TableHead>Type</TableHead>
+                        <TableHead>Check</TableHead>
                         <TableHead>Created At</TableHead>
                         {/* <TableHead>Updated At</TableHead> */}
                     </TableRow>
@@ -39,10 +41,15 @@ function TransactionsCard({ Card, lodaingFetchCard }) {
                     {currentItems.map((txn, index) => (
                         <TableRow key={index}>
                             <TableCell>{txn.ref}</TableCell>
+
                             <TableCell>{txn.amount}</TableCell>
-                            <TableCell>{txn.check}</TableCell>
-                            <TableCell>{txn.agent}</TableCell>
+                            <TableCell>{txn.currency}</TableCell>
+                            <TableCell>{txn.coins}</TableCell>
+                            <TableCell>
+                                {txn.agent?.length > 13 ? `${txn.agent.slice(0, 13)}...` : txn.agent}
+                            </TableCell>
                             <TableCell>{txn.type}</TableCell>
+                            <TableCell>{txn.check}</TableCell>
                             <TableCell>{txn.created_at}</TableCell>
                             {/* <TableCell>{txn.updated_at}</TableCell> */}
                         </TableRow>
