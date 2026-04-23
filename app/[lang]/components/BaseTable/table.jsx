@@ -13,7 +13,8 @@ function TableCard({
   columns = [],
   visibleColumns = {},
   currentItems,
-  isFetching = false
+  isFetching = false,
+  headerActions = null,
 }) {
   const visibleColsCount = columns.filter(
     (col) => visibleColumns[col.key]
@@ -21,6 +22,11 @@ function TableCard({
 
   return (
     <Card >
+       {headerActions && (
+        <div className="flex items-center justify-end pr-1   py-1 border-b">
+          {headerActions}
+        </div>
+      )}
       <Table>
         <TableHeader className="bg-gray-200 dark:bg-gray-900">
           <TableRow>
