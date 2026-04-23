@@ -8,13 +8,14 @@ import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
 import { areFiltersEqual, normalizeFilters } from "../components/filterUtils";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import ReportKpiRow, { formatNumber } from "../components/reportStatsCard";
 import ApplyMessage from "../components/applyMessage";
 import { buildExportFromColumns } from "../components/tableExportUtils";
 import ReportGroupedBarChartCard from "../components/reportGroupedBarChartCard";
 import ReportVerticalBarChartCard from "../components/reportVerticalBarChartCard";
 import { Card } from "@/components/ui/card";
+import { useServerPagination } from "../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
 
 function AgentsSummaryReport() {
     const DEFAULT_FETCH_LIMIT = 10;
@@ -25,33 +26,26 @@ function AgentsSummaryReport() {
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
     const [refetchKey, setRefetchKey] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
 
     const hasApplied = appliedFilters !== null;
-    const pageSize = 10;
     const endpoint = "/agent-reports/summary";
 
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const { data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
         endpoint,
-        filters: appliedFilters ?? {},
-        enabled: hasApplied,
-        limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+        appliedFilters,
+        hasApplied,
         refetchKey,
+        pageSize,
+        itemsKey: "agents",
     });
 
-    const allItems = data?.agents ?? [];
+    const allItems = items;
     const totalCount = Number(data?.total_agents ?? allItems.length);
-    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return allItems.slice(start, start + pageSize);
-    }, [allItems, currentPage, pageSize]);
 
     useEffect(() => {
         if (currentPage > pageCount - 1) setCurrentPage(0);
@@ -142,8 +136,8 @@ function AgentsSummaryReport() {
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -156,7 +150,6 @@ function AgentsSummaryReport() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
 
         setDraftFilters(empty);
@@ -293,7 +286,7 @@ function AgentsSummaryReport() {
         topCreatedAgent,
     ]);
 
-    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
     const showIntro = !hasApplied;
 
     return (
@@ -311,7 +304,7 @@ function AgentsSummaryReport() {
                 applyDisabled={!isDirty}
                 resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
-                enabledFilters={["date", "restaurant", "area", "branch", 'limit']}
+                enabledFilters={["date", "restaurant", "area", "branch"]}
             />
 
             {hasData && (
@@ -361,15 +354,22 @@ function AgentsSummaryReport() {
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems}
+                                    currentItems={allItems}
+                                    isFetching={isFetching}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            onChange={(val) => { setPageSize(val); setCurrentPage(0); }}
+                                        />
+                                    }
                                 />
                             {hasData && (
                                 <PaginationAllItems
-                                    currentItems={pagedItems}
+                                    currentItems={allItems}
                                     currentPage={currentPage}
                                     setCurrentPage={setCurrentPage}
                                     pageCount={pageCount}
-                                    isLoading={isLoading}
+                                    isLoading={isFetching}
                                 />
                             )}
                         </Card>

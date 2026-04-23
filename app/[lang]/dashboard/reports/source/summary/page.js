@@ -7,13 +7,15 @@ import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 
 function SourceSummaryReport() {
   const DEFAULT_FETCH_LIMIT = 100;
@@ -24,37 +26,48 @@ function SourceSummaryReport() {
     restaurantId: "",
     areaId: "",
     branchId: "",
-    limit: String(DEFAULT_FETCH_LIMIT),
   });
 
   const [appliedFilters, setAppliedFilters] = useState(null);
-  const [currentPage, setCurrentPage] = useState(0);
   const [refetchKey, setRefetchKey] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
 
   const hasApplied = appliedFilters !== null;
-  const pageSize = 10;
-  const fetchLimit = DEFAULT_FETCH_LIMIT;
-
   const endpoint = "/source-summary/summary";
 
-  const appliedLimit = Number(appliedFilters?.limit) || fetchLimit;
-
-  const { data, isLoading, error, refetch } = useReportQuery({
+  const { data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
     endpoint,
+    appliedFilters,
+    hasApplied,
+    refetchKey,
+    pageSize,
+    itemsKey: "sources",
+  });
+  const { data: chartTotalOrdersData} = useReportQuery({
+    endpoint: "/source-summary/by-total-orders",
     filters: appliedFilters ?? {},
     enabled: hasApplied,
-    limit: appliedLimit,
+    extraParams: {
+      page: 1,
+      page_size: 5,
+    },
     refetchKey,
   });
-
-  const allItems = data?.sources ?? [];
+  const chartTotalOrdersItems = chartTotalOrdersData?.sources ?? [];
+  const { data: chartUniqueCustomersData} = useReportQuery({
+    endpoint: "/source-summary/by-unique-customers",
+    filters: appliedFilters ?? {},
+    enabled: hasApplied,
+    extraParams: {
+      page: 1,
+      page_size: 5,
+    },
+    refetchKey,
+  });
+  const chartUniqueCustomersItems = chartUniqueCustomersData?.sources ?? [];
+  const allItems = items;
+  console.log("allItems", allItems)
   const totalCount = Number(data?.total_results ?? allItems.length);
-  const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
-
-  const pagedItems = useMemo(() => {
-    const start = currentPage * pageSize;
-    return allItems.slice(start, start + pageSize);
-  }, [allItems, currentPage, pageSize]);
 
   useEffect(() => {
     if (currentPage > pageCount - 1) setCurrentPage(0);
@@ -242,8 +255,8 @@ function SourceSummaryReport() {
     return !areFiltersEqual(draftFilters, appliedFilters);
   }, [draftFilters, appliedFilters, hasApplied, allItems.length, error]);
 
-  const handleApply = () => {
-    const next = normalizeFilters(draftFilters);
+  const handleApply = (filtersToApply = draftFilters) => {
+    const next = normalizeFilters(filtersToApply);
     setAppliedFilters(next);
     setRefetchKey((k) => k + 1);
     setCurrentPage(0);
@@ -256,7 +269,6 @@ function SourceSummaryReport() {
       restaurantId: "",
       areaId: "",
       branchId: "",
-      limit: String(DEFAULT_FETCH_LIMIT),
     };
     setDraftFilters(empty);
     setAppliedFilters(null);
@@ -278,13 +290,13 @@ function SourceSummaryReport() {
   }, [allItems]);
 
   const customersBySource = useMemo(() => {
-    return [...allItems]
+    return [...chartUniqueCustomersItems]
       .sort(
         (a, b) =>
           Number(b?.unique_customers ?? 0) - Number(a?.unique_customers ?? 0)
       )
       .slice(0, 10);
-  }, [allItems]);
+  }, [chartUniqueCustomersItems]);
 
   const avgOrderValueBySource = useMemo(() => {
     return [...allItems]
@@ -295,7 +307,7 @@ function SourceSummaryReport() {
       .slice(0, 10);
   }, [allItems]);
 
-  const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+  const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
   const shouldShowIntro = !hasApplied;
 
   return (
@@ -314,7 +326,6 @@ function SourceSummaryReport() {
         resetDisabled={!hasApplied}
         applyLabel={appliedFilters === null ? "Load" : "Apply"}
         enabledFilters={["date", "restaurant", "area", "branch"]}
-        maxLimit={DEFAULT_FETCH_LIMIT}
       />
 
       {hasData && (
@@ -331,7 +342,7 @@ function SourceSummaryReport() {
             />
 
             <ReportDonutCard
-              data={{ items: allItems }}
+              data={{ items: chartTotalOrdersItems }}
               title="Orders Distribution by Source"
               metric="total_orders"
               labelKey="source"
@@ -364,33 +375,41 @@ function SourceSummaryReport() {
           <ApplyMessage message="Apply filters to load the source summary report." />
         ) : (
           <StatusHandler
-                refetch={refetch}
-                isLoading={isLoading}
-                error={error}
-                isEmpty={!isLoading && !error && allItems.length === 0}
-                loadingMessage="Loading source summary report"
-                errorMessage="Failed to load source summary report"
-              >
-          <div className="w-full">
-            <Card>
-            
+            refetch={refetch}
+            isLoading={isLoading}
+            error={error}
+            isEmpty={!isLoading && !error && allItems.length === 0}
+            loadingMessage="Loading source summary report"
+            errorMessage="Failed to load source summary report"
+          >
+            <div className="w-full">
+              <Card>
+
                 <TableCard
                   columns={columns}
                   visibleColumns={visibleColumns}
-                  currentItems={pagedItems}
+                  currentItems={allItems}
+                  isFetching={isFetching}
+                  headerActions={
+                    <TablePageSizeSelect
+                      value={pageSize}
+                      totalCount={data?.total_results ?? 0}
+                      onChange={(val) => { setPageSize(val); setCurrentPage(0); }}
+                    />
+                  }
                 />
-              {hasData && (
-                <PaginationAllItems
-                  currentItems={pagedItems}
-                  currentPage={currentPage}
-                  setCurrentPage={setCurrentPage}
-                  pageCount={pageCount}
-                  isLoading={isLoading}
-                />
-              )}
-            </Card>
-          </div>
-              </StatusHandler>
+                {hasData && (
+                  <PaginationAllItems
+                    currentItems={allItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isFetching}
+                  />
+                )}
+              </Card>
+            </div>
+          </StatusHandler>
 
         )}
       </div>

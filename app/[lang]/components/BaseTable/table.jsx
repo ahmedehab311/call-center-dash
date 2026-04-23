@@ -22,8 +22,8 @@ function TableCard({
 
   return (
     <Card >
-       {headerActions && (
-        <div className="flex items-center justify-end pr-1   py-1 border-b">
+       {headerActions && currentItems.length > 1 && (
+        <div className="flex items-center justify-end pr-1 py-1 border-b">
           {headerActions}
         </div>
       )}

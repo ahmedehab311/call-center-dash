@@ -10,10 +10,11 @@ import ReportDonutCard from "../components/donutChart";
 import { buildExportFromColumns } from "../components/tableExportUtils";
 import { areFiltersEqual, normalizeFilters } from "../components/filterUtils";
 import { formatNumber } from "../components/reportStatsCard";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import StatusHandler from "@/lib/StatusHandler";
 import ReportKpiRow from "../components/reportStatsCard";
 import { Card } from "@/components/ui/card";
+import { useServerPagination } from "../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
 function DeliveryPerformanceReport() {
     const DEFAULT_FETCH_LIMIT = 100;
 
@@ -23,41 +24,27 @@ function DeliveryPerformanceReport() {
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
     const [refetchKey, setRefetchKey] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
 
     const hasApplied = appliedFilters !== null;
-    const pageSize = 10;
     const endpoint = "/delivery-reports/summary";
 
-    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
-
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const { data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
         endpoint,
-        filters: appliedFilters ?? {},
-        enabled: hasApplied,
-        limit: appliedLimit,
+        appliedFilters,
+        hasApplied,
         refetchKey,
+        pageSize,
+        itemsKey: "deliveries",
     });
 
-    const allItems = data?.deliveries ?? [];
+    const allItems = items;
     const totalCount = Number(data?.total_deliveries ?? allItems.length);
     const totalOrdersAll = Number(data?.total_orders_all ?? 0);
-
-    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-
-        return allItems.slice(start, start + pageSize).map((item, index) => ({
-            ...item,
-            delivery_rank: start + index + 1,
-        }));
-    }, [allItems, currentPage, pageSize]);
 
     useEffect(() => {
         if (currentPage > pageCount - 1) setCurrentPage(0);
@@ -134,11 +121,12 @@ function DeliveryPerformanceReport() {
                 render: (row, index) => {
                     const page = Number(currentPage) || 0;
                     const size = Number(pageSize) || 10;
+                    const idx = Number(index) || 0;
 
-                    const globalIndex = page * size + index + 1;
+                    const globalIndex = (page * size) + idx + 1;
                     return (
                         <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
-                            #{row.delivery_rank}
+                            #{globalIndex}
                         </span>
                     );
                 },
@@ -249,8 +237,8 @@ function DeliveryPerformanceReport() {
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -263,14 +251,13 @@ function DeliveryPerformanceReport() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
         setDraftFilters(empty);
         setAppliedFilters(null);
         setCurrentPage(0);
     };
 
-    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
 
     return (
@@ -322,33 +309,40 @@ function DeliveryPerformanceReport() {
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the delivery summary report." />
                 ) : (
-                            <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && allItems.length === 0}
-                                loadingMessage="Loading delivery summary report"
-                                errorMessage="Failed to load delivery summary report"
-                            >
-                    <div className="w-full">
-                        <Card>
+                    <StatusHandler
+                        refetch={refetch}
+                        isLoading={isLoading}
+                        error={error}
+                        isEmpty={!isLoading && !error && allItems.length === 0}
+                        loadingMessage="Loading delivery summary report"
+                        errorMessage="Failed to load delivery summary report"
+                    >
+                        <div className="w-full">
+                            <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems}
+                                    currentItems={allItems}
+                                    isFetching={isFetching}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            onChange={(val) => { setPageSize(val); setCurrentPage(0); }}
+                                        />
+                                    }
                                 />
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={pagedItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isLoading}
-                                />
-                            )}
-                        </Card>
-                    </div>
-                            </StatusHandler>
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={allItems}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </div>
+                    </StatusHandler>
                 )}
             </div>
         </>
