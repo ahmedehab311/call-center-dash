@@ -8,7 +8,8 @@ import ReportScatterBubbleChartCard from "../../components/reportScatterBubbleCh
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters } from "../../components/filterUtils";
 import { areFiltersEqual } from "../../components/filterUtils";
@@ -20,37 +21,43 @@ import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartC
 import ReportGroupedBarChartCard from "../../components/reportGroupedBarChartCard";
 import { Card } from "@/components/ui/card";
 function BranchGrowthReport() {
-    const DEFAULT_FETCH_LIMIT = 100;
-
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
+    // const [currentPage, setCurrentPage] = useState(0);
     const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
-    const pageSize = 10;
+    const [pageSize, setPageSize] = useState(10);
     const endpoint = "/branch-reports/growth";
 
-    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
-
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {
+        data,
+        items: allItems,
+        pageCount,
+        currentPage,
+        setCurrentPage,
+        isLoading,
+        isFetching,
+        error,
+        refetch,
+        totalCount,
+    } = useServerPagination({
         endpoint,
-        filters: appliedFilters ?? {},
-        enabled: hasApplied,
-        limit: appliedLimit,
+        appliedFilters,
+        hasApplied,
         refetchKey,
+        pageSize,
+        itemsKey: "branches",
     });
 
-    const allItems = data?.branches ?? [];
-    const totalCount = Number(data?.total_branches ?? allItems.length);
+
 
     const getBranchName = (branch) => {
         return (
@@ -104,16 +111,11 @@ function BranchGrowthReport() {
             )
             .map((item, index) => ({
                 ...item,
-                growth_rank: index + 1,
+                growth_rank: (currentPage * pageSize) + index + 1,
             }));
-    }, [allItems]);
+    }, [allItems, currentPage, pageSize]);
 
-    const pageCount = Math.max(1, Math.ceil(rankedBranches.length / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return rankedBranches.slice(start, start + pageSize);
-    }, [rankedBranches, currentPage, pageSize]);
+    const pagedItems = useMemo(() => rankedBranches, [rankedBranches]);
 
     useEffect(() => {
         if (currentPage > pageCount - 1) setCurrentPage(0);
@@ -370,8 +372,8 @@ function BranchGrowthReport() {
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -384,14 +386,13 @@ function BranchGrowthReport() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
         setDraftFilters(empty);
         setAppliedFilters(null);
         setCurrentPage(0);
     };
 
-    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
 
     return (
@@ -493,14 +494,20 @@ function BranchGrowthReport() {
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={pagedItems}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            onChange={(val) => { setPageSize(val); setCurrentPage(0); }}
+                                        />
+                                    }
                                 />
                             {hasData && (
                                 <PaginationAllItems
-                                    currentItems={pagedItems}
+                                    currentItems={allItems}
                                     currentPage={currentPage}
                                     setCurrentPage={setCurrentPage}
                                     pageCount={pageCount}
-                                    isLoading={isLoading}
+                                    isLoading={isFetching}
                                 />
                             )}
                         </Card>

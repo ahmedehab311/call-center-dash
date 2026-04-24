@@ -4,7 +4,7 @@ import { formatNumber } from "./reportStatsCard";
 export default function BranchInsightsCard({
     topSalesBranch,
     topOrdersBranch,
-    topCustomersBranch,
+    topCustomersBranch, totalCustomersAll,totalOrdersAll,
     money,
     getBranchName,
 }) {
@@ -15,33 +15,53 @@ export default function BranchInsightsCard({
             icon: "💰",
             name: topSalesBranch ? getBranchName(topSalesBranch) : "-",
             value: topSalesBranch ? money(topSalesBranch.total_sales) : "-",
-            sub: topSalesBranch
-                ? `${Number(topSalesBranch?.sales_percentage ?? 0).toFixed(2)}% of total sales`
-                : undefined,
+            // sub: topSalesBranch
+            //     ? `${Number(topSalesBranch?.sales_percentage ?? 0).toFixed(2)}% of total sales`
+            //     : undefined,
         },
+        // {
+        //     key: "top-orders",
+        //     title: "Top orders branch",
+        //     icon: "🧾",
+        //     name: topOrdersBranch ? getBranchName(topOrdersBranch) : "-",
+        //     value: topOrdersBranch
+        //         ? formatNumber(topOrdersBranch.total_orders)
+        //         : "-",
+        //     sub: topOrdersBranch
+        //         ? `${Number(topOrdersBranch?.order_percentage ?? 0).toFixed(2)}% of total orders`
+        //         : undefined,
+        // },
         {
-            key: "top-orders",
-            title: "Top orders branch",
+            key: "total-orders",
+            title: "Total orders",
             icon: "🧾",
             name: topOrdersBranch ? getBranchName(topOrdersBranch) : "-",
-            value: topOrdersBranch
-                ? formatNumber(topOrdersBranch.total_orders)
-                : "-",
-            sub: topOrdersBranch
-                ? `${Number(topOrdersBranch?.order_percentage ?? 0).toFixed(2)}% of total orders`
-                : undefined,
+            value: totalOrdersAll ? formatNumber(totalOrdersAll) : "-", 
+            // sub: topOrdersBranch
+            //     ? `Top branch has ${formatNumber(topOrdersBranch.total_orders)} orders`
+            //     : undefined,
         },
+        // {
+        //     key: "top-customers",
+        //     title: "Top customers branch",
+        //     icon: "👥",
+        //     name: topCustomersBranch ? getBranchName(topCustomersBranch) : "-",
+        //     value: topCustomersBranch
+        //         ? formatNumber(topCustomersBranch.unique_customers)
+        //         : "-",
+        //     sub: topCustomersBranch
+        //         ? `${Number(topCustomersBranch?.customer_percentage ?? 0).toFixed(2)}% of total customers`
+        //         : undefined,
+        // },
         {
-            key: "top-customers",
-            title: "Top customers branch",
+            key: "total-customers",
+            title: "Total customers",
             icon: "👥",
             name: topCustomersBranch ? getBranchName(topCustomersBranch) : "-",
-            value: topCustomersBranch
-                ? formatNumber(topCustomersBranch.unique_customers)
-                : "-",
-            sub: topCustomersBranch
-                ? `${Number(topCustomersBranch?.customer_percentage ?? 0).toFixed(2)}% of total customers`
-                : undefined,
+            value: totalCustomersAll ? formatNumber(totalCustomersAll) : "-",
+            // sub: topCustomersBranch
+            //     ? `Top branch has ${formatNumber(topCustomersBranch.unique_customers)} customers` 
+            //     : undefined,
         },
     ];
     return (

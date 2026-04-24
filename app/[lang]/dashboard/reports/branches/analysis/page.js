@@ -7,51 +7,67 @@ import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
 import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import BranchInsightsCard from "../../components/branchInsightsCard";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 function BranchAnalysisReport() {
-    const DEFAULT_FETCH_LIMIT = 10;
-
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
     const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
-    const pageSize = 10;
     const endpoint = "/branch-analysis/analysis";
 
-    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
-
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {
+        data,
+        items: allItems,
+        pageCount,
+        currentPage,
+        setCurrentPage,
+        isLoading,
+        isFetching,
+        error,
+        refetch,
+    } = useServerPagination({
         endpoint,
-        filters: appliedFilters ?? {},
-        enabled: hasApplied,
-        limit: appliedLimit,
+        appliedFilters: appliedFilters ? { ...appliedFilters } : null,
+        hasApplied,
         refetchKey,
+        pageSize,
+        itemsKey: "branches",
     });
 
-    const allItems = data?.branches ?? [];
     const totalCount = Number(data?.total_branches ?? allItems.length);
     const totalCustomersAll = Number(data?.total_customers_all ?? 0);
     const totalOrdersAll = Number(data?.total_orders_all ?? 0);
     const totalSalesAll = Number(data?.total_sales_all ?? 0);
+ 
 
-    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
-
+            const { data: chartData, isFetching: isChartFetching } = useReportQuery({
+                endpoint: "/branch-analysis/analysis/by-orders",
+                filters: appliedFilters ?? {},
+                enabled: hasApplied,
+                extraParams: {
+                    page: 1,
+                    page_size: 5,
+                },
+                refetchKey,
+            });
+            const chartItems = chartData?.branches ?? [];
     const getBranchName = (row) =>
         row?.branch_name_en || row?.branch_name_ar || `Branch #${row?.branch_id ?? "-"}`;
 
@@ -72,10 +88,10 @@ function BranchAnalysisReport() {
     }, [allItems]);
 
     const sortedByOrders = useMemo(() => {
-        return [...allItems].sort(
+        return [...chartItems].sort(
             (a, b) => Number(b?.total_orders ?? 0) - Number(a?.total_orders ?? 0)
         );
-    }, [allItems]);
+    }, [chartItems]);
 
     const sortedByCustomers = useMemo(() => {
         return [...allItems].sort(
@@ -103,9 +119,10 @@ function BranchAnalysisReport() {
     }, [totalCount, totalSalesAll]);
 
     const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return sortedBySales.slice(start, start + pageSize);
-    }, [sortedBySales, currentPage, pageSize]);
+        return [...allItems].sort(
+            (a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0)
+        );
+    }, [allItems]);
 
     useEffect(() => {
         if (currentPage > pageCount - 1) setCurrentPage(0);
@@ -114,7 +131,7 @@ function BranchAnalysisReport() {
     const columns = useMemo(() => {
         return [
             {
-                key: "rank",    
+                key: "rank",
                 label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
                 center: true,
                 render: (row) => {
@@ -218,33 +235,33 @@ function BranchAnalysisReport() {
                 label: "Total branches",
                 value: formatNumber(totalCount),
             },
-            {
-                key: "total-customers",
-                icon: "👥",
-                label: "Total customers",
-                value: formatNumber(totalCustomersAll),
-            },
-            {
-                key: "total-orders",
-                icon: "🧾",
-                label: "Total orders",
-                value: formatNumber(totalOrdersAll),
-            },
-            {
-                key: "total-sales",
-                icon: "💰",
-                label: "Total sales",
-                value: money(totalSalesAll),
-            },
-            {
-                key: "best-performer",
-                icon: "🏆",
-                label: "Best performer",
-                value: bestSalesBranch ? getBranchName(bestSalesBranch) : "-",
-                sub: bestSalesBranch
-                    ? `Sales: ${money(bestSalesBranch?.total_sales ?? 0)}`
-                    : undefined,
-            },
+            // {
+            //     key: "total-customers",
+            //     icon: "👥",
+            //     label: "Total customers",
+            //     value: formatNumber(totalCustomersAll),
+            // },
+            // {
+            //     key: "total-orders",
+            //     icon: "🧾",
+            //     label: "Total orders",
+            //     value: formatNumber(totalOrdersAll),
+            // },
+            // {
+            //     key: "total-sales",
+            //     icon: "💰",
+            //     label: "Total sales",
+            //     value: money(totalSalesAll),
+            // },
+            // {
+            //     key: "best-performer",
+            //     icon: "🏆",
+            //     label: "Best performer",
+            //     value: bestSalesBranch ? getBranchName(bestSalesBranch) : "-",
+            //     sub: bestSalesBranch
+            //         ? `Sales: ${money(bestSalesBranch?.total_sales ?? 0)}`
+            //         : undefined,
+            // },
             {
                 key: "worst-performer",
                 icon: "📉",
@@ -272,20 +289,20 @@ function BranchAnalysisReport() {
         totalCustomersAll,
         totalOrdersAll,
         totalSalesAll,
-        bestSalesBranch,
+        // bestSalesBranch,
         worstSalesBranch,
         avgOrdersPerBranch,
         avgSalesPerBranch,
     ]);
-
+console.log("totalCustomersAll",totalCustomersAll)
     const isDirty = useMemo(() => {
         if (appliedFilters === null) return true;
         if (hasApplied && allItems.length === 0 && !error) return true;
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -298,14 +315,13 @@ function BranchAnalysisReport() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
         setDraftFilters(empty);
         setAppliedFilters(null);
         setCurrentPage(0);
     };
 
-    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
     const showCenteredState =
         shouldShowIntro || isLoading || !!error || (!isLoading && !error && allItems.length === 0);
@@ -325,7 +341,6 @@ function BranchAnalysisReport() {
                 resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
-                maxLimit={DEFAULT_FETCH_LIMIT}
             />
 
             {hasData && (
@@ -336,6 +351,8 @@ function BranchAnalysisReport() {
                         topSalesBranch={bestSalesBranch}
                         topOrdersBranch={topOrdersBranch}
                         topCustomersBranch={topCustomersBranch}
+                        totalOrdersAll={totalOrdersAll}
+                        totalCustomersAll={totalCustomersAll}
                         money={money}
                         getBranchName={getBranchName}
                     />
@@ -369,31 +386,37 @@ function BranchAnalysisReport() {
                     <ApplyMessage message="Apply filters to load the branches analysis report." />
                 ) : (
                     <div className="w-full">
-                            <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && allItems.length === 0}
-                                loadingMessage="Loading branch analysis report"
-                                errorMessage="Failed to load branch analysis report"
-                            >
-                        <Card>
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading branch analysis report"
+                            errorMessage="Failed to load branch analysis report"
+                        >
+                            <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems}
+                                    currentItems={allItems}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            onChange={(val) => { setPageSize(val); setCurrentPage(0); }}
+                                        />
+                                    }
                                 />
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={pagedItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isLoading}
-                                />
-                            )}
-                        </Card>
-                            </StatusHandler>
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={allItems}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </StatusHandler>
 
                     </div>
                 )}

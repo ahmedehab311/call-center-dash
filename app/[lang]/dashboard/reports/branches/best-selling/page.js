@@ -8,7 +8,8 @@ import ReportScatterBubbleChartCard from "../../components/reportScatterBubbleCh
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters } from "../../components/filterUtils";
 import { areFiltersEqual } from "../../components/filterUtils";
@@ -24,36 +25,37 @@ function BestSellingBranches() {
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
     const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
-    const pageSize = 10;
+    const [pageSize, setPageSize] = useState(10);
 
     const endpoint = "/branch-reports/best-selling";
 
-    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
-
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {
+        data,
+        items: allItems,
+        pageCount,
+        currentPage,
+        setCurrentPage,
+        isLoading,
+        isFetching,
+        error,
+        refetch,
+        totalCount,
+    } = useServerPagination({
         endpoint,
-        filters: appliedFilters ?? {},
-        enabled: hasApplied,
-        limit: appliedLimit,
+        appliedFilters,
+        hasApplied,
         refetchKey,
+        pageSize,
+        itemsKey: "branches",
     });
 
-    const allItems = data?.branches ?? [];
-    const totalCount = Number(data?.total_branches ?? allItems.length);
-    const pageCount = Math.max(1, Math.ceil(totalCount / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return allItems.slice(start, start + pageSize);
-    }, [allItems, currentPage, pageSize]);
+    const pagedItems = useMemo(() => allItems, [allItems]);
 
     useEffect(() => {
         if (currentPage > pageCount - 1) setCurrentPage(0);
@@ -258,8 +260,8 @@ function BestSellingBranches() {
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -272,7 +274,6 @@ function BestSellingBranches() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
         setDraftFilters(empty);
         setAppliedFilters(null);
@@ -396,7 +397,7 @@ function BestSellingBranches() {
         activeBranchesCount,
     ]);
 
-    const hasData = hasApplied && !isLoading && !error && branchesWithMetrics.length > 0;
+    const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
     const showCenteredState =
         shouldShowIntro || isLoading || !!error || (!isLoading && !error && allItems.length === 0);
@@ -470,7 +471,7 @@ function BestSellingBranches() {
                                 refetch={refetch}
                                 isLoading={isLoading}
                                 error={error}
-                                isEmpty={!isLoading && !error && branchesWithMetrics.length === 0}
+                                isEmpty={!isLoading && !error && allItems.length === 0}
                                 loadingMessage="Loading branches best-selling report"
                                 errorMessage="Failed to load branches best-selling report"
                             >
@@ -479,12 +480,13 @@ function BestSellingBranches() {
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems.map((row) => {
+                                    currentItems={pagedItems.map((row, index) => {
                                         const totalSales = Number(row?.total_sales ?? 0);
                                         const totalOrders = Number(row?.total_orders ?? 0);
 
                                         return {
                                             ...row,
+                                            rank: (currentPage * pageSize) + index + 1,
                                             average_check:
                                                 totalOrders > 0 ? totalSales / totalOrders : 0,
                                             orders_share:
@@ -504,14 +506,20 @@ function BestSellingBranches() {
                                                     : 0),
                                         };
                                     })}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            onChange={(val) => { setPageSize(val); setCurrentPage(0); }}
+                                        />
+                                    }
                                 />
                             {hasData && (
                                 <PaginationAllItems
-                                    currentItems={pagedItems}
+                                    currentItems={allItems}
                                     currentPage={currentPage}
                                     setCurrentPage={setCurrentPage}
                                     pageCount={pageCount}
-                                    isLoading={isLoading}
+                                    isLoading={isFetching}
                                 />
                             )}
                         </Card>

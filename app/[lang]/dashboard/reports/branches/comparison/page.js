@@ -7,7 +7,7 @@ import ReportScatterBubbleChartCard from "../../components/reportScatterBubbleCh
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters } from "../../components/filterUtils";
 import { areFiltersEqual } from "../../components/filterUtils";
@@ -15,48 +15,43 @@ import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import ReportDonutCard from "../../components/donutChart";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 function BranchComparisonReport() {
-    const DEFAULT_FETCH_LIMIT = 100;
-
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
+    const [pageSize, setPageSize] = useState(10);
     const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
-    const pageSize = 10;
     const endpoint = "/branch-reports/comparison";
 
-    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
-
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {
+        data,
+        items: allItems,
+        pageCount,
+        currentPage,
+        setCurrentPage,
+        isLoading,
+        isFetching,
+        error,
+        refetch,
+    } = useServerPagination({
         endpoint,
-        filters: appliedFilters ?? {},
-        enabled: hasApplied,
-        limit: appliedLimit,
+        appliedFilters: appliedFilters ? { ...appliedFilters } : null,
+        hasApplied,
         refetchKey,
+        pageSize,
+        itemsKey: "branches",
     });
 
-    const allItems = data?.branches ?? [];
     const totalCount = Number(data?.total_branches ?? allItems.length);
-    const pageCount = Math.max(1, Math.ceil(allItems.length / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return allItems.slice(start, start + pageSize);
-    }, [allItems, currentPage, pageSize]);
-
-    useEffect(() => {
-        if (currentPage > pageCount - 1) setCurrentPage(0);
-    }, [pageCount, currentPage]);
 
     const money = (n) => {
         const x = Number(n ?? 0);
@@ -306,8 +301,8 @@ function BranchComparisonReport() {
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -320,14 +315,13 @@ function BranchComparisonReport() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
         setDraftFilters(empty);
         setAppliedFilters(null);
         setCurrentPage(0);
     };
 
-    const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
+    const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
 
     return (
@@ -404,15 +398,21 @@ function BranchComparisonReport() {
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems}
+                                    currentItems={allItems}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            onChange={(val) => { setPageSize(val); setCurrentPage(0); }}
+                                        />
+                                    }
                                 />
                             {hasData && (
                                 <PaginationAllItems
-                                    currentItems={pagedItems}
+                                    currentItems={allItems}
                                     currentPage={currentPage}
                                     setCurrentPage={setCurrentPage}
                                     pageCount={pageCount}
-                                    isLoading={isLoading}
+                                    isLoading={isFetching}
                                 />
                             )}
                         </Card>
