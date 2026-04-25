@@ -259,13 +259,86 @@ function BranchGrowthReport() {
         []
     );
 
+    // const tiles = useMemo(() => {
+    //     return [
+    //         {
+    //             key: "compared-branches",
+    //             icon: "🏬",
+    //             label: "Compared branches",
+    //             value: formatNumber(totalCount),
+    //         },
+    //         {
+    //             key: "avg-sales-growth",
+    //             icon: "📈",
+    //             label: "Avg. sales growth",
+    //             value: pct(data?.average_sales_growth ?? 0),
+    //         },
+    //         {
+    //             key: "avg-orders-growth",
+    //             icon: "📦",
+    //             label: "Avg. orders growth",
+    //             value: pct(data?.average_orders_growth ?? 0),
+    //         },
+    //         {
+    //             key: "best-performer",
+    //             icon: "🏆",
+    //             label: "Best performer",
+    //             value: bestGrowthBranch ? getBranchName(bestGrowthBranch) : "-",
+    //             sub: bestGrowthBranch
+    //                 ? `Sales growth: ${pct(bestGrowthBranch?.sales_growth_percentage ?? 0)}`
+    //                 : undefined,
+    //         },
+    //         {
+    //             key: "worst-performer",
+    //             icon: "📉",
+    //             label: "Worst performer",
+    //             value: worstGrowthBranch ? getBranchName(worstGrowthBranch) : "-",
+    //             sub: worstGrowthBranch
+    //                 ? `Sales growth: ${pct(worstGrowthBranch?.sales_growth_percentage ?? 0)}`
+    //                 : undefined,
+    //         },
+    //         {
+    //             key: "highest-orders-growth",
+    //             icon: "🚀",
+    //             label: "Highest orders growth",
+    //             value: highestOrdersGrowthBranch
+    //                 ? getBranchName(highestOrdersGrowthBranch)
+    //                 : "-",
+    //             sub: highestOrdersGrowthBranch
+    //                 ? `Orders growth: ${pct(
+    //                     highestOrdersGrowthBranch?.orders_growth_percentage ?? 0
+    //                 )}`
+    //                 : undefined,
+    //         },
+    //         {
+    //             key: "positive-trends",
+    //             icon: "🟢",
+    //             label: "Positive trends",
+    //             value: formatNumber(positiveTrendCount),
+    //         },
+    //         {
+    //             key: "negative-trends",
+    //             icon: "🔻",
+    //             label: "Negative trends",
+    //             value: formatNumber(negativeTrendCount),
+    //         },
+    //     ];
+    // }, [
+    //     totalCount,
+    //     data,
+    //     bestGrowthBranch,
+    //     worstGrowthBranch,
+    //     highestOrdersGrowthBranch,
+    //     positiveTrendCount,
+    //     negativeTrendCount,
+    // ]);
     const tiles = useMemo(() => {
         return [
             {
                 key: "compared-branches",
                 icon: "🏬",
                 label: "Compared branches",
-                value: formatNumber(totalCount),
+                value: formatNumber(data?.total_branches ?? 0),
             },
             {
                 key: "avg-sales-growth",
@@ -283,56 +356,16 @@ function BranchGrowthReport() {
                 key: "best-performer",
                 icon: "🏆",
                 label: "Best performer",
-                value: bestGrowthBranch ? getBranchName(bestGrowthBranch) : "-",
-                sub: bestGrowthBranch
-                    ? `Sales growth: ${pct(bestGrowthBranch?.sales_growth_percentage ?? 0)}`
-                    : undefined,
+                value: data?.best_performer ?? "-",
             },
             {
                 key: "worst-performer",
                 icon: "📉",
                 label: "Worst performer",
-                value: worstGrowthBranch ? getBranchName(worstGrowthBranch) : "-",
-                sub: worstGrowthBranch
-                    ? `Sales growth: ${pct(worstGrowthBranch?.sales_growth_percentage ?? 0)}`
-                    : undefined,
-            },
-            {
-                key: "highest-orders-growth",
-                icon: "🚀",
-                label: "Highest orders growth",
-                value: highestOrdersGrowthBranch
-                    ? getBranchName(highestOrdersGrowthBranch)
-                    : "-",
-                sub: highestOrdersGrowthBranch
-                    ? `Orders growth: ${pct(
-                        highestOrdersGrowthBranch?.orders_growth_percentage ?? 0
-                    )}`
-                    : undefined,
-            },
-            {
-                key: "positive-trends",
-                icon: "🟢",
-                label: "Positive trends",
-                value: formatNumber(positiveTrendCount),
-            },
-            {
-                key: "negative-trends",
-                icon: "🔻",
-                label: "Negative trends",
-                value: formatNumber(negativeTrendCount),
+                value: data?.worst_performer ?? "-",
             },
         ];
-    }, [
-        totalCount,
-        data,
-        bestGrowthBranch,
-        worstGrowthBranch,
-        highestOrdersGrowthBranch,
-        positiveTrendCount,
-        negativeTrendCount,
-    ]);
-
+    }, [data]);
     const salesGrowthChartItems = useMemo(() => {
         return [...rankedBranches].slice(0, 10);
     }, [rankedBranches]);
@@ -480,16 +513,16 @@ function BranchGrowthReport() {
                     <ApplyMessage message="Apply filters to load the branches growth analysis report." />
                 ) : (
                     <div className="w-full">
-                             <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && allItems.length === 0}
-                                loadingMessage="Loading branches growth analysis report"
-                                errorMessage="Failed to load branches growth analysis report"
-                            >
-                        <Card>
-                       
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading branches growth analysis report"
+                            errorMessage="Failed to load branches growth analysis report"
+                        >
+                            <Card>
+
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
@@ -501,17 +534,17 @@ function BranchGrowthReport() {
                                         />
                                     }
                                 />
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={allItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isFetching}
-                                />
-                            )}
-                        </Card>
-                            </StatusHandler>
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={allItems}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </StatusHandler>
 
                     </div>
                 )}

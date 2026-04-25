@@ -8,59 +8,74 @@ import ReportDonutCard from "../../components/donutChart";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
+// import TablePageSizeSelect from "../../components/tablePageSizeSelect";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 
 function CustomerRecencyReport() {
-
-    const DEFAULT_FETCH_LIMIT = 100;
-
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
+    const [pageSize, setPageSize] = useState(10);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
     const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
 
-    const pageSize = 10;
     const endpoint = "/customer-reports/recency";
 
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {
+        data,
+        items: allItems,
+        pageCount,
+        totalCount,
+        currentPage,
+        setCurrentPage,
+        isLoading,
+        isFetching,
+        error,
+        refetch,
+    } = useServerPagination({
         endpoint,
-        filters: appliedFilters ?? {},
-        enabled: hasApplied,
-        limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+        appliedFilters: appliedFilters ?? {},
+        hasApplied,
         refetchKey,
+        pageSize,
+        itemsKey: "customers",
     });
 
-    const customers = data?.customers ?? [];
-
+    const customers = allItems ?? [];
+  const { data: purchaseData } = useReportQuery({
+        endpoint:endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        extraParams: {
+            page: 1,
+            page_size: 10,
+        },
+        refetchKey,
+    });
     const totalCustomers = Number(data?.total_customers ?? customers.length);
     const activeCustomers = Number(data?.active_customers ?? 0);
     const atRiskCustomers = Number(data?.at_risk_customers ?? 0);
     const lostCustomers = Number(data?.lost_customers ?? 0);
 
-    const pageCount = Math.max(1, Math.ceil(totalCustomers / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return customers.slice(start, start + pageSize);
-    }, [customers, currentPage]);
-
-    useEffect(() => {
-        if (currentPage > pageCount - 1) setCurrentPage(0);
-    }, [pageCount]);
+    const displayedItems = useMemo(() => {
+        return (customers || []).map((r, idx) => ({
+            ...r,
+            rank: (currentPage * pageSize) + idx + 1,
+        }));
+    }, [customers, currentPage, pageSize]);
 
     const money = (n) => {
         const x = Number(n ?? 0);
@@ -79,11 +94,6 @@ function CustomerRecencyReport() {
         return sum / customers.length;
     }, [customers]);
 
-    const mostValuableActiveCustomer = useMemo(() => {
-        return [...customers]
-            .filter((c) => c.customer_segment === "active")
-            .sort((a, b) => Number(b.total_purchase ?? 0) - Number(a.total_purchase ?? 0))[0];
-    }, [customers]);
 
     const tiles = useMemo(() => {
         return [
@@ -111,21 +121,21 @@ function CustomerRecencyReport() {
                 label: "Lost customers",
                 value: formatNumber(lostCustomers),
             },
-            {
-                key: "avg-days",
-                icon: "⏳",
-                label: "Avg days since last order",
-                value: avgDaysSinceLastOrder.toFixed(1),
-            },
-            {
-                key: "top-active",
-                icon: "🏆",
-                label: "Top active customer",
-                value: getCustomerName(mostValuableActiveCustomer),
-                sub: mostValuableActiveCustomer
-                    ? money(mostValuableActiveCustomer?.total_purchase)
-                    : undefined,
-            },
+            // {
+            //     key: "avg-days",
+            //     icon: "⏳",
+            //     label: "Avg days since last order",
+            //     value: avgDaysSinceLastOrder.toFixed(1),
+            // },
+            // {
+            //     key: "top-active",
+            //     icon: "🏆",
+            //     label: "Top active customer",
+            //     value: getCustomerName(mostValuableActiveCustomer),
+            //     sub: mostValuableActiveCustomer
+            //         ? money(mostValuableActiveCustomer?.total_purchase)
+            //         : undefined,
+            // },
         ];
     }, [customers]);
 
@@ -138,12 +148,12 @@ function CustomerRecencyReport() {
     }, [data]);
 
     const sortedByRecency = useMemo(() => {
-        return [...customers].sort(
+        return [...purchaseData?.customers ?? []].sort(
             (a, b) =>
                 Number(b?.days_since_last_order ?? 0) -
                 Number(a?.days_since_last_order ?? 0)
         );
-    }, [customers]);
+    }, [purchaseData]);
 
     const columns = [
         {
@@ -195,8 +205,8 @@ function CustomerRecencyReport() {
                     segment === "active"
                         ? "bg-emerald-500"
                         : segment === "at_risk"
-                        ? "bg-orange-500"
-                        : "bg-red-500";
+                            ? "bg-orange-500"
+                            : "bg-red-500";
 
                 return (
                     <span className={`text-white px-2 py-1 rounded text-xs ${color}`}>
@@ -231,8 +241,8 @@ function CustomerRecencyReport() {
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -245,14 +255,13 @@ function CustomerRecencyReport() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
         setDraftFilters(empty);
         setAppliedFilters(null);
         setCurrentPage(0);
     };
 
-    const hasData = hasApplied && !isLoading && !error && customers.length > 0;
+    const hasData = hasApplied && !isLoading && !error && (customers.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
 
     return (
@@ -300,31 +309,42 @@ function CustomerRecencyReport() {
                 ) : (
                     <div className="w-full">
 
-                            <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && customers.length === 0}
-                                loadingMessage="Loading customer recency report"
-                                errorMessage="Failed to load customer recency report"
-                            >
-                        <Card>
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && customers.length === 0}
+                            loadingMessage="Loading customer recency report"
+                            errorMessage="Failed to load customer recency report"
+                        >
+                            <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems}
+                                    currentItems={displayedItems}
+                                    isFetching={isFetching}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            totalCount={data?.total_results ?? 0}
+                                            onChange={(val) => {
+                                                setPageSize(val);
+                                                setCurrentPage(0);
+                                            }}
+                                        />
+                                    }
                                 />
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={pagedItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isLoading}
-                                />
-                            )}
-                        </Card>
-                            </StatusHandler>
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={customers}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </StatusHandler>
 
                     </div>
                 )}

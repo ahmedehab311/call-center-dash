@@ -13,7 +13,7 @@ import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils"
 import ApplyMessage from "../../components/applyMessage";
 
 function CustomerOverviewReport() {
-    const DEFAULT_FETCH_LIMIT = 100;
+    const DEFAULT_FETCH_LIMIT = 10;
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",

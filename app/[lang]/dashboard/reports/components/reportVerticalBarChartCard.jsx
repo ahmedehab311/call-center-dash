@@ -10,6 +10,7 @@ import {
     XAxis,
     YAxis,
     CartesianGrid,
+
     Tooltip,
     Cell,
 } from "recharts";
@@ -21,6 +22,9 @@ function ReportVerticalBarChartCard({
     getLabel,
     valueLabel,
     footer,
+    subMetric,
+    subMetricLabel,
+    subMetricFormatter,
     height = 320,
 }) {
     const { resolvedTheme } = useTheme();
@@ -38,14 +42,20 @@ function ReportVerticalBarChartCard({
     const tooltipBorder = isDark ? "#334155" : "#E2E8F0";
     const tooltipText = isDark ? "#F8FAFC" : "#0F172A";
 
+    // const chartData = useMemo(() => {
+    //     return items.map((item, index) => ({
+    //         ...item,
+    //         label: getLabel ? getLabel(item) : item?.name || item?.label || `Item ${index + 1}`,
+    //         value: Number(item?.[metric] ?? 0),
+    //     }));
+    // }, [items, metric, getLabel]);
     const chartData = useMemo(() => {
         return items.map((item, index) => ({
-            ...item,
-            label: getLabel ? getLabel(item) : item?.name || item?.label || `Item ${index + 1}`,
+            ...item, // ← ده المفروض يجيب كل حاجة including subMetric
+            label: getLabel ? getLabel(item) : `Item ${index + 1}`,
             value: Number(item?.[metric] ?? 0),
         }));
     }, [items, metric, getLabel]);
-
     const isPercentMetric =
         String(metric || "").toLowerCase().includes("percentage") ||
         String(metric || "").toLowerCase().includes("growth");
@@ -104,7 +114,7 @@ function ReportVerticalBarChartCard({
                             tickLine={{ stroke: axisLineColor }}
                         />
 
-                        <Tooltip
+                        {/* <Tooltip
                             formatter={(value) => [formatValue(value), valueLabel || title]}
                             cursor={{ fill: isDark ? "rgba(99, 102, 241, 0.12)" : "rgba(99, 102, 241, 0.08)" }}
                             contentStyle={{
@@ -115,8 +125,45 @@ function ReportVerticalBarChartCard({
                             }}
                             labelStyle={{ color: tooltipText, fontWeight: 700 }}
                             itemStyle={{ color: tooltipText, fontWeight: 700 }}
-                        />
+                        /> */}
 
+                        <Tooltip
+                            cursor={{ fill: isDark ? "rgba(99, 102, 241, 0.12)" : "rgba(99, 102, 241, 0.08)" }}
+                            contentStyle={{
+                                backgroundColor: tooltipBg,
+                                border: `1px solid ${tooltipBorder}`,
+                                borderRadius: "16px",
+                                color: tooltipText,
+                            }}
+                            content={({ active, payload, label }) => {
+                                if (!active || !payload?.length) return null;
+                                const item = payload[0]?.payload;
+                                const sub = subMetric ? item?.[subMetric] : null;
+                                const formattedSub = sub
+                                    ? (subMetricFormatter ? subMetricFormatter(sub) : sub)
+                                    : null;
+
+                                return (
+                                    <div style={{
+                                        backgroundColor: tooltipBg,
+                                        border: `1px solid ${tooltipBorder}`,
+                                        borderRadius: "16px",
+                                        padding: "10px 14px",
+                                        color: tooltipText,
+                                    }}>
+                                        <div style={{ fontWeight: 700, marginBottom: 6 }}>{item.label}</div>
+                                        <div style={{ fontWeight: 700 }}>
+                                            {valueLabel || title} : {formatValue(item.value)}
+                                        </div>
+                                        {formattedSub && (
+                                            <div style={{  marginTop: 2  ,fontWeight: 700  }}>
+                                                {subMetricLabel ?? subMetric}: {formattedSub}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            }}
+                        />
                         <Bar dataKey="value" radius={[10, 10, 0, 0]}>
                             {chartData.map((_, index) => (
                                 <Cell key={`cell-${index}`} fill="url(#verticalBarGradient)" />

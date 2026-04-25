@@ -15,7 +15,7 @@ import { useSections } from '../../sections/apisSection';
 function FilterRepots({
   filters,
   setFilters,
-  enabledFilters = ["date", "restaurant", "area", "branch", "limit"],
+  enabledFilters = ["date", "restaurant", "area", "branch"],
   onApply = null,
   onReset = null,
   applyDisabled = false,

@@ -16,6 +16,7 @@ import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import ReportDonutCard from "../../components/donutChart";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 function BranchComparisonReport() {
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -52,6 +53,13 @@ function BranchComparisonReport() {
     });
 
     const totalCount = Number(data?.total_branches ?? allItems.length);
+    const { data: summaryData } = useReportQuery({
+        endpoint: "/branch-analysis/analysis/by-orders",
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        extraParams: { page: 1, page_size: 5 },
+        refetchKey,
+    });
 
     const money = (n) => {
         const x = Number(n ?? 0);
@@ -98,32 +106,6 @@ function BranchComparisonReport() {
             }));
     }, [allItems]);
 
-    const topPerformerItem = useMemo(() => {
-        if (!rankedBranches.length) return null;
-        return rankedBranches[0];
-    }, [rankedBranches]);
-
-    const highestOrdersBranch = useMemo(() => {
-        if (!allItems.length) return null;
-        return [...allItems].sort(
-            (a, b) => Number(b?.total_orders ?? 0) - Number(a?.total_orders ?? 0)
-        )[0];
-    }, [allItems]);
-
-    const highestAverageCheckBranch = useMemo(() => {
-        if (!allItems.length) return null;
-        return [...allItems].sort(
-            (a, b) => Number(b?.average_check ?? 0) - Number(a?.average_check ?? 0)
-        )[0];
-    }, [allItems]);
-
-    const largestShareBranch = useMemo(() => {
-        if (!allItems.length) return null;
-        return [...allItems].sort(
-            (a, b) =>
-                Number(b?.percentage_of_total ?? 0) - Number(a?.percentage_of_total ?? 0)
-        )[0];
-    }, [allItems]);
 
     const columns = useMemo(() => {
         return [
@@ -203,78 +185,132 @@ function BranchComparisonReport() {
         []
     );
 
-    const tiles = useMemo(() => {
-        return [
-            {
-                key: "total-branches",
-                icon: "🏬",
-                label: "Total branches",
-                value: formatNumber(data?.total_branches ?? 0),
-            },
-            {
-                key: "total-orders",
-                icon: "🧾",
-                label: "Total orders",
-                value: formatNumber(data?.total_all_orders ?? 0),
-            },
-            {
-                key: "total-sales",
-                icon: "💰",
-                label: "Total sales",
-                value: money(data?.total_all_sales ?? 0),
-            },
-            {
-                key: "overall-average-check",
-                icon: "📊",
-                label: "Overall average check",
-                value: money(data?.overall_average_check ?? 0),
-            },
-            {
-                key: "top-performer",
-                icon: "🏆",
-                label: "Top performer",
-                value: topPerformerItem ? getBranchName(topPerformerItem) : "-",
-                // sub: topPerformerItem
-                //     ? `${pct(topPerformerItem?.percentage_of_total ?? 0)} of total sales`
-                //     : undefined,
-            },
-            {
-                key: "highest-orders-branch",
-                icon: "📦",
-                label: "Highest orders",
-                value: highestOrdersBranch ? getBranchName(highestOrdersBranch) : "-",
-                sub: highestOrdersBranch
-                    ? `Orders: ${formatNumber(highestOrdersBranch?.total_orders ?? 0)}`
-                    : undefined,
-            },
-            {
-                key: "highest-average-check",
-                icon: "🧮",
-                label: "Highest average check",
-                value: highestAverageCheckBranch
-                    ? money(highestAverageCheckBranch?.average_check ?? 0)
-                    : "-",
-                sub: highestAverageCheckBranch
-                    ? getBranchName(highestAverageCheckBranch)
-                    : undefined,
-            },
-            {
-                key: "largest-sales-share",
-                icon: "🎯",
-                label: "Largest sales share",
-                value: largestShareBranch
-                    ? pct(largestShareBranch?.percentage_of_total ?? 0)
-                    : "-",
-                sub: largestShareBranch ? getBranchName(largestShareBranch) : undefined,
-            },
-        ];
-    }, [
-        data,
-        topPerformerItem,
-        highestOrdersBranch,
-        highestAverageCheckBranch,
-        largestShareBranch,
-    ]);
+    const tiles = useMemo(() => [
+        {
+            key: "total-branches",
+            icon: "🏢",
+            label: "Total branches",
+            value: formatNumber(data?.total_branches ?? 0), 
+        },
+        {
+            key: "total-sales",
+            icon: "💰",
+            label: "Total sales",
+            value: money(data?.total_all_sales ?? 0), 
+        },
+        {
+            key: "total-orders",
+            icon: "🧾",
+            label: "Total orders",
+            value: formatNumber(data?.total_all_orders ?? 0), 
+        },
+        {
+            key: "overall-avg-check",
+            icon: "📊",
+            label: "Overall avg. check",
+            value: money(data?.overall_average_check ?? 0),
+        },
+        {
+            key: "best-performer",
+            icon: "🏆",
+            label: "Best performer",
+            value: summaryData?.best_performer ?? "-", 
+        },
+        {
+            key: "worst-performer",
+            icon: "📉",
+            label: "Worst performer",
+            value: summaryData?.worst_performer ?? "-", 
+        },
+        //        {
+        //     key: "avg-orders-per-branch",
+        //     icon: "📦",
+        //     label: "Avg. orders / branch",
+        //     value: formatNumber(
+        //         (summaryData?.total_orders_all ?? 0) / (summaryData?.total_branches || 1)
+        //     ),
+        // },
+        // {
+        //     key: "avg-sales-per-branch",
+        //     icon: "💎",
+        //     label: "Avg. sales / branch",
+        //     value: money(
+        //         (summaryData?.total_sales_all ?? 0) / (summaryData?.total_branches || 1)
+        //     ),
+        // },
+    ], [data, summaryData]);
+    // const tiles = useMemo(() => {
+    //     return [
+    //         {
+    //             key: "total-branches",
+    //             icon: "🏬",
+    //             label: "Total branches",
+    //             value: formatNumber(data?.total_branches ?? 0),
+    //         },
+    //         {
+    //             key: "total-orders",
+    //             icon: "🧾",
+    //             label: "Total orders",
+    //             value: formatNumber(data?.total_all_orders ?? 0),
+    //         },
+    //         {
+    //             key: "total-sales",
+    //             icon: "💰",
+    //             label: "Total sales",
+    //             value: money(data?.total_all_sales ?? 0),
+    //         },
+    //         {
+    //             key: "overall-average-check",
+    //             icon: "📊",
+    //             label: "Overall average check",
+    //             value: money(data?.overall_average_check ?? 0),
+    //         },
+    //         {
+    //             key: "top-performer",
+    //             icon: "🏆",
+    //             label: "Top performer",
+    //             value: topPerformerItem ? getBranchName(topPerformerItem) : "-",
+    //             // sub: topPerformerItem
+    //             //     ? `${pct(topPerformerItem?.percentage_of_total ?? 0)} of total sales`
+    //             //     : undefined,
+    //         },
+    //         {
+    //             key: "highest-orders-branch",
+    //             icon: "📦",
+    //             label: "Highest orders",
+    //             value: highestOrdersBranch ? getBranchName(highestOrdersBranch) : "-",
+    //             sub: highestOrdersBranch
+    //                 ? `Orders: ${formatNumber(highestOrdersBranch?.total_orders ?? 0)}`
+    //                 : undefined,
+    //         },
+    //         {
+    //             key: "highest-average-check",
+    //             icon: "🧮",
+    //             label: "Highest average check",
+    //             value: highestAverageCheckBranch
+    //                 ? money(highestAverageCheckBranch?.average_check ?? 0)
+    //                 : "-",
+    //             sub: highestAverageCheckBranch
+    //                 ? getBranchName(highestAverageCheckBranch)
+    //                 : undefined,
+    //         },
+    //         {
+    //             key: "largest-sales-share",
+    //             icon: "🎯",
+    //             label: "Largest sales share",
+    //             value: largestShareBranch
+    //                 ? pct(largestShareBranch?.percentage_of_total ?? 0)
+    //                 : "-",
+    //             sub: largestShareBranch ? getBranchName(largestShareBranch) : undefined,
+    //         },
+    //     ];
+    // }, [
+    //     data,
+    //     topPerformerItem,
+    //     highestOrdersBranch,
+    //     highestAverageCheckBranch,
+    //     largestShareBranch,
+    // ]);
 
     const topBranchesBySales = useMemo(() => {
         return [...rankedBranches].slice(0, 10);
@@ -386,15 +422,15 @@ function BranchComparisonReport() {
                     <ApplyMessage message="Apply filters to load the branches comparison report." />
                 ) : (
                     <div className="w-full">
-                            <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && allItems.length === 0}
-                                loadingMessage="Loading branches comparison report"
-                                errorMessage="Failed to load branches comparison report"
-                            >
-                        <Card>
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading branches comparison report"
+                            errorMessage="Failed to load branches comparison report"
+                        >
+                            <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
@@ -406,17 +442,17 @@ function BranchComparisonReport() {
                                         />
                                     }
                                 />
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={allItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isFetching}
-                                />
-                            )}
-                        </Card>
-                            </StatusHandler>
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={allItems}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </StatusHandler>
 
                     </div>
                 )}

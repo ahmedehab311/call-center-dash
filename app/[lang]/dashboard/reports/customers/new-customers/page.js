@@ -8,58 +8,71 @@ import ReportDonutCard from "../../components/donutChart";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "../../components/serverPagination";
 import StatusHandler from "@/lib/StatusHandler";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
 import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 
 function NewCustomersReport() {
-
-    const DEFAULT_FETCH_LIMIT = 10;
-
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
+    const [pageSize, setPageSize] = useState(10);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
     const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
 
-    const pageSize = 10;
     const endpoint = "/customer-reports/new-customers";
 
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {
+        data,
+        items: allItems,
+        pageCount,
+        totalCount,
+        currentPage,
+        setCurrentPage,
+        isLoading,
+        isFetching,
+        error,
+        refetch,
+    } = useServerPagination({
         endpoint,
+        appliedFilters: appliedFilters ?? {},
+        hasApplied,
+        refetchKey,
+        pageSize,
+        itemsKey: "customers",
+    });
+
+    const customers = allItems ?? [];
+    const { data: purchaseData } = useReportQuery({
+        endpoint: "/customer-reports/new-customers/by-purchase",
         filters: appliedFilters ?? {},
         enabled: hasApplied,
-        limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
+        extraParams: {
+            page: 1,
+            page_size: 10,
+        },
         refetchKey,
     });
 
-    const customers = data?.customers ?? [];
-
-    const totalCustomers = Number(data?.total_new_customers ?? customers.length);
-    const firstPurchaseTotal = Number(data?.total_first_purchase_value ?? 0);
-
-    const pageCount = Math.max(1, Math.ceil(totalCustomers / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return customers.slice(start, start + pageSize);
-    }, [customers, currentPage]);
-
-    useEffect(() => {
-        if (currentPage > pageCount - 1) setCurrentPage(0);
-    }, [pageCount]);
+    const displayedItems = useMemo(() => {
+        return (customers || []).map((r, idx) => ({
+            ...r,
+            rank: (currentPage * pageSize) + idx + 1,
+        }));
+    }, [customers, currentPage, pageSize]);
 
     const money = (n) => {
         const x = Number(n ?? 0);
@@ -76,86 +89,111 @@ function NewCustomersReport() {
         return customers.reduce((sum, c) => sum + Number(c?.total_purchase ?? 0), 0);
     }, [customers]);
 
-    const avgFirstPurchase =
-        totalCustomers > 0 ? firstPurchaseTotal / totalCustomers : 0;
 
-    const avgCustomerRevenue =
-        totalCustomers > 0 ? totalRevenue / totalCustomers : 0;
+    const purchaseCustomers = purchaseData?.customers ?? [];
 
-    const sortedByRevenue = useMemo(() => {
-        return [...customers].sort(
-            (a, b) => Number(b?.total_purchase ?? 0) - Number(a?.total_purchase ?? 0)
-        );
-    }, [customers]);
+    // const allItems = data?.customers ?? [];
 
-    const topCustomer = sortedByRevenue[0];
+    // const tiles = useMemo(() => {
+    //     return [
+    //         {
+    //             key: "new-customers",
+    //             icon: "👤",
+    //             label: "New customers",
+    //             value: formatNumber(totalCustomers),
+    //         },
+    //         {
+    //             key: "first-purchase",
+    //             icon: "💰",
+    //             label: "First purchase revenue",
+    //             value: money(firstPurchaseTotal),
+    //         },
+    //         {
+    //             key: "total-revenue",
+    //             icon: "🧾",
+    //             label: "Total revenue from new customers",
+    //             value: money(totalRevenue),
+    //         },
+    //         {
+    //             key: "avg-first",
+    //             icon: "📊",
+    //             label: "Avg first purchase",
+    //             value: money(avgFirstPurchase),
+    //         },
+    //         {
+    //             key: "avg-customer",
+    //             icon: "📈",
+    //             label: "Avg revenue / new customer",
+    //             value: money(avgCustomerRevenue),
+    //         },
+    //         {
+    //             key: "top-new-customer",
+    //             icon: "🏆",
+    //             label: "Top new customer",
+    //             value: getCustomerName(topCustomer),
+    //             sub: topCustomer ? money(topCustomer?.total_purchase ?? 0) : undefined,
+    //         },
+    //     ];
+    // }, [customers]);
+    const tiles = useMemo(() => [
+        {
+            key: "new-customers",
+            icon: "👤",
+            label: "New customers",
+            value: formatNumber(purchaseData?.total_new_customers ?? 0),
+        },
+        {
+            key: "first-purchase",
+            icon: "💰",
+            label: "First purchase revenue",
+            value: money(purchaseData?.total_first_purchase_value ?? 0),
+        },
+        {
+            key: "top-new-customer",
+            icon: "🏆",
+            label: "Top new customer",
+            value: getCustomerName(purchaseCustomers[0]),
+            sub: purchaseCustomers[0] ? money(purchaseCustomers[0]?.total_purchase ?? 0) : undefined,
+        },
+    ], [purchaseData]);
 
-    const allItems = data?.customers ?? [];
-    
-    const tiles = useMemo(() => {
-        return [
-            {
-                key: "new-customers",
-                icon: "👤",
-                label: "New customers",
-                value: formatNumber(totalCustomers),
-            },
-            {
-                key: "first-purchase",
-                icon: "💰",
-                label: "First purchase revenue",
-                value: money(firstPurchaseTotal),
-            },
-            {
-                key: "total-revenue",
-                icon: "🧾",
-                label: "Total revenue from new customers",
-                value: money(totalRevenue),
-            },
-            {
-                key: "avg-first",
-                icon: "📊",
-                label: "Avg first purchase",
-                value: money(avgFirstPurchase),
-            },
-            {
-                key: "avg-customer",
-                icon: "📈",
-                label: "Avg revenue / new customer",
-                value: money(avgCustomerRevenue),
-            },
-            {
-                key: "top-new-customer",
-                icon: "🏆",
-                label: "Top new customer",
-                value: getCustomerName(topCustomer),
-                sub: topCustomer ? money(topCustomer?.total_purchase ?? 0) : undefined,
-            },
-        ];
-    }, [customers]);
 
     const top5Customers = useMemo(() => {
-
-        const topFive = [...sortedByRevenue].slice(0, 5);
-        const rest = [...sortedByRevenue].slice(5);
-
+        const topFive = [...purchaseCustomers].slice(0, 5);
+        const rest = [...purchaseCustomers].slice(5);
         if (!rest.length) return topFive;
+        const others = rest.reduce((sum, c) => sum + Number(c?.first_purchase_value ?? 0), 0);
+        return [...topFive, { user_id: "others", customer_name: "Others", first_purchase_value: others }];
+    }, [purchaseCustomers]);
 
-        const others = rest.reduce(
-            (sum, c) => sum + Number(c?.first_purchase_value ?? 0),
-            0
-        );
+    const sortedByFirstOrder = useMemo(() => {
+        return [...purchaseCustomers]
+            .sort((a, b) => new Date(b?.first_order_date) - new Date(a?.first_order_date))
+            .slice(0, 10);
+    }, [purchaseCustomers]);
 
-        return [
-            ...topFive,
-            {
-                user_id: "others",
-                customer_name: "Others",
-                first_purchase_value: others,
-            },
-        ];
+    // const top5Customers = useMemo(() => {
 
-    }, [sortedByRevenue]);
+    //     const topFive = [...sortedByRevenue].slice(0, 5);
+    //     const rest = [...sortedByRevenue].slice(5);
+
+    //     if (!rest.length) return topFive;
+
+    //     const others = rest.reduce(
+    //         (sum, c) => sum + Number(c?.first_purchase_value ?? 0),
+    //         0
+    //     );
+
+    //     return [
+    //         ...topFive,
+    //         {
+    //             user_id: "others",
+    //             customer_name: "Others",
+    //             first_purchase_value: others,
+    //         },
+    //     ];
+
+    // }, [sortedByRevenue]);
 
     const columns = [
         {
@@ -219,8 +257,8 @@ function NewCustomersReport() {
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -233,7 +271,6 @@ function NewCustomersReport() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
         setDraftFilters(empty);
         setAppliedFilters(null);
@@ -270,15 +307,18 @@ function NewCustomersReport() {
                     <ReportKpiRow tiles={tiles} />
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
-
-                        <ReportHorizontalBarChartCard
-                            data={{ items: sortedByRevenue }}
-                            title="New customers by revenue"
+                        <ReportVerticalBarChartCard
+                            data={{ items: sortedByFirstOrder }}
+                            title="New customers by join date"
                             metric="total_purchase"
+                            subMetric="first_order_date"
+                            subMetricLabel="Join Date"
+                            subMetricFormatter={(val) => new Date(val).toLocaleDateString()}
                             getLabel={getCustomerName}
+                            valueLabel="Total Purchase"
+                            footer="* Sorted by most recent first order"
                             height={320}
                         />
-
                         <ReportDonutCard
                             data={{ items: top5Customers }}
                             title="First purchase distribution"
@@ -286,6 +326,7 @@ function NewCustomersReport() {
                             getLabel={getCustomerName}
                             height={320}
                         />
+
 
                     </div>
                 </>
@@ -298,31 +339,42 @@ function NewCustomersReport() {
                 ) : (
                     <div className="w-full">
 
-                            <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && customers.length === 0}
-                                loadingMessage="Loading new customers report"
-                                errorMessage="Failed to load new customers report"
-                            >
-                        <Card>
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && customers.length === 0}
+                            loadingMessage="Loading new customers report"
+                            errorMessage="Failed to load new customers report"
+                        >
+                            <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems}
+                                    currentItems={displayedItems}
+                                    isFetching={isFetching}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            totalCount={data?.total_results ?? 0}
+                                            onChange={(val) => {
+                                                setPageSize(val);
+                                                setCurrentPage(0);
+                                            }}
+                                        />
+                                    }
                                 />
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={pagedItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isLoading}
-                                />
-                            )}
-                        </Card>
-                            </StatusHandler>
+                                {hasData && !isFetching && (
+                                    <PaginationAllItems
+                                        currentItems={customers}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </StatusHandler>
 
                     </div>
                 )}
