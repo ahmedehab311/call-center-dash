@@ -234,9 +234,9 @@ function BranchComparisonReport() {
                 icon: "🏆",
                 label: "Top performer",
                 value: topPerformerItem ? getBranchName(topPerformerItem) : "-",
-                sub: topPerformerItem
-                    ? `${pct(topPerformerItem?.percentage_of_total ?? 0)} of total sales`
-                    : undefined,
+                // sub: topPerformerItem
+                //     ? `${pct(topPerformerItem?.percentage_of_total ?? 0)} of total sales`
+                //     : undefined,
             },
             {
                 key: "highest-orders-branch",

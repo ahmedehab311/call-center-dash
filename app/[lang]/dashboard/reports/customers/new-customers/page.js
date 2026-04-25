@@ -17,7 +17,7 @@ import { buildExportFromColumns } from "../../components/tableExportUtils";
 
 function NewCustomersReport() {
 
-    const DEFAULT_FETCH_LIMIT = 100;
+    const DEFAULT_FETCH_LIMIT = 10;
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
