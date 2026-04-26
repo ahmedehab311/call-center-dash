@@ -1,6 +1,6 @@
     import { useQuery,keepPreviousData  } from "@tanstack/react-query";
     import { fetchReport } from "./reportFetcher";
-    import { normalizeFilters } from "@/app/[lang]/dashboard/reports/components/filterUtils";
+    import { normalizeFilters } from "@/app/[lang]/dashboard/reports/components/utils/filterUtils";
 export function useReportQuery({
   endpoint,
   filters,

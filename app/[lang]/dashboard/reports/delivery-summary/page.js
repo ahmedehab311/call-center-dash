@@ -8,7 +8,7 @@ import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import ReportHorizontalBarChartCard from "../components/reportBarChartCard";
 import ReportDonutCard from "../components/donutChart";
 import { buildExportFromColumns } from "../components/tableExportUtils";
-import { areFiltersEqual, normalizeFilters } from "../components/filterUtils";
+import { areFiltersEqual, normalizeFilters } from "../components/utils/filterUtils";
 import { formatNumber } from "../components/reportStatsCard";
 import StatusHandler from "@/lib/StatusHandler";
 import ReportKpiRow from "../components/reportStatsCard";
@@ -68,10 +68,6 @@ function DeliveryPerformanceReport() {
         )[0];
     }, [allItems]);
 
-    const averageOrdersPerDelivery = useMemo(() => {
-        if (!totalCount) return 0;
-        return totalOrdersAll / totalCount;
-    }, [totalOrdersAll, totalCount]);
 
     const sortedByOrders = useMemo(() => {
         return [...allItems].sort(
@@ -207,28 +203,28 @@ function DeliveryPerformanceReport() {
                     ? `Orders: ${formatNumber(worstPerformerRow?.orders_delivered ?? 0)}`
                     : undefined,
             },
-            {
-                key: "avg-orders",
-                icon: "📊",
-                label: "Avg. orders / delivery",
-                value: formatNumber(averageOrdersPerDelivery),
-            },
-            {
-                key: "top-share",
-                icon: "🎯",
-                label: "Top performer share",
-                value: bestPerformerRow
-                    ? `${Number(bestPerformerRow?.percentage_of_total ?? 0).toFixed(1)}%`
-                    : "0.0%",
-                sub: bestPerformerRow ? getDeliveryName(bestPerformerRow) : undefined,
-            },
+            // {
+            //     key: "avg-orders",
+            //     icon: "📊",
+            //     label: "Avg. orders / delivery",
+            //     value: formatNumber(averageOrdersPerDelivery),
+            // },
+            // {
+            //     key: "top-share",
+            //     icon: "🎯",
+            //     label: "Top performer share",
+            //     value: bestPerformerRow
+            //         ? `${Number(bestPerformerRow?.percentage_of_total ?? 0).toFixed(1)}%`
+            //         : "0.0%",
+            //     sub: bestPerformerRow ? getDeliveryName(bestPerformerRow) : undefined,
+            // },
         ];
     }, [
         totalCount,
         totalOrdersAll,
         bestPerformerRow,
         worstPerformerRow,
-        averageOrdersPerDelivery,
+
     ]);
 
     const isDirty = useMemo(() => {

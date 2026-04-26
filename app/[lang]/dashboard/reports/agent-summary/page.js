@@ -7,7 +7,7 @@ import FilterRepots from "../components/reportsFiltersCard";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
-import { areFiltersEqual, normalizeFilters } from "../components/filterUtils";
+import { areFiltersEqual, normalizeFilters } from "../components/utils/filterUtils";
 import ReportKpiRow, { formatNumber } from "../components/reportStatsCard";
 import ApplyMessage from "../components/applyMessage";
 import { buildExportFromColumns } from "../components/tableExportUtils";
@@ -16,10 +16,10 @@ import ReportVerticalBarChartCard from "../components/reportVerticalBarChartCard
 import { Card } from "@/components/ui/card";
 import { useServerPagination } from "../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
+import { useSortedColumn } from "../hooks/useSortedColumn";
+import { colLabel } from "../components/utils/reportColumns";
 
 function AgentsSummaryReport() {
-    const DEFAULT_FETCH_LIMIT = 10;
-
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -54,59 +54,59 @@ function AgentsSummaryReport() {
     const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
 
     const score = (n) => Number(n ?? 0).toFixed(1);
-
+    const sortedBy = useSortedColumn(data);
     const columns = useMemo(() => {
         return [
             {
                 key: "agent_name",
-                label: "Agent",
+                label: colLabel("Agent", "agent_name", sortedBy),
                 render: (row) => row.agent_name || "-",
                 exportValue: (row) => row.agent_name || "",
             },
             {
                 key: "orders_created",
-                label: "Orders Created",
+                label: colLabel("Orders Created", "orders_created", sortedBy),
                 center: true,
                 render: (row) => Number(row.orders_created ?? 0).toLocaleString("en-US"),
                 exportValue: (row) => Number(row.orders_created ?? 0),
             },
             {
                 key: "orders_created_percentage",
-                label: "Created %",
+                label: colLabel("Created %", "orders_created_percentage", sortedBy),
                 center: true,
                 render: (row) => pct(row.orders_created_percentage),
                 exportValue: (row) => Number(row.orders_created_percentage ?? 0),
             },
             {
                 key: "orders_updated",
-                label: "Orders Updated",
+                label: colLabel("Orders Updated", "orders_updated", sortedBy),
                 center: true,
                 render: (row) => Number(row.orders_updated ?? 0).toLocaleString("en-US"),
                 exportValue: (row) => Number(row.orders_updated ?? 0),
             },
             {
                 key: "orders_updated_percentage",
-                label: "Updated %",
+                label: colLabel("Updated %", "orders_updated_percentage", sortedBy),
                 center: true,
                 render: (row) => pct(row.orders_updated_percentage),
                 exportValue: (row) => Number(row.orders_updated_percentage ?? 0),
             },
             {
                 key: "total_orders_involved",
-                label: "Total Involved",
+                label: colLabel("Total Involved", "total_orders_involved", sortedBy),
                 center: true,
                 render: (row) => Number(row.total_orders_involved ?? 0).toLocaleString("en-US"),
                 exportValue: (row) => Number(row.total_orders_involved ?? 0),
             },
             {
                 key: "performance_score",
-                label: "Performance Score",
+                label: colLabel("Performance Score", "performance_score", sortedBy),
                 center: true,
                 render: (row) => score(row.performance_score),
                 exportValue: (row) => Number(row.performance_score ?? 0),
             },
         ];
-    }, []);
+    }, [sortedBy]);
 
     const visibleColumns = useMemo(
         () => ({
@@ -257,19 +257,6 @@ function AgentsSummaryReport() {
                 sub: lowestScoreAgent ? `Score: ${score(lowestScoreAgent.performance_score)}` : undefined,
             },
             {
-                key: "avg-performance-score",
-                icon: "📊",
-                label: "Avg. performance",
-                value: score(avgPerformanceScore),
-            },
-            {
-                key: "top-agent-share",
-                icon: "🎯",
-                label: "Top performer share",
-                value: `${topAgentShare.toFixed(1)}%`,
-                sub: topScoreAgent?.agent_name || "-",
-            },
-            {
                 key: "top-created-agent",
                 icon: "⭐",
                 label: "Most created orders",
@@ -279,7 +266,6 @@ function AgentsSummaryReport() {
         ];
     }, [
         data,
-        avgPerformanceScore,
         topScoreAgent,
         lowestScoreAgent,
         topAgentShare,
@@ -341,16 +327,16 @@ function AgentsSummaryReport() {
                 {showIntro ? (
                     <ApplyMessage message="Apply filters to load the agent summary report." />
                 ) : (
-                            <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && allItems.length === 0}
-                                loadingMessage="Loading agent summary report"
-                                errorMessage="Failed to load agent summary report"
-                            >
-                    <div className="w-full">
-                        <Card>
+                    <StatusHandler
+                        refetch={refetch}
+                        isLoading={isLoading}
+                        error={error}
+                        isEmpty={!isLoading && !error && allItems.length === 0}
+                        loadingMessage="Loading agent summary report"
+                        errorMessage="Failed to load agent summary report"
+                    >
+                        <div className="w-full">
+                            <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
@@ -363,18 +349,18 @@ function AgentsSummaryReport() {
                                         />
                                     }
                                 />
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={allItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isFetching}
-                                />
-                            )}
-                        </Card>
-                    </div>
-                            </StatusHandler>
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={allItems}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </div>
+                    </StatusHandler>
                 )}
             </div>
         </>

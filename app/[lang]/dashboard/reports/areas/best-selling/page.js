@@ -5,7 +5,7 @@ import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
 import FilterRepots from "../../components/reportsFiltersCard";
-import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
+import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";

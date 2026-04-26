@@ -6,11 +6,11 @@ import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
-import PaginationAllItems from "../../components/serverPagination";
+import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler";
 import { useServerPagination } from "../../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
-import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
+import { normalizeFilters, areFiltersEqual } from "../../components/utils/filterUtils";
 import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";

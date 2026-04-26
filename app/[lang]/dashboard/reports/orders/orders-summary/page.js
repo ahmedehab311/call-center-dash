@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import FilterRepots from "../../components/reportsFiltersCard";
 import StatusHandler from "@/lib/StatusHandler";
-import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
+import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { formatNumber } from "../../components/reportStatsCard";
 import SummaryRadialCard from "../../components/summaryRadialCard";

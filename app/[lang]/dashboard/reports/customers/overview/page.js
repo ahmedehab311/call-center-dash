@@ -9,7 +9,7 @@ import ReportDonutCard from "../../components/donutChart";
 import ReportGenericScatterBubbleCard from "../../components/reportGenericScatterBubbleCard";
 import StatusHandler from "@/lib/StatusHandler";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
-import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
+import { normalizeFilters, areFiltersEqual } from "../../components/utils/filterUtils";
 import ApplyMessage from "../../components/applyMessage";
 
 function CustomerOverviewReport() {

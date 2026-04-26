@@ -1,5 +1,5 @@
-import { apiClient } from "@/app/[lang]/dashboard/reports/components/apiClient";
-import { buildReportQuery, mapUiFiltersToApi } from "@/app/[lang]/dashboard/reports/components/filterUtils";
+import { apiClient } from "@/app/[lang]/dashboard/reports/components/apis/apiClient";
+import { buildReportQuery, mapUiFiltersToApi } from "@/app/[lang]/dashboard/reports/components/utils/filterUtils";
 
 export async function fetchReport({
   endpoint,

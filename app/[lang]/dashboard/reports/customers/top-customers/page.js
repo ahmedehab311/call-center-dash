@@ -12,7 +12,7 @@ import StatusHandler from "@/lib/StatusHandler"
 import { useServerPagination } from "../../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
-import { normalizeFilters, areFiltersEqual } from "../../components/filterUtils";
+import { normalizeFilters, areFiltersEqual } from "../../components/utils/filterUtils";
 import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";

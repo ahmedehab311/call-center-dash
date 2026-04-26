@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
-import { areFiltersEqual, normalizeFilters } from "../../components/filterUtils";
+import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
