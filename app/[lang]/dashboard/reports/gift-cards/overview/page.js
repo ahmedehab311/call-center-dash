@@ -74,24 +74,24 @@ function GiftCardsOverview() {
         label: "Total cards issued",
         value: formatNumber(summary?.total_cards_issued ?? 0),
       },
-      {
-        key: "total-value-issued",
-        icon: "💰",
-        label: "Total value issued",
-        value: money(summary?.total_value_issued ?? 0),
-      },
+      // {
+      //   key: "total-value-issued",
+      //   icon: "💰",
+      //   label: "Total value issued",
+      //   value: money(summary?.total_value_issued ?? 0),
+      // },
       {
         key: "total-spent-all",
         icon: "💸",
         label: "Total spent",
         value: money(summary?.total_spent_all ?? 0),
       },
-      {
-        key: "total-remaining-all",
-        icon: "🏦",
-        label: "Total remaining",
-        value: money(summary?.total_remaining_all ?? 0),
-      },
+      // {
+      //   key: "total-remaining-all",
+      //   icon: "🏦",
+      //   label: "Total remaining",
+      //   value: money(summary?.total_remaining_all ?? 0),
+      // },
       {
         key: "overall-utilization-rate",
         icon: "📊",
@@ -157,24 +157,24 @@ function GiftCardsOverview() {
         label: "Grand total issued",
         value: money(usage?.grand_total_issued ?? 0),
       },
-      {
-        key: "usage-grand-total-spent",
-        icon: "💳",
-        label: "Grand total spent",
-        value: money(usage?.grand_total_spent ?? 0),
-      },
+      // {
+      //   key: "usage-grand-total-spent",
+      //   icon: "💳",
+      //   label: "Grand total spent",
+      //   value: money(usage?.grand_total_spent ?? 0),
+      // },
       {
         key: "usage-grand-total-remaining",
         icon: "💼",
         label: "Grand total remaining",
         value: money(usage?.grand_total_remaining ?? 0),
       },
-      {
-        key: "usage-overall-percentage",
-        icon: "📈",
-        label: "Overall usage percentage",
-        value: percent(usage?.overall_usage_percentage ?? 0),
-      },
+      // {
+      //   key: "usage-overall-percentage",
+      //   icon: "📈",
+      //   label: "Overall usage percentage",
+      //   value: percent(usage?.overall_usage_percentage ?? 0),
+      // },
       {
         key: "usage-total-cards",
         icon: "🧾",

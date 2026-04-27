@@ -5,7 +5,8 @@ import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import {TablePageSizeSelect} from "../../components/tablePageSizeSelect";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
@@ -22,40 +23,39 @@ function GiftCardsUsage() {
     restaurantId: "",
     areaId: "",
     branchId: "",
-    limit: String(DEFAULT_FETCH_LIMIT),
   });
+  const [pageSize, setPageSize] = useState(10);
 
   const [appliedFilters, setAppliedFilters] = useState(null);
-  const [currentPage, setCurrentPage] = useState(0);
   const [refetchKey, setRefetchKey] = useState(0);
 
   const hasApplied = appliedFilters !== null;
   const endpoint = "/gift-cards/usage";
-  const appliedPageSize = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
 
-  const { data, isLoading, isFetching, error, refetch } = useReportQuery({
+  const {
+    data,
+    items: serverItems,
+    pageCount,
+    totalCount,
+    currentPage,
+    setCurrentPage,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useServerPagination({
     endpoint,
-    filters: appliedFilters ?? {},
-    enabled: hasApplied,
-    useLegacyPagination: false,
-    extraParams: {
-      page: currentPage + 1,
-      page_size: appliedPageSize,
-    },
+    appliedFilters: appliedFilters ?? {},
+    hasApplied,
     refetchKey,
+    pageSize,
+    itemsKey: "breakdown",
   });
 
-  const allItems = data?.breakdown ?? [];
-  const pageCount = Number(data?.total_pages ?? 1);
-  const totalCount = Number(data?.total_results ?? 0);
+  const allItems = serverItems ?? [];
   const displayedItems = allItems;
 
-  useEffect(() => {
-    if (!data || !data.total_pages) return;
-    if (currentPage > data.total_pages - 1) {
-      setCurrentPage(0);
-    }
-  }, [data, currentPage]);
+
 
   const money = (n) => {
     const x = Number(n ?? 0);
@@ -140,12 +140,12 @@ function GiftCardsUsage() {
 
 
     return [
-      {
-        key: "total-groups",
-        icon: "🎟️",
-        label: "Card groups",
-        value: formatNumber(totalGroups),
-      },
+      // {
+      //   key: "total-groups",
+      //   icon: "🎟️",
+      //   label: "Card groups",
+      //   value: formatNumber(totalGroups),
+      // },
       {
         key: "total-cards",
         icon: "🪪",
@@ -210,7 +210,6 @@ function GiftCardsUsage() {
       restaurantId: "",
       areaId: "",
       branchId: "",
-      limit: String(DEFAULT_FETCH_LIMIT),
     };
     setDraftFilters(empty);
     setAppliedFilters(null);
@@ -252,7 +251,7 @@ function GiftCardsUsage() {
   }, [data]);
 
   const isInitialLoading = isLoading && !data;
-  const hasData = hasApplied && !error && allItems.length > 0;
+  const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
   const shouldShowIntro = !hasApplied;
 
   return (
@@ -270,7 +269,7 @@ function GiftCardsUsage() {
         applyDisabled={!isDirty}
         resetDisabled={!hasApplied}
         applyLabel={appliedFilters === null ? "Load" : "Apply"}
-        enabledFilters={["date", "restaurant", "area", "branch", "limit"]}
+        enabledFilters={["date", "restaurant", "area", "branch"]}
         maxLimit={DEFAULT_FETCH_LIMIT}
       />
 
@@ -317,10 +316,19 @@ function GiftCardsUsage() {
                   visibleColumns={visibleColumns}
                   currentItems={displayedItems}
                   isFetching={isFetching}
+                  headerActions={
+                    <TablePageSizeSelect
+                      value={pageSize}
+                      onChange={(val) => {
+                        setPageSize(val);
+                        setCurrentPage(0);
+                      }}
+                    />
+                  }
                 />
                 {hasData && (
                   <PaginationAllItems
-                    currentItems={displayedItems}
+                    currentItems={allItems}
                     currentPage={currentPage}
                     setCurrentPage={setCurrentPage}
                     pageCount={pageCount}

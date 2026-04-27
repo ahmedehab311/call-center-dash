@@ -6,7 +6,8 @@ import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import {TablePageSizeSelect} from "../../components/tablePageSizeSelect";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
@@ -22,39 +23,39 @@ function GiftCardsExpiring() {
     restaurantId: "",
     areaId: "",
     branchId: "",
-    limit: String(DEFAULT_FETCH_LIMIT),
   });
+  const [pageSize, setPageSize] = useState(10);
 
   const [appliedFilters, setAppliedFilters] = useState(null);
-  const [currentPage, setCurrentPage] = useState(0);
+  const [refetchKey, setRefetchKey] = useState(0);
 
   const hasApplied = appliedFilters !== null;
   const endpoint = "/gift-cards/expiring";
-  const appliedPageSize = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
-const [refetchKey, setRefetchKey] = useState(0);
-  const { data, isLoading, isFetching, error, refetch } = useReportQuery({
+
+  const {
+    data,
+    items: serverItems,
+    pageCount,
+    totalCount,
+    currentPage,
+    setCurrentPage,
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useServerPagination({
     endpoint,
-    filters: appliedFilters ?? {},
-    enabled: hasApplied,
-    useLegacyPagination: false,
-    extraParams: {
-      page: currentPage + 1,
-      page_size: appliedPageSize,
-    },
-    refetchKey
+    appliedFilters: appliedFilters ?? {},
+    hasApplied,
+    refetchKey,
+    pageSize,
+    itemsKey: "cards",
   });
 
-  // const allItems = [];
-  const allItems = data?.cards ?? [];
-  const pageCount = Number(data?.total_pages ?? 1);
+  const allItems = serverItems ?? [];
   const displayedItems = allItems;
 
-  useEffect(() => {
-    if (!data || !data.total_pages) return;
-    if (currentPage > data.total_pages - 1) {
-      setCurrentPage(0);
-    }
-  }, [data, currentPage]);
+
 
   const money = (n) => {
     const x = Number(n ?? 0);
@@ -316,8 +317,8 @@ const isDirty = useMemo(() => {
 const handleApply = (filtersToApply = draftFilters) => {
   const next = normalizeFilters(filtersToApply);
   setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
   setCurrentPage(0);
-  setRefetchKey((k) => k + 1); 
 };
   const handleReset = () => {
     const empty = {
@@ -352,7 +353,7 @@ const handleApply = (filtersToApply = draftFilters) => {
         applyDisabled={!isDirty}
         resetDisabled={!hasApplied}
         applyLabel={appliedFilters === null ? "Load" : "Apply"}
-        enabledFilters={["date", "restaurant", "area", "branch", "limit"]}
+        enabledFilters={["date", "restaurant", "area", "branch"]}
         maxLimit={DEFAULT_FETCH_LIMIT}
       />
 
@@ -403,10 +404,19 @@ const handleApply = (filtersToApply = draftFilters) => {
                   visibleColumns={visibleColumns}
                   currentItems={displayedItems}
                   isFetching={isFetching}
+                  headerActions={
+                    <TablePageSizeSelect
+                      value={pageSize}
+                      onChange={(val) => {
+                        setPageSize(val);
+                        setCurrentPage(0);
+                      }}
+                    />
+                  }
                 />
               {hasData && (
                 <PaginationAllItems
-                  currentItems={displayedItems}
+                  currentItems={allItems}
                   currentPage={currentPage}
                   setCurrentPage={setCurrentPage}
                   pageCount={pageCount}
