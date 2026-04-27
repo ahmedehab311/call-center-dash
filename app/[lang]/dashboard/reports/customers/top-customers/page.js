@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -54,6 +55,8 @@ function TopCustomersReport() {
         pageSize,
         itemsKey: "customers",
     });
+
+    const sortedBy = useSortedColumn(data);
     const { data: chartData } = useReportQuery({
         endpoint: "/customer-reports/top-customers",
         filters: appliedFilters ?? {},
@@ -184,7 +187,7 @@ function TopCustomersReport() {
     const columns = useMemo(() => [
         {
             key: "rank",
-            label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
+            label: colLabel("Rank", "rank", sortedBy),
             center: true,
             render: (row) => (
                 <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
@@ -195,25 +198,25 @@ function TopCustomersReport() {
         },
         {
             key: "customer_name",
-            label: "Customer",
+            label: colLabel("Customer", "customer_name", sortedBy),
             render: (row) => getCustomerName(row),
         },
         {
             key: "phone",
-            label: "Phone",
+            label: colLabel("Phone", "phone", sortedBy),
             center: true,
             render: (row) => row?.phone || "-",
         },
         {
             key: "order_count",
-            label: "Orders",
+            label: colLabel("Orders", "order_count", sortedBy),
             center: true,
             render: (row) =>
                 Number(row?.order_count ?? 0).toLocaleString("en-US"),
         },
         {
             key: "total_purchase",
-            label: "Total Purchase",
+            label: colLabel("Total Purchase", "total_purchase", sortedBy),
             center: true,
             render: (row) => money(row?.total_purchase),
         },
@@ -230,7 +233,7 @@ function TopCustomersReport() {
                 return pct(share);
             },
         },
-    ], [customers]);
+    ], [customers, sortedBy]);
 
     const visibleColumns = useMemo(() => ({
         rank: true,

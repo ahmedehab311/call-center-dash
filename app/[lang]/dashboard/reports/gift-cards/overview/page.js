@@ -122,12 +122,12 @@ function GiftCardsOverview() {
         label: "Worst performer",
         value: summary?.worst_performer || "-",
       },
-      {
-        key: "summary-total-results",
-        icon: "📦",
-        label: "Summary total results",
-        value: formatNumber(summary?.total_results ?? 0),
-      },
+      // {
+      //   key: "summary-total-results",
+      //   icon: "📦",
+      //   label: "Summary total results",
+      //   value: formatNumber(summary?.total_results ?? 0),
+      // },
     ];
   }, [summary]);
 
@@ -145,12 +145,12 @@ function GiftCardsOverview() {
         label: "Remaining balance value",
         value: money(remainingBalance?.total_remaining_value ?? 0),
       },
-      {
-        key: "remaining-total-results",
-        icon: "📄",
-        label: "Remaining balance results",
-        value: formatNumber(remainingBalance?.total_results ?? 0),
-      },
+      // {
+      //   key: "remaining-total-results",
+      //   icon: "📄",
+      //   label: "Remaining balance results",
+      //   value: formatNumber(remainingBalance?.total_results ?? 0),
+      // },
       {
         key: "usage-grand-total-issued",
         icon: "💵",
@@ -163,12 +163,12 @@ function GiftCardsOverview() {
       //   label: "Grand total spent",
       //   value: money(usage?.grand_total_spent ?? 0),
       // },
-      {
-        key: "usage-grand-total-remaining",
-        icon: "💼",
-        label: "Grand total remaining",
-        value: money(usage?.grand_total_remaining ?? 0),
-      },
+      // {
+      //   key: "usage-grand-total-remaining",
+      //   icon: "💼",
+      //   label: "Grand total remaining",
+      //   value: money(usage?.grand_total_remaining ?? 0),
+      // },
       // {
       //   key: "usage-overall-percentage",
       //   icon: "📈",
@@ -199,22 +199,22 @@ function GiftCardsOverview() {
         label: "Active cards",
         value: formatNumber(expiring?.total_active ?? 0),
       },
-      {
-        key: "expiring-total-remaining",
-        icon: "💎",
-        label: "Expiring remaining value",
-        value: money(expiring?.total_remaining_value ?? 0),
-      },
-      {
-        key: "expiring-total-results",
-        icon: "📚",
-        label: "Expiring total results",
-        value: formatNumber(expiring?.total_results ?? 0),
-        sub:
-          Number(expiring?.days_threshold ?? 0) > 0
-            ? `Within ${formatNumber(expiring?.days_threshold ?? 0)} days`
-            : undefined,
-      },
+      // {
+      //   key: "expiring-total-remaining",
+      //   icon: "💎",
+      //   label: "Expiring remaining value",
+      //   value: money(expiring?.total_remaining_value ?? 0),
+      // },
+      // {
+      //   key: "expiring-total-results",
+      //   icon: "📚",
+      //   label: "Expiring total results",
+      //   value: formatNumber(expiring?.total_results ?? 0),
+      //   sub:
+      //     Number(expiring?.days_threshold ?? 0) > 0
+      //       ? `Within ${formatNumber(expiring?.days_threshold ?? 0)} days`
+      //       : undefined,
+      // },
     ];
   }, [remainingBalance, usage, expiring]);
 
@@ -228,14 +228,14 @@ function GiftCardsOverview() {
       label: "Grand total issued",
       value: Number(usage?.grand_total_issued ?? 0),
     },
-    {
-      label: "Grand total remaining",
-      value: Number(usage?.grand_total_remaining ?? 0),
-    },
-    {
-      label: "Expiring remaining value",
-      value: Number(expiring?.total_remaining_value ?? 0),
-    },
+    // {
+    //   label: "Grand total remaining",
+    //   value: Number(usage?.grand_total_remaining ?? 0),
+    // },
+    // {
+    //   label: "Expiring remaining value",
+    //   value: Number(expiring?.total_remaining_value ?? 0),
+    // },
   ].filter((item) => Number(item.value ?? 0) > 0);
 }, [remainingBalance, usage, expiring]);
 

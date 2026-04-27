@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
-import { ArrowUp } from "lucide-react";
+
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
@@ -100,7 +100,7 @@ function SourceSummaryReport() {
     () => [
       {
         key: "rank",
-        label: <span className="flex items-center gap-1">Rank </span>,
+        label: colLabel("Rank", "rank", sortedBy),
         center: true,
         render: (row) => {
           const r = row.rank ?? "-";

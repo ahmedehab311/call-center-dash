@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
@@ -40,6 +42,8 @@ function OrderTypesReport() {
         limit: Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT,
         refetchKey,
     });
+
+    const sortedBy = useSortedColumn(data);
 
     const allItems = data?.order_types ?? [];
     const totalCount = allItems.length;
@@ -87,41 +91,41 @@ function OrderTypesReport() {
         return [
             {
                 key: "type_name",
-                label: "Order Type",
+                label: colLabel("Order Type", "type_name", sortedBy),
                 center: true,
                 render: (row) => getTypeLabel(row),
                 exportValue: (row) => getTypeLabel(row),
             },
             {
                 key: "orders_count",
-                label: "Orders Count",
+                label: colLabel("Orders Count", "orders_count", sortedBy),
                 center: true,
                 render: (row) => Number(row.orders_count ?? 0).toLocaleString("en-US"),
                 exportValue: (row) => Number(row.orders_count ?? 0),
             },
             {
                 key: "total_sales",
-                label: "Total Sales",
+                label: colLabel("Total Sales", "total_sales", sortedBy),
                 center: true,
                 render: (row) => money(row.total_sales),
                 exportValue: (row) => Number(row.total_sales ?? 0),
             },
             {
                 key: "percentage_of_total",
-                label: "% of Total",
+                label: colLabel("% of Total", "percentage_of_total", sortedBy),
                 center: true,
                 render: (row) => pct(row.percentage_of_total),
                 exportValue: (row) => Number(row.percentage_of_total ?? 0),
             },
             {
                 key: "average_check",
-                label: "Average Check",
+                label: colLabel("Average Check", "average_check", sortedBy),
                 center: true,
                 render: (row) => money(row.average_check),
                 exportValue: (row) => Number(row.average_check ?? 0),
             },
         ];
-    }, []);
+    }, [sortedBy]);
 
     const visibleColumns = useMemo(
         () => ({

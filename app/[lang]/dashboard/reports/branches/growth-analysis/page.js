@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -56,6 +57,8 @@ function BranchGrowthReport() {
         pageSize,
         itemsKey: "branches",
     });
+
+    const sortedBy = useSortedColumn(data);
 
 
 
@@ -160,7 +163,7 @@ function BranchGrowthReport() {
         return [
             {
                 key: "growth_rank",
-                label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
+                label: colLabel("Rank", "growth_rank", sortedBy),
                 center: true,
                 render: (row) => (
                     <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
@@ -171,40 +174,40 @@ function BranchGrowthReport() {
             },
             {
                 key: "branch_name_en",
-                label: "Branch",
+                label: colLabel("Branch", "branch_name_en", sortedBy),
                 render: (row) => getBranchName(row),
                 exportValue: (row) => getBranchName(row),
             },
             {
                 key: "address_en",
-                label: "Address",
+                label: colLabel("Address", "address_en", sortedBy),
                 render: (row) => getBranchAddress(row),
                 exportValue: (row) => getBranchAddress(row),
             },
             {
                 key: "current_period_sales",
-                label: "Current Sales",
+                label: colLabel("Current Sales", "current_period_sales", sortedBy),
                 center: true,
                 render: (row) => money(row.current_period_sales),
                 exportValue: (row) => Number(row.current_period_sales ?? 0),
             },
             {
                 key: "previous_period_sales",
-                label: "Previous Sales",
+                label: colLabel("Previous Sales", "previous_period_sales", sortedBy),
                 center: true,
                 render: (row) => money(row.previous_period_sales),
                 exportValue: (row) => Number(row.previous_period_sales ?? 0),
             },
             {
                 key: "sales_growth_percentage",
-                label: "Sales Growth",
+                label: colLabel("Sales Growth", "sales_growth_percentage", sortedBy),
                 center: true,
                 render: (row) => pct(row.sales_growth_percentage),
                 exportValue: (row) => Number(row.sales_growth_percentage ?? 0),
             },
             {
                 key: "current_period_orders",
-                label: "Current Orders",
+                label: colLabel("Current Orders", "current_period_orders", sortedBy),
                 center: true,
                 render: (row) =>
                     Number(row.current_period_orders ?? 0).toLocaleString("en-US"),
@@ -212,7 +215,7 @@ function BranchGrowthReport() {
             },
             {
                 key: "previous_period_orders",
-                label: "Previous Orders",
+                label: colLabel("Previous Orders", "previous_period_orders", sortedBy),
                 center: true,
                 render: (row) =>
                     Number(row.previous_period_orders ?? 0).toLocaleString("en-US"),
@@ -220,27 +223,27 @@ function BranchGrowthReport() {
             },
             {
                 key: "orders_growth_percentage",
-                label: "Orders Growth",
+                label: colLabel("Orders Growth", "orders_growth_percentage", sortedBy),
                 center: true,
                 render: (row) => pct(row.orders_growth_percentage),
                 exportValue: (row) => Number(row.orders_growth_percentage ?? 0),
             },
             {
                 key: "trend",
-                label: "Trend",
+                label: colLabel("Trend", "trend", sortedBy),
                 center: true,
                 render: (row) => getTrendLabel(row),
                 exportValue: (row) => getTrendLabel(row),
             },
             {
                 key: "status",
-                label: "Status",
+                label: colLabel("Status", "status", sortedBy),
                 center: true,
                 render: (row) => getBranchStatus(row),
                 exportValue: (row) => getBranchStatus(row),
             },
         ];
-    }, []);
+    }, [sortedBy]);
 
     const visibleColumns = useMemo(
         () => ({

@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
-import { ArrowUp } from "lucide-react";
+
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
@@ -72,7 +72,7 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
             () => [
                 {
                     key: "item_rank",
-                    label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
+                    label: colLabel("Rank", "item_rank", sortedBy),
                     center: true,
                     render: (row) => {
                         const r = row.rank ?? "-";
@@ -124,7 +124,7 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
                     },
                 },
             ],
-            [data]
+            [data, sortedBy]
         );
 
         const visibleColumns = useMemo(

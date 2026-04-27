@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUp } from "lucide-react";
+
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -124,7 +124,7 @@ function BestSellingBranches() {
         () => [
             {
                 key: "rank",
-                label: <span className="flex items-center gap-1">Rank </span>,
+                label: colLabel("Rank", "rank", sortedBy),
                 center: true,
                 render: (row) => {
                     const r = row.rank ?? "-";

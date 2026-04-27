@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { useSortedColumn } from "../hooks/useSortedColumn";
+import { colLabel } from "../components/utils/reportColumns";
 import FilterRepots from "../components/reportsFiltersCard";
 import ApplyMessage from "../components/applyMessage";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
@@ -40,6 +41,8 @@ function DeliveryPerformanceReport() {
         pageSize,
         itemsKey: "deliveries",
     });
+
+    const sortedBy = useSortedColumn(data);
 
     const allItems = items;
     const totalCount = Number(data?.total_deliveries ?? allItems.length);
@@ -111,7 +114,7 @@ function DeliveryPerformanceReport() {
         return [
             {
                 key: "delivery_rank",
-                label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
+                label: colLabel("Rank", "delivery_rank", sortedBy),
                 center: true,
                 render: (row, index) => {
                     const page = Number(currentPage) || 0;
@@ -129,13 +132,13 @@ function DeliveryPerformanceReport() {
             },
             {
                 key: "delivery_name",
-                label: "Delivery Name",
+                label: colLabel("Delivery Name", "delivery_name", sortedBy),
                 render: (row) => getDeliveryName(row),
                 exportValue: (row) => getDeliveryName(row),
             },
             {
                 key: "orders_delivered",
-                label: "Orders Delivered",
+                label: colLabel("Orders Delivered", "orders_delivered", sortedBy),
                 center: true,
                 render: (row) =>
                     Number(row?.orders_delivered ?? 0).toLocaleString("en-US"),
@@ -143,13 +146,13 @@ function DeliveryPerformanceReport() {
             },
             {
                 key: "percentage_of_total",
-                label: "% of Total",
+                label: colLabel("% of Total", "percentage_of_total", sortedBy),
                 center: true,
                 render: (row) => pct(row?.percentage_of_total),
                 exportValue: (row) => Number(row?.percentage_of_total ?? 0),
             },
         ];
-    }, [currentPage, pageSize]);
+    }, [currentPage, pageSize, sortedBy]);
 
     const visibleColumns = useMemo(
         () => ({

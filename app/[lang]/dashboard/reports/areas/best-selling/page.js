@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { ArrowUp } from "lucide-react";
+
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
@@ -94,7 +94,7 @@ export default function BestSellingAreasReport() {
         () => [
             {
                 key: "rank",
-                label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
+                label: colLabel("Rank", "rank", sortedBy),
                 center: true,
                 render: (row) => {
                     const r = row.rank ?? "-";

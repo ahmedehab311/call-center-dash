@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
@@ -52,6 +54,8 @@ function GiftCardsUsage() {
     itemsKey: "breakdown",
   });
 
+  const sortedBy = useSortedColumn(data);
+
   const allItems = serverItems ?? [];
   const displayedItems = allItems;
 
@@ -74,46 +78,46 @@ function GiftCardsUsage() {
 
       {
         key: "card_group",
-        label: "Card Group",
+        label: colLabel("Card Group", "card_group", sortedBy),
         render: (row) => row.card_group || "-",
       },
       {
         key: "card_count",
-        label: "Cards",
+        label: colLabel("Cards", "card_count", sortedBy),
         center: true,
         render: (row) => Number(row.card_count ?? 0).toLocaleString("en-US"),
         exportValue: (row) => Number(row.card_count ?? 0),
       },
       {
         key: "total_issued",
-        label: "Issued Value",
+        label: colLabel("Issued Value", "total_issued", sortedBy),
         center: true,
         render: (row) => money(row.total_issued),
         exportValue: (row) => Number(row.total_issued ?? 0),
       },
       {
         key: "total_spent",
-        label: "Spent",
+        label: colLabel("Spent", "total_spent", sortedBy),
         center: true,
         render: (row) => money(row.total_spent),
         exportValue: (row) => Number(row.total_spent ?? 0),
       },
       {
         key: "total_remaining",
-        label: "Remaining",
+        label: colLabel("Remaining", "total_remaining", sortedBy),
         center: true,
         render: (row) => money(row.total_remaining),
         exportValue: (row) => Number(row.total_remaining ?? 0),
       },
       {
         key: "usage_percentage",
-        label: "Usage %",
+        label: colLabel("Usage %", "usage_percentage", sortedBy),
         center: true,
         render: (row) => pct(Number(row.usage_percentage ?? 0)),
         exportValue: (row) => Number(row.usage_percentage ?? 0),
       },
     ],
-    []
+    [sortedBy]
   );
 
   const visibleColumns = useMemo(

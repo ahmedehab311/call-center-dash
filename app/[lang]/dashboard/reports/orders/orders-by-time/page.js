@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
@@ -36,6 +38,8 @@ function OrdersByTime() {
     refetchKey,
   });
 
+  const sortedBy = useSortedColumn(data);
+
   const allItems = data?.hourly_data ?? [];
 
   const money = (n) => {
@@ -59,31 +63,31 @@ function OrdersByTime() {
     return [
       {
         key: "hour",
-        label: "Hour",
+        label: colLabel("Hour", "hour", sortedBy),
         exportValue: (row) => row?.display_hour || formatHourLabel(row.hour),
       },
       {
         key: "time_range",
-        label: "Time Range",
+        label: colLabel("Time Range", "time_range", sortedBy),
         exportValue: (row) => row?.time_range || "-",
       },
       {
         key: "orders_count",
-        label: "Orders Count",
+        label: colLabel("Orders Count", "orders_count", sortedBy),
         exportValue: (row) => Number(row.orders_count ?? 0),
       },
       {
         key: "total_sales",
-        label: "Total Sales",
+        label: colLabel("Total Sales", "total_sales", sortedBy),
         exportValue: (row) => Number(row.total_sales ?? 0),
       },
       {
         key: "percentage_of_total",
-        label: "% of Total",
+        label: colLabel("% of Total", "percentage_of_total", sortedBy),
         exportValue: (row) => Number(row.percentage_of_total ?? 0),
       },
     ];
-  }, []);
+  }, [sortedBy]);
 
   const visibleColumns = useMemo(
     () => ({

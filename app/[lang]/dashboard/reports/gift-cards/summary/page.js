@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
-import { ArrowUp } from "lucide-react";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
@@ -56,6 +57,8 @@ function GiftCardsSummary() {
     itemsKey: "card_groups",
   });
 
+  const sortedBy = useSortedColumn(data);
+
   const allItems = serverItems ?? [];
   const displayedItems = allItems;
 
@@ -76,7 +79,7 @@ function GiftCardsSummary() {
     () => [
       {
         key: "rank",
-        label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
+        label: colLabel("Rank", "rank", sortedBy),
         center: true,
         render: (row) => {
           const r = row.rank ?? "-";
@@ -90,59 +93,59 @@ function GiftCardsSummary() {
       },
       {
         key: "card_group",
-        label: "Card Group",
+        label: colLabel("Card Group", "card_group", sortedBy),
         render: (row) => row.card_group || "-",
       },
       {
         key: "total_cards",
-        label: "Total Cards",
+        label: colLabel("Total Cards", "total_cards", sortedBy),
         center: true,
         render: (row) => Number(row.total_cards ?? 0).toLocaleString("en-US"),
       },
       {
         key: "total_coins_issued",
-        label: "Issued Value",
+        label: colLabel("Issued Value", "total_coins_issued", sortedBy),
         center: true,
         render: (row) => money(row.total_coins_issued),
       },
       {
         key: "total_spent",
-        label: "Spent",
+        label: colLabel("Spent", "total_spent", sortedBy),
         center: true,
         render: (row) => money(row.total_spent),
       },
       {
         key: "remaining_balance",
-        label: "Remaining",
+        label: colLabel("Remaining", "remaining_balance", sortedBy),
         center: true,
         render: (row) => money(row.remaining_balance),
       },
       {
         key: "utilization_rate",
-        label: "Utilization",
+        label: colLabel("Utilization", "utilization_rate", sortedBy),
         center: true,
         render: (row) => pct(row.utilization_rate),
       },
       {
         key: "used_cards",
-        label: "Used Cards",
+        label: colLabel("Used Cards", "used_cards", sortedBy),
         center: true,
         render: (row) => Number(row.used_cards ?? 0).toLocaleString("en-US"),
       },
       {
         key: "unused_cards",
-        label: "Unused Cards",
+        label: colLabel("Unused Cards", "unused_cards", sortedBy),
         center: true,
         render: (row) => Number(row.unused_cards ?? 0).toLocaleString("en-US"),
       },
       {
         key: "used_percentage",
-        label: "Used %",
+        label: colLabel("Used %", "used_percentage", sortedBy),
         center: true,
         render: (row) => pct(row.used_percentage),
       },
     ],
-    []
+    [sortedBy]
   );
 
   const visibleColumns = useMemo(

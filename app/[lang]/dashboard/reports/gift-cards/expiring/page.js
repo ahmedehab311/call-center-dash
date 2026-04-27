@@ -2,6 +2,8 @@
 
 import { useMemo, useState, useEffect } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
@@ -52,6 +54,8 @@ function GiftCardsExpiring() {
     itemsKey: "cards",
   });
 
+  const sortedBy = useSortedColumn(data);
+
   const allItems = serverItems ?? [];
   const displayedItems = allItems;
 
@@ -100,52 +104,52 @@ function GiftCardsExpiring() {
     () => [
       {
         key: "card_number",
-        label: "Card Number",
+        label: colLabel("Card Number", "card_number", sortedBy),
         render: (row) => row.card_number || "-",
       },
       {
         key: "card_group",
-        label: "Card Group",
+        label: colLabel("Card Group", "card_group", sortedBy),
         render: (row) => row.card_group || "-",
       },
       {
         key: "coins",
-        label: "Issued Value",
+        label: colLabel("Issued Value", "coins", sortedBy),
         center: true,
         render: (row) => money(row.coins),
         exportValue: (row) => Number(row.coins ?? 0),
       },
       {
         key: "spent",
-        label: "Spent",
+        label: colLabel("Spent", "spent", sortedBy),
         center: true,
         render: (row) => money(row.spent),
         exportValue: (row) => Number(row.spent ?? 0),
       },
       {
         key: "remaining",
-        label: "Remaining",
+        label: colLabel("Remaining", "remaining", sortedBy),
         center: true,
         render: (row) => money(row.remaining),
         exportValue: (row) => Number(row.remaining ?? 0),
       },
       {
         key: "expired_at",
-        label: "Expiry Date",
+        label: colLabel("Expiry Date", "expired_at", sortedBy),
         center: true,
         render: (row) => formatDateTime(row.expired_at),
         exportValue: (row) => row.expired_at ?? "",
       },
       {
         key: "days_until_expiry",
-        label: "Days Until Expiry",
+        label: colLabel("Days Until Expiry", "days_until_expiry", sortedBy),
         center: true,
         render: (row) => formatDaysUntilExpiry(row.days_until_expiry),
         exportValue: (row) => row.days_until_expiry ?? "",
       },
       {
         key: "status",
-        label: "Status",
+        label: colLabel("Status", "status", sortedBy),
         center: true,
         render: (row) => {
           const status = normalizeStatus(row.status);
@@ -176,7 +180,7 @@ function GiftCardsExpiring() {
         exportValue: (row) => row.status ?? "",
       },
     ],
-    []
+    [sortedBy]
   );
 
   const visibleColumns = useMemo(

@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
@@ -52,6 +54,8 @@ function GiftCardsRemainingBalance() {
     itemsKey: "cards",
   });
 
+  const sortedBy = useSortedColumn(data);
+
   const allItems = serverItems ?? [];
   const displayedItems = allItems;
 
@@ -83,52 +87,52 @@ function GiftCardsRemainingBalance() {
     () => [
       {
         key: "card_number",
-        label: "Card Number",
+        label: colLabel("Card Number", "card_number", sortedBy),
         render: (row) => row.card_number || "-",
       },
       {
         key: "card_group",
-        label: "Card Group",
+        label: colLabel("Card Group", "card_group", sortedBy),
         render: (row) => row.card_group || "-",
       },
       {
         key: "coins",
-        label: "Issued Value",
+        label: colLabel("Issued Value", "coins", sortedBy),
         center: true,
         render: (row) => money(row.coins),
         exportValue: (row) => Number(row.coins ?? 0),
       },
       {
         key: "spent",
-        label: "Spent",
+        label: colLabel("Spent", "spent", sortedBy),
         center: true,
         render: (row) => money(row.spent),
         exportValue: (row) => Number(row.spent ?? 0),
       },
       {
         key: "remaining",
-        label: "Remaining",
+        label: colLabel("Remaining", "remaining", sortedBy),
         center: true,
         render: (row) => money(row.remaining),
         exportValue: (row) => Number(row.remaining ?? 0),
       },
       {
         key: "created_at",
-        label: "Created At",
+        label: colLabel("Created At", "created_at", sortedBy),
         center: true,
         render: (row) => formatDateTime(row.created_at),
         exportValue: (row) => row.created_at ?? "",
       },
       {
         key: "expired_at",
-        label: "Expiry Date",
+        label: colLabel("Expiry Date", "expired_at", sortedBy),
         center: true,
         render: (row) => formatDateTime(row.expired_at),
         exportValue: (row) => row.expired_at ?? "",
       },
       {
         key: "is_expired",
-        label: "Status",
+        label: colLabel("Status", "is_expired", sortedBy),
         center: true,
         render: (row) => {
           const expired = Boolean(row.is_expired);
@@ -148,7 +152,7 @@ function GiftCardsRemainingBalance() {
       },
       {
         key: "days_until_expiry",
-        label: "Days Until Expiry",
+        label: colLabel("Days Until Expiry", "days_until_expiry", sortedBy),
         center: true,
         render: (row) => {
           if (row.is_expired) return "Expired";
@@ -163,7 +167,7 @@ function GiftCardsRemainingBalance() {
             : row.days_until_expiry,
       },
     ],
-    []
+    [sortedBy]
   );
 
   const visibleColumns = useMemo(
