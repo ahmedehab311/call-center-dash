@@ -339,6 +339,7 @@ function TopCustomersReport() {
                                     visibleColumns={visibleColumns}
                                     currentItems={displayedItems}
                                     isFetching={isFetching}
+                                     totalCount={data?.total_results ?? 0} 
                                     headerActions={
                                         <TablePageSizeSelect
                                             value={pageSize}

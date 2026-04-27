@@ -1,8 +1,6 @@
 
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-
-// import FilterRepots from "../../components/reportsFiltersCard";
 import FilterRepots from "../components/reportsFiltersCard";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"

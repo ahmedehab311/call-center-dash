@@ -16,7 +16,6 @@ import { Card } from "@/components/ui/card";
 import { useServerPagination } from "../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
 function DeliveryPerformanceReport() {
-    const DEFAULT_FETCH_LIMIT = 100;
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",

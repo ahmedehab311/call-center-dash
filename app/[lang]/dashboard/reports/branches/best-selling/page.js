@@ -124,7 +124,7 @@ function BestSellingBranches() {
         () => [
             {
                 key: "rank",
-                label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
+                label: <span className="flex items-center gap-1">Rank </span>,
                 center: true,
                 render: (row) => {
                     const r = row.rank ?? "-";

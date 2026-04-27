@@ -128,13 +128,13 @@ function BranchOverviewInsightsCard({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <InsightItem
+                {/* <InsightItem
                     icon="🏆"
                     label="Highest sales"
                     value={getBranchName(topSalesBranch)}
                     subValue={topSalesBranch ? money(topSalesBranch?.total_sales ?? 0) : undefined}
                     tone="green"
-                />
+                /> */}
 
                 <InsightItem
                     icon="🧾"

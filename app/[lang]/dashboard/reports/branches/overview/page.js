@@ -219,15 +219,15 @@ function BranchOverviewReport() {
                     ? pct(bestGrowthBranch?.sales_growth_percentage ?? 0)
                     : undefined,
             },
-            {
-                key: "worst-growth",
-                icon: "📉",
-                label: "Worst growth",
-                value: growth?.worst_performer || getBranchName(worstGrowthBranch),
-                sub: worstGrowthBranch
-                    ? pct(worstGrowthBranch?.sales_growth_percentage ?? 0)
-                    : undefined,
-            },
+            // {
+            //     key: "worst-growth",
+            //     icon: "📉",
+            //     label: "Worst growth",
+            //     value: growth?.worst_performer || getBranchName(worstGrowthBranch),
+            //     sub: worstGrowthBranch
+            //         ? pct(worstGrowthBranch?.sales_growth_percentage ?? 0)
+            //         : undefined,
+            // },
             {
                 key: "avg-sales-growth",
                 icon: "🚀",

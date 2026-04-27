@@ -184,18 +184,18 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
                     label: "Gross sales",
                     value: `${formatNumber(grandTotalSales)} EGP`,
                 },
-                {
-                    key: "units-sold",
-                    icon: "🛒",
-                    label: "Units sold",
-                    value: formatNumber(totalUnitsSold),
-                },
-                {
-                    key: "avg-sales-per-item",
-                    icon: "📊",
-                    label: "Avg. sales / item",
-                    value: `${formatNumber(avgSalesPerItem)} EGP`,
-                },
+                // {
+                //     key: "units-sold",
+                //     icon: "🛒",
+                //     label: "Units sold",
+                //     value: formatNumber(totalUnitsSold),
+                // },
+                // {
+                //     key: "avg-sales-per-item",
+                //     icon: "📊",
+                //     label: "Avg. sales / item",
+                //     value: `${formatNumber(avgSalesPerItem)} EGP`,
+                // },
                 {
                     key: "best-seller",
                     icon: "🏆",
@@ -203,27 +203,27 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
                     value: getItemName(bestSeller),
                     sub: `Qty sold: ${formatNumber(bestSeller?.total_sold ?? 0)}`,
                 },
-                {
-                    key: "top-revenue-item",
-                    icon: "📈",
-                    label: "Top revenue item",
-                    value: getItemName(topRevenueItem),
-                    sub: `${formatNumber(topRevenueItem?.total_sales ?? 0)} EGP`,
-                },
-                {
-                    key: "highest-price",
-                    icon: "💎",
-                    label: "Highest price",
-                    value: `${formatNumber(highestPriceItem?.unit_price ?? 0)} EGP`,
-                    sub: getItemName(highestPriceItem),
-                },
-                {
-                    key: "top-item-share",
-                    icon: "🎯",
-                    label: "Top item share",
-                    value: `${topItemShare.toFixed(1)}%`,
-                    sub: getItemName(topRevenueItem),
-                },
+                // {
+                //     key: "top-revenue-item",
+                //     icon: "📈",
+                //     label: "Top revenue item",
+                //     value: getItemName(topRevenueItem),
+                //     sub: `${formatNumber(topRevenueItem?.total_sales ?? 0)} EGP`,
+                // },
+                // {
+                //     key: "highest-price",
+                //     icon: "💎",
+                //     label: "Highest price",
+                //     value: `${formatNumber(highestPriceItem?.unit_price ?? 0)} EGP`,
+                //     sub: getItemName(highestPriceItem),
+                // },
+                // {
+                //     key: "top-item-share",
+                //     icon: "🎯",
+                //     label: "Top item share",
+                //     value: `${topItemShare.toFixed(1)}%`,
+                //     sub: getItemName(topRevenueItem),
+                // },
             ];
         }, [allItems, data, totalCount]);
 

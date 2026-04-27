@@ -1,27 +1,24 @@
 "use client";
-
 import { useMemo, useState, useEffect } from "react";
 import { ArrowUp } from "lucide-react";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
-import FilterRepots from "../../components/reportsFiltersCard";
-import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
-import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
-import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
-import ReportDonutCard from "../../components/donutChart";
-import { buildExportFromColumns } from "../../components/tableExportUtils";
-import ApplyMessage from "../../components/applyMessage";
+import FilterRepots from "../components/reportsFiltersCard";
+import { areFiltersEqual, normalizeFilters } from "../components/utils/filterUtils";
+import ReportKpiRow, { formatNumber } from "../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../components/reportBarChartCard";
+import ReportDonutCard from "../components/donutChart";
+import { buildExportFromColumns } from "../components/tableExportUtils";
+import ApplyMessage from "../components/applyMessage";
 import { Card } from "@/components/ui/card";
-import { useServerPagination } from "../../hooks/useServerPagination";
-import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
+import { useServerPagination } from "../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
-import { useSortedColumn } from "../../hooks/useSortedColumn";
-import { colLabel } from "../../components/utils/reportColumns";
+import { useSortedColumn } from "../hooks/useSortedColumn";
+import { colLabel } from "../components/utils/reportColumns";
 
 function SourceSummaryReport() {
-  const DEFAULT_FETCH_LIMIT = 100;
-
   const [draftFilters, setDraftFilters] = useState({
     dateFrom: "",
     dateTo: "",
@@ -103,7 +100,7 @@ function SourceSummaryReport() {
     () => [
       {
         key: "rank",
-        label: <span className="flex items-center gap-1">Rank <ArrowUp size={14} /></span>,
+        label: <span className="flex items-center gap-1">Rank </span>,
         center: true,
         render: (row) => {
           const r = row.rank ?? "-";
