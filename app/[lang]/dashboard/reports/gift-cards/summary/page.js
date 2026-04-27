@@ -7,7 +7,7 @@ import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import { useServerPagination } from "../../hooks/useServerPagination";
-import {TablePageSizeSelect} from "../../components/tablePageSizeSelect";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
@@ -27,15 +27,15 @@ function GiftCardsSummary() {
   });
   const [pageSize, setPageSize] = useState(10);
   const [appliedFilters, setAppliedFilters] = useState(null);
-  const [refetchKey, setRefetchKey]   = useState(0);
-  
+  const [refetchKey, setRefetchKey] = useState(0);
+
   const hasApplied = appliedFilters !== null;
   const fetchLimit = DEFAULT_FETCH_LIMIT;
-  
+
   const endpoint = "/gift-cards/summary";
-  
+
   const appliedPageSize = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
- 
+
   const {
     data,
     items: serverItems,
@@ -56,8 +56,8 @@ function GiftCardsSummary() {
     itemsKey: "card_groups",
   });
 
-const allItems = serverItems ?? [];
-const displayedItems = allItems;
+  const allItems = serverItems ?? [];
+  const displayedItems = allItems;
 
 
   const money = (n) => {
@@ -181,13 +181,13 @@ const displayedItems = allItems;
     const worstPerformer = data?.worst_performer || "-";
 
     return [
+      // {
+      //   key: "total-card-groups",
+      //   icon: "🎟️",
+      //   label: "Card groups",
+      //   value: formatNumber(totalCardGroups),
+      // },
       {
-        key: "total-card-groups",
-        icon: "🎟️",
-        label: "Card groups",
-        value: formatNumber(totalCardGroups),
-      },
-          {
         key: "used-cards",
         icon: "✅",
         label: "Used cards",
@@ -207,14 +207,14 @@ const displayedItems = allItems;
         label: "Cards issued",
         value: formatNumber(totalCardsIssued),
       },
-      
-        {
+
+      {
         key: "utilization-rate",
         icon: "📊",
         label: "Utilization rate",
         value: `${overallUtilizationRate.toFixed(2)}%`,
       },
-  
+
       {
         key: "total-value-issued",
         icon: "💰",
@@ -233,7 +233,7 @@ const displayedItems = allItems;
         label: "Remaining balance",
         value: `${formatNumber(totalRemainingAll)} Coins`,
       },
-  
+
       {
         key: "best-performer",
         icon: "🏆",
@@ -264,12 +264,12 @@ const displayedItems = allItems;
     return !areFiltersEqual(draftFilters, appliedFilters);
   }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-const handleApply = (filtersToApply = draftFilters) => {
-  const next = normalizeFilters(filtersToApply);
-  setAppliedFilters(next);
-  setRefetchKey((k) => k + 1);
-  setCurrentPage(0);
-};
+  const handleApply = (filtersToApply = draftFilters) => {
+    const next = normalizeFilters(filtersToApply);
+    setAppliedFilters(next);
+    setRefetchKey((k) => k + 1);
+    setCurrentPage(0);
+  };
   const handleReset = () => {
     const empty = {
       dateFrom: "",
@@ -284,44 +284,44 @@ const handleApply = (filtersToApply = draftFilters) => {
     setCurrentPage(0);
   };
 
-const valueOverviewChartData = useMemo(() => {
-  return [
-    {
-      label: "Value Issued",
-      value: Number(data?.total_value_issued ?? 0),
-    },
-    {
-      label: "Total Spent",
-      value: Number(data?.total_spent_all ?? 0),
-    },
-    {
-      label: "Remaining Balance",
-      value: Number(data?.total_remaining_all ?? 0),
-    },
-  ];
-}, [data]);
+  const valueOverviewChartData = useMemo(() => {
+    return [
+      {
+        label: "Value Issued",
+        value: Number(data?.total_value_issued ?? 0),
+      },
+      {
+        label: "Total Spent",
+        value: Number(data?.total_spent_all ?? 0),
+      },
+      {
+        label: "Remaining Balance",
+        value: Number(data?.total_remaining_all ?? 0),
+      },
+    ];
+  }, [data]);
 
-const cardsOverviewChartData = useMemo(() => {
-  return [
-    {
-      label: "Cards Issued",
-      value: Number(data?.total_cards_issued ?? 0),
-    },
-    {
-      label: "Used Cards",
-      value: Number(data?.total_used_cards ?? 0),
-    },
-    {
-      label: "Unused Cards",
-      value: Number(data?.total_unused_cards ?? 0),
-    },
-    {
-      label: "Card Groups",
-      value: Number(data?.total_card_groups ?? 0),
-    },
-  ];
-}, [data]);
-const isInitialLoading = isLoading && !data;
+  const cardsOverviewChartData = useMemo(() => {
+    return [
+      {
+        label: "Cards Issued",
+        value: Number(data?.total_cards_issued ?? 0),
+      },
+      {
+        label: "Used Cards",
+        value: Number(data?.total_used_cards ?? 0),
+      },
+      {
+        label: "Unused Cards",
+        value: Number(data?.total_unused_cards ?? 0),
+      },
+      {
+        label: "Card Groups",
+        value: Number(data?.total_card_groups ?? 0),
+      },
+    ];
+  }, [data]);
+  const isInitialLoading = isLoading && !data;
   const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
   const shouldShowIntro = !hasApplied;
 
@@ -344,11 +344,11 @@ const isInitialLoading = isLoading && !data;
         maxLimit={DEFAULT_FETCH_LIMIT}
       />
 
-    {hasData && (
-  <>
-    <ReportKpiRow tiles={tiles} />
+      {hasData && (
+        <>
+          <ReportKpiRow tiles={tiles} />
 
-    {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+          {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
   <ReportHorizontalBarChartCard
     data={{ items: valueOverviewChartData }}
     title="Value Overview"
@@ -365,49 +365,49 @@ const isInitialLoading = isLoading && !data;
     height={320}
   />
 </div> */}
-  </>
-)}
+        </>
+      )}
 
       <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
         {shouldShowIntro ? (
           <ApplyMessage message="Apply filters to load the gift cards summary report." />
         ) : (
           <div className="w-full">
-        <StatusHandler
-  refetch={refetch}
-  isLoading={isInitialLoading}
-  error={error}
-  isEmpty={!isInitialLoading && !error && allItems.length === 0}
-  loadingMessage="Loading gift cards summary report"
-  errorMessage="Failed to load gift cards summary report"
->
-        <Card>
-              <TableCard
-                columns={columns}
-                visibleColumns={visibleColumns}
-                currentItems={displayedItems}
-                isFetching={isFetching}
-                headerActions={
-                  <TablePageSizeSelect
-                    value={pageSize}
-                    onChange={(val) => {
-                      setPageSize(val);
-                      setCurrentPage(0);
-                    }}
+            <StatusHandler
+              refetch={refetch}
+              isLoading={isInitialLoading}
+              error={error}
+              isEmpty={!isInitialLoading && !error && allItems.length === 0}
+              loadingMessage="Loading gift cards summary report"
+              errorMessage="Failed to load gift cards summary report"
+            >
+              <Card>
+                <TableCard
+                  columns={columns}
+                  visibleColumns={visibleColumns}
+                  currentItems={displayedItems}
+                  isFetching={isFetching}
+                  headerActions={
+                    <TablePageSizeSelect
+                      value={pageSize}
+                      onChange={(val) => {
+                        setPageSize(val);
+                        setCurrentPage(0);
+                      }}
+                    />
+                  }
+                />
+                {hasData && (
+                  <PaginationAllItems
+                    currentItems={allItems}
+                    currentPage={currentPage}
+                    setCurrentPage={setCurrentPage}
+                    pageCount={pageCount}
+                    isLoading={isFetching}
                   />
-                }
-              />
-            {hasData && (
-              <PaginationAllItems
-  currentItems={allItems}
-  currentPage={currentPage}
-  setCurrentPage={setCurrentPage}
-  pageCount={pageCount}
-  isLoading={isFetching}
-/>
-            )}
-        </Card>
-            </StatusHandler>  
+                )}
+              </Card>
+            </StatusHandler>
           </div>
         )}
       </div>
