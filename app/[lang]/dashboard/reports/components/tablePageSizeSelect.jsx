@@ -4,7 +4,6 @@ import { selectStyles } from '@/lib/utils';
 import { useThemeColor } from '@/hooks/useThemeColor';
 
 const DEFAULT_LIMIT_OPTIONS = [
-    { value: 2, label: "2" },
     { value: 10, label: "10" },
     { value: 25, label: "25" },
     { value: 50, label: "50" },
@@ -20,7 +19,7 @@ export function TablePageSizeSelect({
     const { theme, color } = useThemeColor();
 
     const selected = options.find((o) => o.value === value) || null;
-    // if (totalCount < options[0].value) return null;
+    if (totalCount <= options[0].value) return null;
 
     return (
         <div className="w-28">

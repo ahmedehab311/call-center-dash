@@ -16,6 +16,8 @@ import { Card } from "@/components/ui/card";
 import BranchInsightsCard from "../../components/branchInsightsCard";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 function BranchAnalysisReport() {
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -128,6 +130,7 @@ function BranchAnalysisReport() {
         if (currentPage > pageCount - 1) setCurrentPage(0);
     }, [pageCount, currentPage]);
 
+    const sortedBy = useSortedColumn(data);
     const columns = useMemo(() => {
         return [
             {
@@ -146,19 +149,19 @@ function BranchAnalysisReport() {
             },
             {
                 key: "branch_name_en",
-                label: "Branch (EN)",
+                label: colLabel("Branch (EN)", "branch_name_en", sortedBy),
                 render: (row) => row?.branch_name_en || "-",
                 exportValue: (row) => row?.branch_name_en || "",
             },
             {
                 key: "branch_name_ar",
-                label: "Branch (AR)",
+                label: colLabel("Branch (AR)", "branch_name_ar", sortedBy),
                 render: (row) => row?.branch_name_ar || "-",
                 exportValue: (row) => row?.branch_name_ar || "",
             },
             {
                 key: "unique_customers",
-                label: "Customers",
+                label: colLabel("Customers", "unique_customers", sortedBy),
                 center: true,
                 render: (row) =>
                     Number(row?.unique_customers ?? 0).toLocaleString("en-US"),
@@ -166,14 +169,14 @@ function BranchAnalysisReport() {
             },
             {
                 key: "customer_percentage",
-                label: "Customers %",
+                label: colLabel("Customers %", "customer_percentage", sortedBy),
                 center: true,
                 render: (row) => pct(row?.customer_percentage),
                 exportValue: (row) => Number(row?.customer_percentage ?? 0),
             },
             {
                 key: "total_orders",
-                label: "Orders",
+                label: colLabel("Orders", "total_orders", sortedBy),
                 center: true,
                 render: (row) =>
                     Number(row?.total_orders ?? 0).toLocaleString("en-US"),
@@ -181,27 +184,27 @@ function BranchAnalysisReport() {
             },
             {
                 key: "order_percentage",
-                label: "Orders %",
+                label: colLabel("Orders %", "order_percentage", sortedBy),
                 center: true,
                 render: (row) => pct(row?.order_percentage),
                 exportValue: (row) => Number(row?.order_percentage ?? 0),
             },
             {
                 key: "total_sales",
-                label: "Total Sales",
+                label: colLabel("Total Sales", "total_sales", sortedBy),
                 center: true,
                 render: (row) => money(row?.total_sales),
                 exportValue: (row) => Number(row?.total_sales ?? 0),
             },
             {
                 key: "sales_percentage",
-                label: "Sales %",
+                label: colLabel("Sales %", "sales_percentage", sortedBy),
                 center: true,
                 render: (row) => pct(row?.sales_percentage),
                 exportValue: (row) => Number(row?.sales_percentage ?? 0),
             },
         ];
-    }, []);
+    }, [sortedBy]);
 
     const visibleColumns = useMemo(
         () => ({
@@ -235,64 +238,61 @@ function BranchAnalysisReport() {
                 label: "Total branches",
                 value: formatNumber(totalCount),
             },
-            // {
-            //     key: "total-customers",
-            //     icon: "👥",
-            //     label: "Total customers",
-            //     value: formatNumber(totalCustomersAll),
-            // },
-            // {
-            //     key: "total-orders",
-            //     icon: "🧾",
-            //     label: "Total orders",
-            //     value: formatNumber(totalOrdersAll),
-            // },
-            // {
-            //     key: "total-sales",
-            //     icon: "💰",
-            //     label: "Total sales",
-            //     value: money(totalSalesAll),
-            // },
-            // {
-            //     key: "best-performer",
-            //     icon: "🏆",
-            //     label: "Best performer",
-            //     value: bestSalesBranch ? getBranchName(bestSalesBranch) : "-",
-            //     sub: bestSalesBranch
-            //         ? `Sales: ${money(bestSalesBranch?.total_sales ?? 0)}`
-            //         : undefined,
-            // },
+            {
+                key: "total-customers",
+                icon: "👥",
+                label: "Total customers",
+                value: formatNumber(totalCustomersAll),
+            },
+            {
+                key: "total-orders",
+                icon: "🧾",
+                label: "Total orders",
+                value: formatNumber(totalOrdersAll),
+            },
+            {
+                key: "total-sales",
+                icon: "💰",
+                label: "Total sales",
+                value: money(totalSalesAll),
+            },
+            {
+                key: "best-performer",
+                icon: "🏆",
+                label: "Best performer",
+                value: bestSalesBranch ? getBranchName(bestSalesBranch) : "-",
+                sub: bestSalesBranch
+                    ? `Sales: ${money(bestSalesBranch?.total_sales ?? 0)}`
+                    : undefined,
+            },
             {
                 key: "worst-performer",
                 icon: "📉",
                 label: "Worst performer",
                 value: worstSalesBranch ? getBranchName(worstSalesBranch) : "-",
-                sub: worstSalesBranch
-                    ? `Sales: ${money(worstSalesBranch?.total_sales ?? 0)}`
-                    : undefined,
+                // sub: worstSalesBranch
+                //     ? `Sales: ${money(worstSalesBranch?.total_sales ?? 0)}`
+                //     : undefined,
             },
-            {
-                key: "avg-orders-per-branch",
-                icon: "📊",
-                label: "Avg. orders / branch",
-                value: formatNumber(avgOrdersPerBranch),
-            },
-            {
-                key: "avg-sales-per-branch",
-                icon: "💎",
-                label: "Avg. sales / branch",
-                value: money(avgSalesPerBranch),
-            },
+            // {
+            //     key: "avg-orders-per-branch",
+            //     icon: "📊",
+            //     label: "Avg. orders / branch",
+            //     value: formatNumber(avgOrdersPerBranch),
+            // },
+            // {
+            //     key: "avg-sales-per-branch",
+            //     icon: "💎",
+            //     label: "Avg. sales / branch",
+            //     value: money(avgSalesPerBranch),
+            // },
         ];
     }, [
         totalCount,
         totalCustomersAll,
         totalOrdersAll,
         totalSalesAll,
-        // bestSalesBranch,
         worstSalesBranch,
-        avgOrdersPerBranch,
-        avgSalesPerBranch,
     ]);
 console.log("totalCustomersAll",totalCustomersAll)
     const isDirty = useMemo(() => {

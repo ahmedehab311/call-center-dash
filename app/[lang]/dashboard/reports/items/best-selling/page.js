@@ -8,6 +8,8 @@ import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import ReportBarChartCard from "../../components/reportBarChartCard";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
@@ -42,6 +44,7 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
             itemsKey: "items",
         });
         const allItems = items;
+        const sortedBy = useSortedColumn(data);
         const { data: chartData, isFetching: isChartFetching } = useReportQuery({
             endpoint: "/item-sales/by-sales-value",
             filters: appliedFilters ?? {},
@@ -83,35 +86,35 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
                 },
                 {
                     key: "item_name_ar",
-                    label: "Item (AR)",
+                    label: colLabel("Item (AR)", "item_name_ar", sortedBy),
                     render: (row) => row.item_name_ar || "-",
                 },
                 {
                     key: "item_name_en",
-                    label: "Item (EN)",
+                    label: colLabel("Item (EN)", "item_name_en", sortedBy),
                     render: (row) => row.item_name_en || "-",
                 },
                 {
                     key: "unit_price",
-                    label: "Unit Price",
+                    label: colLabel("Unit Price", "unit_price", sortedBy),
                     center: true,
                     render: (row) => money(row.unit_price),
                 },
                 {
                     key: "qty_sold",
-                    label: "Qty Sold",
+                    label: colLabel("Qty Sold", "qty_sold", sortedBy),
                     center: true,
                     render: (row) => Number(row.total_sold ?? 0).toLocaleString("en-US"),
                 },
                 {
                     key: "total_sales",
-                    label: "Total Sales",
+                    label: colLabel("Total Sales", "total_sales", sortedBy),
                     center: true,
                     render: (row) => money(row.total_sales),
                 },
                 {
                     key: "pct_of_total",
-                    label: "% of Total",
+                    label: colLabel("% of Total", "pct_of_total", sortedBy),
                     center: true,
                     render: (row) => {
                         const grand = Number(data?.grand_total_sales ?? 0);
@@ -337,7 +340,7 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
                                             />
                                         }
                                     />
-                                    {hasData && (
+                                    {hasData &&  !isFetching&&(
                                         <PaginationAllItems
                                             currentItems={allItems}
                                             currentPage={currentPage}

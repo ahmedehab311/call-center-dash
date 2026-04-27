@@ -8,6 +8,8 @@ import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import { useServerPagination } from "../../hooks/useServerPagination";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters } from "../../components/utils/filterUtils";
 import { areFiltersEqual } from "../../components/utils/filterUtils";
@@ -53,6 +55,7 @@ function BranchComparisonReport() {
     });
 
     const totalCount = Number(data?.total_branches ?? allItems.length);
+    const sortedBy = useSortedColumn(data);
     const { data: summaryData } = useReportQuery({
         endpoint: "/branch-analysis/analysis/by-orders",
         filters: appliedFilters ?? {},
@@ -122,19 +125,19 @@ function BranchComparisonReport() {
             // },
             {
                 key: "branch_name_en",
-                label: "Branch",
+                label: colLabel("Branch", "branch_name_en", sortedBy),
                 render: (row) => getBranchName(row),
                 exportValue: (row) => getBranchName(row),
             },
             {
                 key: "address_en",
-                label: "Address",
+                label: colLabel("Address", "address_en", sortedBy),
                 render: (row) => getBranchAddress(row),
                 exportValue: (row) => getBranchAddress(row),
             },
             {
                 key: "total_orders",
-                label: "Orders",
+                label: colLabel("Orders", "total_orders", sortedBy),
                 center: true,
                 render: (row) =>
                     Number(row.total_orders ?? 0).toLocaleString("en-US"),
@@ -142,34 +145,34 @@ function BranchComparisonReport() {
             },
             {
                 key: "total_sales",
-                label: "Total Sales",
+                label: colLabel("Total Sales", "total_sales", sortedBy),
                 center: true,
                 render: (row) => money(row.total_sales),
                 exportValue: (row) => Number(row.total_sales ?? 0),
             },
             {
                 key: "average_check",
-                label: "Average Check",
+                label: colLabel("Average Check", "average_check", sortedBy),
                 center: true,
                 render: (row) => money(row.average_check),
                 exportValue: (row) => Number(row.average_check ?? 0),
             },
             {
                 key: "percentage_of_total",
-                label: "% of Total",
+                label: colLabel("% of Total", "percentage_of_total", sortedBy),
                 center: true,
                 render: (row) => pct(row.percentage_of_total),
                 exportValue: (row) => Number(row.percentage_of_total ?? 0),
             },
             {
                 key: "status",
-                label: "Status",
+                label: colLabel("Status", "status", sortedBy),
                 center: true,
                 render: (row) => getBranchStatus(row),
                 exportValue: (row) => getBranchStatus(row),
             },
         ];
-    }, []);
+    }, [sortedBy]);
 
     const visibleColumns = useMemo(
         () => ({

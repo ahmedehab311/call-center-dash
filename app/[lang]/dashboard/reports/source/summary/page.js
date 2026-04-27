@@ -16,6 +16,8 @@ import { Card } from "@/components/ui/card";
 import { useServerPagination } from "../../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 
 function SourceSummaryReport() {
   const DEFAULT_FETCH_LIMIT = 100;
@@ -43,7 +45,7 @@ function SourceSummaryReport() {
     pageSize,
     itemsKey: "sources",
   });
-  const { data: chartTotalOrdersData} = useReportQuery({
+  const { data: chartTotalOrdersData } = useReportQuery({
     endpoint: "/source-summary/by-total-orders",
     filters: appliedFilters ?? {},
     enabled: hasApplied,
@@ -54,8 +56,18 @@ function SourceSummaryReport() {
     refetchKey,
   });
   const chartTotalOrdersItems = chartTotalOrdersData?.sources ?? [];
-  const { data: chartUniqueCustomersData} = useReportQuery({
+  const { data: chartUniqueCustomersData } = useReportQuery({
     endpoint: "/source-summary/by-unique-customers",
+    filters: appliedFilters ?? {},
+    enabled: hasApplied,
+    extraParams: {
+      page: 1,
+      page_size: 5,
+    },
+    refetchKey,
+  });
+  const { data: chartsData } = useReportQuery({
+    endpoint,
     filters: appliedFilters ?? {},
     enabled: hasApplied,
     extraParams: {
@@ -66,6 +78,7 @@ function SourceSummaryReport() {
   });
   const chartUniqueCustomersItems = chartUniqueCustomersData?.sources ?? [];
   const allItems = items;
+  const sortedBy = useSortedColumn(data);
   console.log("allItems", allItems)
   const totalCount = Number(data?.total_results ?? allItems.length);
 
@@ -104,55 +117,55 @@ function SourceSummaryReport() {
       },
       {
         key: "source",
-        label: "Source",
+        label: colLabel("Source", "source", sortedBy),
         render: (row) => row.source || "-",
       },
       {
         key: "total_orders",
-        label: "Total Orders",
+        label: colLabel("Total Orders", "total_orders", sortedBy),
         center: true,
         render: (row) =>
           Number(row.total_orders ?? 0).toLocaleString("en-US"),
       },
       {
         key: "orders_percentage",
-        label: "Orders %",
+        label: colLabel("Orders %", "orders_percentage", sortedBy),
         center: true,
         render: (row) => pct(row.orders_percentage),
       },
       {
         key: "total_sales",
-        label: "Total Sales",
+        label: colLabel("Total Sales", "total_sales", sortedBy),
         center: true,
         render: (row) => money(row.total_sales),
       },
       {
         key: "sales_percentage",
-        label: "Sales %",
+        label: colLabel("Sales %", "sales_percentage", sortedBy),
         center: true,
         render: (row) => pct(row.sales_percentage),
       },
       {
         key: "unique_customers",
-        label: "Customers",
+        label: colLabel("Customers", "unique_customers", sortedBy),
         center: true,
         render: (row) =>
           Number(row.unique_customers ?? 0).toLocaleString("en-US"),
       },
       {
         key: "customers_percentage",
-        label: "Customers %",
+        label: colLabel("Customers %", "customers_percentage", sortedBy),
         center: true,
         render: (row) => pct(row.customers_percentage),
       },
       {
         key: "avg_order_value",
-        label: "Avg Order Value",
+        label: colLabel("Avg Order Value", "avg_order_value", sortedBy),
         center: true,
         render: (row) => money(row.avg_order_value),
       },
     ],
-    []
+    [sortedBy]
   );
 
   const visibleColumns = useMemo(
@@ -230,13 +243,13 @@ function SourceSummaryReport() {
         label: "Worst performer",
         value: worstPerformer,
       },
-      {
-        key: "top-orders-share",
-        icon: "🚀",
-        label: "Top orders share",
-        value: `${topOrdersShare.toFixed(2)}%`,
-        sub: topRanked?.source ? `${topRanked.source} leads orders` : undefined,
-      },
+      // {
+      //   key: "top-orders-share",
+      //   icon: "🚀",
+      //   label: "Top orders share",
+      //   value: `${topOrdersShare.toFixed(2)}%`,
+      //   sub: topRanked?.source ? `${topRanked.source} leads orders` : undefined,
+      // },
     ];
   }, [data, allItems]);
 

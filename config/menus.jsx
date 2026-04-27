@@ -222,7 +222,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
           href: `/${language}/dashboard/gift-cards`,
           isOpen: false,
           isHide: false,
-          label: "giftcards",
+          label: "cards",
         },
         {
           isHeader: true,
@@ -231,7 +231,7 @@ const getLocalizedLinks = (language, userRoles = []) => {
         {
           title: "Reports",
           icon: ReportsIcon,
-          label: "callcenter",
+          label: ["callcenter", "cards"],
           child: [
             {
               title: "Operations",
@@ -403,41 +403,42 @@ const getLocalizedLinks = (language, userRoles = []) => {
             {
               title: "gift cards",
               icon: CreateOrder,
-              label: "callcenter",
+              label: "cards",
               // href: `/${language}/dashboard/reports/gift cards`,
+              
               multi_menu: [
                 {
                   title: "overview",
                   icon: CreateOrder,
-                  label: "callcenter",
+                  label: "cards",
                   href: `/${language}/dashboard/reports/gift-cards/overview`,
 
                 },
                 {
                   title: "summary",
                   icon: CreateOrder,
-                  label: "callcenter",
+                  label: "cards",
                   href: `/${language}/dashboard/reports/gift-cards/summary`,
 
                 },
                 {
                   title: "remaining balance",
                   icon: CreateOrder,
-                  label: "callcenter",
+                  label: "cards",
                   href: `/${language}/dashboard/reports/gift-cards/remaining-balance`,
 
                 },
                 {
                   title: "usage",
                   icon: CreateOrder,
-                  label: "callcenter",
+                  label: "cards",
                   href: `/${language}/dashboard/reports/gift-cards/usage`,
 
                 },
                 {
                   title: "expiring",
                   icon: CreateOrder,
-                  label: "callcenter",
+                  label: "cards",
                   href: `/${language}/dashboard/reports/gift-cards/expiring`,
 
                 },
@@ -532,40 +533,63 @@ const getLocalizedLinks = (language, userRoles = []) => {
 
 
 
-const hasAccess = (link) => {
-  if (link.isHide) return false;
-  return !!link.label && userRoles.includes(link.label);
-};
+ const hasAccess = (link) => {
+    if (link.isHide) return false;
+    if (!link.label) return false;
+    if (Array.isArray(link.label)) {
+      return link.label.some(role => userRoles.includes(role));
+    }
+    return userRoles.includes(link.label);
+  };
 
-const filteredLinks = [];
-let currentHeader = null;
-let sectionItems = [];
+  const filterNestedItems = (items) => {
+    return items
+      .filter(item => hasAccess(item))
+      .map(item => {
+        const newItem = { ...item };
+        if (newItem.child) {
+          newItem.child = filterNestedItems(newItem.child);
+        }
+        if (newItem.multi_menu) {
+          newItem.multi_menu = filterNestedItems(newItem.multi_menu);
+        }
+        return newItem;
+      });
+  };
 
-for (const link of config.sidebarNav.classic) {
-  if (link.isHeader) {
-    // قبل ما نبدأ section جديد، ننزل القديم لو فيه items ظاهرة
-    if (currentHeader && sectionItems.length > 0) {
-      filteredLinks.push(currentHeader, ...sectionItems);
+  const filteredLinks = [];
+  let currentHeader = null;
+  let sectionItems = [];
+
+  for (const link of config.sidebarNav.classic) {
+    if (link.isHeader) {
+      if (currentHeader && sectionItems.length > 0) {
+        filteredLinks.push(currentHeader, ...sectionItems);
+      }
+      currentHeader = link;
+      sectionItems = [];
+      continue;
     }
 
-    currentHeader = link;
-    sectionItems = [];
-    continue;
+    if (hasAccess(link)) {
+      const processedLink = { ...link };
+      if (processedLink.child) {
+        processedLink.child = filterNestedItems(processedLink.child);
+      }
+      
+      if (processedLink.child && processedLink.child.length === 0 && link.child) {
+        continue; 
+      }
+
+      sectionItems.push(processedLink);
+    }
   }
 
-  // العناصر العادية
-  if (hasAccess(link)) {
-    sectionItems.push(link);
+  if (currentHeader && sectionItems.length > 0) {
+    filteredLinks.push(currentHeader, ...sectionItems);
   }
-}
 
-// آخر section
-if (currentHeader && sectionItems.length > 0) {
-  filteredLinks.push(currentHeader, ...sectionItems);
-}
-  // const sidebarPaths = filteredLinks
-  //   .filter((link) => !link.isHeader)
-  //   .map((link) => link.href);
+
   const sidebarPaths = collectPaths(filteredLinks);
 
   const extraPaths = userRoles.flatMap(

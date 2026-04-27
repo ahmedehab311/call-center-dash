@@ -1,19 +1,23 @@
 "use client";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 export default function AreaDistributionReport() {
-    const DEFAULT_FETCH_LIMIT = 50;
+    const DEFAULT_FETCH_LIMIT = 10;
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -21,39 +25,52 @@ export default function AreaDistributionReport() {
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
+    const [pageSize, setPageSize] = useState(10);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
     const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
-    const pageSize = 10;
     const endpoint = "/area-reports/distribution";
 
-    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
-
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {
+        data,
+        items: allItems,
+        pageCount,
+        // totalCount,
+        currentPage,
+        setCurrentPage,
+        isLoading,
+        isFetching,
+        error,
+        refetch,
+    } = useServerPagination({
         endpoint,
+        appliedFilters: appliedFilters ?? {},
+        hasApplied,
+        refetchKey,
+        pageSize,
+        itemsKey: "areas",
+    });
+    const { data: chartData, isFetching: isChartFetching } = useReportQuery({
+        endpoint: endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
-        limit: appliedLimit,
+        extraParams: {
+            page: 1,
+            page_size: 5,
+        },
         refetchKey,
     });
+    const totalCount = Number(data?.total_areas ?? (allItems || []).length);
 
-    const allItems = data?.areas ?? [];
-    const totalCount = Number(data?.total_areas ?? allItems.length);
-    const pageCount = Math.max(1, Math.ceil(allItems.length / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return allItems.slice(start, start + pageSize);
+    const displayedItems = useMemo(() => {
+        return (allItems || []).map((r, idx) => ({
+            ...r,
+            rank: (currentPage * pageSize) + idx + 1,
+        }));
     }, [allItems, currentPage, pageSize]);
-
-    useEffect(() => {
-        if (currentPage > pageCount - 1) setCurrentPage(0);
-    }, [pageCount, currentPage]);
 
     const money = (n) => {
         const x = Number(n ?? 0);
@@ -72,44 +89,45 @@ export default function AreaDistributionReport() {
         return row?.area_name_en || row?.area_name_ar || `Area #${row?.area_id ?? "-"}`;
     };
 
+    const sortedBy = useSortedColumn(data);
     const columns = useMemo(
         () => [
             {
                 key: "area_name_ar",
-                label: "Area (AR)",
+                label: colLabel("Area (AR)", "area_name_ar", sortedBy),
                 render: (row) => row.area_name_ar || "-",
                 exportValue: (row) => row.area_name_ar || "",
             },
             {
                 key: "area_name_en",
-                label: "Area (EN)",
+                label: colLabel("Area (EN)", "area_name_en", sortedBy),
                 render: (row) => row.area_name_en || "-",
                 exportValue: (row) => row.area_name_en || "",
             },
             {
                 key: "total_orders",
-                label: "Total Orders",
+                label: colLabel("Total Orders", "total_orders", sortedBy),
                 center: true,
                 render: (row) => Number(row.total_orders ?? 0).toLocaleString("en-US"),
                 exportValue: (row) => Number(row.total_orders ?? 0),
             },
             {
                 key: "total_sales",
-                label: "Total Sales",
+                label: colLabel("Total Sales", "total_sales", sortedBy),
                 center: true,
                 render: (row) => money(row.total_sales),
                 exportValue: (row) => Number(row.total_sales ?? 0),
             },
             {
                 key: "percentage_contribution",
-                label: "Contribution %",
+                label: colLabel("Contribution %", "percentage_contribution", sortedBy),
                 center: true,
                 render: (row) => pct(row.percentage_contribution),
                 exportValue: (row) => Number(row.percentage_contribution ?? 0),
             },
             {
                 key: "avg_order_value",
-                label: "Avg. Order Value",
+                label: colLabel("Avg. Order Value", "avg_order_value", sortedBy),
                 center: true,
                 render: (row) => {
                     const orders = Number(row?.total_orders ?? 0);
@@ -124,7 +142,7 @@ export default function AreaDistributionReport() {
                 },
             },
         ],
-        []
+        [sortedBy]
     );
 
     const visibleColumns = useMemo(
@@ -202,12 +220,12 @@ export default function AreaDistributionReport() {
                 label: "Total orders",
                 value: formatNumber(totalAllOrders),
             },
-            {
-                key: "avg-sales-per-area",
-                icon: "📊",
-                label: "Avg. sales / area",
-                value: `${formatNumber(avgSalesPerArea)} EGP`,
-            },
+            // {
+            //     key: "avg-sales-per-area",
+            //     icon: "📊",
+            //     label: "Avg. sales / area",
+            //     value: `${formatNumber(avgSalesPerArea)} EGP`,
+            // },
             {
                 key: "top-contributor",
                 icon: "🏆",
@@ -242,8 +260,8 @@ export default function AreaDistributionReport() {
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -256,15 +274,13 @@ export default function AreaDistributionReport() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
         setDraftFilters(empty);
         setAppliedFilters(null);
         setCurrentPage(0);
     };
-
     const donutData = useMemo(() => {
-        const sorted = [...allItems].sort(
+        const sorted = [...(chartData?.areas ?? [])].sort(
             (a, b) =>
                 Number(b?.percentage_contribution ?? 0) -
                 Number(a?.percentage_contribution ?? 0)
@@ -274,18 +290,13 @@ export default function AreaDistributionReport() {
         const others = sorted.slice(5);
 
         const othersContribution = others.reduce(
-            (sum, item) => sum + Number(item?.percentage_contribution ?? 0),
-            0
+            (sum, item) => sum + Number(item?.percentage_contribution ?? 0), 0
         );
-
         const othersSales = others.reduce(
-            (sum, item) => sum + Number(item?.total_sales ?? 0),
-            0
+            (sum, item) => sum + Number(item?.total_sales ?? 0), 0
         );
-
         const othersOrders = others.reduce(
-            (sum, item) => sum + Number(item?.total_orders ?? 0),
-            0
+            (sum, item) => sum + Number(item?.total_orders ?? 0), 0
         );
 
         if (others.length > 0) {
@@ -303,11 +314,11 @@ export default function AreaDistributionReport() {
         }
 
         return top5;
-    }, [allItems]);
+    }, [chartData?.areas]); 
 
     const chartBarData = useMemo(() => {
-        return [...sortedBySales].slice(0, 10);
-    }, [sortedBySales]);
+        return [...(chartData?.areas ?? [])].slice(0, 5);
+    }, [chartData?.areas]);
 
     const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
     const shouldShowIntro = !hasApplied;
@@ -363,31 +374,41 @@ export default function AreaDistributionReport() {
                     <ApplyMessage message="Apply filters to load the areas sales distribution report." />
                 ) : (
                     <div className="w-full">
-                            <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && allItems.length === 0}
-                                loadingMessage="Loading areas sales distribution report"
-                                errorMessage="Failed to load areas sales distribution report"
-                            >
-                        <Card>
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading areas sales distribution report"
+                            errorMessage="Failed to load areas sales distribution report"
+                        >
+                            <Card>
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems}
+                                    currentItems={displayedItems}
+                                    isFetching={isFetching}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            onChange={(val) => {
+                                                setPageSize(val);
+                                                setCurrentPage(0);
+                                            }}
+                                        />
+                                    }
                                 />
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={pagedItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isLoading}
-                                />
-                            )}
-                        </Card>
-                            </StatusHandler>
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={allItems}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </StatusHandler>
 
                     </div>
                 )}

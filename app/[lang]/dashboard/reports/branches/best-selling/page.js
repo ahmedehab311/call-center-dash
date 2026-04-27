@@ -16,6 +16,9 @@ import { areFiltersEqual } from "../../components/utils/filterUtils";
 import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 function BestSellingBranches() {
     const DEFAULT_FETCH_LIMIT = 50;
 
@@ -53,6 +56,13 @@ function BestSellingBranches() {
         refetchKey,
         pageSize,
         itemsKey: "branches",
+    });
+  const { data: summaryData } = useReportQuery({
+        endpoint: "/branch-analysis/analysis/by-orders",
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        extraParams: { page: 1, page_size: 5 },
+        refetchKey,
     });
 
     const pagedItems = useMemo(() => allItems, [allItems]);
@@ -109,6 +119,7 @@ function BestSellingBranches() {
         });
     }, [allItems, grandTotalSales, grandTotalOrders]);
 
+    const sortedBy = useSortedColumn(data);
     const columns = useMemo(
         () => [
             {
@@ -127,25 +138,25 @@ function BestSellingBranches() {
             },
             {
                 key: "branch_name_ar",
-                label: "Branch (AR)",
+                label: colLabel("Branch (AR)", "branch_name_ar", sortedBy),
                 render: (row) => row.branch_name_ar || "-",
                 exportValue: (row) => row.branch_name_ar || "",
             },
             {
                 key: "branch_name_en",
-                label: "Branch (EN)",
+                label: colLabel("Branch (EN)", "branch_name_en", sortedBy),
                 render: (row) => row.branch_name_en || "-",
                 exportValue: (row) => row.branch_name_en || "",
             },
             {
                 key: "address",
-                label: "Address",
+                label: colLabel("Address", "address", sortedBy),
                 render: (row) => getAddress(row),
                 exportValue: (row) => getAddress(row),
             },
             {
                 key: "status",
-                label: "Status",
+                label: colLabel("Status", "status", sortedBy),
                 center: true,
                 render: (row) => {
                     const label = getStatusLabel(row.status);
@@ -166,42 +177,42 @@ function BestSellingBranches() {
             },
             {
                 key: "total_orders",
-                label: "Total Orders",
+                label: colLabel("Total Orders", "total_orders", sortedBy),
                 center: true,
                 render: (row) => Number(row.total_orders ?? 0).toLocaleString("en-US"),
                 exportValue: (row) => Number(row.total_orders ?? 0),
             },
             {
                 key: "total_sales",
-                label: "Total Sales",
+                label: colLabel("Total Sales", "total_sales", sortedBy),
                 center: true,
                 render: (row) => money(row.total_sales),
                 exportValue: (row) => Number(row.total_sales ?? 0),
             },
             {
                 key: "average_check",
-                label: "Average Check",
+                label: colLabel("Average Check", "average_check", sortedBy),
                 center: true,
                 render: (row) => money(row.average_check),
                 exportValue: (row) => Number(row.average_check ?? 0),
             },
             {
                 key: "orders_share",
-                label: "Orders Share",
+                label: colLabel("Orders Share", "orders_share", sortedBy),
                 center: true,
                 render: (row) => pct(row.orders_share ?? 0),
                 exportValue: (row) => Number(row.orders_share ?? 0),
             },
             {
                 key: "sales_share",
-                label: "Sales Share",
+                label: colLabel("Sales Share", "sales_share", sortedBy),
                 center: true,
                 render: (row) => pct(row.sales_share ?? 0),
                 exportValue: (row) => Number(row.sales_share ?? 0),
             },
             {
                 key: "share_delta",
-                label: "Share Delta",
+                label: colLabel("Share Delta", "share_delta", sortedBy),
                 center: true,
                 render: (row) => {
                     const value = Number(row.share_delta ?? 0);
@@ -225,7 +236,7 @@ function BestSellingBranches() {
                 exportValue: (row) => Number(row.share_delta ?? 0),
             },
         ],
-        [grandTotalSales, grandTotalOrders]
+        [sortedBy]
     );
 
     const visibleColumns = useMemo(
@@ -323,7 +334,7 @@ function BestSellingBranches() {
                 key: "ranked-branches",
                 icon: "🏬",
                 label: "Ranked branches",
-                value: formatNumber(totalCount ?? 0),
+                value: formatNumber(data?.total_branches ?? 0),
             },
             {
                 key: "gross-sales",
@@ -335,54 +346,54 @@ function BestSellingBranches() {
                 key: "total-orders",
                 icon: "🧾",
                 label: "Total orders",
-                value: formatNumber(grandTotalOrders),
+                value: formatNumber(data?.grand_total_orders ?? 0),
             },
-            {
-                key: "avg-sales-per-branch",
-                icon: "📊",
-                label: "Avg. sales / branch",
-                value: `${formatNumber(avgSalesPerBranch)} EGP`,
-            },
-            {
-                key: "avg-orders-per-branch",
-                icon: "📦",
-                label: "Avg. orders / branch",
-                value: formatNumber(avgOrdersPerBranch),
-            },
+            // {
+            //     key: "avg-sales-per-branch",
+            //     icon: "📊",
+            //     label: "Avg. sales / branch",
+            //     value: `${formatNumber(avgSalesPerBranch)} EGP`,
+            // },
+            // {
+            //     key: "avg-orders-per-branch",
+            //     icon: "📦",
+            //     label: "Avg. orders / branch",
+            //     value: formatNumber(avgOrdersPerBranch),
+            // },
             {
                 key: "top-branch",
                 icon: "🏆",
                 label: "Top branch",
                 value: getBranchName(topSalesBranch),
                 sub: `${formatNumber(topSalesBranch?.total_sales ?? 0)} EGP`,
-            },
-            {
-                key: "highest-average-check",
-                icon: "💎",
-                label: "Highest average check",
-                value: money(topAvgCheckBranch?.average_check ?? 0),
-                sub: getBranchName(topAvgCheckBranch),
-            },
-            {
-                key: "highest-orders-branch",
-                icon: "🚀",
-                label: "Highest orders branch",
-                value: getBranchName(highestOrdersBranch),
-                sub: `Orders: ${formatNumber(highestOrdersBranch?.total_orders ?? 0)}`,
-            },
-            {
-                key: "top-branch-share",
-                icon: "🎯",
-                label: "Top branch share",
-                value: `${topBranchShare.toFixed(1)}%`,
-                sub: getBranchName(topSalesBranch),
-            },
-            {
-                key: "active-branches",
-                icon: "✅",
-                label: "Active branches",
-                value: formatNumber(activeBranchesCount),
-            },
+            },  
+            // {
+            //     key: "highest-average-check",
+            //     icon: "💎",
+            //     label: "Highest average check",
+            //     value: money(topAvgCheckBranch?.average_check ?? 0),
+            //     sub: getBranchName(topAvgCheckBranch),
+            // },
+            // {
+            //     key: "highest-orders-branch",
+            //     icon: "🚀",
+            //     label: "Highest orders branch",
+            //     value: getBranchName(highestOrdersBranch),
+            //     sub: `Orders: ${formatNumber(highestOrdersBranch?.total_orders ?? 0)}`,
+            // },
+            // {
+            //     key: "top-branch-share",
+            //     icon: "🎯",
+            //     label: "Top branch share",
+            //     value: `${topBranchShare.toFixed(1)}%`,
+            //     sub: getBranchName(topSalesBranch),
+            // },
+            // {
+            //     key: "active-branches",
+            //     icon: "✅",
+            //     label: "Active branches",
+            //     value: formatNumber(activeBranchesCount),
+            // },
         ];
     }, [
         totalCount,

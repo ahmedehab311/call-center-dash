@@ -1,18 +1,22 @@
 "use client";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
-import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import {TablePageSizeSelect} from "../../components/tablePageSizeSelect";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 export default function BestSellingAreasReport() {
     const DEFAULT_FETCH_LIMIT = 50;
 
@@ -22,39 +26,51 @@ export default function BestSellingAreasReport() {
         restaurantId: "",
         areaId: "",
         branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
     });
+    const [pageSize, setPageSize] = useState(10);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
-    const [currentPage, setCurrentPage] = useState(0);
     const [refetchKey, setRefetchKey] = useState(0);
 
     const hasApplied = appliedFilters !== null;
-    const pageSize = 10;
     const endpoint = "/area-reports/best-selling";
 
-    const appliedLimit = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
-
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {
+        data,
+        items: allItems,
+        pageCount,
+        currentPage,
+        setCurrentPage,
+        isLoading,
+        isFetching,
+        error,
+        refetch,
+    } = useServerPagination({
         endpoint,
-        filters: appliedFilters ?? {},
-        enabled: hasApplied,
-        limit: appliedLimit,
+        appliedFilters: appliedFilters ?? {},
+        hasApplied,
         refetchKey,
+        pageSize,
+        itemsKey: "areas",
     });
 
-    const allItems = data?.areas ?? [];
-    const totalCount = Number(data?.total_areas ?? allItems.length);
-    const pageCount = Math.max(1, Math.ceil(allItems.length / pageSize));
-
-    const pagedItems = useMemo(() => {
-        const start = currentPage * pageSize;
-        return allItems.slice(start, start + pageSize);
+    const totalCount = Number(data?.total_areas ?? (allItems || []).length);
+   const { data: chartData, isFetching: isChartFetching } = useReportQuery({
+        endpoint: endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        extraParams: {
+            page: 1,
+            page_size: 5,
+        },
+        refetchKey,
+    });
+    const displayedItems = useMemo(() => {
+        return (allItems || []).map((r, idx) => ({
+            ...r,
+            rank: (currentPage * pageSize) + idx + 1,
+        }));
     }, [allItems, currentPage, pageSize]);
-
-    useEffect(() => {
-        if (currentPage > pageCount - 1) setCurrentPage(0);
-    }, [pageCount, currentPage]);
 
     const money = (n) => {
         const x = Number(n ?? 0);
@@ -73,6 +89,7 @@ export default function BestSellingAreasReport() {
         return row?.area_name_en || row?.area_name_ar || `Area #${row?.area_id ?? "-"}`;
     };
 
+    const sortedBy = useSortedColumn(data);
     const columns = useMemo(
         () => [
             {
@@ -91,33 +108,33 @@ export default function BestSellingAreasReport() {
             },
             {
                 key: "area_name_ar",
-                label: "Area (AR)",
+                label: colLabel("Area (AR)", "area_name_ar", sortedBy),
                 render: (row) => row.area_name_ar || "-",
                 exportValue: (row) => row.area_name_ar || "",
             },
             {
                 key: "area_name_en",
-                label: "Area (EN)",
+                label: colLabel("Area (EN)", "area_name_en", sortedBy),
                 render: (row) => row.area_name_en || "-",
                 exportValue: (row) => row.area_name_en || "",
             },
             {
                 key: "total_orders",
-                label: "Total Orders",
+                label: colLabel("Total Orders", "total_orders", sortedBy),
                 center: true,
                 render: (row) => Number(row.total_orders ?? 0).toLocaleString("en-US"),
                 exportValue: (row) => Number(row.total_orders ?? 0),
             },
             {
                 key: "total_sales",
-                label: "Total Sales",
+                label: colLabel("Total Sales", "total_sales", sortedBy),
                 center: true,
                 render: (row) => money(row.total_sales),
                 exportValue: (row) => Number(row.total_sales ?? 0),
             },
             {
                 key: "pct_of_total",
-                label: "% of Total Sales",
+                label: colLabel("% of Total Sales", "pct_of_total", sortedBy),
                 center: true,
                 render: (row) => {
                     const grand = Number(data?.grand_total_sales ?? 0);
@@ -133,7 +150,7 @@ export default function BestSellingAreasReport() {
             },
             {
                 key: "avg_order_value",
-                label: "Avg. Order Value",
+                label: colLabel("Avg. Order Value", "avg_order_value", sortedBy),
                 center: true,
                 render: (row) => {
                     const orders = Number(row?.total_orders ?? 0);
@@ -148,7 +165,7 @@ export default function BestSellingAreasReport() {
                 },
             },
         ],
-        [data]
+        [data, sortedBy]
     );
 
     const visibleColumns = useMemo(
@@ -176,9 +193,6 @@ export default function BestSellingAreasReport() {
         const grandTotalSales = Number(data?.grand_total_sales ?? 0);
         const grandTotalOrders = Number(data?.grand_total_orders ?? 0);
 
-        const avgSalesPerArea = totalCount > 0 ? grandTotalSales / totalCount : 0;
-        const avgOrdersPerArea = totalCount > 0 ? grandTotalOrders / totalCount : 0;
-
         const topAreaShare =
             grandTotalSales > 0
                 ? (Number(topAreaBySales?.total_sales ?? 0) / grandTotalSales) * 100
@@ -203,12 +217,12 @@ export default function BestSellingAreasReport() {
                 label: "Total orders",
                 value: formatNumber(grandTotalOrders),
             },
-            {
-                key: "avg-sales-per-area",
-                icon: "📊",
-                label: "Avg. sales / area",
-                value: `${formatNumber(avgSalesPerArea)} EGP`,
-            },
+            // {
+            //     key: "avg-sales-per-area",
+            //     icon: "📊",
+            //     label: "Avg. sales / area",
+            //     value: `${formatNumber(avgSalesPerArea)} EGP`,
+            // },
             {
                 key: "top-area",
                 icon: "🏆",
@@ -218,15 +232,15 @@ export default function BestSellingAreasReport() {
                     ? `${formatNumber(topAreaBySales?.total_sales ?? 0)} EGP`
                     : undefined,
             },
-            {
-                key: "top-area-share",
-                icon: "🎯",
-                label: "Top area share",
-                value: pct(topAreaShare),
-                sub: topAreaByOrders
-                    ? `Top orders: ${getAreaName(topAreaByOrders)}`
-                    : undefined,
-            },
+            // {
+            //     key: "top-area-share",
+            //     icon: "🎯",
+            //     label: "Top area share",
+            //     value: pct(topAreaShare),
+            //     sub: topAreaByOrders
+            //         ? `Top orders: ${getAreaName(topAreaByOrders)}`
+            //         : undefined,
+            // },
         ];
     }, [allItems, data, totalCount]);
 
@@ -245,8 +259,8 @@ export default function BestSellingAreasReport() {
         return !areFiltersEqual(draftFilters, appliedFilters);
     }, [draftFilters, appliedFilters, error, hasApplied, allItems.length]);
 
-    const handleApply = () => {
-        const next = normalizeFilters(draftFilters);
+    const handleApply = (filtersToApply = draftFilters) => {
+        const next = normalizeFilters(filtersToApply);
         setAppliedFilters(next);
         setRefetchKey((k) => k + 1);
         setCurrentPage(0);
@@ -259,7 +273,6 @@ export default function BestSellingAreasReport() {
             restaurantId: "",
             areaId: "",
             branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
         };
         setDraftFilters(empty);
         setAppliedFilters(null);
@@ -267,13 +280,13 @@ export default function BestSellingAreasReport() {
     };
 
     const sortedBySales = useMemo(() => {
-        return [...allItems].sort(
+        return [...chartData?.areas ?? []].sort(
             (a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0)
         );
-    }, [allItems]);
+    }, [chartData?.areas ]);
 
     const top5PlusOthersForSales = useMemo(() => {
-        const sorted = [...allItems].sort(
+        const sorted = [...chartData?.areas ?? []].sort(
             (a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0)
         );
 
@@ -302,7 +315,7 @@ export default function BestSellingAreasReport() {
         }
 
         return top5;
-    }, [allItems]);
+    }, [chartData?.areas ]);
 
     const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
     const shouldShowIntro = !hasApplied;
@@ -332,12 +345,12 @@ export default function BestSellingAreasReport() {
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
                         <ReportHorizontalBarChartCard
-                            data={{ items: sortedBySales.slice(0, 10) }}
+                            data={{ items: sortedBySales.slice(0, 5) }}
                             title="Top areas by total sales"
                             metric="total_sales"
                             getLabel={getAreaName}
                             valueLabel="Total Sales"
-                            footer="* Top 10 ranked by total sales"
+                            footer="* Top 5 ranked by total sales"
                             height={320}
                         />
 
@@ -370,15 +383,25 @@ export default function BestSellingAreasReport() {
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
-                                    currentItems={pagedItems}
+                                    currentItems={displayedItems}
+                                     isFetching={isFetching}
+                                    headerActions={
+                                        <TablePageSizeSelect
+                                            value={pageSize}
+                                            onChange={(val) => {
+                                                setPageSize(val);
+                                                setCurrentPage(0);
+                                            }}
+                                        />
+                                    }
                                 />
                                 {hasData && (
                                     <PaginationAllItems
-                                        currentItems={pagedItems}
+                                        currentItems={allItems}
                                         currentPage={currentPage}
                                         setCurrentPage={setCurrentPage}
                                         pageCount={pageCount}
-                                        isLoading={isLoading}
+                                        isLoading={isFetching}
                                     />
                                 )}
                             </Card>
