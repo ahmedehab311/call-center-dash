@@ -1140,28 +1140,28 @@ function CreateOrder({ params }) {
   // };
 
   const handleSearch = (fromAuto = false) => {
-const isTalabat = String(search).trim() === "1012";
-  const isAuto = fromAuto || isTalabat;
-setDidAutoOpenAddressCardAfterSearch(false);
-  if (!isAuto) {
-    setPreferredOrderSource(null);
-    if (orderSourceOptions?.length > 0) {
-      const first = orderSourceOptions[0];
-      setOrderSourceSelected(first);
-      setValueCreateOrder("ordersource", first.label, { shouldValidate: true });
-    }
-  } else {
-    // ✅ لو هو 1012 يبقى "طلبات" حتى لو جاي من Enter/نظارة
-    setPreferredOrderSource({ label: "Talabat", nonce: Date.now() });
+    const isTalabat = String(search).trim() === "1012";
+    const isAuto = fromAuto || isTalabat;
+    setDidAutoOpenAddressCardAfterSearch(false);
+    if (!isAuto) {
+      setPreferredOrderSource(null);
+      if (orderSourceOptions?.length > 0) {
+        const first = orderSourceOptions[0];
+        setOrderSourceSelected(first);
+        setValueCreateOrder("ordersource", first.label, { shouldValidate: true });
+      }
+    } else {
+      // ✅ لو هو 1012 يبقى "طلبات" حتى لو جاي من Enter/نظارة
+      setPreferredOrderSource({ label: "Talabat", nonce: Date.now() });
 
-    const matched = orderSourceOptions?.find(
-      (opt) => normalize(opt.label) === normalize("Talabat")
-    );
-    if (matched) {
-      setOrderSourceSelected(matched);
-      setValueCreateOrder("ordersource", matched.label, { shouldValidate: true });
+      const matched = orderSourceOptions?.find(
+        (opt) => normalize(opt.label) === normalize("Talabat")
+      );
+      if (matched) {
+        setOrderSourceSelected(matched);
+        setValueCreateOrder("ordersource", matched.label, { shouldValidate: true });
+      }
     }
-  }
 
     setHasSearched(true);
     if (search) {
@@ -1175,7 +1175,7 @@ setDidAutoOpenAddressCardAfterSearch(false);
       setErrorSearchUser("Please enter a valid search.");
     }
   };
-  
+
   // Auto search from URL param
   useEffect(() => {
     if (isEditMode) return;
@@ -1679,7 +1679,30 @@ setDidAutoOpenAddressCardAfterSearch(false);
       setMassegeNotSelectedBranch(null);
     }
   }, [deliveryMethod, branchOptions]);
+  useEffect(() => {
+    if (!createOrderDialogOpen) return;
+    if (!branchOptions?.length) return;
 
+    const currentBranch = getValueCreateOrder("branches");
+
+    const exists = branchOptions.some(
+      (option) => Number(option.value) === Number(currentBranch)
+    );
+
+    if (!exists) {
+      const firstBranch = branchOptions[0];
+
+      setValueCreateOrder("branches", Number(firstBranch.value), {
+        shouldValidate: true,
+      });
+
+      setSavedBranch(firstBranch);
+      setSelectedBranchIdCreateOrder(Number(firstBranch.value));
+      setSelectedBranchPriceList(firstBranch.priceList);
+      setSelectedBranchInSelected(firstBranch);
+      setSelectedBranchName(firstBranch.label);
+    }
+  }, [createOrderDialogOpen, branchOptions]);
   const handleConfirmChange = () => {
     // console.log("pendingBranch",pendingBranch);
     updateBranch(pendingBranch);
@@ -1837,96 +1860,96 @@ setDidAutoOpenAddressCardAfterSearch(false);
   //   }
   // }, [selectedBranchId, deliveryMethod, selectedAddress, setValueCreateOrder]);
 
-//     const selectedAddressForTest = useMemo(() => {
-//   if (!selectedAddress) return selectedAddress;
+  //     const selectedAddressForTest = useMemo(() => {
+  //   if (!selectedAddress) return selectedAddress;
 
-//   return {
-//     ...selectedAddress,
-//     branch: [],
-//   };
-// }, [selectedAddress]);
+  //   return {
+  //     ...selectedAddress,
+  //     branch: [],
+  //   };
+  // }, [selectedAddress]);
   const deliveryAddressBranchOptions = useMemo(() => {
-  if (!selectedAddress?.branch?.length) return [];
+    if (!selectedAddress?.branch?.length) return [];
 
-  return selectedAddress.branch.map((branch) => ({
-    value: branch.id,
-    label: branch.name_en || branch.name_ar || branch.name || `Branch #${branch.id}`,
-    priceList: branch.price_list,
-    deliveryFees: branch.delivery_fees,
-  }));
-}, [selectedAddress]);
+    return selectedAddress.branch.map((branch) => ({
+      value: branch.id,
+      label: branch.name_en || branch.name_ar || branch.name || `Branch #${branch.id}`,
+      priceList: branch.price_list,
+      deliveryFees: branch.delivery_fees,
+    }));
+  }, [selectedAddress]);
 
-const createOrderDialogBranchOptions =
-  selectedOrderType?.value === 1
-    ? deliveryAddressBranchOptions
-    : branchOptions;
+  const createOrderDialogBranchOptions =
+    selectedOrderType?.value === 1
+      ? deliveryAddressBranchOptions
+      : branchOptions;
 
- const hasNoBranchesForSelectedDeliveryAddress =
-  deliveryMethod === "delivery" &&
-  !!selectedAddress &&
-  deliveryAddressBranchOptions.length === 0;
+  const hasNoBranchesForSelectedDeliveryAddress =
+    deliveryMethod === "delivery" &&
+    !!selectedAddress &&
+    deliveryAddressBranchOptions.length === 0;
   const isCheckoutDisabledBecauseNoBranches = hasNoBranchesForSelectedDeliveryAddress;
   useEffect(() => {
-  if (
-    !didAutoOpenAddressCardAfterSearch &&
-    hasSearched &&
-    deliveryMethod === "delivery" &&
-    selectedAddress &&
-    (!selectedAddress?.branch || selectedAddress.branch.length === 0)
-  ) {
-    setIsOpenAddress(true);
-    setDidAutoOpenAddressCardAfterSearch(true);
-  }
-}, [
-  didAutoOpenAddressCardAfterSearch,
-  hasSearched,
-  deliveryMethod,
-  selectedAddress,
-]);
-  useEffect(() => {
-  const currentSelectedBranchId = getValueCreateOrder("branches");
-  const firstDeliveryBranch = deliveryAddressBranchOptions?.[0] || null;
-
-  if (deliveryMethod === "pickup") {
-    if (selectedBranchId && selectedBranchId !== currentSelectedBranchId) {
-      setValueCreateOrder("branches", selectedBranchId, {
-        shouldValidate: true,
-      });
+    if (
+      !didAutoOpenAddressCardAfterSearch &&
+      hasSearched &&
+      deliveryMethod === "delivery" &&
+      selectedAddress &&
+      (!selectedAddress?.branch || selectedAddress.branch.length === 0)
+    ) {
+      setIsOpenAddress(true);
+      setDidAutoOpenAddressCardAfterSearch(true);
     }
-    return;
-  }
+  }, [
+    didAutoOpenAddressCardAfterSearch,
+    hasSearched,
+    deliveryMethod,
+    selectedAddress,
+  ]);
+  useEffect(() => {
+    const currentSelectedBranchId = getValueCreateOrder("branches");
+    const firstDeliveryBranch = deliveryAddressBranchOptions?.[0] || null;
 
-  if (deliveryMethod === "delivery") {
-    if (firstDeliveryBranch) {
-      if (firstDeliveryBranch.value !== currentSelectedBranchId) {
-        setValueCreateOrder("branches", firstDeliveryBranch.value, {
+    if (deliveryMethod === "pickup") {
+      if (selectedBranchId && selectedBranchId !== currentSelectedBranchId) {
+        setValueCreateOrder("branches", selectedBranchId, {
           shouldValidate: true,
         });
       }
-
-      setSelectedBranchIdCreateOrder(firstDeliveryBranch.value);
-      setSelectedBranchPriceList(firstDeliveryBranch.priceList);
-      setSavedBranch(firstDeliveryBranch);
-      setSelectedBranchInSelected(firstDeliveryBranch);
-      setSelectedBranchName(firstDeliveryBranch.label);
-    } else {
-      setValueCreateOrder("branches", "", {
-        shouldValidate: true,
-      });
-
-      setSelectedBranchIdCreateOrder(null);
-      setSelectedBranchInSelected(null);
-      setSelectedBranchName("");
-      setSavedBranch(null);
+      return;
     }
-  }
-}, [
-  selectedBranchId,
-  deliveryMethod,
-  deliveryAddressBranchOptions,
-  getValueCreateOrder,
-  setValueCreateOrder,
-]);
+
+    if (deliveryMethod === "delivery") {
+      if (firstDeliveryBranch) {
+        if (firstDeliveryBranch.value !== currentSelectedBranchId) {
+          setValueCreateOrder("branches", firstDeliveryBranch.value, {
+            shouldValidate: true,
+          });
+        }
+
+        setSelectedBranchIdCreateOrder(firstDeliveryBranch.value);
+        setSelectedBranchPriceList(firstDeliveryBranch.priceList);
+        setSavedBranch(firstDeliveryBranch);
+        setSelectedBranchInSelected(firstDeliveryBranch);
+        setSelectedBranchName(firstDeliveryBranch.label);
+      } else {
+        setValueCreateOrder("branches", "", {
+          shouldValidate: true,
+        });
+
+        setSelectedBranchIdCreateOrder(null);
+        setSelectedBranchInSelected(null);
+        setSelectedBranchName("");
+        setSavedBranch(null);
+      }
+    }
+  }, [
+    selectedBranchId,
+    deliveryMethod,
+    deliveryAddressBranchOptions,
+    getValueCreateOrder,
+    setValueCreateOrder,
+  ]);
   useEffect(() => {
     // if (deliveryMethod === "delivery" && selectedUser?.address?.length > 0) {
     //   setSelectedAddress(selectedUser.address[0]);
@@ -2086,7 +2109,7 @@ const createOrderDialogBranchOptions =
         items: cartItems,
         lat: 0,
         lng: 0,
-        branch: savedBranch?.value,
+        branch: Number(data.branches || savedBranch?.value) || null,
         restaurant: selectedRestaurantId,
         token,
         apiBaseUrl,
@@ -2570,7 +2593,7 @@ const createOrderDialogBranchOptions =
     color,
     selectedOrderType,
     selectedAddress,
-    branchOptions: createOrderDialogBranchOptions,
+    branchOptions,
     selectedBranch,
     setSelectedBranchIdCreateOrder,
     setSelectedBranchPriceList,
@@ -2847,7 +2870,7 @@ const createOrderDialogBranchOptions =
                   <Search
                     className="w-4 h-4 cursor-pointer text-important"
                     disabled={!isOnline || isEditMode}
-             onClick={() => handleSearch(String(search).trim() === "1012")}
+                    onClick={() => handleSearch(String(search).trim() === "1012")}
                   />
                   {search && (
                     <button
@@ -3135,16 +3158,16 @@ const createOrderDialogBranchOptions =
                             />
                             {/* <span>{address.address_name}</span> */}
                             <div className="flex items-center gap-2 flex-wrap">
-  <span>{address.address_name}</span>
+                              <span>{address.address_name}</span>
 
-  {deliveryMethod === "delivery" &&
-  selectedAddress?.id === address.id &&
-  (!selectedAddress?.branch || selectedAddress.branch.length === 0) && (
-    <span className="text-sm text-red-500">
-      no branches linked to this address
-    </span>
-  )}
-</div>
+                              {deliveryMethod === "delivery" &&
+                                selectedAddress?.id === address.id &&
+                                (!selectedAddress?.branch || selectedAddress.branch.length === 0) && (
+                                  <span className="text-sm text-red-500">
+                                    no branches linked to this address
+                                  </span>
+                                )}
+                            </div>
                           </label>
 
                           {/* الأزرار */}
@@ -3521,11 +3544,11 @@ const createOrderDialogBranchOptions =
                       loadingVoid={loadingVoid}
                       cartItems={cartItems}
                       createSummary={createSummary}
-                      isCheckoutDisabledBecauseNoBranches ={isCheckoutDisabledBecauseNoBranches }
-                      
-                      />
-                    ) : (
-                      <CancelOrderAlertWithoutVoid
+                      isCheckoutDisabledBecauseNoBranches={isCheckoutDisabledBecauseNoBranches}
+
+                    />
+                  ) : (
+                    <CancelOrderAlertWithoutVoid
                       handleCacelOrder={handleCacelOrder}
                       setCreateOrderDialogOpen={setCreateOrderDialogOpen}
                       handleVoidItems={handleVoidItems}
@@ -3533,7 +3556,7 @@ const createOrderDialogBranchOptions =
                       loadingVoid={loadingVoid}
                       cartItems={cartItems}
                       createSummary={createSummary}
-                      isCheckoutDisabledBecauseNoBranches ={isCheckoutDisabledBecauseNoBranches }
+                      isCheckoutDisabledBecauseNoBranches={isCheckoutDisabledBecauseNoBranches}
 
                     />
                   )}

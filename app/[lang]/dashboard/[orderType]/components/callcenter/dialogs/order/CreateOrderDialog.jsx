@@ -127,10 +127,10 @@ function CreateOrderDialog(prop) {
                       styles={selectStyles(theme, color)}
                       autoFocus={false}
                       blurInputOnSelect={true}
-                      // controlShouldRenderValue={true}
-                      // onMenuOpen={() => {
-                      //   document.activeElement?.blur();
-                      // }}
+                    // controlShouldRenderValue={true}
+                    // onMenuOpen={() => {
+                    //   document.activeElement?.blur();
+                    // }}
                     />
                   )}
                 />
@@ -170,14 +170,14 @@ function CreateOrderDialog(prop) {
                           selectedOption
                         );
                       }}
-                       autoFocus={false}
+                      autoFocus={false}
                       blurInputOnSelect={true}
                       styles={selectStyles(theme, color)}
                     />
                   )}
                 />
               </div>
-              
+
               <div className="flex flex-col w-1/2">
                 <label className="text-gray-700 dark:text-gray-200 font-medium mb-1">
                   Order Type
@@ -206,7 +206,7 @@ function CreateOrderDialog(prop) {
                         field.onChange(selectedOption.value);
                         setSelectedOrderType(selectedOption);
                       }}
-                       autoFocus={false}
+                      autoFocus={false}
                       blurInputOnSelect={true}
                       styles={selectStyles(theme, color)}
                     />
@@ -278,16 +278,21 @@ function CreateOrderDialog(prop) {
                             { shouldValidate: true }
                           );
                         }}
+                        // value={
+                        //   branchOptions?.find(
+                        //     (option) =>
+                        //       option.value === field.value
+                        //   ) ||
+                        //   branchOptions?.[0] || // اختيار أول عنصر تلقائيًا
+                        //   null
+                        // }
                         value={
                           branchOptions?.find(
-                            (option) =>
-                              option.value === field.value
-                          ) ||
-                          branchOptions?.[0] || // اختيار أول عنصر تلقائيًا
-                          null
+                            (option) => Number(option.value) === Number(field.value)
+                          ) || null
                         }
-                         autoFocus={false}
-                      blurInputOnSelect={true}
+                        autoFocus={false}
+                        blurInputOnSelect={true}
                         placeholder="Branches"
                         styles={selectStyles(theme, color)}
                       />
@@ -485,7 +490,7 @@ function CreateOrderDialog(prop) {
                           selectedOption.value
                         );
                       }}
-                       autoFocus={false}
+                      autoFocus={false}
                       blurInputOnSelect={true}
                       styles={selectStyles(theme, color)}
                     />

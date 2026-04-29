@@ -236,6 +236,10 @@ export const createOrder = async ({
         },
       }
     );
+    if (response.data?.response === false) {
+      const apiMessage = response.data?.messages || response.data?.message || "Order failed";
+      throw new Error(apiMessage);
+    }
 
     console.log(
       `Order ${isEditMode ? "updated" : "created"}  successfully:`,
@@ -243,8 +247,15 @@ export const createOrder = async ({
     );
     return response.data;
   } catch (error) {
-    console.error("Error creating order:", error);
-    throw error;
+    const message =
+      error?.response?.data?.messages ||
+      error?.response?.data?.message ||
+      error?.message ||
+      "Error creating order";
+
+    console.error("Error creating order:", message);
+
+    throw new Error(message);
   }
 };
 
