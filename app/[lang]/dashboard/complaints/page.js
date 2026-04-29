@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Table,
   TableHeader,
@@ -63,8 +63,8 @@ function Complaints() {
     { value: "resolved", label: "Resolved" },
   ];
 
-  const defaultColumns = {
-    id: true,
+    const defaultColumns = useMemo(() => ({
+     id: true,
     reason: true,
     Status: true,
     Created_At: true,
@@ -72,7 +72,7 @@ function Complaints() {
     Solved_By: true,
     description: true,
     Action: true,
-  };
+    }), []);
   const { visibleColumns, setVisibleColumns } = useVisibleColumns('complaints-col', defaultColumns)
   const [showDialog, setShowDialog] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState(null);

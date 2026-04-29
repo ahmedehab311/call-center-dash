@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useSections } from "../sections/apisSection";
 import useVisibleColumns from "@/hooks/useVisibleColumns";
 import { Eye, Trash2 } from "lucide-react";
@@ -51,8 +51,7 @@ export default function Branches() {
 
     const [branches, setBranches] = useState(Branches);
     const itemsPerPage = 10;
-
-    const defaultColumns = {
+    const defaultColumns = useMemo(() => ({
         name: true,
         servedAreas: true,
         propertyId: true,
@@ -63,11 +62,10 @@ export default function Branches() {
         status: true,
         createdAt: true,
         action: true,
-    };
-
+    }), []);
     const { visibleColumns, setVisibleColumns } = useVisibleColumns('branches-col', defaultColumns)
 
- 
+
 
     const branchesColumns = () => [
         {

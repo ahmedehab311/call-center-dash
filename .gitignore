@@ -20,6 +20,8 @@
 .DS_Store
 *.pem
 refactor-summary.md
+PROJECT_CONTEXT.md
+
 # debug
 npm-debug.log*
 yarn-debug.log*

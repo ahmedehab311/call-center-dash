@@ -254,7 +254,14 @@ function GiftCards() {
       {
         key: "expired_at",
         label: "Expired At",
-        render: (row) => row.expired_at,
+        render: (row) => {
+          const isExpired = dayjs(row.expired_at).isBefore(dayjs());
+          return (
+            <span className={isExpired ? "text-red-600" : ""}>
+              {row.expired_at}
+            </span>
+          );
+        },
       },
       {
         key: "status",
@@ -554,7 +561,6 @@ function GiftCards() {
 
   const hasSearch = !!debouncedSearchCardNumber;
 
-
   const searchedRows = searchedCard
     ? Array.isArray(searchedCard)
       ? searchedCard
@@ -562,7 +568,8 @@ function GiftCards() {
     : [];
   const rowsToRender = hasSearch ? searchedRows : hasGroupFilter ? filteredItems : currentItems;
 
-
+  const paginationMeta = hasGroupFilter ? filteredCards : Cards;
+  const hasPagination = paginationMeta?.last_page > 1;
   const addCardProps = {
     openCreateCard,
     setOpenCreateCard,
@@ -595,7 +602,7 @@ function GiftCards() {
     loadingAddGiftCardsBatch,
     lodaingFetchCards,
   };
-console.log("Cards",Cards);
+
 
   return (
     <>
@@ -778,25 +785,29 @@ console.log("Cards",Cards);
           loadingMessage={hasSearch ? `Searching card` : hasGroupFilter ? `Loading filtered cards` : `Loading gift Cards`}
           errorMessage={hasSearch ? `Error searching card` : hasGroupFilter ? `Error loading filtered cards` : `Error loading gift Cards`}
         >
-      
           <TableCard
             columns={columns}
             visibleColumns={visibleColumns}
             currentItems={rowsToRender}
             isFetching={!hasSearch && isFetchingCards}
           />
-              {!hasSearch && Cards?.total > 0 && (
-            <p className="text-sm text-left px-2 py-1">
-              Showing {Cards?.from} to {Cards?.to} of {Cards?.total} results
+          {!hasSearch && Number(paginationMeta?.total || 0) > 0 && (
+            <p className={`text-sm text-left px-2 py-1 ${!hasPagination ? "pb-3" : ""}`}>
+              Showing {paginationMeta?.from} to {paginationMeta?.to} of {paginationMeta?.total} results
             </p>
           )}
           {!hasSearch && (
+     
             <PaginationAllItems
-              currentItems={currentItems}
+              currentItems={rowsToRender}
               currentPage={currentPage}
               setCurrentPage={setCurrentPage}
               pageCount={pageCount}
-              isLoading={lodaingFetchCards}
+              isLoading={
+                hasGroupFilter
+                  ? loadingFilteredCards || isFetchingFilteredCards
+                  : lodaingFetchCards || isFetchingCards
+              }
               showFirstLast={true}
             />
           )}

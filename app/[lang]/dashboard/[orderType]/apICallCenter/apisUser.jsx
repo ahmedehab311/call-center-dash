@@ -33,33 +33,6 @@ export const fetchUserByPhone = async (phone, token, apiBaseUrl) => {
     throw error;
   }
 };
-// export const fetchUserByPhone = async (phone, token, apiBaseUrl) => {
-//   try {
-//     const response = await axios.get(
-//       `${apiBaseUrl}/callcenter/user/search?api_token=${token}&phone=${phone}`
-//     );
-
-//     console.log("response search user", response);
-
-//     const responseData = response?.data;
-
-//     if (
-//       typeof responseData !== "object" ||
-//       !responseData.users ||
-//       Object.keys(responseData.users).length === 0
-//     ) {
-//       return null;
-//     }
-
-//     const userData = responseData.users;
-
-//     console.log("search user", userData);
-//     return userData;
-//   } catch (error) {
-//     console.error("Error fetching user:", error);
-//     throw error;
-//   }
-// };
 
 export const createUser = async (name, phone, phone2, token, apiBaseUrl) => {
   try {
@@ -159,46 +132,7 @@ export const createOrder = async ({
   orderId,
   orderCheck,
 }) => {
-  // const formattedItems = {
-  //   items: items.map((item) => {
-  //     let condiments = [];
-  //     const mainOptionForCart = item?.selectedMainOption
-  //       ? Object.values(item.selectedMainOption)
-  //         .flat()
-  //         .map(opt => ({
-  //           id: opt.id,
-  //           count: 1, // على حسب المطلوب
-  //           price: Number(opt.price || 0),
-  //         }))
-  //       : [];
-  //     if (isEditMode && Array.isArray(item.size_condiments) && item.size_condiments.length > 0) {
-  //       condiments = item.size_condiments.map((cond) => ({
-  //         id: cond.condiment_id,
-  //         price: parseFloat(cond.price),
-  //         count: cond.count || 1,
-  //       }))
-  //     } else {
-  //       condiments = [
-  //         ...(Object.values(item.selectedCondiments || {})
-  //           .flat()
-  //           .map((cond) => ({
-  //             id: cond.id,
-  //             price: parseFloat(cond.price) || 0,
-  //             count: cond.quantity || 1,
-  //           }))),
 
-  //       ];
-  //     }
-  //     return {
-  //       id: item.selectedIdSize || item.id,
-  //       choices: [],
-  //       condiments,
-  //       count: item.quantity,
-  //       special: item.note || "",
-  //       free: Boolean(item?.free),
-  //     };
-  //   }),
-  // };
   const formattedItems = {
     items: items.map((item) => {
       const sizeId = item.selectedIdSize || item.id;

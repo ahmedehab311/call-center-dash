@@ -15,18 +15,16 @@ function TableCard({
   currentItems,
   isFetching = false,
   headerActions = null,
-  totalCount = 0,
 }) {
   const visibleColsCount = columns.filter(
     (col) => visibleColumns[col.key]
   ).length;
-  const hasPagination = totalCount > 10;
+
   return (
-    <Card >
+    <>
       {headerActions && currentItems.length > 0 && (
         <div
-          className={`flex items-center justify-end ${hasPagination ? "pr-1 py-1" : ""
-            }`}
+          className={`flex items-center justify-end`}
         >
           {headerActions}
         </div>
@@ -76,7 +74,7 @@ function TableCard({
           )}
         </TableBody>
       </Table>
-    </Card>
+    </>
     // <Card>
     //   <div className="relative">
     //     {isFetching && (

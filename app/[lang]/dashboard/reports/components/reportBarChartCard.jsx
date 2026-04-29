@@ -29,7 +29,11 @@ export default function ReportHorizontalBarChartCard({
 }) {
   const { theme } = useTheme();
   const isDark = theme === "dark";
-  const axisColor = isDark ? "#FFFFFF" : "#000000";
+  const axisTextColor = isDark ? "#E5E7EB" : "#0F172A";
+  const axisLineColor = isDark ? "rgba(226,232,240,0.35)" : "rgba(15,23,42,0.35)";
+  const tooltipBg = isDark ? "#0F172A" : "#FFFFFF";
+  const tooltipBorder = isDark ? "#334155" : "#E2E8F0";
+  const tooltipText = isDark ? "#F8FAFC" : "#0F172A";
 
   const chartData = useMemo(() => {
     const items = data?.[itemsKey] ?? [];
@@ -54,8 +58,8 @@ export default function ReportHorizontalBarChartCard({
     <Card className="p-3 h-full flex flex-col">
       <div className="font-medium mb-2 shrink-0">{title}</div>
 
-    <div className="w-full" style={{ height }}>
-  <ResponsiveContainer width="100%" height="100%">
+      <div className="w-full" style={{ height }}>
+        <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
             layout="vertical"
@@ -63,19 +67,35 @@ export default function ReportHorizontalBarChartCard({
           >
             <XAxis
               type="number"
-              tick={{ fill: axisColor }}
-              axisLine={{ stroke: axisColor, opacity: 0.4 }}
-              tickLine={{ stroke: axisColor, opacity: 0.4 }}
+              angle={-18}
+              textAnchor="end"
+              interval={0}
+              height={56}
+              tick={{ fontSize: 11, fill: axisTextColor, fontWeight: 700 }}
+              axisLine={{ stroke: axisLineColor }}
+              tickLine={{ stroke: axisLineColor }}
             />
             <YAxis
               type="category"
               dataKey="name"
               width={140}
-              tick={{ fill: axisColor }}
-              axisLine={{ stroke: axisColor, opacity: 0.4 }}
-              tickLine={{ stroke: axisColor, opacity: 0.4 }}
+              tick={{ fill: axisTextColor, fontSize: 11, fontWeight: 700 }}
+              axisLine={{ stroke: axisLineColor }}
+              tickLine={{ stroke: axisLineColor }}
             />
             <Tooltip
+              cursor={{ fill: isDark ? "rgba(99, 102, 241, 0.12)" : "rgba(99, 102, 241, 0.08)" }}
+              contentStyle={{
+                backgroundColor: tooltipBg,
+                border: `1px solid ${tooltipBorder}`,
+                borderRadius: "16px",
+                color: tooltipText,
+              }}
+              // labelStyle={{
+              //   color: isDark ? "#ffffff" : "#000000",
+              //   fontWeight: "bold",
+              //   marginBottom: "4px",
+              // }}
               formatter={(v) => [
                 Number(v ?? 0).toLocaleString("de-DE", {
                   minimumFractionDigits: 2,

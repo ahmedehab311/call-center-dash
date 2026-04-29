@@ -1,5 +1,4 @@
 import Select from "react-select";
-import { Card } from "@/components/ui/card";
 import { selectStyles } from '@/lib/utils';
 import { useThemeColor } from '@/hooks/useThemeColor';
 
@@ -30,6 +29,7 @@ export function TablePageSizeSelect({
                 styles={selectStyles(theme, color)}
                 placeholder="Rows"
                 isSearchable={false}
+                className="mr-1 my-1"
             />
         </div>
     );

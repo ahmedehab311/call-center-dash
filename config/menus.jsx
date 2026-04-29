@@ -485,6 +485,12 @@ const getLocalizedLinks = (language, userRoles = []) => {
               href: `/${language}/dashboard/settings/system`,
               label: "callcenter",
             },
+            // {
+            //   title: "Reporting Frequency",
+            //   icon: "heroicons:information-circle",
+            //   href: `/${language}/dashboard/settings/reporting-frequency`,
+            //   label: "callcenter",
+            // },
 
           ],
         }

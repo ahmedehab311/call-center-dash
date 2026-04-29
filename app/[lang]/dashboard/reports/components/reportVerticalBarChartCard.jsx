@@ -51,7 +51,7 @@ function ReportVerticalBarChartCard({
     // }, [items, metric, getLabel]);
     const chartData = useMemo(() => {
         return items.map((item, index) => ({
-            ...item, // ← ده المفروض يجيب كل حاجة including subMetric
+            ...item,
             label: getLabel ? getLabel(item) : `Item ${index + 1}`,
             value: Number(item?.[metric] ?? 0),
         }));

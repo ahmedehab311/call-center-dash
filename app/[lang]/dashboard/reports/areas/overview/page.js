@@ -223,15 +223,15 @@ export default function AreasOverviewReport() {
                     ? `Orders: ${formatNumber(topOrdersArea?.total_orders ?? 0)}`
                     : undefined,
             },
-            {
-                key: "avg-sales-per-area",
-                icon: "📊",
-                label: "Avg. sales / area",
-                value: `${formatNumber(avgSalesPerArea)} EGP`,
-                sub: topAvgOrderArea
-                    ? `Best avg check: ${getAreaName(topAvgOrderArea)}`
-                    : undefined,
-            },
+            // {
+            //     key: "avg-sales-per-area",
+            //     icon: "📊",
+            //     label: "Avg. sales / area",
+            //     value: `${formatNumber(avgSalesPerArea)} EGP`,
+            //     sub: topAvgOrderArea
+            //         ? `Best avg check: ${getAreaName(topAvgOrderArea)}`
+            //         : undefined,
+            // },
         ];
     }, [
         totalAreas,
