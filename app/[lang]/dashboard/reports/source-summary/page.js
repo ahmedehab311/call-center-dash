@@ -190,11 +190,7 @@ const {
   formatPercent,
 } = useAppSettings();
 
-console.log({
-  settings,
-  currency,
-  fractionDigits,
-});
+
   const tiles = useMemo(() => {
     const totalSources = Number(data?.total_sources ?? 0);
     const totalOrdersAll = Number(data?.total_orders_all ?? 0);

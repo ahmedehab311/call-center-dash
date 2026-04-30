@@ -6,7 +6,7 @@ import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
 import { areFiltersEqual, normalizeFilters } from "../components/utils/filterUtils";
-import ReportKpiRow, { formatNumber } from "../components/reportStatsCard";
+import ReportKpiRow from "../components/reportStatsCard";
 import ApplyMessage from "../components/applyMessage";
 import { buildExportFromColumns } from "../components/tableExportUtils";
 import ReportGroupedBarChartCard from "../components/reportGroupedBarChartCard";
@@ -16,8 +16,8 @@ import { useServerPagination } from "../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
 import { useSortedColumn } from "../hooks/useSortedColumn";
 import { colLabel } from "../components/utils/reportColumns";
-    import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
-
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 function AgentsSummaryReport() {
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -26,6 +26,7 @@ function AgentsSummaryReport() {
         areaId: "",
         branchId: "",
     });
+    const { formatNumber } = useAppSettings();
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);
