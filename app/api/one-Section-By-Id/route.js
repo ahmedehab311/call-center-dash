@@ -13,9 +13,6 @@
       const AGENT = process.env.NEXT_PUBLIC_AGENT;
       const url = `${apiBaseUrl}/${VERSION}/${AGENT}/${name}/${id}?api_token=${token}`;
 
-      console.log("➡️ Fetching:", url);
-    
-
       const response = await fetch(url, {
         method: "GET",
         headers: {

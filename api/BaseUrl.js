@@ -7,7 +7,7 @@ export const getSubdomain = () => {
   if (host === "localhost") return "demo";
   return parts.length > 2 ? parts[0] : "";
 };
-
+// thm
 // carlos-delivery
 // happyjoes-test
 // jwmarriott        ['giftCards']

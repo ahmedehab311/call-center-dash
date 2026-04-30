@@ -16,6 +16,7 @@ import { useServerPagination } from "../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
 import { useSortedColumn } from "../hooks/useSortedColumn";
 import { colLabel } from "../components/utils/reportColumns";
+    import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 
 function AgentsSummaryReport() {
     const [draftFilters, setDraftFilters] = useState({
@@ -41,7 +42,18 @@ function AgentsSummaryReport() {
         pageSize,
         itemsKey: "agents",
     });
-
+    const { data: chartData } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        extraParams: {
+            page: 1,
+            page_size: 10,
+        },
+        refetchKey,
+    });
+    const chartAgents = chartData?.agents ?? [];
+    const displayCount = Math.min(chartAgents?.length, 10);
     const allItems = items;
     const totalCount = Number(data?.total_agents ?? allItems.length);
 
@@ -161,28 +173,10 @@ function AgentsSummaryReport() {
         );
     }, [allItems]);
 
-    const sortedByInvolved = useMemo(() => {
-        return [...allItems].sort(
-            (a, b) =>
-                Number(b?.total_orders_involved ?? 0) - Number(a?.total_orders_involved ?? 0)
-        );
-    }, [allItems]);
-
     const sortedByScore = useMemo(() => {
         return [...allItems].sort(
             (a, b) => Number(b?.performance_score ?? 0) - Number(a?.performance_score ?? 0)
         );
-    }, [allItems]);
-
-    const avgPerformanceScore = useMemo(() => {
-        if (!allItems.length) return 0;
-
-        const total = allItems.reduce(
-            (sum, item) => sum + Number(item?.performance_score ?? 0),
-            0
-        );
-
-        return total / allItems.length;
     }, [allItems]);
 
     const topCreatedAgent = sortedByCreated[0] ?? null;
@@ -198,21 +192,21 @@ function AgentsSummaryReport() {
             100
             : 0;
 
-    const chartData = useMemo(() => {
-        return sortedByInvolved.map((item) => ({
+    const agentNamesData = useMemo(() => {
+        return chartAgents?.slice(0, 5).map((item) => ({
             ...item,
             label: item?.agent_name || "-",
         }));
-    }, [sortedByInvolved]);
+    }, [chartAgents]);
 
     const scoreChartData = useMemo(() => {
-        return [...sortedByScore]
+        return [...chartAgents]
             .slice(0, 10)
             .map((item) => ({
                 ...item,
                 label: item?.agent_name || "-",
             }));
-    }, [sortedByScore]);
+    }, [chartAgents]);
 
     const tiles = useMemo(() => {
         return [
@@ -297,24 +291,24 @@ function AgentsSummaryReport() {
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
                         <ReportGroupedBarChartCard
-                            data={{ items: chartData }}
-                            title="Created vs Updated by agent"
+                            data={{ items: agentNamesData }}
+                            title="Top 5: Created vs Updated by agent"
                             metricA="orders_created"
                             metricB="orders_updated"
                             metricALabel="Orders Created"
                             metricBLabel="Orders Updated"
                             getLabel={(row) => row?.agent_name || "-"}
-                            footer="* Comparing creation and update activity per agent"
+                            footer="* Comparing activity for the top 5 agents"
                             height={320}
                         />
 
                         <ReportVerticalBarChartCard
                             data={{ items: scoreChartData }}
-                            title="Performance score by agent"
+                            title={`Top ${displayCount}: Performance score by agent`}
                             metric="performance_score"
                             getLabel={(row) => row?.agent_name || "-"}
                             valueLabel="Performance Score"
-                            footer="* Top 10 agents by performance score"
+                            footer={`* Top ${displayCount} agents by performance score`}
                             height={320}
                         />
                     </div>

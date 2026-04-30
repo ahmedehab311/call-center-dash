@@ -16,6 +16,8 @@ import ReportKpiRow from "../components/reportStatsCard";
 import { Card } from "@/components/ui/card";
 import { useServerPagination } from "../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
+import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+
 function DeliveryPerformanceReport() {
 
     const [draftFilters, setDraftFilters] = useState({
@@ -41,7 +43,18 @@ function DeliveryPerformanceReport() {
         pageSize,
         itemsKey: "deliveries",
     });
-
+    const { data: chartData } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        extraParams: {
+            page: 1,
+            page_size: 10,
+        },
+        refetchKey,
+    });
+    const chartDeliveries = chartData?.deliveries ?? [];
+    const displayCount = Math.min(chartDeliveries?.length, 5);
     const sortedBy = useSortedColumn(data);
 
     const allItems = items;
@@ -72,15 +85,15 @@ function DeliveryPerformanceReport() {
 
 
     const sortedByOrders = useMemo(() => {
-        return [...allItems].sort(
+        return [...chartDeliveries].slice(0, 5).sort(
             (a, b) => Number(b?.orders_delivered ?? 0) - Number(a?.orders_delivered ?? 0)
         );
-    }, [allItems]);
+    }, [chartDeliveries]);
 
     const top5WithOthers = useMemo(() => {
-        if (!allItems.length) return [];
+        if (!chartDeliveries.length) return [];
 
-        const sorted = [...allItems].sort(
+        const sorted = [...chartDeliveries].sort(
             (a, b) => Number(b?.orders_delivered ?? 0) - Number(a?.orders_delivered ?? 0)
         );
 
@@ -89,10 +102,7 @@ function DeliveryPerformanceReport() {
 
         if (!others.length) return top5;
 
-        const othersOrders = others.reduce(
-            (sum, item) => sum + Number(item?.orders_delivered ?? 0),
-            0
-        );
+    
 
         const othersPct = others.reduce(
             (sum, item) => sum + Number(item?.percentage_of_total ?? 0),
@@ -104,32 +114,31 @@ function DeliveryPerformanceReport() {
             {
                 delivery_id: "others",
                 delivery_name: "Others",
-                orders_delivered: othersOrders,
                 percentage_of_total: othersPct,
             },
         ];
-    }, [allItems]);
+    }, [chartDeliveries]);
 
     const columns = useMemo(() => {
         return [
-            {
-                key: "delivery_rank",
-                label: colLabel("Rank", "delivery_rank", sortedBy),
-                center: true,
-                render: (row, index) => {
-                    const page = Number(currentPage) || 0;
-                    const size = Number(pageSize) || 10;
-                    const idx = Number(index) || 0;
+            // {
+            //     key: "delivery_rank",
+            //     label: colLabel("Rank", "delivery_rank", sortedBy),
+            //     center: true,
+            //     render: (row, index) => {
+            //         const page = Number(currentPage) || 0;
+            //         const size = Number(pageSize) || 10;
+            //         const idx = Number(index) || 0;
 
-                    const globalIndex = (page * size) + idx + 1;
-                    return (
-                        <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
-                            #{globalIndex}
-                        </span>
-                    );
-                },
-                exportValue: (_, index) => index + 1,
-            },
+            //         const globalIndex = (page * size) + idx + 1;
+            //         return (
+            //             <span className="inline-flex items-center rounded-full border px-2 py-1 text-xs font-semibold">
+            //                 #{globalIndex}
+            //             </span>
+            //         );
+            //     },
+            //     exportValue: (_, index) => index + 1,
+            // },
             {
                 key: "delivery_name",
                 label: colLabel("Delivery Name", "delivery_name", sortedBy),
@@ -283,17 +292,17 @@ function DeliveryPerformanceReport() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
                         <ReportHorizontalBarChartCard
                             data={{ items: sortedByOrders }}
-                            title="Orders delivered by driver"
+                            title={`Top ${displayCount}: Orders delivered by driver`}
                             metric="orders_delivered"
                             getLabel={getDeliveryName}
                             valueLabel="Orders Delivered"
-                            footer="* Sorted by delivered orders"
+                            footer={`* Showing the top ${displayCount} drivers by delivered orders`}
                             height={320}
                         />
 
                         <ReportDonutCard
                             data={{ items: top5WithOthers }}
-                            title="Delivery distribution"
+                            title={`Top ${displayCount}: Delivery distribution`}
                             metric="orders_delivered"
                             getLabel={getDeliveryName}
                             footer="* Top 5 + Others"

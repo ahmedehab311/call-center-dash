@@ -91,11 +91,6 @@ export default function ReportHorizontalBarChartCard({
                 borderRadius: "16px",
                 color: tooltipText,
               }}
-              // labelStyle={{
-              //   color: isDark ? "#ffffff" : "#000000",
-              //   fontWeight: "bold",
-              //   marginBottom: "4px",
-              // }}
               formatter={(v) => [
                 Number(v ?? 0).toLocaleString("de-DE", {
                   minimumFractionDigits: 2,

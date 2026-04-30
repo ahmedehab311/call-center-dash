@@ -1,6 +1,5 @@
 "use client";
 import { useMemo, useState, useEffect } from "react";
-
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
@@ -17,6 +16,7 @@ import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../hooks/useSortedColumn";
 import { colLabel } from "../components/utils/reportColumns";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 
 function SourceSummaryReport() {
   const [draftFilters, setDraftFilters] = useState({
@@ -53,6 +53,7 @@ function SourceSummaryReport() {
     refetchKey,
   });
   const chartTotalOrdersItems = chartTotalOrdersData?.sources ?? [];
+
   const { data: chartUniqueCustomersData } = useReportQuery({
     endpoint: "/source-summary/by-unique-customers",
     filters: appliedFilters ?? {},
@@ -69,14 +70,15 @@ function SourceSummaryReport() {
     enabled: hasApplied,
     extraParams: {
       page: 1,
-      page_size: 5,
+      page_size: 10,
     },
     refetchKey,
   });
   const chartUniqueCustomersItems = chartUniqueCustomersData?.sources ?? [];
+  const chartsDataWithoutPageSize = chartsData?.sources ?? [];
   const allItems = items;
   const sortedBy = useSortedColumn(data);
-  console.log("allItems", allItems)
+
   const totalCount = Number(data?.total_results ?? allItems.length);
 
   useEffect(() => {
@@ -179,7 +181,20 @@ function SourceSummaryReport() {
     }),
     []
   );
+const {
+  settings,
+  currency,
+  fractionDigits,
+  formatNumber,
+  formatMoney,
+  formatPercent,
+} = useAppSettings();
 
+console.log({
+  settings,
+  currency,
+  fractionDigits,
+});
   const tiles = useMemo(() => {
     const totalSources = Number(data?.total_sources ?? 0);
     const totalOrdersAll = Number(data?.total_orders_all ?? 0);
@@ -286,18 +301,11 @@ function SourceSummaryReport() {
   };
 
   const salesBySource = useMemo(() => {
-    return [...allItems]
+    return [...chartsDataWithoutPageSize]
       .sort((a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0))
       .slice(0, 10);
-  }, [allItems]);
+  }, [chartsDataWithoutPageSize]);
 
-  const ordersBySource = useMemo(() => {
-    return [...allItems]
-      .sort(
-        (a, b) => Number(b?.total_orders ?? 0) - Number(a?.total_orders ?? 0)
-      )
-      .slice(0, 10);
-  }, [allItems]);
 
   const customersBySource = useMemo(() => {
     return [...chartUniqueCustomersItems]
@@ -309,13 +317,13 @@ function SourceSummaryReport() {
   }, [chartUniqueCustomersItems]);
 
   const avgOrderValueBySource = useMemo(() => {
-    return [...allItems]
+    return [...chartsDataWithoutPageSize]
       .sort(
         (a, b) =>
           Number(b?.avg_order_value ?? 0) - Number(a?.avg_order_value ?? 0)
       )
       .slice(0, 10);
-  }, [allItems]);
+  }, [chartsDataWithoutPageSize]);
 
   const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
   const shouldShowIntro = !hasApplied;
@@ -348,6 +356,7 @@ function SourceSummaryReport() {
               title="Sales by Source"
               metric="total_sales"
               labelKey="source"
+              footer="* Total revenue generated per ordering source"
               height={320}
             />
 
@@ -356,6 +365,7 @@ function SourceSummaryReport() {
               title="Orders Distribution by Source"
               metric="total_orders"
               labelKey="source"
+              footer="* Percentage share of total orders by source"
               height={320}
             />
           </div>
@@ -366,6 +376,7 @@ function SourceSummaryReport() {
               title="Customers by Source"
               metric="unique_customers"
               labelKey="source"
+              footer="* Number of unique customers acquired per source"
               height={320}
             />
 
@@ -374,6 +385,7 @@ function SourceSummaryReport() {
               title="Average Order Value by Source"
               metric="avg_order_value"
               labelKey="source"
+              footer="* Average order count per source"
               height={320}
             />
           </div>

@@ -10,10 +10,11 @@ import { SessionProvider } from "@/provider/SessionContext";
 import DynamicBreadcrumbs from "@/components/ui/DynamicBreadcrumbs";
 import { BreadcrumbHistoryProvider } from "@/provider/BreadcrumbHistoryProvider";
 import { OrderProvider } from "@/hooks/OrderContext";
+import { AppSettingsProvider } from "@/provider/appSettingsProvider";
 const Layout = ({ children }) => {
   const { currentLang } = useLanguage();
   const [trans, setTrans] = useState(null);
-  
+
   useEffect(() => {
     const loadDictionary = async () => {
       const dictionary = await getDictionary(currentLang);
@@ -30,10 +31,12 @@ const Layout = ({ children }) => {
     <SessionProvider>
       <BreadcrumbHistoryProvider>
         <OrderProvider>
-          <DashBoardLayoutProvider trans={trans}>
-            <DynamicBreadcrumbs />
-            {children}
-          </DashBoardLayoutProvider>
+          <AppSettingsProvider>
+            <DashBoardLayoutProvider trans={trans}>
+              <DynamicBreadcrumbs />
+              {children}
+            </DashBoardLayoutProvider>
+          </AppSettingsProvider>
         </OrderProvider>
       </BreadcrumbHistoryProvider>
     </SessionProvider>

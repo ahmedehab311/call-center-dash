@@ -1,11 +1,10 @@
 export const dynamic = "force-dynamic";
 
-const API_BASE = "http://myres.me:8000/api/v1";
-import {
-  getValidServerToken,
-  clearServerToken,
-  getServerAuthorizationHeader,
-} from "../_lib/tokenManager.js";
+// const API_BASE = "http://myres.me:8010/api/v1";
+
+const ENV = process.env.NEXT_PUBLIC_ENV;
+const PORT = ENV === "test" ? "8010" : "8000";
+const API_BASE = `http://myres.me:${PORT}/api/v1`;
 async function forwardGet(targetUrl, authHeader, systemName) {
   return fetch(targetUrl, {
     method: "GET",
