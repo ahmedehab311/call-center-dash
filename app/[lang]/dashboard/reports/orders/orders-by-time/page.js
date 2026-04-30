@@ -11,6 +11,7 @@ import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import OrdersByHourFullChartCard from "../../components/ordersByHourFullChartCard";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 
 function OrdersByTime() {
   const DEFAULT_FETCH_LIMIT = 100;
@@ -42,13 +43,8 @@ function OrdersByTime() {
 
   const allItems = data?.hourly_data ?? [];
 
-  const money = (n) => {
-    const x = Number(n ?? 0);
-    return `${x.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })} EGP`;
-  };
+  const { formatNumber, formatMoney, formatPercent } = useAppSettings();
+  // local helpers removed in favor of formatters from useAppSettings
 
   const formatHourLabel = (value) => {
     if (typeof value === "string" && value.trim()) return value;
@@ -146,7 +142,7 @@ function OrdersByTime() {
         key: "total-sales",
         icon: "💰",
         label: "Total sales",
-        value: `${formatNumber(data?.total_sales ?? 0)} EGP`,
+        value: formatMoney(data?.total_sales ?? 0),
       },
       {
         key: "peak-hour",
