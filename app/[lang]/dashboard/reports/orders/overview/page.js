@@ -7,13 +7,14 @@ import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
-import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
+import ReportKpiRow from "../../components/reportStatsCard";
 // import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { ReportOrderTypeSplitCard } from "../../components/reportOrderTypeSplitCard";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 
 
 // export default function OverViewOrders() {
@@ -418,15 +419,11 @@ export default function OverViewOrders() {
     const hourlyItems = hourlyAnalysis?.hourly_data ?? [];
     const orderTypes = orderTypeAnalysis?.order_types ?? [];
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} ${summary?.currency || "EGP"}`;
-    };
-
-    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
 
     const formatHour = (hour) => {
         const h = Number(hour ?? 0);
@@ -493,13 +490,13 @@ export default function OverViewOrders() {
                 key: "total-sales",
                 icon: "💰",
                 label: "Total sales",
-                value: money(summary?.total_sales ?? 0),
+                value: formatMoney(summary?.total_sales ?? 0),
             },
             {
                 key: "average-check",
                 icon: "📊",
                 label: "Average check",
-                value: money(summary?.average_check ?? 0),
+                value: formatMoney(summary?.average_check ?? 0),
             },
             {
                 key: "peak-hour",
@@ -532,18 +529,18 @@ export default function OverViewOrders() {
                 key: "delivery-share",
                 icon: "📦",
                 label: "Delivery share",
-                value: deliveryType ? pct(deliveryType.percentage_of_total) : "0.00%",
-                sub: deliveryType ? money(deliveryType.total_sales) : undefined,
+                value: deliveryType ? formatPercent(deliveryType.percentage_of_total) : "0.00%",
+                sub: deliveryType ? formatMoney(deliveryType.total_sales) : undefined,
             },
             {
                 key: "pickup-share",
                 icon: "🛍️",
                 label: "Pickup share",
-                value: pickupType ? pct(pickupType.percentage_of_total) : "0.00%",
-                sub: pickupType ? money(pickupType.total_sales) : undefined,
+                value: pickupType ? formatPercent(pickupType.percentage_of_total) : "0.00%",
+                sub: pickupType ? formatMoney(pickupType.total_sales) : undefined,
             },
         ];
-    }, [summary, peakHourItem, lowestHourItem, topOrderType, deliveryType, pickupType]);
+    }, [summary, peakHourItem, lowestHourItem, topOrderType, deliveryType, pickupType, formatNumber, formatMoney, formatPercent]);
     const exportConfig = useMemo(() => {
         return {
             fileName: "orders-overview",
@@ -715,8 +712,8 @@ export default function OverViewOrders() {
                                     title="Order types overview"
                                     items={orderTypes}
                                     getLabel={getTypeLabel}
-                                    money={money}
-                                    pct={pct}
+                                    money={formatMoney}
+                                    pct={formatPercent}
                                     height={320}
                                 />
                             </div>

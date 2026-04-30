@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import FilterRepots from "../../components/reportsFiltersCard";
-import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
+import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
@@ -11,9 +11,15 @@ import StatusHandler from "@/lib/StatusHandler";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { normalizeFilters, areFiltersEqual } from "../../components/utils/filterUtils";
 import ApplyMessage from "../../components/applyMessage";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 
 function CustomerOverviewReport() {
     const DEFAULT_FETCH_LIMIT = 10;
+
+    const {
+        formatNumber,
+        formatMoney,
+    } = useAppSettings();
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -45,14 +51,6 @@ function CustomerOverviewReport() {
     const topData = data?.top_customers ?? {};
     const newData = data?.new_customers ?? {};
     const recency = data?.recency ?? {};
-
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
 
     const getCustomerName = (row) =>
         row?.customer_name || row?.phone || `Customer #${row?.user_id ?? "-"}`;
@@ -232,7 +230,7 @@ function CustomerOverviewReport() {
                 key: "total-revenue",
                 icon: "💰",
                 label: "Total revenue",
-                value: money(totalRevenue),
+                value: formatMoney(totalRevenue),
             },
             {
                 key: "new-customers",
@@ -244,7 +242,7 @@ function CustomerOverviewReport() {
                 key: "first-purchase",
                 icon: "🛒",
                 label: "First purchase revenue",
-                value: money(newData?.total_first_purchase_value ?? 0),
+                value: formatMoney(newData?.total_first_purchase_value ?? 0),
             },
             {
                 key: "avg-recency",
@@ -257,7 +255,7 @@ function CustomerOverviewReport() {
                 icon: "🏆",
                 label: "Top revenue customer",
                 value: getCustomerName(topRevenueCustomer),
-                sub: topRevenueCustomer ? money(topRevenueCustomer?.total_purchase ?? 0) : undefined,
+                sub: topRevenueCustomer ? formatMoney(topRevenueCustomer?.total_purchase ?? 0) : undefined,
             },
             {
                 key: "top-orders-customer",
@@ -274,7 +272,7 @@ function CustomerOverviewReport() {
                 label: "High-value at risk",
                 value: getCustomerName(atRiskHighValueCustomer),
                 sub: atRiskHighValueCustomer
-                    ? money(atRiskHighValueCustomer?.total_purchase ?? 0)
+                    ? formatMoney(atRiskHighValueCustomer?.total_purchase ?? 0)
                     : undefined,
             },
         ];
@@ -286,6 +284,8 @@ function CustomerOverviewReport() {
         topRevenueCustomer,
         topOrdersCustomer,
         atRiskHighValueCustomer,
+        formatNumber,
+        formatMoney,
     ]);
 
     const isDirty = useMemo(() => {

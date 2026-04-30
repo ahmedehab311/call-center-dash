@@ -5,7 +5,7 @@ import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../components/utils/filterUtils";
-import ReportKpiRow, { formatNumber } from "../components/reportStatsCard";
+import ReportKpiRow from "../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../components/reportBarChartCard";
 import ReportDonutCard from "../components/donutChart";
 import { buildExportFromColumns } from "../components/tableExportUtils";
@@ -19,6 +19,12 @@ import { colLabel } from "../components/utils/reportColumns";
 import { useAppSettings } from "@/provider/appSettingsProvider";
 
 function SourceSummaryReport() {
+  const {
+    formatNumber,
+    formatMoney,
+    formatPercent,
+  } = useAppSettings();
+
   const [draftFilters, setDraftFilters] = useState({
     dateFrom: "",
     dateTo: "",
@@ -85,19 +91,6 @@ function SourceSummaryReport() {
     if (currentPage > pageCount - 1) setCurrentPage(0);
   }, [pageCount, currentPage]);
 
-  const money = (n) => {
-    const x = Number(n ?? 0);
-    return x.toLocaleString("en-US", {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    });
-  };
-
-  const pct = (n) => {
-    const x = Number(n ?? 0);
-    return `${x.toFixed(2)}%`;
-  };
-
   const columns = useMemo(
     () => [
       {
@@ -123,45 +116,43 @@ function SourceSummaryReport() {
         key: "total_orders",
         label: colLabel("Total Orders", "total_orders", sortedBy),
         center: true,
-        render: (row) =>
-          Number(row.total_orders ?? 0).toLocaleString("en-US"),
+        render: (row) => formatNumber(row.total_orders),
       },
       {
         key: "orders_percentage",
         label: colLabel("Orders %", "orders_percentage", sortedBy),
         center: true,
-        render: (row) => pct(row.orders_percentage),
+        render: (row) => formatPercent(row.orders_percentage),
       },
       {
         key: "total_sales",
         label: colLabel("Total Sales", "total_sales", sortedBy),
         center: true,
-        render: (row) => money(row.total_sales),
+        render: (row) => formatMoney(row.total_sales),
       },
       {
         key: "sales_percentage",
         label: colLabel("Sales %", "sales_percentage", sortedBy),
         center: true,
-        render: (row) => pct(row.sales_percentage),
+        render: (row) => formatPercent(row.sales_percentage),
       },
       {
         key: "unique_customers",
         label: colLabel("Customers", "unique_customers", sortedBy),
         center: true,
-        render: (row) =>
-          Number(row.unique_customers ?? 0).toLocaleString("en-US"),
+        render: (row) => formatNumber(row.unique_customers),
       },
       {
         key: "customers_percentage",
         label: colLabel("Customers %", "customers_percentage", sortedBy),
         center: true,
-        render: (row) => pct(row.customers_percentage),
+        render: (row) => formatPercent(row.customers_percentage),
       },
       {
         key: "avg_order_value",
         label: colLabel("Avg Order Value", "avg_order_value", sortedBy),
         center: true,
-        render: (row) => money(row.avg_order_value),
+        render: (row) => formatMoney(row.avg_order_value),
       },
     ],
     [sortedBy]
@@ -181,15 +172,6 @@ function SourceSummaryReport() {
     }),
     []
   );
-const {
-  settings,
-  currency,
-  fractionDigits,
-  formatNumber,
-  formatMoney,
-  formatPercent,
-} = useAppSettings();
-
 
   const tiles = useMemo(() => {
     const totalSources = Number(data?.total_sources ?? 0);
@@ -224,7 +206,7 @@ const {
         key: "total-sales",
         icon: "💰",
         label: "Total sales",
-        value: formatNumber(totalSalesAll),
+        value: formatMoney(totalSalesAll),
       },
       {
         key: "total-customers",
@@ -236,7 +218,7 @@ const {
         key: "avg-order-value",
         icon: "🧾",
         label: "Avg order value",
-        value: formatNumber(avgOrderValueAll),
+        value: formatMoney(avgOrderValueAll),
       },
       {
         key: "best-performer",

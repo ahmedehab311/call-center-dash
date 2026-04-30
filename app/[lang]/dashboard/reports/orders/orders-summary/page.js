@@ -5,12 +5,17 @@ import FilterRepots from "../../components/reportsFiltersCard";
 import StatusHandler from "@/lib/StatusHandler";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
-import { formatNumber } from "../../components/reportStatsCard";
 import SummaryRadialCard from "../../components/summaryRadialCard";
 import SummaryDataCard from "../../components/summaryDataCard";
 import ApplyMessage from "../../components/applyMessage";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 
 function OrderSalesSummary() {
+    const {
+        formatNumber,
+        formatMoney,
+    } = useAppSettings();
+
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -32,14 +37,6 @@ function OrderSalesSummary() {
         enabled: hasApplied,
         refetchKey,
     });
-
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} ${data?.currency || "EGP"}`;
-    };
 
     const isDirty = useMemo(() => {
         if (appliedFilters === null) return true;
@@ -119,7 +116,7 @@ function OrderSalesSummary() {
                         totalOrders={totalOrders}
                         totalSales={totalSales}
                         averageCheck={averageCheck}
-                        money={money}
+                        money={formatMoney}
                     />
                     <SummaryRadialCard
                         title="Orders"
@@ -131,7 +128,7 @@ function OrderSalesSummary() {
 
                     <SummaryRadialCard
                         title="Average check"
-                        value={formatNumber(averageCheck)}
+                        value={formatMoney(averageCheck)}
                         subtitle={data?.currency || "EGP"}
                         progress={averageCheck > 0 ? Math.min((averageCheck / 1000) * 100, 100) : 0}
                         hint="Normalized to 1,000"

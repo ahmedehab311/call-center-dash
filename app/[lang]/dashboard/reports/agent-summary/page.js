@@ -26,7 +26,11 @@ function AgentsSummaryReport() {
         areaId: "",
         branchId: "",
     });
-    const { formatNumber } = useAppSettings();
+    const {
+      formatNumber,
+      formatMoney,
+      formatPercent,
+    } = useAppSettings();
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);
@@ -62,7 +66,7 @@ function AgentsSummaryReport() {
         if (currentPage > pageCount - 1) setCurrentPage(0);
     }, [pageCount, currentPage]);
 
-    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
+
 
     const score = (n) => Number(n ?? 0).toFixed(1);
     const sortedBy = useSortedColumn(data);
@@ -78,35 +82,35 @@ function AgentsSummaryReport() {
                 key: "orders_created",
                 label: colLabel("Orders Created", "orders_created", sortedBy),
                 center: true,
-                render: (row) => Number(row.orders_created ?? 0).toLocaleString("en-US"),
+                render: (row) => formatNumber(row.orders_created),
                 exportValue: (row) => Number(row.orders_created ?? 0),
             },
             {
                 key: "orders_created_percentage",
                 label: colLabel("Created %", "orders_created_percentage", sortedBy),
                 center: true,
-                render: (row) => pct(row.orders_created_percentage),
+                render: (row) => formatPercent(row.orders_created_percentage),
                 exportValue: (row) => Number(row.orders_created_percentage ?? 0),
             },
             {
                 key: "orders_updated",
                 label: colLabel("Orders Updated", "orders_updated", sortedBy),
                 center: true,
-                render: (row) => Number(row.orders_updated ?? 0).toLocaleString("en-US"),
+                render: (row) => formatNumber(row.orders_updated),
                 exportValue: (row) => Number(row.orders_updated ?? 0),
             },
             {
                 key: "orders_updated_percentage",
                 label: colLabel("Updated %", "orders_updated_percentage", sortedBy),
                 center: true,
-                render: (row) => pct(row.orders_updated_percentage),
+                render: (row) => formatPercent(row.orders_updated_percentage),
                 exportValue: (row) => Number(row.orders_updated_percentage ?? 0),
             },
             {
                 key: "total_orders_involved",
                 label: colLabel("Total Involved", "total_orders_involved", sortedBy),
                 center: true,
-                render: (row) => Number(row.total_orders_involved ?? 0).toLocaleString("en-US"),
+                render: (row) => formatNumber(row.total_orders_involved),
                 exportValue: (row) => Number(row.total_orders_involved ?? 0),
             },
             {

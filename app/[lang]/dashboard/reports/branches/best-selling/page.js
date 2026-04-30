@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -13,14 +12,21 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters } from "../../components/utils/filterUtils";
 import { areFiltersEqual } from "../../components/utils/filterUtils";
-import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function BestSellingBranches() {
-    const DEFAULT_FETCH_LIMIT = 50;
+    const DEFAULT_FETCH_LIMIT = 10;
+
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -70,19 +76,6 @@ function BestSellingBranches() {
     useEffect(() => {
         if (currentPage > pageCount - 1) setCurrentPage(0);
     }, [pageCount, currentPage]);
-
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
-
-    const pct = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toFixed(1)}%`;
-    };
 
     const getBranchName = (row) =>
         row?.branch_name_en || row?.branch_name_ar || `Branch #${row?.branch_id ?? "-"}`;
@@ -179,35 +172,35 @@ function BestSellingBranches() {
                 key: "total_orders",
                 label: colLabel("Total Orders", "total_orders", sortedBy),
                 center: true,
-                render: (row) => Number(row.total_orders ?? 0).toLocaleString("en-US"),
+                render: (row) => formatNumber(row.total_orders),
                 exportValue: (row) => Number(row.total_orders ?? 0),
             },
             {
                 key: "total_sales",
                 label: colLabel("Total Sales", "total_sales", sortedBy),
                 center: true,
-                render: (row) => money(row.total_sales),
+                render: (row) => formatMoney(row.total_sales),
                 exportValue: (row) => Number(row.total_sales ?? 0),
             },
             {
                 key: "average_check",
                 label: colLabel("Average Check", "average_check", sortedBy),
                 center: true,
-                render: (row) => money(row.average_check),
+                render: (row) => formatMoney(row.average_check),
                 exportValue: (row) => Number(row.average_check ?? 0),
             },
             {
                 key: "orders_share",
                 label: colLabel("Orders Share", "orders_share", sortedBy),
                 center: true,
-                render: (row) => pct(row.orders_share ?? 0),
+                render: (row) => formatPercent(row.orders_share ?? 0),
                 exportValue: (row) => Number(row.orders_share ?? 0),
             },
             {
                 key: "sales_share",
                 label: colLabel("Sales Share", "sales_share", sortedBy),
                 center: true,
-                render: (row) => pct(row.sales_share ?? 0),
+                render: (row) => formatPercent(row.sales_share ?? 0),
                 exportValue: (row) => Number(row.sales_share ?? 0),
             },
             {
@@ -340,7 +333,7 @@ function BestSellingBranches() {
                 key: "gross-sales",
                 icon: "💰",
                 label: "Gross sales",
-                value: `${formatNumber(grandTotalSales)} EGP`,
+                value: formatMoney(grandTotalSales),
             },
             {
                 key: "total-orders",
@@ -365,7 +358,7 @@ function BestSellingBranches() {
                 icon: "🏆",
                 label: "Top branch",
                 value: getBranchName(topSalesBranch),
-                sub: `${formatNumber(topSalesBranch?.total_sales ?? 0)} EGP`,
+                sub: formatMoney(topSalesBranch?.total_sales ?? 0),
             },  
             // {
             //     key: "highest-average-check",
@@ -406,6 +399,8 @@ function BestSellingBranches() {
         highestOrdersBranch,
         topBranchShare,
         activeBranchesCount,
+        formatNumber,
+        formatMoney,
     ]);
 
     const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);

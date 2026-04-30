@@ -8,7 +8,7 @@ import { areFiltersEqual, normalizeFilters } from "../../components/utils/filter
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
-import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
+import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
@@ -16,8 +16,15 @@ import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import { useServerPagination } from "../../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
+import { useAppSettings } from "@/provider/appSettingsProvider";
     function BestSellingItems() {
         const DEFAULT_FETCH_LIMIT = 10;
+
+        const {
+            formatNumber,
+            formatMoney,
+            formatPercent,
+        } = useAppSettings();
 
         const [draftFilters, setDraftFilters] = useState({
             dateFrom: "",
@@ -56,16 +63,6 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
         const chartItems = chartData?.items ?? [];
         const totalCount = Number(data?.total_count ?? allItems.length);
 
-        const money = (n) => {
-            const x = Number(n ?? 0);
-            return `${x.toLocaleString("en-US")} EGP`;
-        };
-
-        const pct = (n) => {
-            const x = Number(n ?? 0);
-            return `${(x * 100).toFixed(1)}%`;
-        };
-
         const columns = useMemo(
             () => [
                 {
@@ -96,19 +93,19 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
                     key: "unit_price",
                     label: colLabel("Unit Price", "unit_price", sortedBy),
                     center: true,
-                    render: (row) => money(row.unit_price),
+                    render: (row) => formatMoney(row.unit_price),
                 },
                 {
                     key: "qty_sold",
                     label: colLabel("Qty Sold", "qty_sold", sortedBy),
                     center: true,
-                    render: (row) => Number(row.total_sold ?? 0).toLocaleString("en-US"),
+                    render: (row) => formatNumber(row.total_sold),
                 },
                 {
                     key: "total_sales",
                     label: colLabel("Total Sales", "total_sales", sortedBy),
                     center: true,
-                    render: (row) => money(row.total_sales),
+                    render: (row) => formatMoney(row.total_sales),
                 },
                 {
                     key: "pct_of_total",
@@ -118,7 +115,7 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
                         const grand = Number(data?.grand_total_sales ?? 0);
                         const sales = Number(row.total_sales ?? 0);
                         const p = grand > 0 ? sales / grand : 0;
-                        return pct(p);
+                        return formatPercent(p);
                     },
                 },
             ],
@@ -180,7 +177,7 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
                     key: "gross-sales",
                     icon: "💰",
                     label: "Gross sales",
-                    value: `${formatNumber(grandTotalSales)} EGP`,
+                    value: formatMoney(grandTotalSales),
                 },
                 // {
                 //     key: "units-sold",
@@ -223,7 +220,7 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
                 //     sub: getItemName(topRevenueItem),
                 // },
             ];
-        }, [allItems, data, totalCount]);
+        }, [allItems, data, totalCount, formatNumber, formatMoney]);
 
         const exportConfig = useMemo(() => {
             return buildExportFromColumns({
