@@ -8,7 +8,7 @@ import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import { useServerPagination } from "../../hooks/useServerPagination";
-import {TablePageSizeSelect} from "../../components/tablePageSizeSelect";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";

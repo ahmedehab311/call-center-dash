@@ -211,7 +211,6 @@ const tiles = useMemo(() => {
   const totalExpiringSoon = Number(data?.total_expiring_soon ?? 0);
   const totalActive = Number(data?.total_active ?? 0);
   const totalRemainingValue = Number(data?.total_remaining_value ?? 0);
-  const totalMatchingCards = Number(data?.total_results ?? 0);
   const daysThreshold = Number(data?.days_threshold ?? 0);
 
   return [

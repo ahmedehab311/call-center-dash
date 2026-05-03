@@ -38,16 +38,6 @@ export function AppSettingsProvider({ children }) {
             : 2;
 
         const currency = settings?.currency || "EGP";
-
-        // const formatNumber = (n, options = {}) => {
-        //     const x = Number(n ?? 0);
-
-        //     return x.toLocaleString("en-US", {
-        //         minimumFractionDigits: options.minimumFractionDigits ?? 0,
-        //         maximumFractionDigits:
-        //             options.maximumFractionDigits ?? safeFractionDigits,
-        //     });
-        // };
         const formatNumber = (n) => {
             const x = Number(n ?? 0);
 
