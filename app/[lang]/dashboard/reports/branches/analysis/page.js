@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -18,7 +17,14 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function BranchAnalysisReport() {
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -57,31 +63,25 @@ function BranchAnalysisReport() {
     const totalCustomersAll = Number(data?.total_customers_all ?? 0);
     const totalOrdersAll = Number(data?.total_orders_all ?? 0);
     const totalSalesAll = Number(data?.total_sales_all ?? 0);
- 
 
-            const { data: chartData, isFetching: isChartFetching } = useReportQuery({
-                endpoint: "/branch-analysis/analysis/by-orders",
-                filters: appliedFilters ?? {},
-                enabled: hasApplied,
-                extraParams: {
-                    page: 1,
-                    page_size: 5,
-                },
-                refetchKey,
-            });
-            const chartItems = chartData?.branches ?? [];
+
+    const { data: chartData, isFetching: isChartFetching } = useReportQuery({
+        endpoint: "/branch-analysis/analysis/by-orders",
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        extraParams: {
+            page: 1,
+            page_size: 5,
+        },
+        refetchKey,
+    });
+    const chartItems = chartData?.branches ?? [];
     const getBranchName = (row) =>
         row?.branch_name_en || row?.branch_name_ar || `Branch #${row?.branch_id ?? "-"}`;
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
+    const money = (n) => formatMoney(n);
 
-    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
+    const pct = (n) => formatPercent(n);
 
     const sortedBySales = useMemo(() => {
         return [...allItems].sort(
@@ -256,15 +256,15 @@ function BranchAnalysisReport() {
                 label: "Total sales",
                 value: money(totalSalesAll),
             },
-            {
-                key: "best-performer",
-                icon: "🏆",
-                label: "Best performer",
-                value: bestSalesBranch ? getBranchName(bestSalesBranch) : "-",
-                sub: bestSalesBranch
-                    ? `Sales: ${money(bestSalesBranch?.total_sales ?? 0)}`
-                    : undefined,
-            },
+            // {
+            //     key: "best-performer",
+            //     icon: "🏆",
+            //     label: "Best performer",
+            //     value: bestSalesBranch ? getBranchName(bestSalesBranch) : "-",
+            //     sub: bestSalesBranch
+            //         ? `Sales: ${money(bestSalesBranch?.total_sales ?? 0)}`
+            //         : undefined,
+            // },
             {
                 key: "worst-performer",
                 icon: "📉",
@@ -294,7 +294,7 @@ function BranchAnalysisReport() {
         totalSalesAll,
         worstSalesBranch,
     ]);
-console.log("totalCustomersAll",totalCustomersAll)
+    console.log("totalCustomersAll", totalCustomersAll)
     const isDirty = useMemo(() => {
         if (appliedFilters === null) return true;
         if (hasApplied && allItems.length === 0 && !error) return true;
@@ -356,7 +356,6 @@ console.log("totalCustomersAll",totalCustomersAll)
                         money={money}
                         getBranchName={getBranchName}
                     />
-
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 my-2">
                         <ReportHorizontalBarChartCard
                             data={{ items: sortedBySales }}
@@ -366,6 +365,7 @@ console.log("totalCustomersAll",totalCustomersAll)
                             valueLabel="Total Sales"
                             footer="* Sorted by total sales"
                             height={320}
+                            valueType="money"
                         />
 
                         <ReportHorizontalBarChartCard

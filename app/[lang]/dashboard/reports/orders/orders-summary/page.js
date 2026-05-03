@@ -14,6 +14,7 @@ function OrderSalesSummary() {
     const {
         formatNumber,
         formatMoney,
+        formatPercent,
     } = useAppSettings();
 
     const [draftFilters, setDraftFilters] = useState({

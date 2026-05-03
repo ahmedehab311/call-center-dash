@@ -11,13 +11,17 @@ function parseNumericValue(value) {
   if (typeof value === "number") return value;
 
   if (typeof value === "string") {
-    const cleaned = value
-      .replace(/,/g, "")
-      .replace(/[^\d+-.]/g, "");
+    const trimmed = value.trim();
 
-    if (!cleaned || cleaned === "-" || cleaned === "+" || cleaned === "." || cleaned === "-." || cleaned === "+.") {
+    const numericLike = /^[-+]?\s*[\d,]+(\.\d+)?\s*(%|EGP|جنيه)?$/i;
+
+    if (!numericLike.test(trimmed)) {
       return null;
     }
+
+    const cleaned = trimmed
+      .replace(/,/g, "")
+      .replace(/[^\d+-.]/g, "");
 
     const parsed = Number(cleaned);
     return Number.isNaN(parsed) ? null : parsed;
@@ -25,7 +29,6 @@ function parseNumericValue(value) {
 
   return null;
 }
-
 function isNegativeValue(value) {
   const parsed = parseNumericValue(value);
   return parsed !== null && parsed < 0;
@@ -43,9 +46,8 @@ function KpiTile({ icon, label, value, sub, className = "" }) {
   return (
     <div className={`rounded-xl border p-3 flex items-start gap-3 ${className}`}>
       <div
-        className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg border ${
-          isNegative ? "text-red-600 " : ""
-        }`}
+        className={`w-10 h-10 rounded-lg flex items-center justify-center text-lg border ${isNegative ? "text-red-600 " : ""
+          }`}
       >
         {isNegative ? <TrendingDown className="w-5 h-5" /> : icon}
       </div>
@@ -54,20 +56,18 @@ function KpiTile({ icon, label, value, sub, className = "" }) {
         <div className="text-xs">{label}</div>
 
         <div
-          className={`text-lg font-semibold leading-tight break-words ${
-            parsedValue !== null && parsedValue < 0 ? "text-red-600" : ""
-          }`}
+          className={`text-lg font-semibold leading-tight break-words ${parsedValue !== null && parsedValue < 0 ? "text-red-600" : ""
+            }`}
         >
           {value}
         </div>
 
         {sub ? (
           <div
-            className={`text-xs mt-1 ${
-              parsedValue === null && parsedSub !== null && parsedSub < 0
+            className={`text-xs mt-1 ${parsedValue === null && parsedSub !== null && parsedSub < 0
                 ? "text-red-600"
                 : ""
-            }`}
+              }`}
           >
             {sub}
           </div>

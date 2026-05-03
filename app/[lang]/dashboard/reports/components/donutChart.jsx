@@ -7,7 +7,8 @@ import { Card } from "@/components/ui/card";
 import { useThemeStore } from "@/store";
 import { useTheme } from "next-themes";
 import { themes } from "@/config/thems";
-
+import { useAppSettings } from "@/provider/appSettingsProvider";
+import { formatReportValue } from "./utils/formatReportValue";
 export default function ReportDonutCard({
   data,
   title = "Distribution",
@@ -19,20 +20,27 @@ export default function ReportDonutCard({
   topN = 5,
   othersLabel = "Others",
   footer = null,
-  valueFormatter = (v) => Number(v ?? 0).toFixed(2),
+  valueFormatter = null,
+  valueType = "number",
 }) {
   const { theme: config, isRtl } = useThemeStore();
   const { theme: mode } = useTheme();
   const theme = themes.find((t) => t.name === config);
+  const { formatNumber, formatMoney, formatPercent } = useAppSettings();
 
+  const appFormatters = {
+    formatNumber,
+    formatMoney,
+    formatPercent,
+  };
   const { labels, series } = useMemo(() => {
     const items = (data?.[itemsKey] ?? []).map((row) => {
       const resolvedLabel =
         typeof getLabel === "function"
           ? getLabel(row)
           : labelKey
-          ? row?.[labelKey]
-          : row?.item_name_ar || row?.item_name_en || "-";
+            ? row?.[labelKey]
+            : row?.item_name_ar || row?.item_name_en || "-";
 
       return {
         name: resolvedLabel || "-",
@@ -83,7 +91,10 @@ export default function ReportDonutCard({
     tooltip: {
       theme: mode === "dark" ? "dark" : "light",
       y: {
-        formatter: (value) => valueFormatter(value),
+        formatter: (value) =>
+          valueFormatter
+            ? valueFormatter(value)
+            : formatReportValue(value, valueType, appFormatters),
       },
     },
     legend: {

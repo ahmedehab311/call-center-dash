@@ -17,7 +17,13 @@ import { Card } from "@/components/ui/card";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function CustomerRecencyReport() {
+    const {
+        formatNumber,
+        formatMoney,
+    } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -55,8 +61,8 @@ function CustomerRecencyReport() {
     });
 
     const customers = allItems ?? [];
-  const { data: purchaseData } = useReportQuery({
-        endpoint:endpoint,
+    const { data: purchaseData } = useReportQuery({
+        endpoint: endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
         extraParams: {
@@ -77,10 +83,7 @@ function CustomerRecencyReport() {
         }));
     }, [customers, currentPage, pageSize]);
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US")} EGP`;
-    };
+
 
     const getCustomerName = (row) =>
         row?.customer_name || row?.phone || `Customer #${row?.user_id ?? "-"}`;
@@ -137,7 +140,7 @@ function CustomerRecencyReport() {
             //         : undefined,
             // },
         ];
-    }, [customers]);
+    }, [customers, formatNumber, formatMoney]);
 
     const segmentData = useMemo(() => {
         return [
@@ -192,7 +195,7 @@ function CustomerRecencyReport() {
             key: "total_purchase",
             label: "Total Purchase",
             center: true,
-            render: (row) => money(row?.total_purchase),
+            render: (row) => formatMoney(row?.total_purchase),
         },
         {
             key: "segment",
@@ -297,6 +300,7 @@ function CustomerRecencyReport() {
                             metric="days_since_last_order"
                             getLabel={getCustomerName}
                             height={320}
+                            footer="Based on customers' last order activity"
                         />
                     </div>
                 </>

@@ -7,7 +7,7 @@ import StatusHandler from "@/lib/StatusHandler"
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import { useServerPagination } from "../../hooks/useServerPagination";
-import {TablePageSizeSelect} from "../../components/tablePageSizeSelect";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
@@ -17,8 +17,16 @@ import { Card } from "@/components/ui/card";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 export default function BestSellingAreasReport() {
-    const DEFAULT_FETCH_LIMIT = 50;
+    const DEFAULT_FETCH_LIMIT = 10;
+
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -55,7 +63,7 @@ export default function BestSellingAreasReport() {
     });
 
     const totalCount = Number(data?.total_areas ?? (allItems || []).length);
-   const { data: chartData, isFetching: isChartFetching } = useReportQuery({
+    const { data: chartData, isFetching: isChartFetching } = useReportQuery({
         endpoint: endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -72,17 +80,11 @@ export default function BestSellingAreasReport() {
         }));
     }, [allItems, currentPage, pageSize]);
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
+    const money = (n) => formatMoney(n);
 
     const pct = (n) => {
         const x = Number(n ?? 0);
-        return `${x.toFixed(1)}%`;
+        return formatPercent(x);
     };
 
     const getAreaName = (row) => {
@@ -283,7 +285,7 @@ export default function BestSellingAreasReport() {
         return [...chartData?.areas ?? []].sort(
             (a, b) => Number(b?.total_sales ?? 0) - Number(a?.total_sales ?? 0)
         );
-    }, [chartData?.areas ]);
+    }, [chartData?.areas]);
 
     const top5PlusOthersForSales = useMemo(() => {
         const sorted = [...chartData?.areas ?? []].sort(
@@ -315,7 +317,7 @@ export default function BestSellingAreasReport() {
         }
 
         return top5;
-    }, [chartData?.areas ]);
+    }, [chartData?.areas]);
 
     const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
     const shouldShowIntro = !hasApplied;
@@ -352,6 +354,7 @@ export default function BestSellingAreasReport() {
                             valueLabel="Total Sales"
                             footer="* Top 5 ranked by total sales"
                             height={320}
+                            valueType="money"
                         />
 
                         <ReportDonutCard
@@ -361,6 +364,7 @@ export default function BestSellingAreasReport() {
                             getLabel={getAreaName}
                             footer="* Metric: Total Sales"
                             height={320}
+                            valueType="money"
                         />
                     </div>
                 </>
@@ -384,7 +388,7 @@ export default function BestSellingAreasReport() {
                                     columns={columns}
                                     visibleColumns={visibleColumns}
                                     currentItems={displayedItems}
-                                     isFetching={isFetching}
+                                    isFetching={isFetching}
                                     headerActions={
                                         <TablePageSizeSelect
                                             value={pageSize}

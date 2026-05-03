@@ -1,25 +1,29 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useSortedColumn } from "../hooks/useSortedColumn";
-import { colLabel } from "../components/utils/reportColumns";
-import FilterRepots from "../components/reportsFiltersCard";
-import ApplyMessage from "../components/applyMessage";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
+import FilterRepots from "../../components/reportsFiltersCard";
+import ApplyMessage from "../../components/applyMessage";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
-import ReportHorizontalBarChartCard from "../components/reportBarChartCard";
-import ReportDonutCard from "../components/donutChart";
-import { buildExportFromColumns } from "../components/tableExportUtils";
-import { areFiltersEqual, normalizeFilters } from "../components/utils/filterUtils";
-import { formatNumber } from "../components/reportStatsCard";
+import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
+import ReportDonutCard from "../../components/donutChart";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
+import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import StatusHandler from "@/lib/StatusHandler";
-import ReportKpiRow from "../components/reportStatsCard";
+import ReportKpiRow from "../../components/reportStatsCard";
 import { Card } from "@/components/ui/card";
-import { useServerPagination } from "../hooks/useServerPagination";
-import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 
 function DeliveryPerformanceReport() {
-
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -102,7 +106,7 @@ function DeliveryPerformanceReport() {
 
         if (!others.length) return top5;
 
-    
+
 
         const othersPct = others.reduce(
             (sum, item) => sum + Number(item?.percentage_of_total ?? 0),
@@ -151,14 +155,14 @@ function DeliveryPerformanceReport() {
                 center: true,
                 render: (row) =>
                     Number(row?.orders_delivered ?? 0).toLocaleString("en-US"),
-                exportValue: (row) => Number(row?.orders_delivered ?? 0),
+                exportValue: (row) => formatNumber(row?.orders_delivered ?? 0),
             },
             {
                 key: "percentage_of_total",
                 label: colLabel("% of Total", "percentage_of_total", sortedBy),
                 center: true,
                 render: (row) => pct(row?.percentage_of_total),
-                exportValue: (row) => Number(row?.percentage_of_total ?? 0),
+                exportValue: (row) => formatPercent(row?.percentage_of_total ?? 0),
             },
         ];
     }, [currentPage, pageSize, sortedBy]);
@@ -305,8 +309,9 @@ function DeliveryPerformanceReport() {
                             title={`Top ${displayCount}: Delivery distribution`}
                             metric="orders_delivered"
                             getLabel={getDeliveryName}
-                            footer="* Top 5 + Others"
+                            footer={`Top ${displayCount}: By delivery source`}
                             height={320}
+                            valueType="count"
                         />
                     </div>
                 </>

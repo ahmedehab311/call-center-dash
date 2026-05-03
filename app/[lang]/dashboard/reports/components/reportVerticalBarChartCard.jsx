@@ -14,6 +14,7 @@ import {
     Tooltip,
     Cell,
 } from "recharts";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 
 function ReportVerticalBarChartCard({
     data,
@@ -26,7 +27,10 @@ function ReportVerticalBarChartCard({
     subMetricLabel,
     subMetricFormatter,
     height = 320,
+    valueType = "number",
+    valueFormatter,
 }) {
+    const { formatNumber, formatMoney, formatPercent } = useAppSettings();
     const { resolvedTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
 
@@ -42,13 +46,6 @@ function ReportVerticalBarChartCard({
     const tooltipBorder = isDark ? "#334155" : "#E2E8F0";
     const tooltipText = isDark ? "#F8FAFC" : "#0F172A";
 
-    // const chartData = useMemo(() => {
-    //     return items.map((item, index) => ({
-    //         ...item,
-    //         label: getLabel ? getLabel(item) : item?.name || item?.label || `Item ${index + 1}`,
-    //         value: Number(item?.[metric] ?? 0),
-    //     }));
-    // }, [items, metric, getLabel]);
     const chartData = useMemo(() => {
         return items.map((item, index) => ({
             ...item,
@@ -56,14 +53,14 @@ function ReportVerticalBarChartCard({
             value: Number(item?.[metric] ?? 0),
         }));
     }, [items, metric, getLabel]);
-    const isPercentMetric =
-        String(metric || "").toLowerCase().includes("percentage") ||
-        String(metric || "").toLowerCase().includes("growth");
-
-    const formatValue = (value) =>
-        isPercentMetric
-            ? `${Number(value ?? 0).toFixed(2)}%`
-            : Number(value ?? 0).toLocaleString("en-US");
+    const formatValue =
+        typeof valueFormatter === "function"
+            ? valueFormatter
+            : (value) => {
+                if (valueType === "money") return formatMoney(value);
+                if (valueType === "percent") return formatPercent(value);
+                return formatNumber(value);
+            };
 
     return (
         <Card className="p-4">
@@ -106,27 +103,21 @@ function ReportVerticalBarChartCard({
                             axisLine={{ stroke: axisLineColor }}
                             tickLine={{ stroke: axisLineColor }}
                         />
-
                         <YAxis
-                            tickFormatter={(value) => formatValue(value)}
-                            tick={{ fill: axisTextColor, fontSize: 11, fontWeight: 700 }}
+                            width={90}
+                            tickFormatter={(value) => {
+                                if (valueType === "money") {
+                                    return `${Number(value ?? 0).toLocaleString("en-US", {
+                                        maximumFractionDigits: 0,
+                                    })}`;
+                                }
+
+                                return formatValue(value);
+                            }}
+                            tick={{ fill: axisTextColor, fontSize: 10, fontWeight: 700 }}
                             axisLine={{ stroke: axisLineColor }}
                             tickLine={{ stroke: axisLineColor }}
                         />
-
-                        {/* <Tooltip
-                            formatter={(value) => [formatValue(value), valueLabel || title]}
-                            cursor={{ fill: isDark ? "rgba(99, 102, 241, 0.12)" : "rgba(99, 102, 241, 0.08)" }}
-                            contentStyle={{
-                                backgroundColor: tooltipBg,
-                                border: `1px solid ${tooltipBorder}`,
-                                borderRadius: "16px",
-                                color: tooltipText,
-                            }}
-                            labelStyle={{ color: tooltipText, fontWeight: 700 }}
-                            itemStyle={{ color: tooltipText, fontWeight: 700 }}
-                        /> */}
-
                         <Tooltip
                             cursor={{ fill: isDark ? "rgba(99, 102, 241, 0.12)" : "rgba(99, 102, 241, 0.08)" }}
                             contentStyle={{
@@ -156,7 +147,7 @@ function ReportVerticalBarChartCard({
                                             {valueLabel || title} : {formatValue(item.value)}
                                         </div>
                                         {formattedSub && (
-                                            <div style={{  marginTop: 2  ,fontWeight: 700  }}>
+                                            <div style={{ marginTop: 2, fontWeight: 700 }}>
                                                 {subMetricLabel ?? subMetric}: {formattedSub}
                                             </div>
                                         )}

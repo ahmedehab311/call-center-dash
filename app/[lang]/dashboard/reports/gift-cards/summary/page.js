@@ -16,8 +16,16 @@ import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function GiftCardsSummary() {
   const DEFAULT_FETCH_LIMIT = 10;
+
+  const {
+    formatNumber,
+    formatMoney,
+    formatPercent,
+  } = useAppSettings();
 
   const [draftFilters, setDraftFilters] = useState({
     dateFrom: "",
@@ -100,49 +108,49 @@ function GiftCardsSummary() {
         key: "total_cards",
         label: colLabel("Total Cards", "total_cards", sortedBy),
         center: true,
-        render: (row) => Number(row.total_cards ?? 0).toLocaleString("en-US"),
+        render: (row) => formatNumber(row.total_cards ?? 0),
       },
       {
         key: "total_coins_issued",
         label: colLabel("Issued Value", "total_coins_issued", sortedBy),
         center: true,
-        render: (row) => money(row.total_coins_issued),
+        render: (row) => `${formatNumber(row.total_coins_issued)} Coins`,
       },
       {
         key: "total_spent",
         label: colLabel("Spent", "total_spent", sortedBy),
         center: true,
-        render: (row) => money(row.total_spent),
+        render: (row) => `${formatNumber(row.total_spent)} Coins`,
       },
       {
         key: "remaining_balance",
         label: colLabel("Remaining", "remaining_balance", sortedBy),
         center: true,
-        render: (row) => money(row.remaining_balance),
+        render: (row) => `${formatNumber(row.remaining_balance)} Coins`,
       },
       {
         key: "utilization_rate",
         label: colLabel("Utilization", "utilization_rate", sortedBy),
         center: true,
-        render: (row) => pct(row.utilization_rate),
+        render: (row) => formatPercent(row.utilization_rate),
       },
       {
         key: "used_cards",
         label: colLabel("Used Cards", "used_cards", sortedBy),
         center: true,
-        render: (row) => Number(row.used_cards ?? 0).toLocaleString("en-US"),
+        render: (row) => formatNumber(row.used_cards ?? 0),
       },
       {
         key: "unused_cards",
         label: colLabel("Unused Cards", "unused_cards", sortedBy),
         center: true,
-        render: (row) => Number(row.unused_cards ?? 0).toLocaleString("en-US"),
+        render: (row) => formatNumber(row.unused_cards ?? 0),
       },
       {
         key: "used_percentage",
         label: colLabel("Used %", "used_percentage", sortedBy),
         center: true,
-        render: (row) => pct(row.used_percentage),
+        render: (row) => formatPercent(row.used_percentage),
       },
     ],
     [sortedBy]
@@ -184,25 +192,25 @@ function GiftCardsSummary() {
     const worstPerformer = data?.worst_performer || "-";
 
     return [
-      // {
-      //   key: "total-card-groups",
-      //   icon: "🎟️",
-      //   label: "Card groups",
-      //   value: formatNumber(totalCardGroups),
-      // },
+      {
+        key: "total-card-groups",
+        icon: "🎟️",
+        label: "Card groups",
+        value: formatNumber(totalCardGroups),
+      },
       {
         key: "used-cards",
         icon: "✅",
         label: "Used cards",
         value: formatNumber(totalUsedCards),
-        sub: `${usedCardsPct.toFixed(2)}% of issued cards`,
+        // sub: `${usedCardsPct.toFixed(2)}% of issued cards`,
       },
       {
         key: "unused-cards",
         icon: "🕘",
         label: "Unused cards",
         value: formatNumber(totalUnusedCards),
-        sub: `${unusedCardsPct.toFixed(2)}% of issued cards`,
+        // sub: `${unusedCardsPct.toFixed(2)}% of issued cards`,
       },
       {
         key: "total-cards-issued",
@@ -215,7 +223,7 @@ function GiftCardsSummary() {
         key: "utilization-rate",
         icon: "📊",
         label: "Utilization rate",
-        value: `${overallUtilizationRate.toFixed(2)}%`,
+        value: formatPercent(overallUtilizationRate),
       },
 
       {
@@ -250,7 +258,7 @@ function GiftCardsSummary() {
         value: worstPerformer,
       },
     ];
-  }, [data]);
+  }, [data, formatNumber, formatPercent]);
 
   const exportConfig = useMemo(() => {
     return buildExportFromColumns({

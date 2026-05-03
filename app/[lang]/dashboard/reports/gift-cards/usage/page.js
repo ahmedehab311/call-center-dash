@@ -16,8 +16,16 @@ import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function GiftCardsUsage() {
   const DEFAULT_FETCH_LIMIT = 10;
+
+  const {
+    formatNumber,
+    formatMoney,
+    formatPercent,
+  } = useAppSettings();
 
   const [draftFilters, setDraftFilters] = useState({
     dateFrom: "",
@@ -85,35 +93,35 @@ function GiftCardsUsage() {
         key: "card_count",
         label: colLabel("Cards", "card_count", sortedBy),
         center: true,
-        render: (row) => Number(row.card_count ?? 0).toLocaleString("en-US"),
+        render: (row) => formatNumber(row.card_count ?? 0),
         exportValue: (row) => Number(row.card_count ?? 0),
       },
       {
         key: "total_issued",
         label: colLabel("Issued Value", "total_issued", sortedBy),
         center: true,
-        render: (row) => money(row.total_issued),
+        render: (row) => `${formatNumber(row.total_issued)} Coins`,
         exportValue: (row) => Number(row.total_issued ?? 0),
       },
       {
         key: "total_spent",
         label: colLabel("Spent", "total_spent", sortedBy),
         center: true,
-        render: (row) => money(row.total_spent),
+        render: (row) => `${formatNumber(row.total_spent)} Coins`,
         exportValue: (row) => Number(row.total_spent ?? 0),
       },
       {
         key: "total_remaining",
         label: colLabel("Remaining", "total_remaining", sortedBy),
         center: true,
-        render: (row) => money(row.total_remaining),
+        render: (row) => `${formatNumber(row.total_remaining)} Coins`,
         exportValue: (row) => Number(row.total_remaining ?? 0),
       },
       {
         key: "usage_percentage",
         label: colLabel("Usage %", "usage_percentage", sortedBy),
         center: true,
-        render: (row) => pct(Number(row.usage_percentage ?? 0)),
+        render: (row) => formatPercent(Number(row.usage_percentage ?? 0)),
         exportValue: (row) => Number(row.usage_percentage ?? 0),
       },
     ],
@@ -178,12 +186,12 @@ function GiftCardsUsage() {
         key: "overall-usage",
         icon: "📊",
         label: "Overall usage",
-        value: `${overallUsagePercentage.toFixed(2)}%`,
+        value: formatPercent(overallUsagePercentage),
       },
 
 
     ];
-  }, [data]);
+  }, [data, formatNumber, formatPercent]);
 
   const exportConfig = useMemo(() => {
     return buildExportFromColumns({

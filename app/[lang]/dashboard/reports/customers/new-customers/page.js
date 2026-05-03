@@ -17,8 +17,13 @@ import { Card } from "@/components/ui/card";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 
 function NewCustomersReport() {
+    const {
+        formatNumber,
+        formatMoney,
+    } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -74,67 +79,12 @@ function NewCustomersReport() {
         }));
     }, [customers, currentPage, pageSize]);
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
+
 
     const getCustomerName = (row) =>
         row?.customer_name || row?.phone || `Customer #${row?.user_id ?? "-"}`;
 
-    const totalRevenue = useMemo(() => {
-        return customers.reduce((sum, c) => sum + Number(c?.total_purchase ?? 0), 0);
-    }, [customers]);
-
-
     const purchaseCustomers = purchaseData?.customers ?? [];
-
-    // const allItems = data?.customers ?? [];
-
-    // const tiles = useMemo(() => {
-    //     return [
-    //         {
-    //             key: "new-customers",
-    //             icon: "👤",
-    //             label: "New customers",
-    //             value: formatNumber(totalCustomers),
-    //         },
-    //         {
-    //             key: "first-purchase",
-    //             icon: "💰",
-    //             label: "First purchase revenue",
-    //             value: money(firstPurchaseTotal),
-    //         },
-    //         {
-    //             key: "total-revenue",
-    //             icon: "🧾",
-    //             label: "Total revenue from new customers",
-    //             value: money(totalRevenue),
-    //         },
-    //         {
-    //             key: "avg-first",
-    //             icon: "📊",
-    //             label: "Avg first purchase",
-    //             value: money(avgFirstPurchase),
-    //         },
-    //         {
-    //             key: "avg-customer",
-    //             icon: "📈",
-    //             label: "Avg revenue / new customer",
-    //             value: money(avgCustomerRevenue),
-    //         },
-    //         {
-    //             key: "top-new-customer",
-    //             icon: "🏆",
-    //             label: "Top new customer",
-    //             value: getCustomerName(topCustomer),
-    //             sub: topCustomer ? money(topCustomer?.total_purchase ?? 0) : undefined,
-    //         },
-    //     ];
-    // }, [customers]);
     const tiles = useMemo(() => [
         {
             key: "new-customers",
@@ -146,16 +96,16 @@ function NewCustomersReport() {
             key: "first-purchase",
             icon: "💰",
             label: "First purchase revenue",
-            value: money(purchaseData?.total_first_purchase_value ?? 0),
+            value: formatMoney(purchaseData?.total_first_purchase_value ?? 0),
         },
         {
             key: "top-new-customer",
             icon: "🏆",
             label: "Top new customer",
             value: getCustomerName(purchaseCustomers[0]),
-            sub: purchaseCustomers[0] ? money(purchaseCustomers[0]?.total_purchase ?? 0) : undefined,
+            sub: purchaseCustomers[0] ? formatMoney(purchaseCustomers[0]?.total_purchase ?? 0) : undefined,
         },
-    ], [purchaseData]);
+    ], [purchaseData, formatNumber, formatMoney]);
 
 
     const top5Customers = useMemo(() => {
@@ -171,29 +121,6 @@ function NewCustomersReport() {
             .sort((a, b) => new Date(b?.first_order_date) - new Date(a?.first_order_date))
             .slice(0, 10);
     }, [purchaseCustomers]);
-
-    // const top5Customers = useMemo(() => {
-
-    //     const topFive = [...sortedByRevenue].slice(0, 5);
-    //     const rest = [...sortedByRevenue].slice(5);
-
-    //     if (!rest.length) return topFive;
-
-    //     const others = rest.reduce(
-    //         (sum, c) => sum + Number(c?.first_purchase_value ?? 0),
-    //         0
-    //     );
-
-    //     return [
-    //         ...topFive,
-    //         {
-    //             user_id: "others",
-    //             customer_name: "Others",
-    //             first_purchase_value: others,
-    //         },
-    //     ];
-
-    // }, [sortedByRevenue]);
 
     const columns = [
         {
@@ -231,13 +158,13 @@ function NewCustomersReport() {
             key: "first_purchase_value",
             label: "First Purchase",
             center: true,
-            render: (row) => money(row?.first_purchase_value),
+            render: (row) => formatMoney(row?.first_purchase_value),
         },
         {
             key: "total_purchase",
             label: "Total Purchase",
             center: true,
-            render: (row) => money(row?.total_purchase),
+            render: (row) => formatMoney(row?.total_purchase),
         },
     ];
 
@@ -318,6 +245,8 @@ function NewCustomersReport() {
                             valueLabel="Total Purchase"
                             footer="* Sorted by most recent first order"
                             height={320}
+                            valueType="money"
+
                         />
                         <ReportDonutCard
                             data={{ items: top5Customers }}
@@ -325,6 +254,7 @@ function NewCustomersReport() {
                             metric="first_purchase_value"
                             getLabel={getCustomerName}
                             height={320}
+                            valueType="money"
                         />
 
 

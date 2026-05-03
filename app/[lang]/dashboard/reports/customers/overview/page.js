@@ -245,12 +245,6 @@ function CustomerOverviewReport() {
                 value: formatMoney(newData?.total_first_purchase_value ?? 0),
             },
             {
-                key: "avg-recency",
-                icon: "⏳",
-                label: "Avg days since last order",
-                value: avgDaysSinceLastOrder.toFixed(1),
-            },
-            {
                 key: "top-revenue-customer",
                 icon: "🏆",
                 label: "Top revenue customer",
@@ -266,15 +260,7 @@ function CustomerOverviewReport() {
                     ? `${formatNumber(topOrdersCustomer?.order_count ?? 0)} orders`
                     : undefined,
             },
-            {
-                key: "high-value-at-risk",
-                icon: "⚠️",
-                label: "High-value at risk",
-                value: getCustomerName(atRiskHighValueCustomer),
-                sub: atRiskHighValueCustomer
-                    ? formatMoney(atRiskHighValueCustomer?.total_purchase ?? 0)
-                    : undefined,
-            },
+          
         ];
     }, [
         recency,
@@ -366,6 +352,7 @@ function CustomerOverviewReport() {
                                                 valueLabel="Revenue"
                                                 height={320}
                                                 footer="* Showing top customers"
+                                                valueType="money"
                                             />
                                         </div>
 
@@ -385,6 +372,7 @@ function CustomerOverviewReport() {
                                                 metric="first_purchase_value"
                                                 getLabel={getCustomerName}
                                                 height={320}
+                                                valueType="money"
                                             />
                                         </div>
 
@@ -420,17 +408,9 @@ function CustomerOverviewReport() {
                                                 xLabel="Days Since Last Order"
                                                 yLabel="Orders Count"
                                                 zLabel="Total Purchase"
-                                                xFormatter={(value) =>
-                                                    Number(value ?? 0).toLocaleString("en-US")
-                                                }
-                                                yFormatter={(value) =>
-                                                    Number(value ?? 0).toLocaleString("en-US")
-                                                }
-                                                zFormatter={(value) =>
-                                                    `${Number(value ?? 0).toLocaleString("en-US", {
-                                                        maximumFractionDigits: 2,
-                                                    })} EGP`
-                                                }
+                                                xType="number"
+                                                yType="number"
+                                                zType="money"
                                                 height={380}
                                                 footer="* Larger bubbles indicate higher customer value"
                                             />

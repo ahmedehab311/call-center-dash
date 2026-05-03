@@ -16,8 +16,15 @@ import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function GiftCardsExpiring() {
   const DEFAULT_FETCH_LIMIT = 10;
+
+  const {
+    formatNumber,
+    formatMoney,
+  } = useAppSettings();
 
   const [draftFilters, setDraftFilters] = useState({
     dateFrom: "",
@@ -116,21 +123,21 @@ function GiftCardsExpiring() {
         key: "coins",
         label: colLabel("Issued Value", "coins", sortedBy),
         center: true,
-        render: (row) => money(row.coins),
+        render: (row) => `${formatNumber(row.coins)} Coins`,
         exportValue: (row) => Number(row.coins ?? 0),
       },
       {
         key: "spent",
         label: colLabel("Spent", "spent", sortedBy),
         center: true,
-        render: (row) => money(row.spent),
+        render: (row) => `${formatNumber(row.spent)} Coins`,
         exportValue: (row) => Number(row.spent ?? 0),
       },
       {
         key: "remaining",
         label: colLabel("Remaining", "remaining", sortedBy),
         center: true,
-        render: (row) => money(row.remaining),
+        render: (row) => `${formatNumber(row.remaining)} Coins`,
         exportValue: (row) => Number(row.remaining ?? 0),
       },
       {
@@ -209,12 +216,6 @@ const tiles = useMemo(() => {
 
   return [
     {
-      key: "matching-cards",
-      icon: "🪪",
-      label: "Matching cards",
-      value: formatNumber(totalMatchingCards),
-    },
-    {
       key: "expired-cards",
       icon: "⛔",
       label: "Expired cards",
@@ -240,7 +241,7 @@ const tiles = useMemo(() => {
       value: `${formatNumber(totalRemainingValue)} Coins`,
     },
   ];
-}, [data]);
+}, [data, formatNumber]);
 
 
 const expiryStatusPercentData = useMemo(() => {

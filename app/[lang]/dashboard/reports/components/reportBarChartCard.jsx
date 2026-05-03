@@ -9,7 +9,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useTheme } from "next-themes";
-
+import { useAppSettings } from "@/provider/appSettingsProvider";
+import { formatReportValue } from "./utils/formatReportValue";
 function trimLabel(s, n = 16) {
   if (!s) return "-";
   return s.length > n ? s.slice(0, n) + "…" : s;
@@ -26,8 +27,10 @@ export default function ReportHorizontalBarChartCard({
   tooltipLabel = null,
   valueLabel = "Value",
   footer = "* Showing top items",
+  valueType = "number"
 }) {
   const { theme } = useTheme();
+  const { formatNumber, formatMoney, formatPercent } = useAppSettings();
   const isDark = theme === "dark";
   const axisTextColor = isDark ? "#E5E7EB" : "#0F172A";
   const axisLineColor = isDark ? "rgba(226,232,240,0.35)" : "rgba(15,23,42,0.35)";
@@ -55,10 +58,10 @@ export default function ReportHorizontalBarChartCard({
   }, [data, itemsKey, labelKey, getLabel, metric]);
 
   return (
-    <Card className="p-3 h-full flex flex-col">
+    <Card className="p-3 h-full flex flex-col min-h-[360px]">
       <div className="font-medium mb-2 shrink-0">{title}</div>
 
-      <div className="w-full" style={{ height }}>
+      <div className="w-full flex-1 min-h-0" style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
@@ -92,9 +95,10 @@ export default function ReportHorizontalBarChartCard({
                 color: tooltipText,
               }}
               formatter={(v) => [
-                Number(v ?? 0).toLocaleString("de-DE", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
+                formatReportValue(v, valueType, {
+                  formatNumber,
+                  formatMoney,
+                  formatPercent,
                 }),
                 valueLabel,
               ]}

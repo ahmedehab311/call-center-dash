@@ -195,7 +195,7 @@ export function ReportOrderTypeSplitCard({
       <div className="mb-3 text-base font-semibold">{title}</div>
 
       <div
-        className="relative grid grid-cols-1 lg:grid-cols-[1fr_320px_1fr] gap-4 items-center"
+        className="relative grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(220px,280px)_minmax(0,1fr)] gap-4 items-center overflow-hidden"
         style={{ minHeight: height }}
       >
         <div className="w-full max-w-[220px] justify-self-start">

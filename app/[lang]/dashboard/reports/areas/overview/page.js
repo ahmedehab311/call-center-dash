@@ -10,8 +10,16 @@ import ReportDonutCard from "../../components/donutChart";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 export default function AreasOverviewReport() {
     const DEFAULT_FETCH_LIMIT = 50;
+
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -39,15 +47,8 @@ export default function AreasOverviewReport() {
     const bestSellingAreas = data?.best_selling?.areas ?? [];
     const distributionAreas = data?.distribution?.areas ?? [];
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
 
-    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
+    const pct = (n) => formatPercent(n);
 
     const getAreaName = (row) => {
         return row?.area_name_en || row?.area_name_ar || `Area #${row?.area_id ?? "-"}`;
@@ -199,7 +200,7 @@ export default function AreasOverviewReport() {
                 key: "total-sales",
                 icon: "💰",
                 label: "Total sales",
-                value: `${formatNumber(totalSales)} EGP`,
+                value: `${formatMoney(totalSales)}`,
             },
             {
                 key: "total-orders",
@@ -212,7 +213,7 @@ export default function AreasOverviewReport() {
                 icon: "🏆",
                 label: "Top contributor",
                 value: getAreaName(topContributorItem),
-                sub: pct(topAreaShare),
+                sub: formatPercent(topAreaShare),
             },
             {
                 key: "top-orders-area",
@@ -277,6 +278,7 @@ export default function AreasOverviewReport() {
                             valueLabel="Total Sales"
                             footer="* Ranked by total sales"
                             height={320}
+                            valueType="money"
                         />
 
                         <ReportDonutCard

@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
-import ReportScatterBubbleChartCard from "../../components/reportScatterBubbleChartCard";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
@@ -13,13 +12,19 @@ import { colLabel } from "../../components/utils/reportColumns";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters } from "../../components/utils/filterUtils";
 import { areFiltersEqual } from "../../components/utils/filterUtils";
-import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import ReportDonutCard from "../../components/donutChart";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function BranchComparisonReport() {
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -63,18 +68,17 @@ function BranchComparisonReport() {
         extraParams: { page: 1, page_size: 5 },
         refetchKey,
     });
-
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
-
+    const { data: chartsData } = useReportQuery({
+        endpoint,
+        filters: appliedFilters ?? {},
+        enabled: hasApplied,
+        extraParams: { page: 1, page_size: 5 },
+        refetchKey,
+    });
+    const chartsDataBranches = chartsData?.branches ?? [];
     const pct = (n) => {
         const x = Number(n ?? 0);
-        return `${x.toFixed(2)}%`;
+        return formatPercent(x);
     };
 
     const getBranchName = (branch) => {
@@ -147,14 +151,14 @@ function BranchComparisonReport() {
                 key: "total_sales",
                 label: colLabel("Total Sales", "total_sales", sortedBy),
                 center: true,
-                render: (row) => money(row.total_sales),
+                render: (row) => formatMoney(row.total_sales),
                 exportValue: (row) => Number(row.total_sales ?? 0),
             },
             {
                 key: "average_check",
                 label: colLabel("Average Check", "average_check", sortedBy),
                 center: true,
-                render: (row) => money(row.average_check),
+                render: (row) => formatMoney(row.average_check),
                 exportValue: (row) => Number(row.average_check ?? 0),
             },
             {
@@ -193,146 +197,52 @@ function BranchComparisonReport() {
             key: "total-branches",
             icon: "🏢",
             label: "Total branches",
-            value: formatNumber(data?.total_branches ?? 0), 
+            value: formatNumber(data?.total_branches ?? 0),
         },
         {
             key: "total-sales",
             icon: "💰",
             label: "Total sales",
-            value: money(data?.total_all_sales ?? 0), 
+            value: formatMoney(data?.total_all_sales ?? 0),
         },
         {
             key: "total-orders",
             icon: "🧾",
             label: "Total orders",
-            value: formatNumber(data?.total_all_orders ?? 0), 
+            value: formatNumber(data?.total_all_orders ?? 0),
         },
         {
             key: "overall-avg-check",
             icon: "📊",
             label: "Overall avg. check",
-            value: money(data?.overall_average_check ?? 0),
+            value: formatMoney(data?.overall_average_check ?? 0),
         },
         {
             key: "best-performer",
             icon: "🏆",
             label: "Best performer",
-            value: summaryData?.best_performer ?? "-", 
+            value: summaryData?.best_performer ?? "-",
         },
         {
             key: "worst-performer",
             icon: "📉",
             label: "Worst performer",
-            value: summaryData?.worst_performer ?? "-", 
+            value: summaryData?.worst_performer ?? "-",
         },
-        //        {
-        //     key: "avg-orders-per-branch",
-        //     icon: "📦",
-        //     label: "Avg. orders / branch",
-        //     value: formatNumber(
-        //         (summaryData?.total_orders_all ?? 0) / (summaryData?.total_branches || 1)
-        //     ),
-        // },
-        // {
-        //     key: "avg-sales-per-branch",
-        //     icon: "💎",
-        //     label: "Avg. sales / branch",
-        //     value: money(
-        //         (summaryData?.total_sales_all ?? 0) / (summaryData?.total_branches || 1)
-        //     ),
-        // },
     ], [data, summaryData]);
-    // const tiles = useMemo(() => {
-    //     return [
-    //         {
-    //             key: "total-branches",
-    //             icon: "🏬",
-    //             label: "Total branches",
-    //             value: formatNumber(data?.total_branches ?? 0),
-    //         },
-    //         {
-    //             key: "total-orders",
-    //             icon: "🧾",
-    //             label: "Total orders",
-    //             value: formatNumber(data?.total_all_orders ?? 0),
-    //         },
-    //         {
-    //             key: "total-sales",
-    //             icon: "💰",
-    //             label: "Total sales",
-    //             value: money(data?.total_all_sales ?? 0),
-    //         },
-    //         {
-    //             key: "overall-average-check",
-    //             icon: "📊",
-    //             label: "Overall average check",
-    //             value: money(data?.overall_average_check ?? 0),
-    //         },
-    //         {
-    //             key: "top-performer",
-    //             icon: "🏆",
-    //             label: "Top performer",
-    //             value: topPerformerItem ? getBranchName(topPerformerItem) : "-",
-    //             // sub: topPerformerItem
-    //             //     ? `${pct(topPerformerItem?.percentage_of_total ?? 0)} of total sales`
-    //             //     : undefined,
-    //         },
-    //         {
-    //             key: "highest-orders-branch",
-    //             icon: "📦",
-    //             label: "Highest orders",
-    //             value: highestOrdersBranch ? getBranchName(highestOrdersBranch) : "-",
-    //             sub: highestOrdersBranch
-    //                 ? `Orders: ${formatNumber(highestOrdersBranch?.total_orders ?? 0)}`
-    //                 : undefined,
-    //         },
-    //         {
-    //             key: "highest-average-check",
-    //             icon: "🧮",
-    //             label: "Highest average check",
-    //             value: highestAverageCheckBranch
-    //                 ? money(highestAverageCheckBranch?.average_check ?? 0)
-    //                 : "-",
-    //             sub: highestAverageCheckBranch
-    //                 ? getBranchName(highestAverageCheckBranch)
-    //                 : undefined,
-    //         },
-    //         {
-    //             key: "largest-sales-share",
-    //             icon: "🎯",
-    //             label: "Largest sales share",
-    //             value: largestShareBranch
-    //                 ? pct(largestShareBranch?.percentage_of_total ?? 0)
-    //                 : "-",
-    //             sub: largestShareBranch ? getBranchName(largestShareBranch) : undefined,
-    //         },
-    //     ];
-    // }, [
-    //     data,
-    //     topPerformerItem,
-    //     highestOrdersBranch,
-    //     highestAverageCheckBranch,
-    //     largestShareBranch,
-    // ]);
 
     const topBranchesBySales = useMemo(() => {
-        return [...rankedBranches].slice(0, 10);
-    }, [rankedBranches]);
-
-    const topBranchesByOrders = useMemo(() => {
-        return [...allItems]
-            .sort((a, b) => Number(b?.total_orders ?? 0) - Number(a?.total_orders ?? 0))
-            .slice(0, 10);
-    }, [allItems]);
+        return [...chartsDataBranches].slice(0, 10);
+    }, [chartsDataBranches]);
 
     const exportConfig = useMemo(() => {
         return buildExportFromColumns({
             columns,
             visibleColumns,
-            rows: rankedBranches,
+            rows: allItems,
             ctx: { data },
         });
-    }, [columns, visibleColumns, rankedBranches, data]);
+    }, [columns, visibleColumns, allItems, data]);
 
     const isDirty = useMemo(() => {
         if (appliedFilters === null) return true;
@@ -394,6 +304,7 @@ function BranchComparisonReport() {
                             valueLabel="Total Sales"
                             footer="* Sorted by total sales"
                             height={320}
+                            valueType="money"
                         />
 
                         <ReportDonutCard
@@ -403,6 +314,7 @@ function BranchComparisonReport() {
                             getLabel={getBranchName}
                             footer="* Metric: Total Sales"
                             height={320}
+                            valueType="money"
                         />
                     </div>
 

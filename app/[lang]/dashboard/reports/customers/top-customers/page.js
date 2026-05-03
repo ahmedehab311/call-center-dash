@@ -19,10 +19,17 @@ import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function TopCustomersReport() {
-        const [draftFilters, setDraftFilters] = useState({
-            dateFrom: "",
-            dateTo: "",
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
+    const [draftFilters, setDraftFilters] = useState({
+        dateFrom: "",
+        dateTo: "",
         restaurantId: "",
         areaId: "",
         branchId: "",
@@ -81,15 +88,7 @@ function TopCustomersReport() {
         }));
     }, [customers, currentPage, pageSize]);
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
 
-    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
 
     const getCustomerName = (row) =>
         row?.customer_name || row?.phone || `Customer #${row?.user_id ?? "-"}`;
@@ -127,7 +126,7 @@ function TopCustomersReport() {
                 key: "grand-total",
                 icon: "💰",
                 label: "Grand total purchase",
-                value: money(grandTotalPurchase),
+                value: formatMoney(grandTotalPurchase),
             },
             // {
             //     key: "total-orders",
@@ -141,7 +140,7 @@ function TopCustomersReport() {
                 label: "Top customer",
                 value: getCustomerName(topCustomer),
                 sub: topCustomer
-                    ? money(topCustomer?.total_purchase ?? 0)
+                    ? formatMoney(topCustomer?.total_purchase ?? 0)
                     : undefined,
             },
             {
@@ -157,11 +156,11 @@ function TopCustomersReport() {
                 key: "top-customer-share",
                 icon: "🎯",
                 label: "Top Customer Contribution",
-                value: pct(topCustomerShare),
+                value: formatPercent(topCustomerShare),
                 sub: getCustomerName(topCustomer),
             },
         ];
-    }, [customers]);
+    }, [customers, formatNumber, formatMoney, formatPercent]);
 
     const top5Customers = useMemo(() => {
         const topFive = [...sortedByPurchase].slice(0, 5);
@@ -218,7 +217,7 @@ function TopCustomersReport() {
             key: "total_purchase",
             label: colLabel("Total Purchase", "total_purchase", sortedBy),
             center: true,
-            render: (row) => money(row?.total_purchase),
+            render: (row) => formatMoney(row?.total_purchase),
         },
         {
             key: "pct_of_total",
@@ -230,7 +229,7 @@ function TopCustomersReport() {
                     grandTotalPurchase > 0
                         ? (purchase / grandTotalPurchase) * 100
                         : 0;
-                return pct(share);
+                return formatPercent(share);
             },
         },
     ], [customers, sortedBy]);
@@ -310,6 +309,7 @@ function TopCustomersReport() {
                             getLabel={getCustomerName}
                             valueLabel="Total Purchase"
                             height={320}
+                            valueType="money"
                         />
 
                         <ReportDonutCard
@@ -318,6 +318,7 @@ function TopCustomersReport() {
                             metric="total_purchase"
                             getLabel={getCustomerName}
                             height={320}
+                            valueType="money"
                         />
                     </div>
                 </>
@@ -342,7 +343,7 @@ function TopCustomersReport() {
                                     visibleColumns={visibleColumns}
                                     currentItems={displayedItems}
                                     isFetching={isFetching}
-                                     totalCount={data?.total_results ?? 0} 
+                                    totalCount={data?.total_results ?? 0}
                                     headerActions={
                                         <TablePageSizeSelect
                                             value={pageSize}

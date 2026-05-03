@@ -13,6 +13,8 @@ import {
     Tooltip,
     Legend,
 } from "recharts";
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 
 function ReportGroupedBarChartCard({
     data,
@@ -25,23 +27,24 @@ function ReportGroupedBarChartCard({
     footer,
     height = 320,
     valueFormatter,
+    valueType = "number",
 }) {
+        const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+      } = useAppSettings();
     const { resolvedTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
-
     const items = Array.isArray(data?.items) ? data.items : [];
-
     const axisTextColor = isDark ? "#E5E7EB" : "#0F172A";
     const axisLineColor = isDark ? "rgba(226,232,240,0.35)" : "rgba(15,23,42,0.35)";
     const gridColor = isDark ? "rgba(148,163,184,0.22)" : "rgba(71,85,105,0.18)";
     const titleColor = isDark ? "#F8FAFC" : "#0F172A";
-
     const tooltipBg = isDark ? "#0F172A" : "#FFFFFF";
     const tooltipBorder = isDark ? "#334155" : "#E2E8F0";
     const tooltipText = isDark ? "#F8FAFC" : "#0F172A";
-
     const legendColor = isDark ? "#E5E7EB" : "#334155";
-
     const chartData = useMemo(() => {
         return items.map((item, index) => ({
             ...item,
@@ -50,12 +53,14 @@ function ReportGroupedBarChartCard({
             metricBValue: Number(item?.[metricB] ?? 0),
         }));
     }, [items, metricA, metricB, getLabel]);
-
     const formatValue =
         typeof valueFormatter === "function"
             ? valueFormatter
-            : (value) => Number(value ?? 0).toLocaleString("en-US");
-
+            : (value) => {
+                if (valueType === "money") return formatMoney(value);
+                if (valueType === "percent") return formatPercent(value);
+                return formatNumber(value);
+            };
     return (
         <Card className="p-4">
             <div className="mb-4">

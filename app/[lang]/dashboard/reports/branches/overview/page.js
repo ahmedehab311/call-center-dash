@@ -6,18 +6,21 @@ import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportScatterBubbleChartCard from "../../components/reportScatterBubbleChartCard";
 import StatusHandler from "@/lib/StatusHandler";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
-import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters } from "../../components/utils/filterUtils";
 import { areFiltersEqual } from "../../components/utils/filterUtils";
-import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import ReportDonutCard from "../../components/donutChart";
 import ReportDivergingBarChartCard from "../../components/reportDivergingBarChartCard";
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 import ReportGroupedBarChartCard from "../../components/reportGroupedBarChartCard";
 import BranchOverviewInsightsCard from "../../components/branchOverviewInsightsCard";
-
+import { useAppSettings } from "@/provider/appSettingsProvider";
 function BranchOverviewReport() {
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -48,15 +51,7 @@ function BranchOverviewReport() {
     const comparisonBranches = comparison?.branches ?? [];
     const growthBranches = growth?.branches ?? [];
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("de-DE", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
 
-    const pct = (n) => `${Number(n ?? 0).toFixed(2)}%`;
 
     const getBranchName = (branch) => {
         return (
@@ -187,7 +182,7 @@ function BranchOverviewReport() {
                 key: "grand-total-sales",
                 icon: "💰",
                 label: "Grand total sales",
-                value: money(bestSelling?.grand_total_sales ?? comparison?.total_all_sales ?? 0),
+                value: formatMoney(bestSelling?.grand_total_sales ?? comparison?.total_all_sales ?? 0),
             },
             {
                 key: "grand-total-orders",
@@ -199,7 +194,7 @@ function BranchOverviewReport() {
                 key: "overall-average-check",
                 icon: "📊",
                 label: "Overall average check",
-                value: money(comparison?.overall_average_check ?? 0),
+                value: formatMoney(comparison?.overall_average_check ?? 0),
             },
             {
                 key: "top-performer",
@@ -207,7 +202,7 @@ function BranchOverviewReport() {
                 label: "Top performer",
                 value: comparison?.top_performer || getBranchName(topSalesBranch),
                 sub: topSalesBranch
-                    ? `Sales: ${money(topSalesBranch?.total_sales ?? 0)}`
+                    ? `Sales: ${formatMoney(topSalesBranch?.total_sales ?? 0)}`
                     : undefined,
             },
             {
@@ -216,7 +211,7 @@ function BranchOverviewReport() {
                 label: "Best growth",
                 value: growth?.best_performer || getBranchName(bestGrowthBranch),
                 sub: bestGrowthBranch
-                    ? pct(bestGrowthBranch?.sales_growth_percentage ?? 0)
+                    ? formatPercent(bestGrowthBranch?.sales_growth_percentage ?? 0)
                     : undefined,
             },
             // {
@@ -225,20 +220,20 @@ function BranchOverviewReport() {
             //     label: "Worst growth",
             //     value: growth?.worst_performer || getBranchName(worstGrowthBranch),
             //     sub: worstGrowthBranch
-            //         ? pct(worstGrowthBranch?.sales_growth_percentage ?? 0)
+            //         ? formatPercent(worstGrowthBranch?.sales_growth_percentage ?? 0)
             //         : undefined,
             // },
             {
                 key: "avg-sales-growth",
                 icon: "🚀",
                 label: "Avg sales growth",
-                value: pct(growth?.average_sales_growth ?? 0),
+                value: formatPercent(growth?.average_sales_growth ?? 0),
             },
             {
                 key: "avg-orders-growth",
                 icon: "📦",
                 label: "Avg orders growth",
-                value: pct(growth?.average_orders_growth ?? 0),
+                value: formatPercent(growth?.average_orders_growth ?? 0),
             },
         ];
     }, [
@@ -328,6 +323,7 @@ function BranchOverviewReport() {
                                                         maximumFractionDigits: 2,
                                                     })
                                                 }
+                                                valueType="money"
                                             />
                                             <ReportVerticalBarChartCard
                                                 data={{ items: sortedByOrders }}
@@ -347,47 +343,30 @@ function BranchOverviewReport() {
                                                 metric="total_sales"
                                                 getLabel={getBranchName}
                                                 footer="* Top 5 branches + Others"
-                                                valueFormatter={(v) =>
-                                                    Number(v ?? 0).toLocaleString("de-DE", {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2,
-                                                    })
-                                                }
+                                            
+                                                valueType="money"
                                             />
-
-                                            {/* <ReportScatterBubbleChartCard
-                                                data={{ items: mergedBranches }}
+                                            <ReportScatterBubbleChartCard
+                                                data={{
+                                                    items: comparison.branches.map((branch) => ({
+                                                        ...branch,
+                                                        x: (branch.total_orders / comparison.total_all_orders) * 100,
+                                                        y: branch.average_check,
+                                                        z: branch.total_sales,
+                                                    })),
+                                                }}
                                                 title="Performance matrix"
-                                                xMetric="total_orders"
-                                                yMetric="average_check"
-                                                zMetric="total_sales"
-                                                getLabel={getBranchName}
-                                                xLabel="Orders"
+                                                xMetric="x"
+                                                yMetric="y"
+                                                zMetric="z"
+                                                xLabel="Orders Share"
                                                 yLabel="Average Check"
                                                 zLabel="Total Sales"
-                                                height={340}
-                                            /> */}
-                                            <ReportScatterBubbleChartCard
-  data={{
-    items: comparison.branches.map((branch) => ({
-      ...branch,
-      x: (branch.total_orders / comparison.total_all_orders) * 100,
-      y: branch.average_check,
-      z: branch.total_sales,
-    })),
-  }}
-  title="Performance matrix"
-  xMetric="x"   
-  yMetric="y"
-  zMetric="z"
-  xLabel="Orders Share"
-  yLabel="Average Check"
-  zLabel="Total Sales"
-  xType="percent"
-  yType="number"
-  zType="currency"
-  getLabel={(item) => item.branch_name_ar || item.branch_name_en}
-/>
+                                                xType="percent"
+                                                yType="number"
+                                                zType="currency"
+                                                getLabel={(item) => item.branch_name_ar || item.branch_name_en}
+                                            />
                                         </div>
 
                                         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -421,8 +400,8 @@ function BranchOverviewReport() {
                                                 comparisonBranches={comparisonBranches}
                                                 growthBranches={growthBranches}
                                                 getBranchName={getBranchName}
-                                                money={money}
-                                                pct={pct}
+                                                money={formatMoney}
+                                                pct={formatPercent}
                                                 topSalesBranch={topSalesBranch}
                                                 topOrdersBranch={topOrdersBranch}
                                                 topAverageCheckBranch={topAverageCheckBranch}

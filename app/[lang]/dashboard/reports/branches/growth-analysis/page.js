@@ -4,8 +4,6 @@ import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
-import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
-import ReportScatterBubbleChartCard from "../../components/reportScatterBubbleChartCard";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
 import StatusHandler from "@/lib/StatusHandler";
@@ -14,14 +12,20 @@ import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters } from "../../components/utils/filterUtils";
 import { areFiltersEqual } from "../../components/utils/filterUtils";
-import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import ReportDonutCard from "../../components/donutChart";
 import ReportDivergingBarChartCard from "../../components/reportDivergingBarChartCard";
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 import ReportGroupedBarChartCard from "../../components/reportGroupedBarChartCard";
 import { Card } from "@/components/ui/card";
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function BranchGrowthReport() {
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
         dateTo: "",
@@ -85,18 +89,9 @@ function BranchGrowthReport() {
         return "Unknown";
     };
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
+    const money = (n) => formatMoney(n);
 
-    const pct = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toFixed(2)}%`;
-    };
+    const pct = (n) => formatPercent(n);
 
     const getTrendLabel = (row) => {
         const trend = String(row?.trend ?? "").toLowerCase();
@@ -261,80 +256,6 @@ function BranchGrowthReport() {
         }),
         []
     );
-
-    // const tiles = useMemo(() => {
-    //     return [
-    //         {
-    //             key: "compared-branches",
-    //             icon: "🏬",
-    //             label: "Compared branches",
-    //             value: formatNumber(totalCount),
-    //         },
-    //         {
-    //             key: "avg-sales-growth",
-    //             icon: "📈",
-    //             label: "Avg. sales growth",
-    //             value: pct(data?.average_sales_growth ?? 0),
-    //         },
-    //         {
-    //             key: "avg-orders-growth",
-    //             icon: "📦",
-    //             label: "Avg. orders growth",
-    //             value: pct(data?.average_orders_growth ?? 0),
-    //         },
-    //         {
-    //             key: "best-performer",
-    //             icon: "🏆",
-    //             label: "Best performer",
-    //             value: bestGrowthBranch ? getBranchName(bestGrowthBranch) : "-",
-    //             sub: bestGrowthBranch
-    //                 ? `Sales growth: ${pct(bestGrowthBranch?.sales_growth_percentage ?? 0)}`
-    //                 : undefined,
-    //         },
-    //         {
-    //             key: "worst-performer",
-    //             icon: "📉",
-    //             label: "Worst performer",
-    //             value: worstGrowthBranch ? getBranchName(worstGrowthBranch) : "-",
-    //             sub: worstGrowthBranch
-    //                 ? `Sales growth: ${pct(worstGrowthBranch?.sales_growth_percentage ?? 0)}`
-    //                 : undefined,
-    //         },
-    //         {
-    //             key: "highest-orders-growth",
-    //             icon: "🚀",
-    //             label: "Highest orders growth",
-    //             value: highestOrdersGrowthBranch
-    //                 ? getBranchName(highestOrdersGrowthBranch)
-    //                 : "-",
-    //             sub: highestOrdersGrowthBranch
-    //                 ? `Orders growth: ${pct(
-    //                     highestOrdersGrowthBranch?.orders_growth_percentage ?? 0
-    //                 )}`
-    //                 : undefined,
-    //         },
-    //         {
-    //             key: "positive-trends",
-    //             icon: "🟢",
-    //             label: "Positive trends",
-    //             value: formatNumber(positiveTrendCount),
-    //         },
-    //         {
-    //             key: "negative-trends",
-    //             icon: "🔻",
-    //             label: "Negative trends",
-    //             value: formatNumber(negativeTrendCount),
-    //         },
-    //     ];
-    // }, [
-    //     totalCount,
-    //     data,
-    //     bestGrowthBranch,
-    //     worstGrowthBranch,
-    //     highestOrdersGrowthBranch,
-    //     positiveTrendCount,
-    //     negativeTrendCount,
-    // ]);
     const tiles = useMemo(() => {
         return [
             {
@@ -484,14 +405,9 @@ function BranchGrowthReport() {
                             metricALabel="Current Sales"
                             metricBLabel="Previous Sales"
                             getLabel={getBranchName}
-                            valueFormatter={(value) =>
-                                `${Number(value ?? 0).toLocaleString("en-US", {
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 0,
-                                })} EGP`
-                            }
                             footer="* Compare sales side by side for each branch"
                             height={320}
+                            valueType="money"
                         />
 
                         <ReportDonutCard

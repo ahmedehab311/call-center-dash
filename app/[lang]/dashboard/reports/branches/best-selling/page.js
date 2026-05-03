@@ -18,7 +18,7 @@ import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import { useAppSettings } from "@/provider/appSettingsProvider";
-
+import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 function BestSellingBranches() {
     const DEFAULT_FETCH_LIMIT = 10;
 
@@ -63,7 +63,7 @@ function BestSellingBranches() {
         pageSize,
         itemsKey: "branches",
     });
-  const { data: summaryData } = useReportQuery({
+    const { data: summaryData } = useReportQuery({
         endpoint: "/branch-analysis/analysis/by-orders",
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -207,22 +207,35 @@ function BestSellingBranches() {
                 key: "share_delta",
                 label: colLabel("Share Delta", "share_delta", sortedBy),
                 center: true,
+
                 render: (row) => {
                     const value = Number(row.share_delta ?? 0);
                     const positive = value > 0;
                     const neutral = Math.abs(value) < 0.01;
 
                     return (
-                        <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold border ${neutral
-                                ? "bg-sky-50 text-sky-700 border-sky-200"
-                                : positive
-                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                    : "bg-orange-50 text-orange-700 border-orange-200"
-                                }`}
-                        >
-                            {value > 0 ? "+" : ""}
-                            {value.toFixed(1)}%
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold">
+
+                            {!neutral && (
+                                positive ? (
+                                    <ArrowUpRight size={14} className="text-emerald-500" />
+                                ) : (
+                                    <ArrowDownRight size={14} className="text-red-500" />
+                                )
+                            )}
+
+                            <span
+                                className={
+                                    neutral
+                                        ? "text-sky-500"
+                                        : positive
+                                            ? "text-emerald-500"
+                                            : "text-red-500"
+                                }
+                            >
+                                {value > 0 ? "+" : ""}
+                                {value.toFixed(1)}%
+                            </span>
                         </span>
                     );
                 },
@@ -341,52 +354,13 @@ function BestSellingBranches() {
                 label: "Total orders",
                 value: formatNumber(data?.grand_total_orders ?? 0),
             },
-            // {
-            //     key: "avg-sales-per-branch",
-            //     icon: "📊",
-            //     label: "Avg. sales / branch",
-            //     value: `${formatNumber(avgSalesPerBranch)} EGP`,
-            // },
-            // {
-            //     key: "avg-orders-per-branch",
-            //     icon: "📦",
-            //     label: "Avg. orders / branch",
-            //     value: formatNumber(avgOrdersPerBranch),
-            // },
             {
                 key: "top-branch",
                 icon: "🏆",
                 label: "Top branch",
                 value: getBranchName(topSalesBranch),
                 sub: formatMoney(topSalesBranch?.total_sales ?? 0),
-            },  
-            // {
-            //     key: "highest-average-check",
-            //     icon: "💎",
-            //     label: "Highest average check",
-            //     value: money(topAvgCheckBranch?.average_check ?? 0),
-            //     sub: getBranchName(topAvgCheckBranch),
-            // },
-            // {
-            //     key: "highest-orders-branch",
-            //     icon: "🚀",
-            //     label: "Highest orders branch",
-            //     value: getBranchName(highestOrdersBranch),
-            //     sub: `Orders: ${formatNumber(highestOrdersBranch?.total_orders ?? 0)}`,
-            // },
-            // {
-            //     key: "top-branch-share",
-            //     icon: "🎯",
-            //     label: "Top branch share",
-            //     value: `${topBranchShare.toFixed(1)}%`,
-            //     sub: getBranchName(topSalesBranch),
-            // },
-            // {
-            //     key: "active-branches",
-            //     icon: "✅",
-            //     label: "Active branches",
-            //     value: formatNumber(activeBranchesCount),
-            // },
+            },
         ];
     }, [
         totalCount,
@@ -430,7 +404,7 @@ function BestSellingBranches() {
                 <>
                     <ReportKpiRow tiles={tiles} />
 
-                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-3 mb-3">
+                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 mb-3 items-stretch">
                         <ReportHorizontalBarChartCard
                             data={{ items: top10BySales }}
                             title="Top branches by total sales"
@@ -439,7 +413,8 @@ function BestSellingBranches() {
                             valueLabel="Total Sales"
                             footer="* Sorted by total sales"
                             height={320}
-                        />
+                            valueType="money"
+                            />
 
                         <ReportHorizontalBarChartCard
                             data={{ items: top10ByAverageCheck }}
@@ -449,21 +424,24 @@ function BestSellingBranches() {
                             valueLabel="Average Check"
                             footer="* Sorted by average check"
                             height={320}
+                            valueType="money"
                         />
-
-                        <ReportScatterBubbleChartCard
-                            data={{ items: branchesWithMetrics }}
-                            title="Orders Share vs Sales Share"
-                            xMetric="orders_share"
-                            yMetric="sales_share"
-                            zMetric="total_sales"
-                            getLabel={getBranchName}
-                            xLabel="Orders Share %"
-                            yLabel="Sales Share %"
-                            zLabel="Bubble size = Total Sales"
-                            height={320}
-                            footer="Above the balance line = stronger value per order • Below it = lower value per order"
-                        />
+                        <div className="xl:col-span-2">
+                            <ReportScatterBubbleChartCard
+                                data={{ items: branchesWithMetrics }}
+                                title="Orders Share vs Sales Share"
+                                xMetric="orders_share"
+                                yMetric="sales_share"
+                                zMetric="total_sales"
+                                getLabel={getBranchName}
+                                xLabel="Orders Share %"
+                                yLabel="Sales Share %"
+                                zLabel="Bubble size = Total Sales"
+                                height={320}
+                                footer="Above the balance line = stronger value per order • Below it = lower value per order"
+                                valueType="money"
+                            />
+                        </div>
                     </div>
                 </>
             )}
@@ -473,16 +451,16 @@ function BestSellingBranches() {
                     <ApplyMessage message="Apply filters to load the branches best-selling report." />
                 ) : (
                     <div className="w-full">
-                          <StatusHandler
-                                refetch={refetch}
-                                isLoading={isLoading}
-                                error={error}
-                                isEmpty={!isLoading && !error && allItems.length === 0}
-                                loadingMessage="Loading branches best-selling report"
-                                errorMessage="Failed to load branches best-selling report"
-                            >
-                        <Card>
-                          
+                        <StatusHandler
+                            refetch={refetch}
+                            isLoading={isLoading}
+                            error={error}
+                            isEmpty={!isLoading && !error && allItems.length === 0}
+                            loadingMessage="Loading branches best-selling report"
+                            errorMessage="Failed to load branches best-selling report"
+                        >
+                            <Card>
+
                                 <TableCard
                                     columns={columns}
                                     visibleColumns={visibleColumns}
@@ -519,17 +497,17 @@ function BestSellingBranches() {
                                         />
                                     }
                                 />
-                            {hasData && (
-                                <PaginationAllItems
-                                    currentItems={allItems}
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={pageCount}
-                                    isLoading={isFetching}
-                                />
-                            )}
-                        </Card>
-                            </StatusHandler>
+                                {hasData && (
+                                    <PaginationAllItems
+                                        currentItems={allItems}
+                                        currentPage={currentPage}
+                                        setCurrentPage={setCurrentPage}
+                                        pageCount={pageCount}
+                                        isLoading={isFetching}
+                                    />
+                                )}
+                            </Card>
+                        </StatusHandler>
 
                     </div>
                 )}

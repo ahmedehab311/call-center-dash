@@ -1,21 +1,21 @@
 
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-import FilterRepots from "../components/reportsFiltersCard";
+import FilterRepots from "../../components/reportsFiltersCard";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
-import { areFiltersEqual, normalizeFilters } from "../components/utils/filterUtils";
-import ReportKpiRow from "../components/reportStatsCard";
-import ApplyMessage from "../components/applyMessage";
-import { buildExportFromColumns } from "../components/tableExportUtils";
-import ReportGroupedBarChartCard from "../components/reportGroupedBarChartCard";
-import ReportVerticalBarChartCard from "../components/reportVerticalBarChartCard";
+import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
+import ReportKpiRow from "../../components/reportStatsCard";
+import ApplyMessage from "../../components/applyMessage";
+import { buildExportFromColumns } from "../../components/tableExportUtils";
+import ReportGroupedBarChartCard from "../../components/reportGroupedBarChartCard";
+import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 import { Card } from "@/components/ui/card";
-import { useServerPagination } from "../hooks/useServerPagination";
-import { TablePageSizeSelect } from "../components/tablePageSizeSelect";
-import { useSortedColumn } from "../hooks/useSortedColumn";
-import { colLabel } from "../components/utils/reportColumns";
+import { useServerPagination } from "../../hooks/useServerPagination";
+import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
+import { useSortedColumn } from "../../hooks/useSortedColumn";
+import { colLabel } from "../../components/utils/reportColumns";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useAppSettings } from "@/provider/appSettingsProvider";
 function AgentsSummaryReport() {
@@ -58,7 +58,7 @@ function AgentsSummaryReport() {
         refetchKey,
     });
     const chartAgents = chartData?.agents ?? [];
-    const displayCount = Math.min(chartAgents?.length, 10);
+    const displayCount = Math.min(chartAgents?.length, 5);
     const allItems = items;
     const totalCount = Number(data?.total_agents ?? allItems.length);
 
@@ -206,7 +206,7 @@ function AgentsSummaryReport() {
 
     const scoreChartData = useMemo(() => {
         return [...chartAgents]
-            .slice(0, 10)
+            .slice(0, 5)
             .map((item) => ({
                 ...item,
                 label: item?.agent_name || "-",

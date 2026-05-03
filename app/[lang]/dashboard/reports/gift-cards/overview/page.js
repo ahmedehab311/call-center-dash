@@ -9,17 +9,20 @@ import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
+import { useAppSettings } from "@/provider/appSettingsProvider";
 
 function GiftCardsOverview() {
   const DEFAULT_FETCH_LIMIT = 10;
-
+  const {
+    formatNumber,
+    formatMoney,formatPercent
+  } = useAppSettings();
   const [draftFilters, setDraftFilters] = useState({
     dateFrom: "",
     dateTo: "",
     restaurantId: "",
     areaId: "",
     branchId: "",
-    limit: String(DEFAULT_FETCH_LIMIT),
   });
 
   const [appliedFilters, setAppliedFilters] = useState(null);
@@ -40,9 +43,6 @@ function GiftCardsOverview() {
   const remainingBalance = data?.remaining_balance ?? {};
   const usage = data?.usage ?? {};
   const expiring = data?.expiring ?? {};
-
-  const formatNumber = (value) =>
-    Number(value ?? 0).toLocaleString("en-US");
 
   const money = (value) => {
     const x = Number(value ?? 0);
@@ -96,7 +96,7 @@ function GiftCardsOverview() {
         key: "overall-utilization-rate",
         icon: "📊",
         label: "Overall utilization",
-        value: percent(summary?.overall_utilization_rate ?? 0),
+        value: formatPercent(summary?.overall_utilization_rate ?? 0),
       },
       {
         key: "total-used-cards",
@@ -155,7 +155,7 @@ function GiftCardsOverview() {
         key: "usage-grand-total-issued",
         icon: "💵",
         label: "Grand total issued",
-        value: money(usage?.grand_total_issued ?? 0),
+        value: `${formatNumber(usage?.grand_total_issued ?? 0)} Coins`,
       },
       // {
       //   key: "usage-grand-total-spent",
@@ -216,28 +216,28 @@ function GiftCardsOverview() {
       //       : undefined,
       // },
     ];
-  }, [remainingBalance, usage, expiring]);
+  }, [remainingBalance, usage, expiring, formatNumber, formatPercent]);
 
   const statusChartData = useMemo(() => {
-  return [
-    {
-      label: "Remaining balance value",
-      value: Number(remainingBalance?.total_remaining_value ?? 0),
-    },
-    {
-      label: "Grand total issued",
-      value: Number(usage?.grand_total_issued ?? 0),
-    },
-    // {
-    //   label: "Grand total remaining",
-    //   value: Number(usage?.grand_total_remaining ?? 0),
-    // },
-    // {
-    //   label: "Expiring remaining value",
-    //   value: Number(expiring?.total_remaining_value ?? 0),
-    // },
-  ].filter((item) => Number(item.value ?? 0) > 0);
-}, [remainingBalance, usage, expiring]);
+    return [
+      {
+        label: "Remaining balance value",
+        value: Number(remainingBalance?.total_remaining_value ?? 0),
+      },
+      {
+        label: "Grand total issued",
+        value: Number(usage?.grand_total_issued ?? 0),
+      },
+      // {
+      //   label: "Grand total remaining",
+      //   value: Number(usage?.grand_total_remaining ?? 0),
+      // },
+      // {
+      //   label: "Expiring remaining value",
+      //   value: Number(expiring?.total_remaining_value ?? 0),
+      // },
+    ].filter((item) => Number(item.value ?? 0) > 0);
+  }, [remainingBalance, usage, expiring]);
 
   const valueFlowChartData = useMemo(() => {
     return [
@@ -324,20 +324,17 @@ function GiftCardsOverview() {
                 {hasData && (
                   <>
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-3">
-                    <ReportHorizontalBarChartCard
-  data={{ items: statusChartData }}
-  title="Remaining value comparison"
-  metric="value"
-  getLabel={(row) => row.label}
-  valueLabel="Coins"
-  height={320}
-  valueFormatter={(value) =>
-    Number(value ?? 0).toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-  }
-/>
+                      <ReportHorizontalBarChartCard
+                        data={{ items: statusChartData }}
+                        title="Remaining value comparison"
+                        metric="value"
+                        getLabel={(row) => row.label}
+                        valueLabel="Coins"
+                        height={320}
+                        valueFormatter={(value) =>
+                          formatNumber(value ?? 0)
+                        }
+                      />
 
                       <ReportHorizontalBarChartCard
                         data={{ items: valueFlowChartData }}
@@ -347,10 +344,7 @@ function GiftCardsOverview() {
                         valueLabel="Coins"
                         height={320}
                         valueFormatter={(value) =>
-                          Number(value ?? 0).toLocaleString("en-US", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })
+                          formatNumber(value ?? 0)
                         }
                       />
                     </div>

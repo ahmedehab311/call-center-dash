@@ -14,9 +14,15 @@ import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
-
+import { useAppSettings } from "@/provider/appSettingsProvider";
 function OrderTypesReport() {
     const DEFAULT_FETCH_LIMIT = 10;
+
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -100,28 +106,28 @@ function OrderTypesReport() {
                 key: "orders_count",
                 label: colLabel("Orders Count", "orders_count", sortedBy),
                 center: true,
-                render: (row) => Number(row.orders_count ?? 0).toLocaleString("en-US"),
+                render: (row) => formatNumber(row.orders_count ?? 0),
                 exportValue: (row) => Number(row.orders_count ?? 0),
             },
             {
                 key: "total_sales",
                 label: colLabel("Total Sales", "total_sales", sortedBy),
                 center: true,
-                render: (row) => money(row.total_sales),
+                render: (row) => formatMoney(row.total_sales),
                 exportValue: (row) => Number(row.total_sales ?? 0),
             },
             {
                 key: "percentage_of_total",
                 label: colLabel("% of Total", "percentage_of_total", sortedBy),
                 center: true,
-                render: (row) => pct(row.percentage_of_total),
+                render: (row) => formatPercent(row.percentage_of_total),
                 exportValue: (row) => Number(row.percentage_of_total ?? 0),
             },
             {
                 key: "average_check",
                 label: colLabel("Average Check", "average_check", sortedBy),
                 center: true,
-                render: (row) => money(row.average_check),
+                render: (row) => formatMoney(row.average_check),
                 exportValue: (row) => Number(row.average_check ?? 0),
             },
         ];
@@ -200,7 +206,7 @@ function OrderTypesReport() {
                 key: "total-sales",
                 icon: "💰",
                 label: "Total sales",
-                value: `${formatNumber(data?.total_sales ?? 0)} EGP`,
+                value: formatMoney(data?.total_sales ?? 0),
             },
             {
                 key: "most-popular-type",
@@ -225,13 +231,13 @@ function OrderTypesReport() {
                 key: "highest-average-check",
                 icon: "🧮",
                 label: "Highest average check",
-                value: highestAverageCheckItem ? money(highestAverageCheckItem.average_check) : "-",
+                value: highestAverageCheckItem ? formatMoney(highestAverageCheckItem.average_check) : "-",
                 sub: highestAverageCheckItem
                     ? getTypeLabel(highestAverageCheckItem)
                     : undefined,
             },
         ];
-    }, [data, allItems, sortedByOrders, highestAverageCheckItem]);
+    }, [data, allItems, sortedByOrders, highestAverageCheckItem, formatNumber, formatMoney]);
 
     const hasData = hasApplied && !isLoading && !error && allItems.length > 0;
     const showEmptyBeforeLoad = !hasApplied;

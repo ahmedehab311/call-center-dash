@@ -9,15 +9,22 @@ import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
 import { useServerPagination } from "../../hooks/useServerPagination";
 import {TablePageSizeSelect} from "../../components/tablePageSizeSelect";
-import ReportKpiRow, { formatNumber } from "../../components/reportStatsCard";
+import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import ReportDonutCard from "../../components/donutChart";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 function GiftCardsRemainingBalance() {
   const DEFAULT_FETCH_LIMIT = 10;
+
+  const {
+    formatNumber,
+    formatMoney,
+  } = useAppSettings();
 
   const [draftFilters, setDraftFilters] = useState({
     dateFrom: "",
@@ -61,12 +68,7 @@ function GiftCardsRemainingBalance() {
 
 
 
-  const money = (n) => {
-    const x = Number(n ?? 0);
-    return `${x.toLocaleString("en-US", {
-      maximumFractionDigits: 2,
-    })} Coins`;
-  };
+
 
   const formatDateTime = (value) => {
     if (!value) return "-";
@@ -99,21 +101,21 @@ function GiftCardsRemainingBalance() {
         key: "coins",
         label: colLabel("Issued Value", "coins", sortedBy),
         center: true,
-        render: (row) => money(row.coins),
+        render: (row) => `${formatNumber(row.coins)} Coins`,
         exportValue: (row) => Number(row.coins ?? 0),
       },
       {
         key: "spent",
         label: colLabel("Spent", "spent", sortedBy),
         center: true,
-        render: (row) => money(row.spent),
+        render: (row) => `${formatNumber(row.spent)} Coins`,
         exportValue: (row) => Number(row.spent ?? 0),
       },
       {
         key: "remaining",
         label: colLabel("Remaining", "remaining", sortedBy),
         center: true,
-        render: (row) => money(row.remaining),
+        render: (row) => `${formatNumber(row.remaining)} Coins`,
         exportValue: (row) => Number(row.remaining ?? 0),
       },
       {
@@ -159,7 +161,7 @@ function GiftCardsRemainingBalance() {
           if (row.days_until_expiry === null || row.days_until_expiry === undefined) {
             return "-";
           }
-          return Number(row.days_until_expiry).toLocaleString("en-US");
+          return formatNumber(row.days_until_expiry);
         },
         exportValue: (row) =>
           row.days_until_expiry === null || row.days_until_expiry === undefined
@@ -332,7 +334,7 @@ const tiles = useMemo(() => {
       value: `${formatNumber(totalRemainingValue)} Coins`,
     },
   ];
-}, [data]);
+}, [data, formatNumber]);
 const totalSnapshotChartData = useMemo(() => {
   return [
     {

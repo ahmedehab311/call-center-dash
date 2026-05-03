@@ -16,8 +16,16 @@ import { Card } from "@/components/ui/card";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
+import { useAppSettings } from "@/provider/appSettingsProvider";
+
 export default function AreaDistributionReport() {
     const DEFAULT_FETCH_LIMIT = 10;
+
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,
+    } = useAppSettings();
 
     const [draftFilters, setDraftFilters] = useState({
         dateFrom: "",
@@ -72,17 +80,11 @@ export default function AreaDistributionReport() {
         }));
     }, [allItems, currentPage, pageSize]);
 
-    const money = (n) => {
-        const x = Number(n ?? 0);
-        return `${x.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        })} EGP`;
-    };
+    const money = (n) => formatMoney(n);
 
     const pct = (n) => {
         const x = Number(n ?? 0);
-        return `${x.toFixed(2)}%`;
+        return formatPercent(x);
     };
 
     const getAreaName = (row) => {
@@ -108,7 +110,7 @@ export default function AreaDistributionReport() {
                 key: "total_orders",
                 label: colLabel("Total Orders", "total_orders", sortedBy),
                 center: true,
-                render: (row) => Number(row.total_orders ?? 0).toLocaleString("en-US"),
+                render: (row) => formatNumber(row.total_orders ?? 0),
                 exportValue: (row) => Number(row.total_orders ?? 0),
             },
             {
@@ -364,6 +366,7 @@ export default function AreaDistributionReport() {
                             valueLabel="Total Sales"
                             footer="* Sorted by total sales"
                             height={320}
+                            valueType="money"
                         />
                     </div>
                 </>

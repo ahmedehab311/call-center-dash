@@ -44,7 +44,6 @@ function OrdersByTime() {
   const allItems = data?.hourly_data ?? [];
 
   const { formatNumber, formatMoney, formatPercent } = useAppSettings();
-  // local helpers removed in favor of formatters from useAppSettings
 
   const formatHourLabel = (value) => {
     if (typeof value === "string" && value.trim()) return value;
@@ -165,7 +164,7 @@ function OrdersByTime() {
         sub: `Orders: ${formatNumber(data?.lowest_hour_orders ?? 0)}`,
       },
     ];
-  }, [data]);
+  }, [data, formatNumber, formatMoney]);
 
   const chartData = useMemo(() => {
     return allItems.map((row) => ({
