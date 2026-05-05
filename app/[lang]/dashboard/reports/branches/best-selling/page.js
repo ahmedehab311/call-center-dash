@@ -19,22 +19,22 @@ import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import { useAppSettings } from "@/provider/appSettingsProvider";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { useParams } from "next/navigation";
+import { getLocalizedField } from "../../components/utils/localizedField";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
+
 function BestSellingBranches() {
     const DEFAULT_FETCH_LIMIT = 10;
-
+    const { lang } = useParams();
     const {
         formatNumber,
         formatMoney,
         formatPercent,
     } = useAppSettings();
 
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-    });
+const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);
@@ -77,10 +77,23 @@ function BestSellingBranches() {
         if (currentPage > pageCount - 1) setCurrentPage(0);
     }, [pageCount, currentPage]);
 
-    const getBranchName = (row) =>
-        row?.branch_name_en || row?.branch_name_ar || `Branch #${row?.branch_id ?? "-"}`;
 
-    const getAddress = (row) => row?.address_en || row?.address_ar || "-";
+    const getBranchName = (row) => {
+        return getLocalizedField(
+            row,
+            "branch_name",
+            lang,
+            `Branch #${row?.branch_id ?? "-"}`
+        );
+    };
+    const getAddress = (row) => {
+        return getLocalizedField(
+            row,
+            "address",
+            lang,
+            "-"
+        );
+    };
 
     const getStatusLabel = (status) => {
         const value = String(status ?? "").trim();
@@ -130,20 +143,14 @@ function BestSellingBranches() {
                 exportValue: (row) => row.rank ?? "",
             },
             {
-                key: "branch_name_ar",
-                label: colLabel("Branch (AR)", "branch_name_ar", sortedBy),
-                render: (row) => row.branch_name_ar || "-",
-                exportValue: (row) => row.branch_name_ar || "",
-            },
-            {
-                key: "branch_name_en",
-                label: colLabel("Branch (EN)", "branch_name_en", sortedBy),
-                render: (row) => row.branch_name_en || "-",
-                exportValue: (row) => row.branch_name_en || "",
+                key: "branch_name",
+                label: colLabel(lang === "ar" ? "الفرع" : "Branch", "branch_name", sortedBy),
+                render: (row) => getBranchName(row),
+                exportValue: (row) => getBranchName(row),
             },
             {
                 key: "address",
-                label: colLabel("Address", "address", sortedBy),
+                label: colLabel(lang === "ar" ? "العنوان" : "Address", "address", sortedBy),
                 render: (row) => getAddress(row),
                 exportValue: (row) => getAddress(row),
             },
@@ -189,58 +196,58 @@ function BestSellingBranches() {
                 render: (row) => formatMoney(row.average_check),
                 exportValue: (row) => Number(row.average_check ?? 0),
             },
-            {
-                key: "orders_share",
-                label: colLabel("Orders Share", "orders_share", sortedBy),
-                center: true,
-                render: (row) => formatPercent(row.orders_share ?? 0),
-                exportValue: (row) => Number(row.orders_share ?? 0),
-            },
-            {
-                key: "sales_share",
-                label: colLabel("Sales Share", "sales_share", sortedBy),
-                center: true,
-                render: (row) => formatPercent(row.sales_share ?? 0),
-                exportValue: (row) => Number(row.sales_share ?? 0),
-            },
-            {
-                key: "share_delta",
-                label: colLabel("Share Delta", "share_delta", sortedBy),
-                center: true,
+            // {
+            //     key: "orders_share",
+            //     label: colLabel("Orders Share", "orders_share", sortedBy),
+            //     center: true,
+            //     render: (row) => formatPercent(row.orders_share ?? 0),
+            //     exportValue: (row) => Number(row.orders_share ?? 0),
+            // },
+            // {
+            //     key: "sales_share",
+            //     label: colLabel("Sales Share", "sales_share", sortedBy),
+            //     center: true,
+            //     render: (row) => formatPercent(row.sales_share ?? 0),
+            //     exportValue: (row) => Number(row.sales_share ?? 0),
+            // },
+            // {
+            //     key: "share_delta",
+            //     label: colLabel("Share Delta", "share_delta", sortedBy),
+            //     center: true,
 
-                render: (row) => {
-                    const value = Number(row.share_delta ?? 0);
-                    const positive = value > 0;
-                    const neutral = Math.abs(value) < 0.01;
+            //     render: (row) => {
+            //         const value = Number(row.share_delta ?? 0);
+            //         const positive = value > 0;
+            //         const neutral = Math.abs(value) < 0.01;
 
-                    return (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold">
+            //         return (
+            //             <span className="inline-flex items-center gap-1 text-xs font-semibold">
 
-                            {!neutral && (
-                                positive ? (
-                                    <ArrowUpRight size={14} className="text-emerald-500" />
-                                ) : (
-                                    <ArrowDownRight size={14} className="text-red-500" />
-                                )
-                            )}
+            //                 {!neutral && (
+            //                     positive ? (
+            //                         <ArrowUpRight size={14} className="text-emerald-500" />
+            //                     ) : (
+            //                         <ArrowDownRight size={14} className="text-red-500" />
+            //                     )
+            //                 )}
 
-                            <span
-                                className={
-                                    neutral
-                                        ? "text-sky-500"
-                                        : positive
-                                            ? "text-emerald-500"
-                                            : "text-red-500"
-                                }
-                            >
-                                {value > 0 ? "+" : ""}
-                                {value.toFixed(1)}%
-                            </span>
-                        </span>
-                    );
-                },
-                exportValue: (row) => Number(row.share_delta ?? 0),
-            },
+            //                 <span
+            //                     className={
+            //                         neutral
+            //                             ? "text-sky-500"
+            //                             : positive
+            //                                 ? "text-emerald-500"
+            //                                 : "text-red-500"
+            //                     }
+            //                 >
+            //                     {value > 0 ? "+" : ""}
+            //                     {value.toFixed(1)}%
+            //                 </span>
+            //             </span>
+            //         );
+            //     },
+            //     exportValue: (row) => Number(row.share_delta ?? 0),
+            // },
         ],
         [sortedBy]
     );
@@ -248,9 +255,8 @@ function BestSellingBranches() {
     const visibleColumns = useMemo(
         () => ({
             rank: true,
-            branch_name_ar: true,
-            branch_name_en: true,
-            address: true,
+            branch_name: true,
+            address: true,  
             status: true,
             total_orders: true,
             total_sales: true,
@@ -414,7 +420,7 @@ function BestSellingBranches() {
                             footer="* Sorted by total sales"
                             height={320}
                             valueType="money"
-                            />
+                        />
 
                         <ReportHorizontalBarChartCard
                             data={{ items: top10ByAverageCheck }}
@@ -446,7 +452,7 @@ function BestSellingBranches() {
                 </>
             )}
 
-            <div className={`flex items-center justify-center ${showCenteredState ? 'min-h-[260px]' : ''}`}>
+            <div className={`flex items-center justify-center  ${showCenteredState ? 'min-h-[260px]' : ''}`}>
                 {shouldShowIntro ? (
                     <ApplyMessage message="Apply filters to load the branches best-selling report." />
                 ) : (

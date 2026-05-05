@@ -66,10 +66,6 @@ function GiftCardsRemainingBalance() {
   const allItems = serverItems ?? [];
   const displayedItems = allItems;
 
-
-
-
-
   const formatDateTime = (value) => {
     if (!value) return "-";
 
@@ -187,135 +183,6 @@ function GiftCardsRemainingBalance() {
     []
   );
 
-  // const groupedByCardGroup = useMemo(() => {
-  //   const map = new Map();
-
-  //   allItems.forEach((item) => {
-  //     const key = item?.card_group || "Unknown";
-  //     const current = map.get(key) || {
-  //       card_group: key,
-  //       total_remaining: 0,
-  //       cards_count: 0,
-  //     };
-
-  //     current.total_remaining += Number(item?.remaining ?? 0);
-  //     current.cards_count += 1;
-
-  //     map.set(key, current);
-  //   });
-
-  //   return Array.from(map.values());
-  // }, [allItems]);
-
-  // const topGroupsByRemaining = useMemo(() => {
-  //   return [...groupedByCardGroup]
-  //     .sort(
-  //       (a, b) =>
-  //         Number(b?.total_remaining ?? 0) - Number(a?.total_remaining ?? 0)
-  //     )
-  //     .slice(0, 10);
-  // }, [groupedByCardGroup]);
-
-  // const expiryDistributionData = useMemo(() => {
-  //   const expiredCount = allItems.filter((item) => Boolean(item?.is_expired)).length;
-  //   const activeCount = allItems.length - expiredCount;
-
-  //   return [
-  //     { status: "Expired", count: expiredCount },
-  //     { status: "Active", count: activeCount },
-  //   ];
-  // }, [allItems]);
-
-  // const tiles = useMemo(() => {
-  //   const currentPageCards = allItems.length;
-  //   const matchingCards = Number(data?.total_results ?? 0);
-  //   const totalRemainingValue = Number(data?.total_remaining_value ?? 0);
-
-  //   const totalIssuedCurrentPage = allItems.reduce(
-  //     (sum, item) => sum + Number(item?.coins ?? 0),
-  //     0
-  //   );
-
-  //   const totalSpentCurrentPage = allItems.reduce(
-  //     (sum, item) => sum + Number(item?.spent ?? 0),
-  //     0
-  //   );
-
-  //   const expiredCards = allItems.filter((item) => Boolean(item?.is_expired)).length;
-  //   const activeCards = currentPageCards - expiredCards;
-  //   const distinctGroups = new Set(
-  //     allItems.map((item) => item?.card_group || "Unknown")
-  //   ).size;
-
-  //   const utilizationRate =
-  //     totalIssuedCurrentPage > 0
-  //       ? (totalSpentCurrentPage / totalIssuedCurrentPage) * 100
-  //       : 0;
-
-  //   return [
-  //     {
-  //       key: "matching-cards",
-  //       icon: "🪪",
-  //       label: "Matching cards",
-  //       value: formatNumber(matchingCards),
-  //       sub: `${formatNumber(currentPageCards)} shown on this page`,
-  //     },
-  //     {
-  //       key: "total-remaining-value",
-  //       icon: "🏦",
-  //       label: "Total remaining value",
-  //       value: `${formatNumber(totalRemainingValue)} Coins`,
-  //     },
-  //     {
-  //       key: "issued-value-current-page",
-  //       icon: "💰",
-  //       label: "Issued value",
-  //       value: `${formatNumber(totalIssuedCurrentPage)} Coins`,
-  //       sub: "Based on current page",
-  //     },
-  //     {
-  //       key: "spent-current-page",
-  //       icon: "💸",
-  //       label: "Spent value",
-  //       value: `${formatNumber(totalSpentCurrentPage)} Coins`,
-  //       sub: "Based on current page",
-  //     },
-  //     {
-  //       key: "expired-cards",
-  //       icon: "⛔",
-  //       label: "Expired cards",
-  //       value: formatNumber(expiredCards),
-  //       sub:
-  //         currentPageCards > 0
-  //           ? `${((expiredCards / currentPageCards) * 100).toFixed(2)}% of current page`
-  //           : "0.00% of current page",
-  //     },
-  //     {
-  //       key: "active-cards",
-  //       icon: "✅",
-  //       label: "Active cards",
-  //       value: formatNumber(activeCards),
-  //       sub:
-  //         currentPageCards > 0
-  //           ? `${((activeCards / currentPageCards) * 100).toFixed(2)}% of current page`
-  //           : "0.00% of current page",
-  //     },
-  //     {
-  //       key: "distinct-groups",
-  //       icon: "🎟️",
-  //       label: "Card groups",
-  //       value: formatNumber(distinctGroups),
-  //       sub: "Groups on current page",
-  //     },
-  //     {
-  //       key: "utilization-rate",
-  //       icon: "📊",
-  //       label: "Utilization rate",
-  //       value: `${utilizationRate.toFixed(2)}%`,
-  //       sub: "Spent / issued on current page",
-  //     },
-  //   ];
-  // }, [allItems, data]);
 const tiles = useMemo(() => {
   const matchingCards = Number(data?.total_results ?? 0);
   const totalRemainingValue = Number(data?.total_remaining_value ?? 0);
@@ -468,7 +335,6 @@ const totalSnapshotScaledChartData = useMemo(() => {
                 errorMessage="Failed to load remaining balance report"
               >
             <Card>
-          
                 <TableCard
                   columns={columns}
                   visibleColumns={visibleColumns}
@@ -477,6 +343,7 @@ const totalSnapshotScaledChartData = useMemo(() => {
                   headerActions={
                     <TablePageSizeSelect
                       value={pageSize}
+                       totalCount={data?.total_results ?? 0}
                       onChange={(val) => {
                         setPageSize(val);
                         setCurrentPage(0);
@@ -484,7 +351,6 @@ const totalSnapshotScaledChartData = useMemo(() => {
                     />
                   }
                 />
-             
               {hasData && (
                 <PaginationAllItems
                   currentItems={allItems}

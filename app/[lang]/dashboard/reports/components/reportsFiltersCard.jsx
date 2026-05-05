@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useParams } from 'next/navigation';
-import { useRestaurants, useAreasFetch, useBranches } from "@/hooks/fetchData/callcenter/index";
+import { useRestaurants, useAreasFetch } from "@/hooks/fetchData/callcenter/index";
 import Select from "react-select";
 import { Card } from "@/components/ui/card";
 import { selectStyles } from '@/lib/utils';
@@ -10,8 +10,8 @@ import DateRangeTimePicker from './dateRangeTimePicker';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/provider/TokenContext';
 import { useSubdomin } from '@/provider/SubdomainContext';
-import Cookies from "js-cookie"
 import { useSections } from '../../sections/apisSection';
+import { getDefaultReportFilters } from './utils/reportFilters';
 function FilterRepots({
   filters,
   setFilters,
@@ -26,20 +26,17 @@ function FilterRepots({
   const { apiBaseUrl } = useSubdomin();
   const { token } = useAuth();
   const { lang } = useParams();
-
   const showDate = enabledFilters.includes("date");
   const showRestaurant = enabledFilters.includes("restaurant");
   const showArea = enabledFilters.includes("area");
   const showBranch = enabledFilters.includes("branch");
   const showLimit = enabledFilters.includes("limit");
-
- const allLimitOptions = [
+  const allLimitOptions = [
     { value: 10, label: "10" },
     { value: 25, label: "25" },
     { value: 50, label: "50" },
     { value: 100, label: "100" },
   ];
-
   const limitOptions = allLimitOptions
   const visibleFiltersCount = [
     showDate,
@@ -59,7 +56,6 @@ function FilterRepots({
     isLoading: isLoadingAreas,
     error: areasError,
   } = useAreasFetch();
-
 
   const {
     data: Branches,
@@ -103,6 +99,7 @@ function FilterRepots({
       displayedAreaOptions.find((o) => String(o.value) === String(filters.areaId)) || null
     );
   }, [displayedAreaOptions, filters.areaId]);
+
   const selectedBranch = useMemo(() => {
     return (
       (branchOptions || []).find(
@@ -110,6 +107,7 @@ function FilterRepots({
       ) || null
     );
   }, [branchOptions, filters.branchId]);
+
   const selectedLimit = useMemo(() => {
     return (
       limitOptions.find((o) => String(o.value) === String(filters.limit)) || null
@@ -160,25 +158,17 @@ function FilterRepots({
     }));
   };
 
-
   const handleReset = () => {
+    const defaultFilters = getDefaultReportFilters(maxLimit);
+
     setFilters((prev) => ({
       ...prev,
-      dateFrom: "",
-      dateTo: "",
-      restaurantId: "",
-      areaId: "",
-      branchId: "",
-      limit: String(maxLimit || 10),
+      ...defaultFilters,
     }));
-    onReset?.();
+
+    onReset?.(defaultFilters);
   };
 
-  const hasLookupError = !!restaurantsError || !!areasError || !!branchesError;
-
-  // console.log('restaurantOptions',restaurantOptions);
-  // console.log('areaOptions',areaOptions);
-  // console.log('branchOptions',branchOptions);
   return (
     <Card className="mb-4 p-2">
       <div

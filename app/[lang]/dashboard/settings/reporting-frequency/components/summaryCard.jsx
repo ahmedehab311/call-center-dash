@@ -18,10 +18,10 @@ function GroupIcon({ type }) {
 }
 
 export default function ReportGroup({ group, onToggleItem, onToggleGroup }) {
-  const selectedCount = group.items.filter((item) => item.checked).length;
-  const totalCount = group.items.length;
+  const selectedCount = group?.items?.filter((item) => item?.checked).length;
+  const totalCount = group?.items.length;
   const isSelected = selectedCount > 0;
-  const [isOpen, setIsOpen] = useState(group.id === "orders");
+  const [isOpen, setIsOpen] = useState(group?.id === "orders");
 
   return (
     <div
@@ -38,7 +38,7 @@ export default function ReportGroup({ group, onToggleItem, onToggleGroup }) {
         <span
           onClick={(e) => {
             e.stopPropagation();
-            onToggleGroup(group.id);
+            onToggleGroup(group?.id);
           }}
           className={[
             "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition",
@@ -58,13 +58,13 @@ export default function ReportGroup({ group, onToggleItem, onToggleGroup }) {
               : "bg-slate-800 text-slate-400",
           ].join(" ")}
         >
-          <GroupIcon type={group.icon} />
+          <GroupIcon type={group?.icon} />
         </span>
 
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold">{group.title}</span>
+          <span className="block text-sm font-bold">{group?.title}</span>
           <span className="mt-1 block truncate text-xs text-sky-200">
-            {group.description}
+            {group?.description}
           </span>
         </span>
 
@@ -90,7 +90,7 @@ export default function ReportGroup({ group, onToggleItem, onToggleGroup }) {
 
       {isOpen && (
         <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
-          {group.items.map((item) => (
+          {group?.items.map((item) => (
             <label
               key={item.id}
               className={[
@@ -102,23 +102,23 @@ export default function ReportGroup({ group, onToggleItem, onToggleGroup }) {
             >
               <input
                 type="checkbox"
-                checked={item.checked}
-                onChange={() => onToggleItem(group.id, item.id)}
+                checked={item?.checked}
+                onChange={() => onToggleItem(group?.id, item?.id)}
                 className="peer hidden"
               />
 
               <span
                 className={[
                   "flex h-4 w-4 shrink-0 items-center justify-center rounded border-2",
-                  item.checked
+                  item?.checked
                     ? "border-orange-500 bg-orange-500 text-black"
                     : "border-slate-700",
                 ].join(" ")}
               >
-                {item.checked && <span className="text-xs font-black">✓</span>}
+                {item?.checked && <span className="text-xs font-black">✓</span>}
               </span>
 
-              {item.title}
+              {item?.title}
             </label>
           ))}
         </div>

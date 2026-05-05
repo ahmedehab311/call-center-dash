@@ -302,13 +302,13 @@ function BestSellingItems() {
                         <ReportHorizontalBarChartCard
                             data={{ items: top10BySold }}
                             title="Quantity Sold"
-                            metric="total_sold"
+                            metric="total Sold"
                             height={320}
                         />
                         <ReportDonutCard
                             data={{ items: chartItems }}
                             title="Sales distribution (Top 5 + Others)"
-                            metric="total_sales"
+                            metric="total Sales"
                             height={320}
                             valueType="number"
                         />

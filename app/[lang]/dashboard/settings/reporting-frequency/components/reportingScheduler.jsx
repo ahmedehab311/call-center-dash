@@ -66,7 +66,7 @@ export default function ReportingScheduler() {
 
   const selectedReports = useMemo(() => {
     return reports.reduce((sum, group) => {
-      return sum + group.items.filter((item) => item.checked).length;
+      return sum + group?.items?.filter((item) => item.checked).length;
     }, 0);
   }, [reports]);
 

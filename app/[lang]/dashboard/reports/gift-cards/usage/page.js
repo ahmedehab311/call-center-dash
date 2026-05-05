@@ -331,6 +331,7 @@ function GiftCardsUsage() {
                   headerActions={
                     <TablePageSizeSelect
                       value={pageSize}
+                      totalCount={data?.total_results ?? 0}
                       onChange={(val) => {
                         setPageSize(val);
                         setCurrentPage(0);

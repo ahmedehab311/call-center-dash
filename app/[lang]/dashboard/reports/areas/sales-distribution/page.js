@@ -17,10 +17,11 @@ import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import { useAppSettings } from "@/provider/appSettingsProvider";
-
+import { useParams } from "next/navigation";
+import { getLocalizedField } from "../../components/utils/localizedField";
 export default function AreaDistributionReport() {
     const DEFAULT_FETCH_LIMIT = 10;
-
+ const { lang } = useParams();
     const {
         formatNumber,
         formatMoney,

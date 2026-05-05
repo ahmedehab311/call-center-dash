@@ -25,14 +25,14 @@ export default function FrequencySelector({ options, value, onChange }) {
                         )}
 
                         <span>
-                            <span className="block text-sm font-bold">{option.title}</span>
+                            <span className="block text-sm font-bold">{option?.title}</span>
                             <span
                                 className={[
                                     "mt-2 block text-xs",
                                     active ? "text-black/80" : "text-slate-400",
                                 ].join(" ")}
                             >
-                                {option.description}
+                                {option?.description}
                             </span>
                         </span>
                     </button>
