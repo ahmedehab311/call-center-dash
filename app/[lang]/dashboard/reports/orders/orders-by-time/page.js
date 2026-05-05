@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import StatusHandler from "@/lib/StatusHandler";
@@ -27,7 +27,7 @@ function OrdersByTime() {
   const hasApplied = appliedFilters !== null;
   const endpoint = "/order-sales/hourly";
 
-  const { data, isLoading, error, refetch } = useReportQuery({
+  const {data, isLoading, error, refetch } = useReportQuery({
     endpoint,
     filters: appliedFilters ?? {},
     enabled: hasApplied,
@@ -39,7 +39,7 @@ function OrdersByTime() {
 
   const allItems = data?.hourly_data ?? [];
 
-  const { formatNumber, formatMoney, formatPercent } = useAppSettings();
+  const {formatNumber, formatMoney, formatPercent } = useAppSettings();
 
   const formatHourLabel = (value) => {
     if (typeof value === "string" && value.trim()) return value;
@@ -112,18 +112,28 @@ function OrdersByTime() {
     setRefetchKey((k) => k + 1);
   };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
   const handleReset = () => {
-    const empty = {
-      dateFrom: "",
-      dateTo: "",
-      restaurantId: "",
-      areaId: "",
-      branchId: "",
-      limit: String(DEFAULT_FETCH_LIMIT),
-    };
-    setDraftFilters(empty);
-    setAppliedFilters(null);
-  };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
   const tiles = useMemo(() => {
     return [
@@ -194,7 +204,7 @@ function OrdersByTime() {
         applyLabel={appliedFilters === null ? "Load" : "Apply"}
         enabledFilters={["date", "restaurant", "area", "branch"]}
         maxLimit={DEFAULT_FETCH_LIMIT}
-      />
+                onRefresh={handleRefresh}/>
 
       {hasData && <ReportKpiRow tiles={tiles} />}
 

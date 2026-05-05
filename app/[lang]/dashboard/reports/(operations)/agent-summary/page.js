@@ -24,8 +24,7 @@ function AgentsSummaryReport() {
     const [draftFilters, setDraftFilters] = useState(() =>
   getDefaultReportFilters()
 );
-    const {
-      formatNumber,
+    const {formatNumber,
       formatMoney,
       formatPercent,
     } = useAppSettings();
@@ -37,7 +36,7 @@ function AgentsSummaryReport() {
     const hasApplied = appliedFilters !== null;
     const endpoint = "/agent-reports/summary";
 
-    const { data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
+    const {data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
         endpoint,
         appliedFilters,
         hasApplied,
@@ -45,7 +44,7 @@ function AgentsSummaryReport() {
         pageSize,
         itemsKey: "agents",
     });
-    const { data: chartData } = useReportQuery({
+    const {data: chartData } = useReportQuery({
         endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -156,19 +155,28 @@ function AgentsSummaryReport() {
         setCurrentPage(0);
     };
 
-    const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
 
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-        setCurrentPage(0);
-    };
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
+    const handleReset = () => {
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
     const sortedByCreated = useMemo(() => {
         return [...allItems].sort(
@@ -286,7 +294,8 @@ function AgentsSummaryReport() {
                 resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
-            />
+            
+                onRefresh={handleRefresh}/>
 
             {hasData && (
                 <>

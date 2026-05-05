@@ -22,8 +22,7 @@ import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 function GiftCardsSummary() {
   const DEFAULT_FETCH_LIMIT = 10;
 
-  const {
-    formatNumber,
+  const {formatNumber,
     formatMoney,
     formatPercent,
   } = useAppSettings();
@@ -42,8 +41,7 @@ function GiftCardsSummary() {
 
   const appliedPageSize = Number(appliedFilters?.limit) || DEFAULT_FETCH_LIMIT;
 
-  const {
-    data,
+  const {data,
     items: serverItems,
     pageCount,
     totalCount,
@@ -278,19 +276,28 @@ function GiftCardsSummary() {
     setRefetchKey((k) => k + 1);
     setCurrentPage(0);
   };
+
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
   const handleReset = () => {
-    const empty = {
-      dateFrom: "",
-      dateTo: "",
-      restaurantId: "",
-      areaId: "",
-      branchId: "",
-      limit: String(DEFAULT_FETCH_LIMIT),
-    };
-    setDraftFilters(empty);
-    setAppliedFilters(null);
-    setCurrentPage(0);
-  };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
   const valueOverviewChartData = useMemo(() => {
     return [
@@ -350,7 +357,8 @@ function GiftCardsSummary() {
         applyLabel={appliedFilters === null ? "Load" : "Apply"}
         enabledFilters={["date", "restaurant", "area", "branch"]}
         maxLimit={DEFAULT_FETCH_LIMIT}
-      />
+      
+                onRefresh={handleRefresh}/>
 
       {hasData && (
         <>

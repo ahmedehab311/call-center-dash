@@ -29,12 +29,12 @@ function BestSellingBranches() {
     const {
         formatNumber,
         formatMoney,
-        formatPercent,
+        formatPercent, businessDayStartTime
     } = useAppSettings();
-
-const [draftFilters, setDraftFilters] = useState(() =>
-  getDefaultReportFilters()
-);
+  
+    const [draftFilters, setDraftFilters] = useState(() =>
+        getDefaultReportFilters(10, businessDayStartTime)
+    );
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);
@@ -256,7 +256,7 @@ const [draftFilters, setDraftFilters] = useState(() =>
         () => ({
             rank: true,
             branch_name: true,
-            address: true,  
+            address: true,
             status: true,
             total_orders: true,
             total_sales: true,
@@ -290,16 +290,26 @@ const [draftFilters, setDraftFilters] = useState(() =>
         setCurrentPage(0);
     };
 
+    const handleRefresh = (filtersToRefresh = draftFilters) => {
+        const next = normalizeFilters(filtersToRefresh);
+
+        setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
+        setCurrentPage(0);
+    };
+
+    useEffect(() => {
+        if (appliedFilters === null) {
+            handleApply(getDefaultReportFilters());
+        }
+    }, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
+        const defaultFilters = getDefaultReportFilters();
+
+        setDraftFilters(defaultFilters);
+        setAppliedFilters(defaultFilters);
+        setRefetchKey((k) => k + 1);
         setCurrentPage(0);
     };
 
@@ -404,7 +414,8 @@ const [draftFilters, setDraftFilters] = useState(() =>
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
                 maxLimit={DEFAULT_FETCH_LIMIT}
-            />
+
+                onRefresh={handleRefresh} />
 
             {hasData && (
                 <>

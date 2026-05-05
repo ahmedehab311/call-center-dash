@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
@@ -18,13 +18,15 @@ import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { useParams } from "next/navigation";
+import { getLocalizedField } from "../../components/utils/localizedField";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 export default function BestSellingAreasReport() {
     const DEFAULT_FETCH_LIMIT = 10;
+    const {lang } = useParams();
 
-    const {
-        formatNumber,
+    const {formatNumber,
         formatMoney,
         formatPercent,
     } = useAppSettings();
@@ -40,8 +42,7 @@ export default function BestSellingAreasReport() {
     const hasApplied = appliedFilters !== null;
     const endpoint = "/area-reports/best-selling";
 
-    const {
-        data,
+    const {data,
         items: allItems,
         pageCount,
         currentPage,
@@ -60,7 +61,7 @@ export default function BestSellingAreasReport() {
     });
 
     const totalCount = Number(data?.total_areas ?? (allItems || []).length);
-    const { data: chartData, isFetching: isChartFetching } = useReportQuery({
+    const {data: chartData, isFetching: isChartFetching } = useReportQuery({
         endpoint: endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -85,7 +86,7 @@ export default function BestSellingAreasReport() {
     };
 
     const getAreaName = (row) => {
-        return row?.area_name_en || row?.area_name_ar || `Area #${row?.area_id ?? "-"}`;
+        return getLocalizedField(row, "area_name", lang, `Area #${row?.area_id ?? "-"}`);
     };
 
     const sortedBy = useSortedColumn(data);
@@ -106,16 +107,10 @@ export default function BestSellingAreasReport() {
                 exportValue: (row) => row.rank ?? "",
             },
             {
-                key: "area_name_ar",
-                label: colLabel("Area (AR)", "area_name_ar", sortedBy),
-                render: (row) => row.area_name_ar || "-",
-                exportValue: (row) => row.area_name_ar || "",
-            },
-            {
-                key: "area_name_en",
-                label: colLabel("Area (EN)", "area_name_en", sortedBy),
-                render: (row) => row.area_name_en || "-",
-                exportValue: (row) => row.area_name_en || "",
+                key: "area_name",
+                label: colLabel(lang === "ar" ? "المنطقة" : "Area", "area_name", sortedBy),
+                render: (row) => getLocalizedField(row, "area_name", lang, "-"),
+                exportValue: (row) => getLocalizedField(row, "area_name", lang, "-"),
             },
             {
                 key: "total_orders",
@@ -164,14 +159,13 @@ export default function BestSellingAreasReport() {
                 },
             },
         ],
-        [data, sortedBy]
+        [data, sortedBy, lang]
     );
 
     const visibleColumns = useMemo(
         () => ({
             rank: true,
-            area_name_ar: true,
-            area_name_en: true,
+            area_name: true,
             total_orders: true,
             total_sales: true,
             pct_of_total: true,
@@ -265,18 +259,28 @@ export default function BestSellingAreasReport() {
         setCurrentPage(0);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-        setCurrentPage(0);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
     const sortedBySales = useMemo(() => {
         return [...chartData?.areas ?? []].sort(
@@ -336,7 +340,8 @@ export default function BestSellingAreasReport() {
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
                 maxLimit={DEFAULT_FETCH_LIMIT}
-            />
+            
+                onRefresh={handleRefresh}/>
 
             {hasData && (
                 <>

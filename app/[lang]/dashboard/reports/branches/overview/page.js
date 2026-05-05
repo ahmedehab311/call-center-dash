@@ -17,8 +17,7 @@ import BranchOverviewInsightsCard from "../../components/branchOverviewInsightsC
 import { useAppSettings } from "@/provider/appSettingsProvider";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 function BranchOverviewReport() {
-    const {
-        formatNumber,
+    const {formatNumber,
         formatMoney,
         formatPercent,
     } = useAppSettings();
@@ -32,7 +31,7 @@ function BranchOverviewReport() {
     const hasApplied = appliedFilters !== null;
     const endpoint = "/branch-reports/overview";
 
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {data, isLoading, error, refetch } = useReportQuery({
         endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -252,18 +251,28 @@ function BranchOverviewReport() {
         setRefetchKey((k) => k + 1);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-            limit: "",
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
     const showIntro = !hasApplied;
     const hasData =
@@ -284,7 +293,7 @@ function BranchOverviewReport() {
                 applyDisabled={!isDirty}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
-            />
+                onRefresh={handleRefresh}/>
 
             {hasData && <ReportKpiRow tiles={tiles} />}
 

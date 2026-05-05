@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import StatusHandler from "@/lib/StatusHandler";
 import FilterRepots from "../../components/reportsFiltersCard";
 import { areFiltersEqual, normalizeFilters } from "../../components/utils/filterUtils";
@@ -14,8 +14,7 @@ import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function GiftCardsOverview() {
   const DEFAULT_FETCH_LIMIT = 10;
-  const {
-    formatNumber,
+  const {formatNumber,
     formatMoney,formatPercent
   } = useAppSettings();
   const [draftFilters, setDraftFilters] = useState(() =>
@@ -28,7 +27,7 @@ function GiftCardsOverview() {
   const hasApplied = appliedFilters !== null;
   const endpoint = "/gift-cards/overview";
 
-  const { data, isLoading, error, refetch } = useReportQuery({
+  const {data, isLoading, error, refetch } = useReportQuery({
     endpoint,
     filters: appliedFilters ?? {},
     enabled: hasApplied,
@@ -264,18 +263,28 @@ function GiftCardsOverview() {
     setRefetchKey((k) => k + 1);
   };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
   const handleReset = () => {
-    const empty = {
-      dateFrom: "",
-      dateTo: "",
-      restaurantId: "",
-      areaId: "",
-      branchId: "",
-      limit: String(DEFAULT_FETCH_LIMIT),
-    };
-    setDraftFilters(empty);
-    setAppliedFilters(null);
-  };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
   const hasData =
     hasApplied &&
@@ -300,7 +309,7 @@ function GiftCardsOverview() {
         onReset={handleReset}
         applyDisabled={!isDirty}
         enabledFilters={["date", "restaurant", "area", "branch"]}
-      />
+                onRefresh={handleRefresh}/>
 
       {hasData && <ReportKpiRow tiles={topTiles} />}
 

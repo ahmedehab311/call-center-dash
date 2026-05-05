@@ -23,8 +23,7 @@ import { useAppSettings } from "@/provider/appSettingsProvider";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function TopCustomersReport() {
-    const {
-        formatNumber,
+    const {formatNumber,
         formatMoney,
         formatPercent,
     } = useAppSettings();
@@ -40,8 +39,7 @@ function TopCustomersReport() {
 
     const endpoint = "/customer-reports/top-customers";
 
-    const {
-        data,
+    const {data,
         items: allItems,
         pageCount,
         totalCount,
@@ -61,7 +59,7 @@ function TopCustomersReport() {
     });
 
     const sortedBy = useSortedColumn(data);
-    const { data: chartData } = useReportQuery({
+    const {data: chartData } = useReportQuery({
         endpoint: "/customer-reports/top-customers",
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -261,18 +259,28 @@ function TopCustomersReport() {
         setCurrentPage(0);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-        setCurrentPage(0);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
     const hasData = hasApplied && !isLoading && !error && (customers.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
@@ -292,7 +300,8 @@ function TopCustomersReport() {
                 applyDisabled={!isDirty}
                 resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
-            />
+            
+                onRefresh={handleRefresh}/>
 
             {hasData && (
                 <>

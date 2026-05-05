@@ -16,8 +16,8 @@ export default function OverViewOrders() {
     const DEFAULT_FETCH_LIMIT = 10;
 
     const [draftFilters, setDraftFilters] = useState(() =>
-  getDefaultReportFilters()
-);
+        getDefaultReportFilters()
+    );
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);
@@ -43,21 +43,15 @@ export default function OverViewOrders() {
     const {
         formatNumber,
         formatMoney,
-        formatPercent,
+        formatPercent,settings
     } = useAppSettings();
-
+    console.log("settings", settings)
     const formatHour = (hour) => {
         const h = Number(hour ?? 0);
         return `${String(h).padStart(2, "0")}:00`;
     };
 
-    const ORDER_TYPE_LABELS = {
-        "1": "Delivery",
-        "2": "Pickup",
-        "3": "Dine In",
-        "4": "Takeaway",
-        "5": "Drive Thru",
-    };
+    const ORDER_TYPE_LABELS = { "1": "Delivery", "2": "Pickup" };
 
     const getTypeLabel = (row) => {
         const rawTypeName = String(row?.type_name ?? "").trim();
@@ -97,7 +91,6 @@ export default function OverViewOrders() {
     const pickupType = useMemo(() => {
         return orderTypes.find((item) => String(item?.delivery_type ?? "") === "2") ?? null;
     }, [orderTypes]);
-
 
     const tiles = useMemo(() => {
         return [
@@ -146,22 +139,23 @@ export default function OverViewOrders() {
                     ? `${formatNumber(topOrderType.orders_count ?? 0)} orders`
                     : undefined,
             },
-            {
-                key: "delivery-share",
-                icon: "📦",
-                label: "Delivery share",
-                value: deliveryType ? formatPercent(deliveryType.percentage_of_total) : "0.00%",
-                sub: deliveryType ? formatMoney(deliveryType.total_sales) : undefined,
-            },
-            {
-                key: "pickup-share",
-                icon: "🛍️",
-                label: "Pickup share",
-                value: pickupType ? formatPercent(pickupType.percentage_of_total) : "0.00%",
-                sub: pickupType ? formatMoney(pickupType.total_sales) : undefined,
-            },
+            // {
+            //     key: "delivery-share",
+            //     icon: "📦",
+            //     label: "Delivery share",
+            //     value: deliveryType ? formatPercent(deliveryType.percentage_of_total) : "0.00%",
+            //     sub: deliveryType ? formatMoney(deliveryType.total_sales) : undefined,
+            // },
+            // {
+            //     key: "pickup-share",
+            //     icon: "🛍️",
+            //     label: "Pickup share",
+            //     value: pickupType ? formatPercent(pickupType.percentage_of_total) : "0.00%",
+            //     sub: pickupType ? formatMoney(pickupType.total_sales) : undefined,
+            // },
         ];
     }, [summary, peakHourItem, lowestHourItem, topOrderType, deliveryType, pickupType, formatNumber, formatMoney, formatPercent]);
+
     const exportConfig = useMemo(() => {
         return {
             fileName: "orders-overview",
@@ -257,17 +251,25 @@ export default function OverViewOrders() {
         setRefetchKey((k) => k + 1);
     };
 
+    const handleRefresh = (filtersToRefresh = draftFilters) => {
+        const next = normalizeFilters(filtersToRefresh);
+
+        setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
+    };
+
+    useEffect(() => {
+        if (appliedFilters === null) {
+            handleApply(getDefaultReportFilters());
+        }
+    }, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
+        const defaultFilters = getDefaultReportFilters();
+
+        setDraftFilters(defaultFilters);
+        setAppliedFilters(defaultFilters);
+        setRefetchKey((k) => k + 1);
     };
 
     const hasData =
@@ -289,7 +291,7 @@ export default function OverViewOrders() {
                 onReset={handleReset}
                 applyDisabled={!isDirty}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
-            />
+                onRefresh={handleRefresh} />
             <div className={`flex items-center justify-center ${hasData ? '' : 'min-h-[260px]'}`}>
                 {!hasApplied ? (
                     <ApplyMessage message="Apply filters to load the orders overview report." />
@@ -305,8 +307,24 @@ export default function OverViewOrders() {
                         >
                             {hasData && (
                                 <>
-                                    <ReportKpiRow tiles={tiles} />
-                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3 items-start">
+                                        <div className="w-full">
+                                            <ReportKpiRow tiles={tiles} fillHeight className="lg:h-[320px] mb-0" />
+                                        </div>
+
+                                        <div className="w-full">
+                                            <ReportOrderTypeSplitCard
+                                                title="Order types overview"
+                                                items={orderTypes}
+                                                getLabel={getTypeLabel}
+                                                money={formatMoney}
+                                                pct={formatPercent}
+                                                height={320}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="w-full">
                                         <OrdersByHourFullChartCard
                                             data={{
                                                 items: hourlyItems.map((item) => ({
@@ -318,14 +336,6 @@ export default function OverViewOrders() {
                                             }}
                                             title="Orders by hour"
                                             height={360}
-                                        />
-                                        <ReportOrderTypeSplitCard
-                                            title="Order types overview"
-                                            items={orderTypes}
-                                            getLabel={getTypeLabel}
-                                            money={formatMoney}
-                                            pct={formatPercent}
-                                            height={320}
                                         />
                                     </div>
                                 </>

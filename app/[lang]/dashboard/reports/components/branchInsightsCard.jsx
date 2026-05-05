@@ -4,11 +4,22 @@ import { formatNumber } from "./reportStatsCard";
 export default function BranchInsightsCard({
     topSalesBranch,
     topOrdersBranch,
-    topCustomersBranch, totalCustomersAll,totalOrdersAll,
+    topCustomersBranch,
+    totalCustomersAll,
+    totalOrdersAll,
+    totalBranches,
+    worstSalesBranch,
     money,
     getBranchName,
 }) {
     const insights = [
+        {
+            key: "total-branches",
+            title: "Total branches",
+            icon: "🏢",
+            name: "-",
+            value: totalBranches ? formatNumber(totalBranches) : "-",
+        },
         {
             key: "top-sales",
             title: "Top sales branch",
@@ -19,18 +30,6 @@ export default function BranchInsightsCard({
             //     ? `${Number(topSalesBranch?.sales_percentage ?? 0).toFixed(2)}% of total sales`
             //     : undefined,
         },
-        // {
-        //     key: "top-orders",
-        //     title: "Top orders branch",
-        //     icon: "🧾",
-        //     name: topOrdersBranch ? getBranchName(topOrdersBranch) : "-",
-        //     value: topOrdersBranch
-        //         ? formatNumber(topOrdersBranch.total_orders)
-        //         : "-",
-        //     sub: topOrdersBranch
-        //         ? `${Number(topOrdersBranch?.order_percentage ?? 0).toFixed(2)}% of total orders`
-        //         : undefined,
-        // },
         {
             key: "total-orders",
             title: "Total orders",
@@ -62,6 +61,13 @@ export default function BranchInsightsCard({
             // sub: topCustomersBranch
             //     ? `Top branch has ${formatNumber(topCustomersBranch.unique_customers)} customers` 
             //     : undefined,
+        },
+        {
+            key: "worst-performer",
+            title: "Worst performer",
+            icon: "📉",
+            name: worstSalesBranch ? getBranchName(worstSalesBranch) : "-",
+            value: worstSalesBranch ? money(worstSalesBranch?.total_sales ?? 0) : "-",
         },
     ];
     return (

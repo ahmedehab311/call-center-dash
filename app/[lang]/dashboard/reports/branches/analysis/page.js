@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import FilterRepots from "../../components/reportsFiltersCard";
-import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
 import TableCard from "@/app/[lang]/components/BaseTable/table";
 import PaginationAllItems from "@/app/[lang]/components/Pagination";
@@ -9,7 +8,6 @@ import StatusHandler from "@/lib/StatusHandler";
 import { useServerPagination } from "../../hooks/useServerPagination";
 import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { normalizeFilters, areFiltersEqual } from "../../components/utils/filterUtils";
-import { formatNumber } from "../../components/reportStatsCard";
 import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import BranchInsightsCard from "../../components/branchInsightsCard";
@@ -18,9 +16,12 @@ import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { useParams } from "next/navigation";
+import { getLocalizedField } from "../../components/utils/localizedField";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function BranchAnalysisReport() {
+    const { lang } = useParams();
     const {
         formatNumber,
         formatMoney,
@@ -74,7 +75,7 @@ function BranchAnalysisReport() {
     });
     const chartItems = chartData?.branches ?? [];
     const getBranchName = (row) =>
-        row?.branch_name_en || row?.branch_name_ar || `Branch #${row?.branch_id ?? "-"}`;
+        getLocalizedField(row, "branch_name", lang, `Branch #${row?.branch_id ?? "-"}`);
 
     const money = (n) => formatMoney(n);
 
@@ -145,16 +146,10 @@ function BranchAnalysisReport() {
                 exportValue: (row) => Number(row?.rank ?? 0),
             },
             {
-                key: "branch_name_en",
-                label: colLabel("Branch (EN)", "branch_name_en", sortedBy),
-                render: (row) => row?.branch_name_en || "-",
-                exportValue: (row) => row?.branch_name_en || "",
-            },
-            {
-                key: "branch_name_ar",
-                label: colLabel("Branch (AR)", "branch_name_ar", sortedBy),
-                render: (row) => row?.branch_name_ar || "-",
-                exportValue: (row) => row?.branch_name_ar || "",
+                key: "branch_name",
+                label: colLabel(lang === "ar" ? "الفرع" : "Branch", "branch_name", sortedBy),
+                render: (row) => getLocalizedField(row, "branch_name", lang, `Branch #${row?.branch_id ?? "-"}`),
+                exportValue: (row) => getLocalizedField(row, "branch_name", lang, `Branch #${row?.branch_id ?? "-"}`),
             },
             {
                 key: "unique_customers",
@@ -201,13 +196,12 @@ function BranchAnalysisReport() {
                 exportValue: (row) => Number(row?.sales_percentage ?? 0),
             },
         ];
-    }, [sortedBy]);
+    }, [sortedBy, lang]);
 
     const visibleColumns = useMemo(
         () => ({
             rank: true,
-            branch_name_en: true,
-            branch_name_ar: true,
+            branch_name: true,
             unique_customers: true,
             customer_percentage: true,
             total_orders: true,
@@ -227,71 +221,6 @@ function BranchAnalysisReport() {
         });
     }, [columns, visibleColumns, sortedBySales, data]);
 
-    const tiles = useMemo(() => {
-        return [
-            {
-                key: "total-branches",
-                icon: "🏢",
-                label: "Total branches",
-                value: formatNumber(totalCount),
-            },
-            {
-                key: "total-customers",
-                icon: "👥",
-                label: "Total customers",
-                value: formatNumber(totalCustomersAll),
-            },
-            {
-                key: "total-orders",
-                icon: "🧾",
-                label: "Total orders",
-                value: formatNumber(totalOrdersAll),
-            },
-            {
-                key: "total-sales",
-                icon: "💰",
-                label: "Total sales",
-                value: money(totalSalesAll),
-            },
-            // {
-            //     key: "best-performer",
-            //     icon: "🏆",
-            //     label: "Best performer",
-            //     value: bestSalesBranch ? getBranchName(bestSalesBranch) : "-",
-            //     sub: bestSalesBranch
-            //         ? `Sales: ${money(bestSalesBranch?.total_sales ?? 0)}`
-            //         : undefined,
-            // },
-            {
-                key: "worst-performer",
-                icon: "📉",
-                label: "Worst performer",
-                value: worstSalesBranch ? getBranchName(worstSalesBranch) : "-",
-                // sub: worstSalesBranch
-                //     ? `Sales: ${money(worstSalesBranch?.total_sales ?? 0)}`
-                //     : undefined,
-            },
-            // {
-            //     key: "avg-orders-per-branch",
-            //     icon: "📊",
-            //     label: "Avg. orders / branch",
-            //     value: formatNumber(avgOrdersPerBranch),
-            // },
-            // {
-            //     key: "avg-sales-per-branch",
-            //     icon: "💎",
-            //     label: "Avg. sales / branch",
-            //     value: money(avgSalesPerBranch),
-            // },
-        ];
-    }, [
-        totalCount,
-        totalCustomersAll,
-        totalOrdersAll,
-        totalSalesAll,
-        worstSalesBranch,
-    ]);
-    console.log("totalCustomersAll", totalCustomersAll)
     const isDirty = useMemo(() => {
         if (appliedFilters === null) return true;
         if (hasApplied && allItems.length === 0 && !error) return true;
@@ -305,18 +234,28 @@ function BranchAnalysisReport() {
         setCurrentPage(0);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-        setCurrentPage(0);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
     const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
@@ -338,16 +277,17 @@ function BranchAnalysisReport() {
                 resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
-            />
+            
+                onRefresh={handleRefresh}/>
 
             {hasData && (
                 <>
-                    <ReportKpiRow tiles={tiles} />
-
                     <BranchInsightsCard
                         topSalesBranch={bestSalesBranch}
                         topOrdersBranch={topOrdersBranch}
                         topCustomersBranch={topCustomersBranch}
+                        totalBranches={totalCount}
+                        worstSalesBranch={worstSalesBranch}
                         totalOrdersAll={totalOrdersAll}
                         totalCustomersAll={totalCustomersAll}
                         money={money}

@@ -20,8 +20,7 @@ import { useAppSettings } from "@/provider/appSettingsProvider";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function SourceSummaryReport() {
-  const {
-    formatNumber,
+  const {formatNumber,
     formatMoney,
     formatPercent,
   } = useAppSettings();
@@ -37,7 +36,7 @@ function SourceSummaryReport() {
   const hasApplied = appliedFilters !== null;
   const endpoint = "/source-summary/summary";
 
-  const { data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
+  const {data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
     endpoint,
     appliedFilters,
     hasApplied,
@@ -45,7 +44,7 @@ function SourceSummaryReport() {
     pageSize,
     itemsKey: "sources",
   });
-  const { data: chartTotalOrdersData } = useReportQuery({
+  const {data: chartTotalOrdersData } = useReportQuery({
     endpoint: "/source-summary/by-total-orders",
     filters: appliedFilters ?? {},
     enabled: hasApplied,
@@ -57,7 +56,7 @@ function SourceSummaryReport() {
   });
   const chartTotalOrdersItems = chartTotalOrdersData?.sources ?? [];
 
-  const { data: chartUniqueCustomersData } = useReportQuery({
+  const {data: chartUniqueCustomersData } = useReportQuery({
     endpoint: "/source-summary/by-unique-customers",
     filters: appliedFilters ?? {},
     enabled: hasApplied,
@@ -67,7 +66,7 @@ function SourceSummaryReport() {
     },
     refetchKey,
   });
-  const { data: chartsData } = useReportQuery({
+  const {data: chartsData } = useReportQuery({
     endpoint,
     filters: appliedFilters ?? {},
     enabled: hasApplied,
@@ -262,18 +261,28 @@ function SourceSummaryReport() {
     setCurrentPage(0);
   };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
   const handleReset = () => {
-    const empty = {
-      dateFrom: "",
-      dateTo: "",
-      restaurantId: "",
-      areaId: "",
-      branchId: "",
-    };
-    setDraftFilters(empty);
-    setAppliedFilters(null);
-    setCurrentPage(0);
-  };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
   const salesBySource = useMemo(() => {
     return [...chartsDataWithoutPageSize]
@@ -319,7 +328,8 @@ function SourceSummaryReport() {
         resetDisabled={!hasApplied}
         applyLabel={appliedFilters === null ? "Load" : "Apply"}
         enabledFilters={["date", "restaurant", "area", "branch"]}
-      />
+      
+                onRefresh={handleRefresh}/>
 
       {hasData && (
         <>

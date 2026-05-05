@@ -21,13 +21,12 @@ import { useAppSettings } from "@/provider/appSettingsProvider";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function NewCustomersReport() {
-    const {
-        formatNumber,
+    const {formatNumber,
         formatMoney,
     } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState(() =>
-  getDefaultReportFilters()
-);
+        getDefaultReportFilters()
+    );
     const [pageSize, setPageSize] = useState(10);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
@@ -37,8 +36,7 @@ function NewCustomersReport() {
 
     const endpoint = "/customer-reports/new-customers";
 
-    const {
-        data,
+    const {data,
         items: allItems,
         pageCount,
         totalCount,
@@ -58,7 +56,7 @@ function NewCustomersReport() {
     });
 
     const customers = allItems ?? [];
-    const { data: purchaseData } = useReportQuery({
+    const {data: purchaseData } = useReportQuery({
         endpoint: "/customer-reports/new-customers/by-purchase",
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -188,16 +186,26 @@ function NewCustomersReport() {
         setCurrentPage(0);
     };
 
+    const handleRefresh = (filtersToRefresh = draftFilters) => {
+        const next = normalizeFilters(filtersToRefresh);
+
+        setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
+        setCurrentPage(0);
+    };
+
+    useEffect(() => {
+        if (appliedFilters === null) {
+            handleApply(getDefaultReportFilters());
+        }
+    }, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
+        const defaultFilters = getDefaultReportFilters();
+
+        setDraftFilters(defaultFilters);
+        setAppliedFilters(defaultFilters);
+        setRefetchKey((k) => k + 1);
         setCurrentPage(0);
     };
     const exportConfig = useMemo(() => {
@@ -224,7 +232,8 @@ function NewCustomersReport() {
                 onReset={handleReset}
                 applyDisabled={!isDirty}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
-            />
+
+                onRefresh={handleRefresh} />
 
             {hasData && (
                 <>
@@ -249,6 +258,7 @@ function NewCustomersReport() {
                             data={{ items: top5Customers }}
                             title="First purchase distribution"
                             metric="first_purchase_value"
+                            footer="* Top 5 customers by first purchase"
                             getLabel={getCustomerName}
                             height={320}
                             valueType="money"

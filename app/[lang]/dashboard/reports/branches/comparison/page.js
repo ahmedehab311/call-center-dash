@@ -21,8 +21,7 @@ import { useAppSettings } from "@/provider/appSettingsProvider";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function BranchComparisonReport() {
-    const {
-        formatNumber,
+    const {formatNumber,
         formatMoney,
         formatPercent,
     } = useAppSettings();
@@ -37,8 +36,7 @@ function BranchComparisonReport() {
     const hasApplied = appliedFilters !== null;
     const endpoint = "/branch-reports/comparison";
 
-    const {
-        data,
+    const {data,
         items: allItems,
         pageCount,
         currentPage,
@@ -58,14 +56,14 @@ function BranchComparisonReport() {
 
     const totalCount = Number(data?.total_branches ?? allItems.length);
     const sortedBy = useSortedColumn(data);
-    const { data: summaryData } = useReportQuery({
+    const {data: summaryData } = useReportQuery({
         endpoint: "/branch-analysis/analysis/by-orders",
         filters: appliedFilters ?? {},
         enabled: hasApplied,
         extraParams: { page: 1, page_size: 5 },
         refetchKey,
     });
-    const { data: chartsData } = useReportQuery({
+    const {data: chartsData } = useReportQuery({
         endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -254,18 +252,28 @@ function BranchComparisonReport() {
         setCurrentPage(0);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-        setCurrentPage(0);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
     const hasData = hasApplied && !isLoading && !error && (allItems.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
@@ -286,7 +294,8 @@ function BranchComparisonReport() {
                 resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
-            />
+            
+                onRefresh={handleRefresh}/>
 
             {hasData && (
                 <>

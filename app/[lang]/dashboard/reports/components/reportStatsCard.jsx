@@ -77,23 +77,21 @@ function KpiTile({ icon, label, value, sub, className = "" }) {
   );
 }
 
-export default function ReportKpiRow({ tiles = [] }) {
+export default function ReportKpiRow({ tiles = [], className = "", fillHeight = false }) {
   const safeTiles = useMemo(() => tiles.filter(Boolean), [tiles]);
 
   return (
-    <div className="mb-3 space-y-3">
-      <div className="flex flex-wrap gap-3">
-        {safeTiles.map((tile, i) => (
-          <KpiTile
-            key={tile.key || i}
-            className={tile.className || "flex-1 min-w-[240px]"}
-            icon={tile.icon}
-            label={tile.label}
-            value={tile.value}
-            sub={tile.sub}
-          />
-        ))}
-      </div>
+    <div className={`grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mb-3 ${fillHeight ? "h-full auto-rows-fr" : ""} ${className}`}>
+      {safeTiles.map((tile, i) => (
+        <KpiTile
+          key={tile.key || i}
+          className={`${fillHeight ? "h-full" : ""} ${tile.className || ""}`}
+          icon={tile.icon}
+          label={tile.label}
+          value={tile.value}
+          sub={tile.sub}
+        />
+      ))}
     </div>
   );
 }

@@ -17,12 +17,14 @@ import { Card } from "@/components/ui/card";
 import { useServerPagination } from "../../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { useParams } from "next/navigation";
+import { getLocalizedField } from "../../components/utils/localizedField";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 function BestSellingItems() {
     const DEFAULT_FETCH_LIMIT = 10;
+    const {lang } = useParams();
 
-    const {
-        formatNumber,
+    const {formatNumber,
         formatMoney,
         formatPercent,
     } = useAppSettings();
@@ -37,7 +39,7 @@ function BestSellingItems() {
     const [pageSize, setPageSize] = useState(10);
     const hasApplied = appliedFilters !== null;
     const endpoint = "/item-sales/ranking"
-    const { data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
+    const {data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
         endpoint: endpoint,
         appliedFilters,
         hasApplied,
@@ -47,7 +49,7 @@ function BestSellingItems() {
     });
     const allItems = items;
     const sortedBy = useSortedColumn(data);
-    const { data: chartData } = useReportQuery({
+    const {data: chartData } = useReportQuery({
         endpoint: "/item-sales/by-sales-value",
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -57,7 +59,7 @@ function BestSellingItems() {
         },
         refetchKey,
     });
-    const { data: chartDataSales } = useReportQuery({
+    const {data: chartDataSales } = useReportQuery({
         endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -88,14 +90,10 @@ function BestSellingItems() {
                 exportValue: (row) => row.rank ?? "",
             },
             {
-                key: "item_name_ar",
-                label: colLabel("Item (AR)", "item_name_ar", sortedBy),
-                render: (row) => row.item_name_ar || "-",
-            },
-            {
-                key: "item_name_en",
-                label: colLabel("Item (EN)", "item_name_en", sortedBy),
-                render: (row) => row.item_name_en || "-",
+                key: "item_name",
+                label: colLabel(lang === "ar" ? "الصنف" : "Item", "item_name", sortedBy),
+                render: (row) => getLocalizedField(row, "item_name", lang, "-"),
+                exportValue: (row) => getLocalizedField(row, "item_name", lang, "-"),
             },
             {
                 key: "unit_price",
@@ -104,8 +102,8 @@ function BestSellingItems() {
                 render: (row) => formatMoney(row.unit_price),
             },
             {
-                key: "qty_sold",
-                label: colLabel("Qty Sold", "qty_sold", sortedBy),
+                key: "total_sold",
+                label: colLabel("Qty Sold", "total_sold", sortedBy),
                 center: true,
                 render: (row) => formatNumber(row.total_sold),
             },
@@ -127,15 +125,14 @@ function BestSellingItems() {
                 },
             },
         ],
-        [data, sortedBy]
+        [data, sortedBy, lang]
     );
     const visibleColumns = useMemo(
         () => ({
             item_rank: true,
-            item_name_ar: true,
-            item_name_en: true,
+            item_name: true,
             unit_price: true,
-            qty_sold: true,
+            total_sold: true,
             total_sales: true,
             pct_of_total: true,
         }),
@@ -170,7 +167,7 @@ function BestSellingItems() {
                 : 0;
 
         const getItemName = (item) =>
-            item?.item_name_en || item?.item_name_ar || "-";
+            getLocalizedField(item, "item_name", lang, "-");
 
         return [
             {
@@ -226,7 +223,7 @@ function BestSellingItems() {
             //     sub: getItemName(topRevenueItem),
             // },
         ];
-    }, [allItems, data, totalCount, formatNumber, formatMoney]);
+    }, [allItems, data, totalCount, formatNumber, formatMoney, lang]);
 
     const exportConfig = useMemo(() => {
         return buildExportFromColumns({
@@ -250,19 +247,28 @@ function BestSellingItems() {
         setCurrentPage(0);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-        setCurrentPage(0);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
     const top10BySold = useMemo(() => {
         return [...chartItemsForSales]
             .sort((a, b) => Number(b?.total_sold ?? 0) - Number(a?.total_sold ?? 0))
@@ -290,7 +296,8 @@ function BestSellingItems() {
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
                 maxLimit={DEFAULT_FETCH_LIMIT}
-            />
+            
+                onRefresh={handleRefresh}/>
 
             {hasData && (
                 <>
@@ -299,15 +306,17 @@ function BestSellingItems() {
                         <ReportHorizontalBarChartCard
                             data={{ items: top10BySold }}
                             title="Quantity Sold"
-                            metric="total Sold"
+                            metric="total_sold"
                             height={320}
+                            footer="* Top 10 items by quantity sold"
                         />
                         <ReportDonutCard
                             data={{ items: chartItems }}
                             title="Sales distribution (Top 5 + Others)"
-                            metric="total Sales"
+                            metric="total_sales"
                             height={320}
                             valueType="number"
+                            footer="* Top 5 items by sales value"
                         />
                     </div>
                 </>

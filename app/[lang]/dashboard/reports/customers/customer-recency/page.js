@@ -21,8 +21,7 @@ import { useAppSettings } from "@/provider/appSettingsProvider";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function CustomerRecencyReport() {
-    const {
-        formatNumber,
+    const {formatNumber,
         formatMoney,
     } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState(() =>
@@ -37,8 +36,7 @@ function CustomerRecencyReport() {
 
     const endpoint = "/customer-reports/recency";
 
-    const {
-        data,
+    const {data,
         items: allItems,
         pageCount,
         totalCount,
@@ -58,7 +56,7 @@ function CustomerRecencyReport() {
     });
 
     const customers = allItems ?? [];
-    const { data: purchaseData } = useReportQuery({
+    const {data: purchaseData } = useReportQuery({
         endpoint: endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -248,18 +246,28 @@ function CustomerRecencyReport() {
         setCurrentPage(0);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-        setCurrentPage(0);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
     const hasData = hasApplied && !isLoading && !error && (customers.length > 0 || isFetching);
     const shouldShowIntro = !hasApplied;
@@ -276,7 +284,8 @@ function CustomerRecencyReport() {
                 onApply={handleApply}
                 onReset={handleReset}
                 applyDisabled={!isDirty}
-            />
+            
+                onRefresh={handleRefresh}/>
 
             {hasData && (
                 <>

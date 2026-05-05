@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import FilterRepots from "../../components/reportsFiltersCard";
 import ReportKpiRow from "../../components/reportStatsCard";
 import ReportHorizontalBarChartCard from "../../components/reportBarChartCard";
@@ -17,8 +17,7 @@ import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 function CustomerOverviewReport() {
     const DEFAULT_FETCH_LIMIT = 10;
 
-    const {
-        formatNumber,
+    const {formatNumber,
         formatMoney,
     } = useAppSettings();
 
@@ -32,7 +31,7 @@ function CustomerOverviewReport() {
     const hasApplied = appliedFilters !== null;
     const endpoint = "/customer-reports/overview";
 
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {data, isLoading, error, refetch } = useReportQuery({
         endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -281,18 +280,28 @@ function CustomerOverviewReport() {
         setRefetchKey((k) => k + 1);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
     const hasData =
         hasApplied &&
@@ -311,7 +320,7 @@ function CustomerOverviewReport() {
                 onReset={handleReset}
                 applyDisabled={!isDirty}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
-            />
+                onRefresh={handleRefresh}/>
 
             {hasData && <ReportKpiRow tiles={tiles} />}
 
@@ -367,7 +376,7 @@ function CustomerOverviewReport() {
                                                 title="First purchase distribution"
                                                 metric="first_purchase_value"
                                                 getLabel={getCustomerName}
-                                                height={320}
+                                                footer="* Top 5 customers by first purchase"                                                height={320}
                                                 valueType="money"
                                             />
                                         </div>

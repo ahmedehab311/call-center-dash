@@ -12,6 +12,7 @@ import { useAuth } from '@/provider/TokenContext';
 import { useSubdomin } from '@/provider/SubdomainContext';
 import { useSections } from '../../sections/apisSection';
 import { getDefaultReportFilters } from './utils/reportFilters';
+import { RefreshCcw } from "lucide-react";
 function FilterRepots({
   filters,
   setFilters,
@@ -20,7 +21,7 @@ function FilterRepots({
   onReset = null,
   applyDisabled = false,
   resetDisabled = false,
-  exportConfig, maxLimit = 10,
+  exportConfig, maxLimit = 10, onRefresh = null,refreshDisabled = false,
 }) {
   const { theme, color } = useThemeColor();
   const { apiBaseUrl } = useSubdomin();
@@ -168,7 +169,13 @@ function FilterRepots({
 
     onReset?.(defaultFilters);
   };
-
+  const handleRefresh = (filtersToRefresh = draftFilters) => {
+    const next = normalizeFilters(filtersToRefresh);
+  
+    setAppliedFilters(next);
+    setRefetchKey((k) => k + 1);
+    setCurrentPage(0);
+  };
   return (
     <Card className="mb-4 p-2">
       <div
@@ -214,6 +221,7 @@ function FilterRepots({
               placeholder="All Branches"
               onChange={handleBranchChange}
               styles={selectStyles(theme, color)}
+              className='z-100'
             />
           </div>
         )}
@@ -268,6 +276,16 @@ function FilterRepots({
           </div> */}
 
         <div className="flex gap-2">
+        {typeof onRefresh === "function" && (
+    <Button
+      type="button"
+      variant="outline"
+      onClick={() => onRefresh(filters)}
+      disabled={refreshDisabled}
+    >
+      <RefreshCcw className="w-4 h-4" />
+    </Button>
+  )}
           <Button color="destructive" variant="outline" onClick={handleReset} disabled={resetDisabled}>
             Reset
           </Button>

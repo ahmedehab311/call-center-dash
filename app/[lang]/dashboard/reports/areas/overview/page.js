@@ -16,8 +16,7 @@ import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 export default function AreasOverviewReport() {
     const DEFAULT_FETCH_LIMIT = 50;
 
-    const {
-        formatNumber,
+    const {formatNumber,
         formatMoney,
         formatPercent,
     } = useAppSettings();
@@ -32,7 +31,7 @@ export default function AreasOverviewReport() {
     const hasApplied = appliedFilters !== null;
     const endpoint = "/area-reports/overview";
 
-    const { data, isLoading, error, refetch } = useReportQuery({
+    const {data, isLoading, error, refetch } = useReportQuery({
         endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -61,18 +60,28 @@ export default function AreasOverviewReport() {
         setRefetchKey((k) => k + 1);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-            limit: String(DEFAULT_FETCH_LIMIT),
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
     const normalizedOverviewAreas = useMemo(() => {
         const distributionMap = new Map(
@@ -259,7 +268,7 @@ export default function AreasOverviewReport() {
                 applyDisabled={!isDirty}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
-            />
+                onRefresh={handleRefresh}/>
 
             {hasData && (
                 <>

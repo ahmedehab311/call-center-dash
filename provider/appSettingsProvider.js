@@ -31,7 +31,8 @@ export function AppSettingsProvider({ children }) {
             fractionDigitsRaw === ""
             ? 2
             : Number(fractionDigitsRaw);
-
+    const businessDayStartTime =
+        settings?.business_day_start_time || "05:00:00";
     const value = useMemo(() => {
         const safeFractionDigits = Number.isFinite(fractionDigits)
             ? fractionDigits
@@ -60,15 +61,14 @@ export function AppSettingsProvider({ children }) {
             isLoading,
             error,
             refetch,
-
             currency,
             fractionDigits: safeFractionDigits,
-
+            businessDayStartTime,
             formatNumber,
             formatMoney,
             formatPercent,
         };
-    }, [settings, isLoading, error, refetch, fractionDigits]);
+    }, [settings, isLoading, error, refetch, fractionDigits, businessDayStartTime]);
 
     return (
         <AppSettingsContext.Provider value={value}>

@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import TableCard from "@/app/[lang]/components/BaseTable/table"
 import PaginationAllItems from "@/app/[lang]/components/Pagination"
 import StatusHandler from "@/lib/StatusHandler"
@@ -22,9 +22,8 @@ import { getLocalizedField } from "../../components/utils/localizedField";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 export default function AreaDistributionReport() {
     const DEFAULT_FETCH_LIMIT = 10;
- const { lang } = useParams();
-    const {
-        formatNumber,
+ const {lang } = useParams();
+    const {formatNumber,
         formatMoney,
         formatPercent,
     } = useAppSettings();
@@ -40,8 +39,7 @@ export default function AreaDistributionReport() {
     const hasApplied = appliedFilters !== null;
     const endpoint = "/area-reports/distribution";
 
-    const {
-        data,
+    const {data,
         items: allItems,
         pageCount,
         // totalCount,
@@ -59,7 +57,7 @@ export default function AreaDistributionReport() {
         pageSize,
         itemsKey: "areas",
     });
-    const { data: chartData, isFetching: isChartFetching } = useReportQuery({
+    const {data: chartData, isFetching: isChartFetching } = useReportQuery({
         endpoint: endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -86,23 +84,17 @@ export default function AreaDistributionReport() {
     };
 
     const getAreaName = (row) => {
-        return row?.area_name_en || row?.area_name_ar || `Area #${row?.area_id ?? "-"}`;
+        return getLocalizedField(row, "area_name", lang, `Area #${row?.area_id ?? "-"}`);
     };
 
     const sortedBy = useSortedColumn(data);
     const columns = useMemo(
         () => [
             {
-                key: "area_name_ar",
-                label: colLabel("Area (AR)", "area_name_ar", sortedBy),
-                render: (row) => row.area_name_ar || "-",
-                exportValue: (row) => row.area_name_ar || "",
-            },
-            {
-                key: "area_name_en",
-                label: colLabel("Area (EN)", "area_name_en", sortedBy),
-                render: (row) => row.area_name_en || "-",
-                exportValue: (row) => row.area_name_en || "",
+                key: "area_name",
+                label: colLabel(lang === "ar" ? "المنطقة" : "Area", "area_name", sortedBy),
+                render: (row) => getLocalizedField(row, "area_name", lang, "-"),
+                exportValue: (row) => getLocalizedField(row, "area_name", lang, "-"),
             },
             {
                 key: "total_orders",
@@ -142,13 +134,12 @@ export default function AreaDistributionReport() {
                 },
             },
         ],
-        [sortedBy]
+        [sortedBy, lang]
     );
 
     const visibleColumns = useMemo(
         () => ({
-            area_name_ar: true,
-            area_name_en: true,
+            area_name: true,
             total_orders: true,
             total_sales: true,
             percentage_contribution: true,
@@ -267,18 +258,28 @@ export default function AreaDistributionReport() {
         setCurrentPage(0);
     };
 
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
+
     const handleReset = () => {
-        const empty = {
-            dateFrom: "",
-            dateTo: "",
-            restaurantId: "",
-            areaId: "",
-            branchId: "",
-        };
-        setDraftFilters(empty);
-        setAppliedFilters(null);
-        setCurrentPage(0);
-    };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
     const donutData = useMemo(() => {
         const sorted = [...(chartData?.areas ?? [])].sort(
             (a, b) =>
@@ -340,7 +341,8 @@ export default function AreaDistributionReport() {
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
                 maxLimit={DEFAULT_FETCH_LIMIT}
-            />
+            
+                onRefresh={handleRefresh}/>
 
             {hasData && (
                 <>

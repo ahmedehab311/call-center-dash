@@ -22,8 +22,7 @@ import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 function GiftCardsExpiring() {
   const DEFAULT_FETCH_LIMIT = 10;
 
-  const {
-    formatNumber,
+  const {formatNumber,
     formatMoney,
   } = useAppSettings();
 
@@ -38,8 +37,7 @@ function GiftCardsExpiring() {
   const hasApplied = appliedFilters !== null;
   const endpoint = "/gift-cards/expiring";
 
-  const {
-    data,
+  const {data,
     items: serverItems,
     pageCount,
     totalCount,
@@ -315,6 +313,20 @@ const isDirty = useMemo(() => {
 //     setAppliedFilters(next);
 //     setCurrentPage(0);
 //   };
+
+const handleRefresh = (filtersToRefresh = draftFilters) => {
+  const next = normalizeFilters(filtersToRefresh);
+
+  setAppliedFilters(next);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
+
+useEffect(() => {
+  if (appliedFilters === null) {
+    handleApply(getDefaultReportFilters());
+  }
+}, []);
 const handleApply = (filtersToApply = draftFilters) => {
   const next = normalizeFilters(filtersToApply);
   setAppliedFilters(next);
@@ -322,18 +334,13 @@ const handleApply = (filtersToApply = draftFilters) => {
   setCurrentPage(0);
 };
   const handleReset = () => {
-    const empty = {
-      dateFrom: "",
-      dateTo: "",
-      restaurantId: "",
-      areaId: "",
-      branchId: "",
-      limit: String(DEFAULT_FETCH_LIMIT),
-    };
-    setDraftFilters(empty);
-    setAppliedFilters(null);
-    setCurrentPage(0);
-  };
+  const defaultFilters = getDefaultReportFilters();
+
+  setDraftFilters(defaultFilters);
+  setAppliedFilters(defaultFilters);
+  setRefetchKey((k) => k + 1);
+  setCurrentPage(0);
+};
 
   const isInitialLoading = isLoading && !data;
   const hasData = hasApplied && !error && allItems.length > 0;
@@ -356,7 +363,8 @@ const handleApply = (filtersToApply = draftFilters) => {
         applyLabel={appliedFilters === null ? "Load" : "Apply"}
         enabledFilters={["date", "restaurant", "area", "branch"]}
         maxLimit={DEFAULT_FETCH_LIMIT}
-      />
+      
+                onRefresh={handleRefresh}/>
 
       {hasData && (
         <>
