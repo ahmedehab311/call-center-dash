@@ -11,6 +11,7 @@ import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 export default function AreasOverviewReport() {
     const DEFAULT_FETCH_LIMIT = 50;
@@ -21,14 +22,9 @@ export default function AreasOverviewReport() {
         formatPercent,
     } = useAppSettings();
 
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);

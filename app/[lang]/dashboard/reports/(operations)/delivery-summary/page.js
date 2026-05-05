@@ -17,6 +17,7 @@ import { useServerPagination } from "../../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function DeliveryPerformanceReport() {
     const {
@@ -24,13 +25,9 @@ function DeliveryPerformanceReport() {
         formatMoney,
         formatPercent,
     } = useAppSettings();
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);

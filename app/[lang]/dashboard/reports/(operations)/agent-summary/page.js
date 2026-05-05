@@ -18,14 +18,12 @@ import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
+
 function AgentsSummaryReport() {
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
     const {
       formatNumber,
       formatMoney,

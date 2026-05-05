@@ -17,6 +17,7 @@ import ApplyMessage from "../../components/applyMessage";
 import { Card } from "@/components/ui/card";
 
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function GiftCardsRemainingBalance() {
   const DEFAULT_FETCH_LIMIT = 10;
@@ -26,13 +27,9 @@ function GiftCardsRemainingBalance() {
     formatMoney,
   } = useAppSettings();
 
-  const [draftFilters, setDraftFilters] = useState({
-    dateFrom: "",
-    dateTo: "",
-    restaurantId: "",
-    areaId: "",
-    branchId: "",
-  });
+  const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
   const [pageSize, setPageSize] = useState(10);
 
   const [appliedFilters, setAppliedFilters] = useState(null);

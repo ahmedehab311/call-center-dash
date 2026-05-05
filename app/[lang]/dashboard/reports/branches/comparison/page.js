@@ -18,6 +18,7 @@ import ReportDonutCard from "../../components/donutChart";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function BranchComparisonReport() {
     const {
@@ -25,13 +26,9 @@ function BranchComparisonReport() {
         formatMoney,
         formatPercent,
     } = useAppSettings();
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [pageSize, setPageSize] = useState(10);

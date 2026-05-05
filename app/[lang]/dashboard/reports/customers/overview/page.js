@@ -12,6 +12,7 @@ import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { normalizeFilters, areFiltersEqual } from "../../components/utils/filterUtils";
 import ApplyMessage from "../../components/applyMessage";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function CustomerOverviewReport() {
     const DEFAULT_FETCH_LIMIT = 10;
@@ -21,14 +22,9 @@ function CustomerOverviewReport() {
         formatMoney,
     } = useAppSettings();
 
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-        limit: String(DEFAULT_FETCH_LIMIT),
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);

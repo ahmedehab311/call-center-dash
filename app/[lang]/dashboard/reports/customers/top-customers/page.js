@@ -20,6 +20,7 @@ import { Card } from "@/components/ui/card";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function TopCustomersReport() {
     const {
@@ -27,13 +28,9 @@ function TopCustomersReport() {
         formatMoney,
         formatPercent,
     } = useAppSettings();
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
     const [pageSize, setPageSize] = useState(10);
 
     const [appliedFilters, setAppliedFilters] = useState(null);

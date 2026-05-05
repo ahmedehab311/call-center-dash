@@ -9,6 +9,7 @@ import SummaryRadialCard from "../../components/summaryRadialCard";
 import SummaryDataCard from "../../components/summaryDataCard";
 import ApplyMessage from "../../components/applyMessage";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function OrderSalesSummary() {
     const {
@@ -17,14 +18,9 @@ function OrderSalesSummary() {
         formatPercent,
     } = useAppSettings();
 
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-        limit: "",
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);

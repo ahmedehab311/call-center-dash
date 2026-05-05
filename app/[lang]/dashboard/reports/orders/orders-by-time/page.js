@@ -12,18 +12,14 @@ import { buildExportFromColumns } from "../../components/tableExportUtils";
 import ApplyMessage from "../../components/applyMessage";
 import OrdersByHourFullChartCard from "../../components/ordersByHourFullChartCard";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function OrdersByTime() {
   const DEFAULT_FETCH_LIMIT = 100;
 
-  const [draftFilters, setDraftFilters] = useState({
-    dateFrom: "",
-    dateTo: "",
-    restaurantId: "",
-    areaId: "",
-    branchId: "",
-    limit: String(DEFAULT_FETCH_LIMIT),
-  });
+  const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
 
   const [appliedFilters, setAppliedFilters] = useState(null);
   const [refetchKey, setRefetchKey] = useState(0);

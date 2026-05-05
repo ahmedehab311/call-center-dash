@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/card";
 import { useServerPagination } from "../../hooks/useServerPagination";
 import { TablePageSizeSelect } from "../../components/tablePageSizeSelect";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 function BestSellingItems() {
     const DEFAULT_FETCH_LIMIT = 10;
 
@@ -26,13 +27,9 @@ function BestSellingItems() {
         formatPercent,
     } = useAppSettings();
 
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     // const [currentPage, setCurrentPage] = useState(0);

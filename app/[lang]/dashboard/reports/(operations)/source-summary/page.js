@@ -17,6 +17,7 @@ import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function SourceSummaryReport() {
   const {
@@ -25,13 +26,9 @@ function SourceSummaryReport() {
     formatPercent,
   } = useAppSettings();
 
-  const [draftFilters, setDraftFilters] = useState({
-    dateFrom: "",
-    dateTo: "",
-    restaurantId: "",
-    areaId: "",
-    branchId: "",
-  });
+  const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
 
   const [appliedFilters, setAppliedFilters] = useState(null);
   const [refetchKey, setRefetchKey] = useState(0);

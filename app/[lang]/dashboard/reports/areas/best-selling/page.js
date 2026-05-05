@@ -18,6 +18,7 @@ import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import { useSortedColumn } from "../../hooks/useSortedColumn";
 import { colLabel } from "../../components/utils/reportColumns";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 export default function BestSellingAreasReport() {
     const DEFAULT_FETCH_LIMIT = 10;
@@ -28,13 +29,9 @@ export default function BestSellingAreasReport() {
         formatPercent,
     } = useAppSettings();
 
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
     const [pageSize, setPageSize] = useState(10);
 
     const [appliedFilters, setAppliedFilters] = useState(null);

@@ -18,19 +18,16 @@ import { buildExportFromColumns } from "../../components/tableExportUtils";
 import { useReportQuery } from "@/hooks/fetchData/reports/useReportQuery";
 import ReportVerticalBarChartCard from "../../components/reportVerticalBarChartCard";
 import { useAppSettings } from "@/provider/appSettingsProvider";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function NewCustomersReport() {
     const {
         formatNumber,
         formatMoney,
     } = useAppSettings();
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
     const [pageSize, setPageSize] = useState(10);
 
     const [appliedFilters, setAppliedFilters] = useState(null);

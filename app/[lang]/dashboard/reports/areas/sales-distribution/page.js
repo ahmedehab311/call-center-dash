@@ -19,6 +19,7 @@ import { colLabel } from "../../components/utils/reportColumns";
 import { useAppSettings } from "@/provider/appSettingsProvider";
 import { useParams } from "next/navigation";
 import { getLocalizedField } from "../../components/utils/localizedField";
+import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 export default function AreaDistributionReport() {
     const DEFAULT_FETCH_LIMIT = 10;
  const { lang } = useParams();
@@ -28,13 +29,9 @@ export default function AreaDistributionReport() {
         formatPercent,
     } = useAppSettings();
 
-    const [draftFilters, setDraftFilters] = useState({
-        dateFrom: "",
-        dateTo: "",
-        restaurantId: "",
-        areaId: "",
-        branchId: "",
-    });
+    const [draftFilters, setDraftFilters] = useState(() =>
+  getDefaultReportFilters()
+);
     const [pageSize, setPageSize] = useState(10);
 
     const [appliedFilters, setAppliedFilters] = useState(null);
