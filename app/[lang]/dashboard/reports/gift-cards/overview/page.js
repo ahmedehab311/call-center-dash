@@ -267,7 +267,6 @@ const handleRefresh = (filtersToRefresh = draftFilters) => {
 
   setAppliedFilters(next);
   setRefetchKey((k) => k + 1);
-  setCurrentPage(0);
 };
 
 useEffect(() => {
@@ -282,7 +281,6 @@ useEffect(() => {
   setDraftFilters(defaultFilters);
   setAppliedFilters(defaultFilters);
   setRefetchKey((k) => k + 1);
-  setCurrentPage(0);
 };
 
   const hasData =
