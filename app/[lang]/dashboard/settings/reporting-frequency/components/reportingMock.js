@@ -7,88 +7,107 @@ export const frequencyOptions = [
   {
     id: "weekly",
     title: "Weekly",
-    description: "Choose day & time",
+    description: "Every week",
   },
   {
     id: "monthly",
     title: "Monthly",
-    description: "Choose day & time",
+    description: "Every month",
   },
   {
     id: "quarterly",
     title: "Quarterly",
-    description: "Choose day & time",
+    description: "Every 3 months",
+  },
+  {
+    id: "semi_annually",
+    title: "Semi-annually",
+    description: "Every 6 months",
+  },
+  {
+    id: "annually",
+    title: "Annually",
+    description: "Every year",
   },
 ];
 
-export const reportsMock = [
-  {
-    id: "orders",
-    title: "Orders",
-    description: "Customer order analytics",
-    icon: "chart",
-    items: [
-      { id: "overview", title: "Overview", checked: true },
-      { id: "summary", title: "Summary", checked: true },
-      { id: "orders-by-time", title: "Orders By Time", checked: false },
-      { id: "order-type-analysis", title: "Order Type Analysis", checked: false },
-    ],
-  },
-  {
-    id: "operations",
-    title: "Operations",
-    description: "Agents, delivery & sources",
-    icon: "sliders",
-    items: [
-      { id: "agents", title: "Agents", checked: false },
-      { id: "delivery", title: "Delivery", checked: false },
-      { id: "sources", title: "Sources", checked: false },
-    ],
-  },
-  {
-    id: "cairo-downtown",
-    title: "Cairo Downtown",
-    description: "Branch performance",
-    icon: "building",
-    items: [
-      { id: "sales", title: "Sales", checked: true },
-      { id: "orders", title: "Orders", checked: true },
-      { id: "customers", title: "Customers", checked: true },
-      { id: "performance", title: "Performance", checked: true },
-      { id: "refunds", title: "Refunds", checked: false },
-    ],
-  },
-  {
-    id: "alexandria-corniche",
-    title: "Alexandria Corniche",
-    description: "Branch performance",
-    icon: "building",
-    items: [
-      { id: "sales", title: "Sales", checked: true },
-      { id: "orders", title: "Orders", checked: true },
-      { id: "customers", title: "Customers", checked: true },
-      { id: "performance", title: "Performance", checked: true },
-      { id: "refunds", title: "Refunds", checked: false },
-    ],
-  },
-  {
-    id: "giza-plaza",
-    title: "Giza Plaza",
-    description: "Branch performance",
-    icon: "building",
-    items: [
-      { id: "sales", title: "Sales", checked: true },
-      { id: "orders", title: "Orders", checked: true },
-      { id: "customers", title: "Customers", checked: true },
-      { id: "performance", title: "Performance", checked: true },
-      { id: "refunds", title: "Refunds", checked: false },
-    ],
-  },
+export const reportsMock = [{
+  id: "agent_reports",
+  title: "Agent Reports",
+  description: "Agents performance overview",
+  icon: "sliders",
+  checked: false,
+},
+{
+  id: "delivery_reports",
+  title: "Delivery Reports",
+  description: "Delivery analytics overview",
+  icon: "sliders",
+  checked: false,
+},
+{
+  id: "source_summary",
+  title: "Source Summary",
+  description: "Orders sources overview",
+  icon: "sliders",
+  checked: false,
+},
+{
+  id: "order_sales",
+  title: "Order Sales",
+  description: "Orders sales overview",
+  icon: "chart",
+  checked: false,
+},
+
+{
+  id: "item_sales",
+  title: "Item Sales",
+  description: "Items sales overview",
+  icon: "chart",
+  checked: false,
+},
+
+{
+  id: "branch_reports",
+  title: "Branch Reports",
+  description: "Branches overview",
+  icon: "building",
+  checked: false,
+},
+{
+  id: "customer_reports",
+  title: "Customer Reports",
+  description: "Customer analytics overview",
+  icon: "chart",
+  checked: false,
+},
+{
+  id: "area_reports",
+  title: "Area Reports",
+  description: "Area performance overview",
+  icon: "building",
+  checked: false,
+},
+{
+  id: "gift_cards",
+  title: "Gift Cards",
+  description: "Gift cards overview",
+  icon: "chart",
+  checked: false,
+},
 ];
 
-export const recipientsMock = [
-  "ahmedehab",
-  "ahmedehab4@gm.com",
-  "ops@company.com",
-  "reports@company.com",
-];
+export const recipientsMock = [];
+
+// export const recipientsMock = [
+//   "ahmedehab.aa47@gmail.com",
+//   "ops@company.com",
+//   "reports@company.com",
+//   "finance@company.com",
+//   "manager@company.com",
+//   "support@company.com",
+//   "sales@company.com",
+//   "analytics@company.com",
+//   "ceo@company.com",
+// ];

@@ -1,18 +1,39 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
 export default function RecipientInput({
     recipients,
     setRecipients,
     references = [],
 }) {
     const [value, setValue] = useState("");
+    const [error, setError] = useState("");
 
     function addRecipient(email = value) {
-        const nextValue = email.trim();
+        const nextValue = email.trim().toLowerCase();
 
-        if (!nextValue || recipients.length >= 10) return;
-        if (recipients.includes(nextValue)) return;
+        setError("");
+
+        if (!nextValue) return;
+
+        if (!isValidEmail(nextValue)) {
+            setError("Please enter a valid email address");
+            return;
+        }
+
+        if (recipients.length >= 10) {
+            setError("You have reached the maximum of 10 emails");
+            return;
+        }
+
+        if (recipients.includes(nextValue)) {
+            setError("This email is already added");
+            return;
+        }
 
         setRecipients((prev) => [...prev, nextValue]);
         setValue("");
@@ -48,7 +69,12 @@ export default function RecipientInput({
                 </div>
             )}
 
-            <div className="rounded-lg border border-slate-700 bg-[#1b2638] p-3">
+            <div
+                className={[
+                    "rounded-lg border bg-[#1b2638] p-3",
+                    error ? "border-red-500" : "border-slate-700",
+                ].join(" ")}
+            >
                 <div className="flex flex-wrap gap-2">
                     {recipients.map((recipient) => (
                         <span
@@ -63,19 +89,28 @@ export default function RecipientInput({
                     ))}
 
                     <input
+                        type="email"
                         value={value}
-                        onChange={(e) => setValue(e.target.value)}
+                        onChange={(e) => {
+                            setValue(e.target.value);
+                            if (error) setError("");
+                        }}
                         onKeyDown={(e) => {
                             if (e.key === "Enter") {
                                 e.preventDefault();
                                 addRecipient();
                             }
                         }}
+                        // onBlur={() => {  
+                        //     if (value.trim()) addRecipient();
+                        // }}
                         placeholder="Type email then press Enter"
                         className="min-w-[180px] flex-1 bg-transparent text-sm text-white outline-none placeholder:text-slate-400"
                     />
                 </div>
             </div>
+
+            {error && <p className="text-xs font-medium text-red-400">{error}</p>}
         </div>
     );
 }

@@ -1,74 +1,89 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import FrequencySelector from "./FrequencySelector";
-import ReportsSelector from "./ReportsSelector";
-import SummaryCard from "./SummaryCard";
+import FrequencySelector from "./frequencySelector";
+import ReportsSelector from "./reportsSelector";
+import SummaryCard from "./summaryCard";
 import {
   frequencyOptions,
   reportsMock,
   recipientsMock,
 } from "./reportingMock";
+import { sendEmailReportSchedulesOneByOne } from "./apis/emailReportsApi";
+import toast from "react-hot-toast";
+import { Card } from "@/components/ui/card";
 
 function cloneReports() {
-  return reportsMock.map((group) => ({
-    ...group,
-    items: group.items.map((item) => ({ ...item })),
-  }));
+  return reportsMock.map((report) => ({ ...report }));
 }
 
-const initialFrequencyState = {
-  daily: {
-    reports: cloneReports(),
-    recipients: recipientsMock,
-    schedule: {
-      time: "08:00",
-    },
-  },
-  weekly: {
-    reports: cloneReports(),
-    recipients: [],
-    schedule: {
+function getDefaultSchedule(frequency) {
+  if (frequency === "daily") return { time: "08:00" };
+
+  if (frequency === "weekly") {
+    return {
       day: "Monday",
       time: "08:00",
-    },
-  },
-  monthly: {
-    reports: cloneReports(),
-    recipients: [],
-    schedule: {
-      day: "1",
-      time: "08:00",
-    },
-  },
-  quarterly: {
-    reports: cloneReports(),
-    recipients: [],
-    schedule: {
-      day: "1",
-      time: "08:00",
-    },
-  },
-};
+    };
+  }
+
+  return {
+    day: "1",
+    time: "08:00",
+  };
+}
+
+function createInitialFrequencyState() {
+  return frequencyOptions.reduce((result, option) => {
+    result[option.id] = {
+      reports: cloneReports(),
+      recipients: [],
+      schedule: {},
+    };
+
+    return result;
+  }, {});
+}
 
 export default function ReportingScheduler() {
-  const [frequency, setFrequency] = useState("weekly");
-  const [frequencyData, setFrequencyData] = useState(initialFrequencyState);
+  const [frequency, setFrequency] = useState("daily");
+  const [frequencyData, setFrequencyData] = useState(
+    createInitialFrequencyState
+  );
 
   const currentData = frequencyData[frequency];
   const reports = currentData.reports;
   const recipients = currentData.recipients;
   const schedule = currentData.schedule;
 
-  const totalReports = useMemo(() => {
-    return reports.reduce((sum, group) => sum + group.items.length, 0);
-  }, [reports]);
+  const totalReports = reports.length;
 
-  const selectedReports = useMemo(() => {
-    return reports.reduce((sum, group) => {
-      return sum + group?.items?.filter((item) => item.checked).length;
-    }, 0);
+  const selectedReportIds = useMemo(() => {
+    return reports.filter((report) => report.checked).map((report) => report.id);
   }, [reports]);
+  const frequencyStatuses = useMemo(() => {
+    return Object.entries(frequencyData).reduce((result, [key, data]) => {
+      const reportsCount = data.reports.filter((report) => report.checked).length;
+      const emailsCount = data.recipients.length;
+
+      result[key] = {
+        reportsCount,
+        emailsCount,
+        ready: reportsCount > 0 && emailsCount > 0,
+        incomplete:
+          (reportsCount > 0 && emailsCount === 0) ||
+          (emailsCount > 0 && reportsCount === 0),
+
+        empty: reportsCount === 0 && emailsCount === 0,
+      };
+
+      return result;
+    }, {});
+  }, [frequencyData]);
+  const selectedReports = selectedReportIds.length;
+
+  const selectedFrequencyTitle =
+    frequencyOptions.find((item) => item.id === frequency)?.title || frequency;
 
   function updateCurrentFrequencyData(updater) {
     setFrequencyData((prev) => ({
@@ -97,47 +112,23 @@ export default function ReportingScheduler() {
     }));
   }
 
-  function toggleItem(groupId, itemId) {
+  function toggleReport(reportId) {
     updateCurrentFrequencyData((current) => ({
       ...current,
-      reports: current.reports.map((group) => {
-        if (group.id !== groupId) return group;
-
-        return {
-          ...group,
-          items: group.items.map((item) =>
-            item.id === itemId ? { ...item, checked: !item.checked } : item
-          ),
-        };
-      }),
-    }));
-  }
-
-  function toggleGroup(groupId) {
-    updateCurrentFrequencyData((current) => ({
-      ...current,
-      reports: current.reports.map((group) => {
-        if (group.id !== groupId) return group;
-
-        const allChecked = group.items.every((item) => item.checked);
-
-        return {
-          ...group,
-          items: group.items.map((item) => ({
-            ...item,
-            checked: !allChecked,
-          })),
-        };
-      }),
+      reports: current.reports.map((report) =>
+        report.id === reportId
+          ? { ...report, checked: !report.checked }
+          : report
+      ),
     }));
   }
 
   function selectAllReports() {
     updateCurrentFrequencyData((current) => ({
       ...current,
-      reports: current.reports.map((group) => ({
-        ...group,
-        items: group.items.map((item) => ({ ...item, checked: true })),
+      reports: current.reports.map((report) => ({
+        ...report,
+        checked: true,
       })),
     }));
   }
@@ -145,73 +136,144 @@ export default function ReportingScheduler() {
   function clearReports() {
     updateCurrentFrequencyData((current) => ({
       ...current,
-      reports: current.reports.map((group) => ({
-        ...group,
-        items: group.items.map((item) => ({ ...item, checked: false })),
+      reports: current.reports.map((report) => ({
+        ...report,
+        checked: false,
       })),
     }));
   }
 
-  const allRecipientReferences = useMemo(() => {
-    const result = [];
+  function resetCurrentFrequency() {
+    updateCurrentFrequencyData(() => ({
+      reports: cloneReports(),
+      recipients: [],
+      schedule: getDefaultSchedule(frequency),
+    }));
+  }
 
-    Object.entries(frequencyData).forEach(([key, data]) => {
-      data.recipients.forEach((email) => {
-        if (key !== frequency && !recipients.includes(email)) {
-          result.push({
-            frequency: key,
-            email,
-          });
-        }
+  const FIXED_REPEAT_DAY = "sunday";
+
+  function buildScheduleName(repeatPeriod) {
+    return `${repeatPeriod} ${FIXED_REPEAT_DAY} Management Pack`;
+  }
+
+  function buildSchedulePayloads() {
+    return Object.entries(frequencyData)
+      .map(([repeatPeriod, data]) => {
+        const reportIds = data.reports
+          .filter((report) => report.checked)
+          .map((report) => report.id);
+
+        return {
+          emails: data.recipients,
+          reports: reportIds,
+          repeat_period: repeatPeriod,
+          repeat_day: FIXED_REPEAT_DAY,
+          schedule_name: buildScheduleName(repeatPeriod),
+        };
+      })
+      .filter((item) => item.emails.length > 0 && item.reports.length > 0);
+  }
+  function resetAllFrequencies() {
+    setFrequencyData(createInitialFrequencyState());
+    setFrequency("daily");
+  }
+  async function handleSchedule() {
+    const schedules = buildSchedulePayloads();
+
+    console.log("READY SCHEDULES:", schedules);
+
+    if (schedules.length === 0) {
+      console.log("No valid schedules to send");
+      return;
+    }
+
+    try {
+      schedules.forEach((schedule, index) => {
+        console.log(`REQUEST ${index + 1} of ${schedules.length}`);
+        console.log("Body:", schedule);
       });
-    });
 
-    return result;
-  }, [frequencyData, frequency, recipients]);
+      const results = await sendEmailReportSchedulesOneByOne(schedules);
 
+      console.log("SUCCESS RESULTS:", results);
+      toast.success("All schedules sent successfully");
+      resetAllFrequencies();
+    } catch (error) {
+      console.error("FAILED:", error);
+      toast.error("Failed to send schedules");
+    }
+  }
+  // function handleSchedule() {
+  //   const schedules = buildSchedulePayloads();
+
+  //   console.log("====================================");
+  //   console.log("Total requests:", schedules.length);
+  //   console.log("All ready schedules:", schedules);
+  //   console.log("====================================");
+
+  //   if (schedules.length === 0) {
+  //     console.log("No valid schedules to send");
+  //     return;
+  //   }
+
+  //   schedules.forEach((schedule, index) => {
+  //     console.log(`REQUEST ${index + 1} of ${schedules.length}`);
+  //     console.log("Body:", schedule);
+  //     console.log("------------------------------------");
+  //   });
+
+  //   console.log("Done. These are the objects that will be sent one by one.");
+  // }
+
+  const hasAnyReadySchedule = useMemo(() => {
+  return Object.values(frequencyStatuses).some((status) => status.ready);
+}, [frequencyStatuses]);
   return (
-    <section className="min-h-screen bg-[#0f1726] p-4 text-white">
-      <div className="mx-auto grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-7">
-          <div>
-            <h2 className="text-sm font-bold uppercase tracking-wide">
-              Frequency
-            </h2>
-            <p className="mt-2 text-xs text-slate-300">
-              How often should reports be delivered?
-            </p>
+    <Card className="p-2">
+      <div>
+        <div className="mb-7">
+          <h2 className="text-sm font-bold uppercase tracking-wide">
+            Frequency
+          </h2>
+          <p className="mt-2 text-xs text-slate-300">
+            How often should reports be delivered?
+          </p>
 
-            <FrequencySelector
-              options={frequencyOptions}
-              value={frequency}
-              onChange={setFrequency}
-            />
-          </div>
+          <FrequencySelector
+            options={frequencyOptions}
+            value={frequency}
+            onChange={setFrequency}
+            statuses={frequencyStatuses}
+          />
+        </div>
 
+        <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
           <ReportsSelector
             reports={reports}
             totalReports={totalReports}
             selectedReports={selectedReports}
-            onToggleItem={toggleItem}
-            onToggleGroup={toggleGroup}
+            onToggleReport={toggleReport}
             onSelectAll={selectAllReports}
             onClear={clearReports}
           />
-        </div>
 
-        <SummaryCard
-          selectedReports={selectedReports}
-          frequency={
-            frequencyOptions.find((item) => item.id === frequency)?.title
-          }
-          frequencyKey={frequency}
-          recipients={recipients}
-          setRecipients={setRecipients}
-          schedule={schedule}
-          onScheduleChange={updateSchedule}
-          recipientReferences={allRecipientReferences}
-        />
+          <SummaryCard
+            selectedReports={selectedReports}
+            totalReports={totalReports}
+            frequency={selectedFrequencyTitle}
+            frequencyKey={frequency}
+            recipients={recipients}
+            setRecipients={setRecipients}
+            schedule={schedule}
+            onScheduleChange={updateSchedule}
+            selectedReportIds={selectedReportIds}
+            onReset={resetCurrentFrequency}
+            onSchedule={handleSchedule}
+             canSchedule={hasAnyReadySchedule}
+          />
+        </div>
       </div>
-    </section>
+    </Card>
   );
-}   
+}

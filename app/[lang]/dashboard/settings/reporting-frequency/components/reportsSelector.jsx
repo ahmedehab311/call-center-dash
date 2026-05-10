@@ -1,26 +1,29 @@
-import ReportGroup from "./ReportGroup";
+import ReportGroup from "./reportGroup";
 
 export default function ReportsSelector({
   reports,
   totalReports,
   selectedReports,
-  onToggleItem,
-  onToggleGroup,
+  onToggleReport,
   onSelectAll,
   onClear,
 }) {
   return (
-    <div>
-      <div className="mb-3 flex items-end justify-between gap-4">
+    <div className="rounded-xl border border-slate-800 bg-[#111a2a]/40 p-4">
+      <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wide">Reports</h2>
-          <p className="mt-2 text-xs text-slate-300">
-            <span className="font-bold text-orange-500">{selectedReports}</span>{" "}
+          <h2 className="text-lg font-black uppercase tracking-wide">
+            Reports
+          </h2>
+          <p className="mt-2 text-sm text-slate-300">
+            <span className="font-bold text-orange-500">
+              {selectedReports}
+            </span>{" "}
             of {totalReports} selected
           </p>
         </div>
 
-        <div className="flex gap-6 text-xs text-slate-300">
+        <div className="flex gap-6 text-sm text-slate-300">
           <button type="button" onClick={onSelectAll} className="hover:text-white">
             Select all
           </button>
@@ -30,13 +33,12 @@ export default function ReportsSelector({
         </div>
       </div>
 
-      <div className="space-y-2">
-        {reports.map((group) => (
+      <div className="grid gap-3 xl:grid-cols-2">
+        {reports.map((report) => (
           <ReportGroup
-            key={group.id}
-            group={group}
-            onToggleItem={onToggleItem}
-            onToggleGroup={onToggleGroup}
+            key={report.id}
+            report={report}
+            onToggle={onToggleReport}
           />
         ))}
       </div>

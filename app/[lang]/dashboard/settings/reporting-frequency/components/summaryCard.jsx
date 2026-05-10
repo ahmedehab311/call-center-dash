@@ -1,128 +1,152 @@
 import {
-  BarChart3,
-  Building2,
+  CalendarDays,
   ChevronDown,
-  ChevronUp,
-  Minus,
-  SlidersHorizontal,
+  Clock3,
+  Mail,
+  RefreshCcw,
+  Send,
 } from "lucide-react";
-import { useState } from "react";
+import RecipientInput from "./recipientInput";
 
-function GroupIcon({ type }) {
-  const className = "h-4 w-4";
-
-  if (type === "sliders") return <SlidersHorizontal className={className} />;
-  if (type === "building") return <Building2 className={className} />;
-
-  return <BarChart3 className={className} />;
-}
-
-export default function ReportGroup({ group, onToggleItem, onToggleGroup }) {
-  const selectedCount = group?.items?.filter((item) => item?.checked).length;
-  const totalCount = group?.items.length;
-  const isSelected = selectedCount > 0;
-  const [isOpen, setIsOpen] = useState(group?.id === "orders");
-
+export default function SummaryCard({
+  selectedReports,
+  totalReports,
+  frequency,
+  frequencyKey,
+  recipients,
+  setRecipients,
+  schedule,
+  canSchedule,
+  onReset,
+  onSchedule,
+}) {
   return (
-    <div
-      className={[
-        "rounded-xl border bg-[#151f31] transition",
-        isSelected ? "border-orange-500" : "border-slate-700",
-      ].join(" ")}
-    >
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="flex w-full items-center gap-3 px-4 py-4 text-left"
-      >
-        <span
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleGroup(group?.id);
-          }}
-          className={[
-            "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition",
-            isSelected
-              ? "border-orange-500 text-orange-500"
-              : "border-slate-700 text-slate-500",
-          ].join(" ")}
-        >
-          {isSelected && <Minus className="h-3.5 w-3.5" />}
-        </span>
+    <aside className="rounded-xl border border-slate-700 bg-[#151f31] p-5 lg:sticky lg:top-4 lg:h-fit">
+      <h2 className="text-2xl font-black">Summary</h2>
+      <p className="mt-2 text-sm text-slate-400">Review before scheduling</p>
 
-        <span
-          className={[
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-            isSelected
-              ? "bg-orange-500/15 text-orange-500"
-              : "bg-slate-800 text-slate-400",
-          ].join(" ")}
-        >
-          <GroupIcon type={group?.icon} />
-        </span>
-
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold">{group?.title}</span>
-          <span className="mt-1 block truncate text-xs text-sky-200">
-            {group?.description}
-          </span>
-        </span>
-
-        <span
-          className={[
-            "rounded-full px-2 py-1 text-xs font-bold",
-            isSelected
-              ? "bg-orange-500/15 text-orange-500"
-              : "text-slate-300",
-          ].join(" ")}
-        >
-          {selectedCount}/{totalCount}
-        </span>
-
-        <span className="text-slate-400">
-          {isOpen ? (
-            <ChevronUp className="h-4 w-4" />
-          ) : (
-            <ChevronDown className="h-4 w-4" />
-          )}
-        </span>
-      </button>
-
-      {isOpen && (
-        <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
-          {group?.items.map((item) => (
-            <label
-              key={item.id}
-              className={[
-                "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold transition",
-                item.checked
-                  ? "bg-orange-500/10 text-white"
-                  : "text-sky-200 hover:bg-slate-800",
-              ].join(" ")}
-            >
-              <input
-                type="checkbox"
-                checked={item?.checked}
-                onChange={() => onToggleItem(group?.id, item?.id)}
-                className="peer hidden"
-              />
-
-              <span
-                className={[
-                  "flex h-4 w-4 shrink-0 items-center justify-center rounded border-2",
-                  item?.checked
-                    ? "border-orange-500 bg-orange-500 text-black"
-                    : "border-slate-700",
-                ].join(" ")}
-              >
-                {item?.checked && <span className="text-xs font-black">✓</span>}
-              </span>
-
-              {item?.title}
-            </label>
-          ))}
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <div className="rounded-lg border border-slate-800 bg-[#1b2638] p-4">
+          <p className="text-xs font-bold uppercase text-slate-400">Reports</p>
+          <p className="mt-2 text-3xl font-black text-orange-500">
+            {selectedReports}
+          </p>
+          <p className="text-xs text-slate-400">of {totalReports}</p>
         </div>
-      )}
-    </div>
+
+        <div className="rounded-lg border border-slate-800 bg-[#1b2638] p-4">
+          <p className="text-xs font-bold uppercase text-slate-400">
+            Frequency
+          </p>
+          <p className="mt-3 text-lg font-black text-white">{frequency}</p>
+        </div>
+      </div>
+
+      {/* <div className="mt-6">
+        <p className="mb-3 flex items-center gap-2 text-sm font-black text-orange-500">
+          <CalendarDays className="h-4 w-4" />
+          Schedule
+        </p>
+
+        <div className="space-y-3">
+          {frequencyKey === "weekly" && (
+            <div className="relative">
+              <select
+                value={schedule.day}
+                onChange={(e) => onScheduleChange("day", e.target.value)}
+                className="w-full appearance-none rounded-lg border border-slate-700 bg-[#111a2a] px-4 py-3 pr-10 text-sm text-white outline-none"
+              >
+                <option>Sunday</option>
+                <option>Monday</option>
+                <option>Tuesday</option>
+                <option>Wednesday</option>
+                <option>Thursday</option>
+                <option>Friday</option>
+                <option>Saturday</option>
+              </select>
+
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            </div>
+          )}
+
+          {(frequencyKey === "monthly" ||
+            frequencyKey === "quarterly" ||
+            frequencyKey === "semi_annually" ||
+            frequencyKey === "annually") && (
+              <input
+                type="number"
+                min="1"
+                max="31"
+                value={schedule.day}
+                onChange={(e) => onScheduleChange("day", e.target.value)}
+                className="w-full rounded-lg border border-slate-700 bg-[#111a2a] px-4 py-3 text-sm text-white outline-none"
+                placeholder="Day of month"
+              />
+            )}
+
+          <div className="relative">
+            <Clock3 className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="time"
+              value={schedule.time}
+              onChange={(e) => onScheduleChange("time", e.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-[#111a2a] px-11 py-3 text-sm text-white outline-none"
+            />
+          </div>
+        </div>
+      </div> */}
+
+      <div className="mt-6">
+        <div className="mb-3 flex items-center justify-between">
+          <p className="flex items-center gap-2 text-sm font-black text-orange-500">
+            <Mail className="h-4 w-4" />
+            Recipients ({recipients.length}/10)
+          </p>
+        </div>
+
+        <RecipientInput recipients={recipients} setRecipients={setRecipients} key={frequencyKey} />
+      </div>
+
+      {/* <div className="mt-5">
+        <p className="mb-2 text-sm font-black text-orange-500">Payload</p>
+
+        <pre className="max-h-52 overflow-auto rounded-lg border border-slate-800 bg-[#0f1726] p-4 text-xs text-sky-100">
+          {JSON.stringify(
+            {
+              emails: recipients,
+              reports: selectedReportIds,
+            },
+            null,
+            2
+          )}
+        </pre>
+      </div> */}
+
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={onReset}
+          className="flex items-center justify-center gap-2 rounded-lg border border-slate-700 px-4 py-3 text-sm font-bold hover:bg-slate-800"
+        >
+          <RefreshCcw className="h-4 w-4" />
+          Reset
+        </button>
+
+        <button
+          type="button"
+          onClick={onSchedule}
+          disabled={!canSchedule}
+          className={[
+            "flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-bold transition",
+            canSchedule
+              ? "bg-orange-500 text-black hover:bg-orange-400"
+              : "cursor-not-allowed bg-slate-700 text-slate-400 opacity-60",
+          ].join(" ")}
+        >
+          <Send className="h-4 w-4" />
+          Schedule
+        </button>
+      </div>
+    </aside>
   );
 }
