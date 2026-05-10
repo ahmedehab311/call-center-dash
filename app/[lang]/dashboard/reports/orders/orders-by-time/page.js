@@ -16,9 +16,9 @@ import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function OrdersByTime() {
   const DEFAULT_FETCH_LIMIT = 100;
-
+ const {formatNumber, formatMoney, formatPercent,  businessDayStartTime } = useAppSettings();
   const [draftFilters, setDraftFilters] = useState(() =>
-  getDefaultReportFilters()
+  getDefaultReportFilters(undefined, businessDayStartTime)
 );
 
   const [appliedFilters, setAppliedFilters] = useState(null);
@@ -39,7 +39,7 @@ function OrdersByTime() {
 
   const allItems = data?.hourly_data ?? [];
 
-  const {formatNumber, formatMoney, formatPercent } = useAppSettings();
+ 
 
   const formatHourLabel = (value) => {
     if (typeof value === "string" && value.trim()) return value;
@@ -121,10 +121,10 @@ const handleRefresh = (filtersToRefresh = draftFilters) => {
 };
 
 useEffect(() => {
-  if (appliedFilters === null) {
-    handleApply(getDefaultReportFilters());
-  }
-}, []);
+        if (appliedFilters === null) {
+            handleApply(getDefaultReportFilters());
+        }
+    }, []);
 
   const handleReset = () => {
   const defaultFilters = getDefaultReportFilters();

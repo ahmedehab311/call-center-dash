@@ -15,8 +15,12 @@ import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 export default function OverViewOrders() {
     const DEFAULT_FETCH_LIMIT = 10;
 
+    const {
+        formatNumber,
+        formatMoney,
+        formatPercent,settings,  businessDayStartTime } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState(() =>
-        getDefaultReportFilters()
+        getDefaultReportFilters(undefined, businessDayStartTime)
     );
 
     const [appliedFilters, setAppliedFilters] = useState(null);
@@ -40,11 +44,6 @@ export default function OverViewOrders() {
     const hourlyItems = hourlyAnalysis?.hourly_data ?? [];
     const orderTypes = orderTypeAnalysis?.order_types ?? [];
 
-    const {
-        formatNumber,
-        formatMoney,
-        formatPercent,settings
-    } = useAppSettings();
     console.log("settings", settings)
     const formatHour = (hour) => {
         const h = Number(hour ?? 0);

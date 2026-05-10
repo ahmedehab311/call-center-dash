@@ -25,10 +25,9 @@ function BranchAnalysisReport() {
     const {
         formatNumber,
         formatMoney,
-        formatPercent,
-    } = useAppSettings();
+        formatPercent, businessDayStartTime } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState(() =>
-  getDefaultReportFilters()
+  getDefaultReportFilters(undefined, businessDayStartTime)
 );
 
     const [appliedFilters, setAppliedFilters] = useState(null);
@@ -243,10 +242,10 @@ const handleRefresh = (filtersToRefresh = draftFilters) => {
 };
 
 useEffect(() => {
-  if (appliedFilters === null) {
-    handleApply(getDefaultReportFilters());
-  }
-}, []);
+        if (appliedFilters === null) {
+            handleApply(getDefaultReportFilters());
+        }
+    }, []);
 
     const handleReset = () => {
   const defaultFilters = getDefaultReportFilters();

@@ -23,11 +23,10 @@ function GiftCardsExpiring() {
   const DEFAULT_FETCH_LIMIT = 10;
 
   const {formatNumber,
-    formatMoney,
-  } = useAppSettings();
+    formatMoney, businessDayStartTime } = useAppSettings();
 
   const [draftFilters, setDraftFilters] = useState(() =>
-  getDefaultReportFilters()
+  getDefaultReportFilters(undefined, businessDayStartTime)
 );
   const [pageSize, setPageSize] = useState(10);
 
@@ -323,10 +322,10 @@ const handleRefresh = (filtersToRefresh = draftFilters) => {
 };
 
 useEffect(() => {
-  if (appliedFilters === null) {
-    handleApply(getDefaultReportFilters());
-  }
-}, []);
+        if (appliedFilters === null) {
+            handleApply(getDefaultReportFilters());
+        }
+    }, []);
 const handleApply = (filtersToApply = draftFilters) => {
   const next = normalizeFilters(filtersToApply);
   setAppliedFilters(next);

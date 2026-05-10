@@ -21,13 +21,13 @@ import { useAppSettings } from "@/provider/appSettingsProvider";
 import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function AgentsSummaryReport() {
+    const { formatNumber,
+        formatMoney,
+        formatPercent, businessDayStartTime } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState(() =>
-  getDefaultReportFilters()
-);
-    const {formatNumber,
-      formatMoney,
-      formatPercent,
-    } = useAppSettings();
+        getDefaultReportFilters(undefined, businessDayStartTime)
+    );
+
 
     const [appliedFilters, setAppliedFilters] = useState(null);
     const [refetchKey, setRefetchKey] = useState(0);
@@ -36,7 +36,7 @@ function AgentsSummaryReport() {
     const hasApplied = appliedFilters !== null;
     const endpoint = "/agent-reports/summary";
 
-    const {data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
+    const { data, items, pageCount, currentPage, setCurrentPage, isLoading, isFetching, error, refetch } = useServerPagination({
         endpoint,
         appliedFilters,
         hasApplied,
@@ -44,7 +44,7 @@ function AgentsSummaryReport() {
         pageSize,
         itemsKey: "agents",
     });
-    const {data: chartData } = useReportQuery({
+    const { data: chartData } = useReportQuery({
         endpoint,
         filters: appliedFilters ?? {},
         enabled: hasApplied,
@@ -155,28 +155,28 @@ function AgentsSummaryReport() {
         setCurrentPage(0);
     };
 
-const handleRefresh = (filtersToRefresh = draftFilters) => {
-  const next = normalizeFilters(filtersToRefresh);
+    const handleRefresh = (filtersToRefresh = draftFilters) => {
+        const next = normalizeFilters(filtersToRefresh);
 
-  setAppliedFilters(next);
-  setRefetchKey((k) => k + 1);
-  setCurrentPage(0);
-};
+        setAppliedFilters(next);
+        setRefetchKey((k) => k + 1);
+        setCurrentPage(0);
+    };
 
-useEffect(() => {
-  if (appliedFilters === null) {
-    handleApply(getDefaultReportFilters());
-  }
-}, []);
+    useEffect(() => {
+        if (appliedFilters === null) {
+            handleApply(getDefaultReportFilters());
+        }
+    }, []);
 
     const handleReset = () => {
-  const defaultFilters = getDefaultReportFilters();
+        const defaultFilters = getDefaultReportFilters();
 
-  setDraftFilters(defaultFilters);
-  setAppliedFilters(defaultFilters);
-  setRefetchKey((k) => k + 1);
-  setCurrentPage(0);
-};
+        setDraftFilters(defaultFilters);
+        setAppliedFilters(defaultFilters);
+        setRefetchKey((k) => k + 1);
+        setCurrentPage(0);
+    };
 
     const sortedByCreated = useMemo(() => {
         return [...allItems].sort(
@@ -294,8 +294,8 @@ useEffect(() => {
                 resetDisabled={!hasApplied}
                 applyLabel={appliedFilters === null ? "Load" : "Apply"}
                 enabledFilters={["date", "restaurant", "area", "branch"]}
-            
-                onRefresh={handleRefresh}/>
+
+                onRefresh={handleRefresh} />
 
             {hasData && (
                 <>

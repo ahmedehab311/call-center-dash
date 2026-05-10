@@ -22,10 +22,9 @@ import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function NewCustomersReport() {
     const {formatNumber,
-        formatMoney,
-    } = useAppSettings();
+        formatMoney, businessDayStartTime } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState(() =>
-        getDefaultReportFilters()
+        getDefaultReportFilters(undefined, businessDayStartTime)
     );
     const [pageSize, setPageSize] = useState(10);
 

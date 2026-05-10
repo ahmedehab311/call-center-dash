@@ -22,10 +22,9 @@ import { getDefaultReportFilters } from "../../components/utils/reportFilters";
 
 function CustomerRecencyReport() {
     const {formatNumber,
-        formatMoney,
-    } = useAppSettings();
+        formatMoney, businessDayStartTime } = useAppSettings();
     const [draftFilters, setDraftFilters] = useState(() =>
-  getDefaultReportFilters()
+  getDefaultReportFilters(undefined, businessDayStartTime)
 );
     const [pageSize, setPageSize] = useState(10);
 
@@ -255,10 +254,10 @@ const handleRefresh = (filtersToRefresh = draftFilters) => {
 };
 
 useEffect(() => {
-  if (appliedFilters === null) {
-    handleApply(getDefaultReportFilters());
-  }
-}, []);
+        if (appliedFilters === null) {
+            handleApply(getDefaultReportFilters());
+        }
+    }, []);
 
     const handleReset = () => {
   const defaultFilters = getDefaultReportFilters();
