@@ -50,7 +50,7 @@ export default function ReportingScheduler() {
   const [frequencyData, setFrequencyData] = useState(
     createInitialFrequencyState
   );
-
+  const [isScheduling, setIsScheduling] = useState(false);
   const currentData = frequencyData[frequency];
   const reports = currentData.reports;
   const recipients = currentData.recipients;
@@ -167,7 +167,7 @@ export default function ReportingScheduler() {
         return {
           emails: data.recipients,
           reports: reportIds,
-          repeat_period: repeatPeriod,
+          repeat_period: [repeatPeriod],
           repeat_day: FIXED_REPEAT_DAY,
           schedule_name: buildScheduleName(repeatPeriod),
         };
@@ -181,7 +181,7 @@ export default function ReportingScheduler() {
   async function handleSchedule() {
     const schedules = buildSchedulePayloads();
 
-    console.log("READY SCHEDULES:", schedules);
+    // console.log("READY SCHEDULES:", schedules);
 
     if (schedules.length === 0) {
       console.log("No valid schedules to send");
@@ -189,6 +189,7 @@ export default function ReportingScheduler() {
     }
 
     try {
+      setIsScheduling(true);
       schedules.forEach((schedule, index) => {
         console.log(`REQUEST ${index + 1} of ${schedules.length}`);
         console.log("Body:", schedule);
@@ -196,39 +197,42 @@ export default function ReportingScheduler() {
 
       const results = await sendEmailReportSchedulesOneByOne(schedules);
 
-      console.log("SUCCESS RESULTS:", results);
+      // console.log("SUCCESS RESULTS:", results);
       toast.success("All schedules sent successfully");
       resetAllFrequencies();
     } catch (error) {
       console.error("FAILED:", error);
       toast.error("Failed to send schedules");
+    } finally {
+      setIsScheduling(false);
     }
   }
-  // function handleSchedule() {
-  //   const schedules = buildSchedulePayloads();
-
-  //   console.log("====================================");
-  //   console.log("Total requests:", schedules.length);
-  //   console.log("All ready schedules:", schedules);
-  //   console.log("====================================");
-
-  //   if (schedules.length === 0) {
-  //     console.log("No valid schedules to send");
-  //     return;
-  //   }
-
-  //   schedules.forEach((schedule, index) => {
-  //     console.log(`REQUEST ${index + 1} of ${schedules.length}`);
-  //     console.log("Body:", schedule);
-  //     console.log("------------------------------------");
-  //   });
-
-  //   console.log("Done. These are the objects that will be sent one by one.");
-  // }
-
   const hasAnyReadySchedule = useMemo(() => {
-  return Object.values(frequencyStatuses).some((status) => status.ready);
-}, [frequencyStatuses]);
+    return Object.values(frequencyStatuses).some((status) => status.ready);
+  }, [frequencyStatuses]);
+
+  const recommendedRecipients = useMemo(() => {
+    const currentRecipients = new Set(recipients);
+    const emailMap = new Map();
+
+    Object.entries(frequencyData).forEach(([key, data]) => {
+      if (key === frequency) return;
+
+      data.recipients.forEach((email) => {
+        if (currentRecipients.has(email)) return;
+
+        if (!emailMap.has(email)) {
+          emailMap.set(email, {
+            email,
+            frequency:
+              frequencyOptions.find((item) => item.id === key)?.title || key,
+          });
+        }
+      });
+    });
+
+    return Array.from(emailMap.values());
+  }, [frequencyData, frequency, recipients]);
   return (
     <Card className="p-2">
       <div>
@@ -236,7 +240,7 @@ export default function ReportingScheduler() {
           <h2 className="text-sm font-bold uppercase tracking-wide">
             Frequency
           </h2>
-          <p className="mt-2 text-xs text-slate-300">
+          <p className="mt-2 text-xs ">
             How often should reports be delivered?
           </p>
 
@@ -270,7 +274,9 @@ export default function ReportingScheduler() {
             selectedReportIds={selectedReportIds}
             onReset={resetCurrentFrequency}
             onSchedule={handleSchedule}
-             canSchedule={hasAnyReadySchedule}
+            canSchedule={hasAnyReadySchedule}
+            references={recommendedRecipients}
+            isScheduling={isScheduling}
           />
         </div>
       </div>

@@ -41,15 +41,15 @@ export default function ReportGroup({ report, onToggle }) {
                 "flex w-full items-center gap-4 rounded-xl border px-5 py-5 text-left transition",
                 report.checked
                     ? "border-orange-500 bg-orange-500/10"
-                    : "border-slate-700 bg-[#151f31] hover:border-slate-500",
+                    : "border-border bg-background hover:border-slate-500",
             ].join(" ")}
         >
             <span
                 className={[
                     "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition",
                     report.checked
-                        ? "border-orange-500 bg-orange-500 text-black"
-                        : "border-slate-700 text-slate-500",
+                        ? "border-orange-500 bg-orange-500 "
+                        : "border-border",
                 ].join(" ")}
             >
                 {report.checked && <Check className="h-3.5 w-3.5" />}
@@ -60,17 +60,17 @@ export default function ReportGroup({ report, onToggle }) {
                     "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg",
                     report.checked
                         ? "bg-orange-500/15 text-orange-500"
-                        : "bg-slate-800 text-slate-300",
+                        : " bg-orange-500/15 dark:bg-slate-800",
                 ].join(" ")}
             >
                 <ReportIcon reportId={report.id} />
             </span>
 
             <span className="min-w-0 flex-1">
-                <span className="block text-base font-bold text-white">
+                <span className="block text-base font-bold ">
                     {report.title}
                 </span>
-                <span className="mt-1 block truncate text-sm text-sky-100">
+                <span className="mt-1 block truncate text-sm">
                     {report.description}
                 </span>
             </span>

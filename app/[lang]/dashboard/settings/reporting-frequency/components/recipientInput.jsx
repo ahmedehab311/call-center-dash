@@ -40,15 +40,22 @@ export default function RecipientInput({
     }
 
     function removeRecipient(recipient) {
-        setRecipients((prev) => prev.filter((item) => item !== recipient));
-    }
+        setRecipients((prev) => {
+            const updated = prev.filter((item) => item !== recipient);
 
+            if (updated.length < 10 && error) {
+                setError("");
+            }
+
+            return updated;
+        });
+    }
     return (
         <div className="space-y-3">
             {references.length > 0 && (
-                <div className="rounded-lg border border-slate-700 bg-[#1b2638] p-3">
-                    <p className="mb-2 text-xs font-bold text-slate-400">
-                        Previous recipients
+                <div className="rounded-lg border-border bg-background p-3">
+                    <p className="mb-2 text-xs font-bold ">
+                        Recommended
                     </p>
 
                     <div className="flex flex-wrap gap-2">
@@ -57,7 +64,7 @@ export default function RecipientInput({
                                 key={`${item.frequency}-${item.email}`}
                                 type="button"
                                 onClick={() => addRecipient(item.email)}
-                                className="rounded-md border border-orange-500/40 px-2.5 py-1.5 text-xs text-orange-400 hover:bg-orange-500 hover:text-black"
+                                className="rounded-md border border-orange-500/40 px-2.5 py-1.5 text-xs text-orange-500 hover:bg-orange-500 hover:text-black"
                             >
                                 {item.email}
                                 <span className="ml-1 text-[10px] opacity-70">
@@ -71,7 +78,7 @@ export default function RecipientInput({
 
             <div
                 className={[
-                    "rounded-lg border bg-[#1b2638] p-3",
+                    "rounded-lg border border-border bg-background p-3",
                     error ? "border-red-500" : "border-slate-700",
                 ].join(" ")}
             >
@@ -101,11 +108,8 @@ export default function RecipientInput({
                                 addRecipient();
                             }
                         }}
-                        // onBlur={() => {  
-                        //     if (value.trim()) addRecipient();
-                        // }}
                         placeholder="Type email then press Enter"
-                        className="min-w-[180px] flex-1 bg-transparent text-sm text-white outline-none placeholder:text-slate-400"
+                        className="min-w-[180px] flex-1 bg-transparent text-sm  outline-none placeholder:text-slate-400"
                     />
                 </div>
             </div>
