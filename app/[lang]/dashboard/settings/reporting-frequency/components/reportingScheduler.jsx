@@ -167,7 +167,7 @@ export default function ReportingScheduler() {
         return {
           emails: data.recipients,
           reports: reportIds,
-          repeat_period: [repeatPeriod],
+          repeat_period: repeatPeriod,
           repeat_day: FIXED_REPEAT_DAY,
           schedule_name: buildScheduleName(repeatPeriod),
         };
@@ -240,7 +240,7 @@ export default function ReportingScheduler() {
           <h2 className="text-sm font-bold uppercase tracking-wide">
             Frequency
           </h2>
-          <p className="mt-2 text-xs ">
+          <p className="mt-2 text-xs">
             How often should reports be delivered?
           </p>
 

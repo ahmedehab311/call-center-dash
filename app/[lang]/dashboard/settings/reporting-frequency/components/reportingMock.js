@@ -20,7 +20,7 @@ export const frequencyOptions = [
     description: "Every 3 months",
   },
   {
-    id: "semi_annually",
+    id: "semi-annually",
     title: "Semi-annually",
     description: "Every 6 months",
   },
