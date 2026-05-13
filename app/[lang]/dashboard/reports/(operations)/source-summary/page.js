@@ -220,7 +220,6 @@ function SourceSummaryReport() {
         icon: "🏆",
         label: "Best performer",
         value: bestPerformer,
-        sub: `${topSalesShare.toFixed(2)}% sales share`,
       },
       {
         key: "worst-performer",
