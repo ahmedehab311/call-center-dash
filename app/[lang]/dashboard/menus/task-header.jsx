@@ -8,10 +8,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import Select from "react-select";
-import { useSelector, useDispatch } from "react-redux";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
 import dialogConfig from "@/config/dialogConfig";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
@@ -38,9 +36,6 @@ const TaskHeader = ({
 
 }) => {
   const { theme, color, setColor } = useThemeColor();
-  const pathname = usePathname();
-  const dispatch = useDispatch();
-  const [dialogType, setDialogType] = useState("sections");
   const [searchTerm, setSearchTerm] = useState("");
   const [localCreateButtonText, setLocalCreateButtonText] = useState("");
   const [pageSizePlaceholder, setPageSizePlaceholder] = useState("");
@@ -54,9 +49,8 @@ const TaskHeader = ({
   const allowedPageSizes = ["all", 15, 30, 60];
   const isPageSizeValid =
     allowedPageSizes.map(String).includes(pageSize?.toString()) &&
-    (pageSize === "all" || parseInt(pageSize) <= itemsCount); // ← الشرط الجديد
+    (pageSize === "all" || parseInt(pageSize) <= itemsCount); 
   // const { loading, error, success } = useSelector((state) => state.sections);
-  const config = dialogConfig[dialogType];
   const lang = localStorage.getItem("language") || Cookies.get("language");
   const handleSearch = (e) => {
     const value = e.target.value;
@@ -68,7 +62,7 @@ const TaskHeader = ({
   const handleChange = (selected) => {
     if (!selected || selected.length === 0) {
       setSelectedOptions([]);
-      onFilterChange([]); // فاضي
+      onFilterChange([]); 
       return;
     }
     const values = selected.map((s) => s.value);
@@ -94,19 +88,6 @@ const TaskHeader = ({
       setLocalCreateButtonText(`Add ${formatPath}`);
     }
   }, [createTargetPath, trans]);
-  // console.log("pageSize:", pageSize); // مثلا "2"
-  // console.log("typeof pageSize:", typeof pageSize); // string
-  // console.log("allowedPageSizes:", allowedPageSizes); // [1,2,3,...]
-  // console.log("allowedPageSizes.map(String):", allowedPageSizes.map(String));
-  // console.log(
-  //   "includes result:",
-  //   allowedPageSizes.map(String).includes(pageSize?.toString())
-  // );
-  // console.log(
-  //   "final check:",
-  //   allowedPageSizes.map(String).includes(pageSize?.toString()) &&
-  //     (pageSize === "all" || parseInt(pageSize) <= itemsCount)
-  // );
 
   return (
     <div className="flex items-center flex-wrap px-4 my-1">
@@ -146,15 +127,6 @@ const TaskHeader = ({
           </Selected>
         </div>
 
-        {/* Page Size */}
-        {/* <SelectItem value="1">1</SelectItem>
-              <SelectItem value="3">3</SelectItem>
-              <SelectItem value="10">10</SelectItem>
-              <SelectItem value="25">25</SelectItem>
-              <SelectItem value="all">
-                {trans?.sectionsItems?.all}{" "}
-                {pageType === "items" ? `(${itemsCount})` : ""}
-              </SelectItem> */}
         <div className="relative">
           <Selected
             value={isPageSizeValid ? pageSize?.toString() : undefined}
@@ -175,45 +147,11 @@ const TaskHeader = ({
             </SelectContent>
           </Selected>
         </div>
-        {/* <div className="relative">
-          <Selected
-            value={pageSize}
-            onValueChange={(value) => {
-              onPageSizeChange(value); // من الأب
-            }}
-          >
-            <SelectTrigger className="min-w-[130px] whitespace-nowrap">
-              <SelectValue placeholder="Page Size" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="1">1</SelectItem>
-              <SelectItem value="3">3</SelectItem>
-              <SelectItem value="10">10</SelectItem>
-              <SelectItem value="25">25</SelectItem>
-              <SelectItem value="all">
-                {trans?.sectionsItems?.all} ({itemsCount})
-              </SelectItem>
-            </SelectContent>
-          </Selected>
-        </div> */}
 
         {/* Filter */}
         {filters.length > 0 && (
           <div className="relative">
-            {/* <Select
-              closeMenuOnSelect={false}
-        hideSelectedOptions={false}
-              // {...field}
-              options={filters || []}
-            placeholder={trans?.sectionsItems?.filterBy  || "Filter by..."} 
-              className="react-select w-full mb"
-              classNamePrefix="select"
-                  isMulti
-              onChange={onFilterChange}
-               components={{ MultiValue: () => null }}
-              styles={selectStyles(theme, color)}
-                value={[]}
-            /> */}
+
             <Select
               isMulti
               closeMenuOnSelect={false}
@@ -235,20 +173,6 @@ const TaskHeader = ({
           </div>
         )}
       </div>
-      {/* <Selected onValueChange={onFilterChange}>
-          <SelectTrigger className="min-w-[160px] whitespace-nowrap">
-            <SelectValue placeholder={trans?.sectionsItems?.filterBy} />
-          </SelectTrigger>
-          <SelectContent>
-            {filters.map((filter) => (
-              <SelectItem key={filter.value} value={filter.value}>
-                {filter.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Selected> */}
-      {/* Create Button */}
-
       {arrange && (
         <>
           <Button
@@ -258,39 +182,16 @@ const TaskHeader = ({
             // className="mr-4"
             className="flex items-center justify-center w-full max-w-[180px] mr-4"
           >
-            {/* Save Arrangement */}
-            {/* {isLoading ? (
-              <FaSpinner className="animate-spin" />
-            ) : (
-              
-            )} */}
             Save Arrangement
           </Button>
-          {/* <Button
-              type="submit"
-              disabled={isLoadings}
-              className="flex items-center justify-center w-full max-w-[180px] "
-            >
-              {isLoadings ? (
-                <FaSpinner className="animate-spin" />
-              ) : (
-                `${trans?.add || "Add"} ${trans?.path?.[path] || title}`
-              )}
-            </Button> */}
+       
         </>
       )}
-      {/* <Link href={createButtonLink}>
-          <Button>
-            <Plus className="h-4 w-4 ltr:mr-1 rtl:ml-1" /> {localCreateButtonText}
-          </Button>
-        </Link> */}
       <Link href={createButtonLink}>
         <Button disabled={isSettingLoading}>
           <Plus className="h-4 w-4 ltr:mr-1 rtl:ml-1" /> {localCreateButtonText}
         </Button>
       </Link>
-      {/* {error && <p className="text-red-500">Error: {error}</p>}
-      {success && <p className="text-green-500">Section added successfully!</p>} */}
     </div>
   );
 };

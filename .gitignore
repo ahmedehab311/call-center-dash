@@ -12,7 +12,7 @@
 # next.js
 /.next/
 /out/
-
+dashboard-architecture.md
 # production
 /build
 /dev-notes.md
