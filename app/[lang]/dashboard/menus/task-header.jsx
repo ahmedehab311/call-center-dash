@@ -38,6 +38,7 @@ const TaskHeader = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [localCreateButtonText, setLocalCreateButtonText] = useState("");
   const [pageSizePlaceholder, setPageSizePlaceholder] = useState("");
+  const [selectedOptions, setSelectedOptions] = useState([]);
   const filters =
     [
       { value: "active", label: trans?.sectionsItems?.active },
@@ -48,7 +49,7 @@ const TaskHeader = ({
   const allowedPageSizes = ["all", 15, 30, 60];
   const isPageSizeValid =
     allowedPageSizes.map(String).includes(pageSize?.toString()) &&
-    (pageSize === "all" || parseInt(pageSize) <= itemsCount); 
+    (pageSize === "all" || parseInt(pageSize) <= itemsCount);
   // const { loading, error, success } = useSelector((state) => state.sections);
   const lang = localStorage.getItem("language") || Cookies.get("language");
   const handleSearch = (e) => {
@@ -56,12 +57,11 @@ const TaskHeader = ({
     setSearchTerm(value);
     onSearch(value);
   };
-  const [selectedOptions, setSelectedOptions] = useState([]);
 
   const handleChange = (selected) => {
     if (!selected || selected.length === 0) {
       setSelectedOptions([]);
-      onFilterChange([]); 
+      onFilterChange([]);
       return;
     }
     const values = selected.map((s) => s.value);
@@ -181,7 +181,7 @@ const TaskHeader = ({
           >
             Save Arrangement
           </Button>
-       
+
         </>
       )}
       <Link href={createButtonLink}>
