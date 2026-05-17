@@ -10,7 +10,6 @@ import {
 import Select from "react-select";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
-import dialogConfig from "@/config/dialogConfig";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import Cookies from "js-cookie";
@@ -147,11 +146,9 @@ const TaskHeader = ({
             </SelectContent>
           </Selected>
         </div>
-
         {/* Filter */}
         {filters.length > 0 && (
           <div className="relative">
-
             <Select
               isMulti
               closeMenuOnSelect={false}
