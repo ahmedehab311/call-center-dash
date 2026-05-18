@@ -230,7 +230,7 @@ function ViewAndEditMenu() {
 
       >
         <form onSubmit={handleSubmit(submit)} >
-          <div className="flex  items-center justify-between">
+          <div className="flex items-center justify-between">
             <NameFields
               register={register}
               errors={errors}

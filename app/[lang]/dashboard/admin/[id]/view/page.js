@@ -2,192 +2,182 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Card } from "@/components/ui/card-sections";
-import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import toast from "react-hot-toast";
+import { Edit, Eye } from "lucide-react";
+
+import Card from "@/components/ui/card-snippet";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import Select from "react-select";
-import toast from "react-hot-toast";
-import {  MOCK_ADMINS, ROLE_OPTIONS } from "../../../admins/components/mockadmins";
-import { useThemeColor } from "@/hooks/useThemeColor";
-import { selectStyles } from "@/lib/utils";
-import { Edit, Eye, Save } from "lucide-react";
+import { adminSchema } from "../../../(createResources)/create-admin/adminschema";
+import { MOCK_ADMINS, ROLE_OPTIONS } from "../../../admins/components/mockadmins";
+
+import {
+    EditAndViewButton,
+    NameFields,
+    StatusFields,
+    SubmitButton,
+} from "@/app/[lang]/components/FormFields";
+
+import TextInputField from "@/app/[lang]/components/FormFields/textInputField";
+// import RoleSelectField from "../components/roleSelectField";
 
 export default function ViewAndEditAdmin() {
     const { lang, id } = useParams();
     const router = useRouter();
-    const searchParams = useSearchParams();
-    const mode = searchParams.get("mode");
-    const { theme, color } = useThemeColor();
+
+    const [isEditing, setIsEditing] = useState(true);
 
     const admin = useMemo(
         () => MOCK_ADMINS.find((item) => String(item.id) === String(id)),
         [id]
     );
 
-    const [isEditing, setIsEditing] = useState(mode === "edit");
-
-    const [form, setForm] = useState({
-        name: "",
-        email: "",
-        role: null,
-        status: 1,
-        suspended: false,
+    const {
+        register,
+        handleSubmit,
+        control,
+        formState: { errors },
+        setValue,
+        watch,
+    } = useForm({
+        resolver: zodResolver(adminSchema),
     });
 
     useEffect(() => {
         if (!admin) return;
 
-        setForm({
-            name: admin.name || "",
-            email: admin.email || "",
-            role: ROLE_OPTIONS.find((role) => role.value === admin.role) || null,
-            status: admin.status ?? 1,
-            suspended: admin.suspended ?? false,
-        });
-    }, [admin]);
+        setValue("name", admin.name || "");
+        setValue("email", admin.email || "");
+        setValue("mobile", admin.mobile || "");
+        setValue("pin_code", admin.pin_code || "");
+        setValue("role", admin.role || "");
+        setValue("status", admin.status ?? 1);
+        setValue("suspended", admin.suspended ?? false);
+        setValue("email_confirm", admin.email_confirm ?? false);
+        setValue("mobile_confirm", admin.mobile_confirm ?? false);
+    }, [admin, setValue]);
+
+    const onEditChange = () => {
+        setIsEditing((prev) => !prev);
+    };
+
+    const onSubmit = async (data) => {
+        try {
+            const payload = {
+                ...data,
+                id: admin.id,
+            };
+
+            console.log("Update admin payload:", payload);
+
+            // TODO API update
+
+            toast.success("Admin updated successfully");
+
+            router.push(`/${lang}/dashboard/admins`);
+        } catch (err) {
+            toast.error("Something went wrong");
+        }
+    };
 
     if (!admin) {
         return (
-            <Card className="p-4 mt-3">
+            <Card className="gap-6 p-4 mt-3">
                 <p>Admin not found</p>
             </Card>
         );
     }
 
-    const handleChange = (key, value) => {
-        setForm((prev) => ({
-            ...prev,
-            [key]: value,
-        }));
-    };
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        const payload = {
-            name: form.name,
-            email: form.email,
-            role: form.role?.value,
-            status: form.status,
-            suspended: form.suspended,
-        };
-
-        console.log("Admin payload:", payload);
-
-        toast.success("Admin updated successfully");
-
-        router.push(`/${lang}/dashboard/admins`);
-    };
-
     return (
         <Card className="gap-6 p-4 mt-3">
-            <form onSubmit={handleSubmit}>
-                <div className="flex items-center justify-between mb-5">
-                    <div>
-                        <h2 className="text-xl font-semibold">
-                            {isEditing ? "Edit Admin" : "View Admin"}
-                        </h2>
-                        <p className="text-sm text-default-500">
-                            {isEditing
-                                ? "Update admin information"
-                                : "Admin information preview"}
-                        </p>
-                    </div>
+            <form onSubmit={handleSubmit(onSubmit)}>
+                <div className="flex items-center justify-between">
+                    <NameFields
+                        register={register}
+                        errors={errors}
+                        labelEn="Name En"
+                        labelAr="Name AR"
+                        maxLength={20}
+                        isEditing={isEditing}
+                        created={false}
+                    />
 
-                    <Button
-                        type="button"
-                        onClick={() => setIsEditing((prev) => !prev)}
-                        variant="outline"
-                    >
-                        {isEditing ? (
-                            <>
-                                <Eye className="w-4 h-4 mr-1" />
-                                View
-                            </>
-                        ) : (
-                            <>
-                                <Edit className="w-4 h-4 mr-1" />
-                                Edit
-                            </>
-                        )}
-                    </Button>
+                    <EditAndViewButton
+                        isEditing={isEditing}
+                        onEditChange={onEditChange}
+                    />
                 </div>
+                <div className="flex items-center w-[50%] ">
+                    <TextInputField
+                        register={register}
+                        errors={errors}
+                        name="email"
+                        label="Email"
+                        type="email"
+                        placeholder="Admin email"
+                        created={false}
+                        isEditing={isEditing}
+                    />
 
-                <div className="w-full max-w-[600px] flex flex-col gap-4">
-                    <div>
-                        <label className="text-sm font-medium">Name</label>
-                        <Input
-                            value={form.name}
-                            disabled={!isEditing}
-                            onChange={(e) => handleChange("name", e.target.value)}
-                            placeholder="Admin name"
+                    <TextInputField
+                        register={register}
+                        errors={errors}
+                        name="mobile"
+                        label="Mobile"
+                        type="text"
+                        placeholder="Admin mobile"
+                        created={false}
+                        isEditing={isEditing}
+                    />
+                </div>
+                <div className="w-[50%] ">
+
+                    <div className="flex items-center justify-between mb-2 gap-2">
+                        <TextInputField
+                            register={register}
+                            errors={errors}
+                            name="pin_code"
+                            label="Pin Code"
+                            type="text"
+                            placeholder="Pin code"
+                            created={false}
+                            isEditing={isEditing}
                         />
                     </div>
 
-                    <div>
-                        <label className="text-sm font-medium">Email</label>
-                        <Input
-                            type="email"
-                            value={form.email}
-                            disabled={!isEditing}
-                            onChange={(e) => handleChange("email", e.target.value)}
-                            placeholder="Admin email"
+                    {/* <RoleSelectField
+            control={control}
+            errors={errors}
+            roleOptions={ROLE_OPTIONS}
+            name="role"
+            label="Role:"
+            isEditing={isEditing}
+          /> */}
+
+                    <div className="flex items-center justify-between gap-2">
+                        <StatusFields
+                            control={control}
+                            register={register}
+                            name="status"
+                            label="status"
+                            isEditing={isEditing}
+                        />
+                        <StatusFields
+                            control={control}
+                            register={register}
+                            name="suspended"
+                            label="suspended"
+                            isEditing={!isEditing}
                         />
                     </div>
 
-                    <div>
-                        <label className="text-sm font-medium">Role</label>
-                        <Select
-                            options={ROLE_OPTIONS}
-                            value={form.role}
-                            isDisabled={!isEditing}
-                            onChange={(option) => handleChange("role", option)}
-                            placeholder="Select role"
-                            className="react-select"
-                            classNamePrefix="select"
-                            styles={selectStyles(theme, color)}
-                        />
-                    </div>
 
-                    <div className="flex items-center gap-10">
-                        <div className="flex items-center gap-3">
-                            <Switch
-                                checked={form.status === 1}
-                                disabled={!isEditing}
-                                color="success"
-                                onCheckedChange={(checked) =>
-                                    handleChange("status", checked ? 1 : 0)
-                                }
-                            />
-
-                            <span className="text-sm">
-                                {form.status === 1 ? "Active" : "Inactive"}
-                            </span>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                            <Switch
-                                checked={!!form.suspended}
-                                disabled={!isEditing}
-                                color="destructive"
-                                onCheckedChange={(checked) =>
-                                    handleChange("suspended", checked)
-                                }
-                            />
-
-                            <span className="text-sm">
-                                {form.suspended ? "Suspended" : "Not Suspended"}
-                            </span>
-                        </div>
-                    </div>
-
-                    {isEditing && (
-                        <Button type="submit" className="w-fit mt-2">
-                            <Save className="w-4 h-4 mr-1" />
-                            Save Admin
-                        </Button>
-                    )}
+                    <SubmitButton
+                        label="Edit Admin"
+                        isEditing={isEditing}
+                    />
                 </div>
             </form>
         </Card>

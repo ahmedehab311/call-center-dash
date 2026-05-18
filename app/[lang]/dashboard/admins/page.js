@@ -143,19 +143,23 @@ export default function AdminsPage() {
         toast.success(checked ? "Admin suspended" : "Admin unsuspended");
     };
     // ─── Columns ───
-    const defaultColumns = useMemo(
-        () => ({
-            select: true,
-            name: true,
-            email: true,
-            role: true,
-            status: true,
-            suspended: true,
-            created_at: true,
-            actions: true,
-        }),
-        []
-    );
+const defaultColumns = useMemo(
+    () => ({
+        select: true,
+        name: true,
+        email: true,
+        mobile: true,
+        email_confirm: true,
+        mobile_confirm: true,
+        pin_code: true,
+        role: true,
+        status: true,
+        suspended: true,
+        created_at: true,
+        actions: true,
+    }),
+    []
+);
 
     const { visibleColumns } = useVisibleColumns("admins-col", defaultColumns);
 
@@ -238,12 +242,36 @@ export default function AdminsPage() {
                 ),
             },
             {
-                key: "created_at",
-                label: trans?.created_at || "Created",
+                key: "mobile",
+                label: "Mobile",
+                render: (row) => <span>{row.mobile}</span>,
+            },
+
+            {
+                key: "email_confirm",
+                label: "Email Confirm",
                 render: (row) => (
                     <span>
-                        {new Date(row.created_at).toLocaleDateString()}
+                        {row.email_confirm ? "True" : "False"}
                     </span>
+                ),
+            },
+
+            {
+                key: "mobile_confirm",
+                label: "Mobile Confirm",
+                render: (row) => (
+                    <span>
+                        {row.mobile_confirm ? "True" : "False"}
+                    </span>
+                ),
+            },
+
+            {
+                key: "pin_code",
+                label: "Pin Code",
+                render: (row) => (
+                    <span>{row.pin_code}</span>
                 ),
             },
             {
