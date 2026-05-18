@@ -15,6 +15,7 @@ import Link from "next/link";
 import Cookies from "js-cookie";
 import { selectStyles } from "@/lib/utils";
 import { useThemeColor } from "@/hooks/useThemeColor";
+import { useParams } from "next/navigation";
 const TaskHeader = ({
   onSearch,
   onSort,
@@ -32,26 +33,64 @@ const TaskHeader = ({
   isLoading,
   pageSize,
   isSettingLoading,
+  extraFilters = [],
+  filters: customFilters,
+  allowedPageSizes: customAllowedPageSizes,
 
 }) => {
+  const { lang } = useParams();
   const { theme, color, setColor } = useThemeColor();
   const [searchTerm, setSearchTerm] = useState("");
   const [localCreateButtonText, setLocalCreateButtonText] = useState("");
   const [pageSizePlaceholder, setPageSizePlaceholder] = useState("");
   const [selectedOptions, setSelectedOptions] = useState([]);
-  const filters =
+
+  const defaultFilters =
     [
       { value: "active", label: trans?.sectionsItems?.active },
       { value: "inactive", label: trans?.sectionsItems?.inactive },
       { value: "have_image", label: trans?.sectionsItems?.haveImage },
       { value: "deleted", label: "Deleted" },
     ]
-  const allowedPageSizes = ["all", 15, 30, 60];
+  const filters = customFilters || defaultFilters;
+  const allowedPageSizes = customAllowedPageSizes || ["all", 15, 30, 60];
+  const formatPath =
+    createTargetPath.charAt(0).toUpperCase() + createTargetPath.slice(1);
+  const createButtonLink = `/${lang}/dashboard/create-${formatPath.toLowerCase()}`;
   const isPageSizeValid =
     allowedPageSizes.map(String).includes(pageSize?.toString()) &&
     (pageSize === "all" || parseInt(pageSize) <= itemsCount);
-  // const { loading, error, success } = useSelector((state) => state.sections);
-  const lang = localStorage.getItem("language") || Cookies.get("language");
+  const defaultSortOptions = [
+    { value: "alphabetical", label: trans?.sectionsItems?.alphabetical || "Alphabetical" },
+    { value: "recent", label: trans?.sectionsItems?.newestToOldest || "Newest" },
+    { value: "old", label: trans?.sectionsItems?.oldstTonewst || "Oldest" },
+  ];
+
+  const pageSizeOptions = allowedPageSizes.map((size) => ({
+    value: size.toString(),
+    label:
+      size === "all"
+        ? `${trans?.sectionsItems?.all || "All"} (${itemsCount})`
+        : size.toString(),
+  }));
+
+
+
+  useEffect(() => {
+    let label = pageTypeLabel || pageType;
+
+    setPageSizePlaceholder(`${label} per page`);
+  }, [pageTypeLabel, pageType]);
+
+
+
+  useEffect(() => {
+    if (trans?.add) {
+      setLocalCreateButtonText(`${trans.add} ${formatPath}`);
+    } else {
+      setLocalCreateButtonText(`Add ${formatPath}`);
+    }
+  }, [createTargetPath, trans]);
   const handleSearch = (e) => {
     const value = e.target.value;
     setSearchTerm(value);
@@ -70,26 +109,9 @@ const TaskHeader = ({
   };
 
 
-  useEffect(() => {
-    let label = pageTypeLabel || pageType;
-
-    setPageSizePlaceholder(`${label} per page`);
-  }, [pageTypeLabel, pageType]);
-
-  const formatPath =
-    createTargetPath.charAt(0).toUpperCase() + createTargetPath.slice(1);
-  const createButtonLink = `/${lang}/dashboard/create-${formatPath.toLowerCase()}`;
-
-  useEffect(() => {
-    if (trans?.add) {
-      setLocalCreateButtonText(`${trans.add} ${formatPath}`);
-    } else {
-      setLocalCreateButtonText(`Add ${formatPath}`);
-    }
-  }, [createTargetPath, trans]);
 
   return (
-    <div className="flex items-center flex-wrap px-4 my-1">
+    <div className="flex items-center flex-wrap px-2 my-1">
       <div className="flex-1 flex items-center flex-wrap gap-5">
         {/* Search */}
         <div className="relative min-w-[240px]">
@@ -107,7 +129,7 @@ const TaskHeader = ({
 
         {/* Sort */}
         <div className="relative">
-          <Selected onValueChange={onSort}>
+          {/* <Selected onValueChange={onSort}>
             <SelectTrigger className="min-w-[120px] whitespace-nowrap [&_[data-placeholder]]:text-gray-900
     dark:[&_[data-placeholder]]:text-white" >
               <SelectValue placeholder={trans?.sectionsItems?.sortBy} />
@@ -123,7 +145,16 @@ const TaskHeader = ({
                 {trans?.sectionsItems?.oldstTonewst}
               </SelectItem>
             </SelectContent>
-          </Selected>
+          </Selected> */}
+          <Select
+            options={defaultSortOptions}
+            onChange={(option) => onSort(option?.value || "")}
+            placeholder={trans?.sectionsItems?.sortBy || "Sort by"}
+            isClearable
+            className="react-select min-w-[130px]"
+            classNamePrefix="select"
+            styles={selectStyles(theme, color)}
+          />
         </div>
 
         <div className="relative">
@@ -169,6 +200,24 @@ const TaskHeader = ({
 
           </div>
         )}
+        {extraFilters?.map((filterItem) => (
+          <div className="relative" key={filterItem.key}>
+            <Select
+              options={filterItem.options}
+              value={
+                filterItem.options.find(
+                  (option) => option.value === filterItem.value
+                ) || null
+              }
+              onChange={(option) => filterItem.onChange(option?.value || "all")}
+              placeholder={filterItem.placeholder || "Filter"}
+              isClearable
+              className="react-select min-w-[150px]"
+              classNamePrefix="select"
+              styles={selectStyles(theme, color)}
+            />
+          </div>
+        ))}
       </div>
       {arrange && (
         <>

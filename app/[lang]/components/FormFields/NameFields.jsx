@@ -18,6 +18,7 @@ export default function NameFields({
             {...register("enName")}
             className=" w-full text-important font-bold"
             // maxLength={maxLength}
+            placeholder={`${labelEn.toLowerCase()}`}
             disabled={isEditing}
           />
           {errors.enName && (
@@ -34,6 +35,7 @@ export default function NameFields({
             {...register("arName")}
             className="w-full text-important font-bold"
             // maxLength={maxLength}
+            placeholder={`${labelAr.toLowerCase()}`}
             disabled={isEditing}
           />
           {errors.arName && (
